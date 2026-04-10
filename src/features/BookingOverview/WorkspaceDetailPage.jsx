@@ -22,7 +22,9 @@ import Loading from '../../components/Loading';
 import UpcomingEventsSection from '../../pages/EventPage/UpcomingEventsSection';
 import NetworkingTab from '../Community/NetworkingTab';
 import WorkspaceDetailSkeleton from '../../components/skeletons/WorkspaceDetailSkeleton';
-import { useCheckInMutation } from '@/store/services/communityApi';
+import { useCheckInMutation, useCheckOutMutation, useGetPeopleAtVenueQuery } from '@/store/services/communityApi';
+import { getSocket } from '../../utils/socketService';
+import { useGetSubscriptionStatusQuery } from '../../store/services/subscriptionApi';
 import { useGetEventsQuery } from '../../store/services/eventApi';
 
 const FOOD_TYPE_COLORS = {
@@ -150,10 +152,37 @@ const WorkspaceDetailPage = () => {
 
   const [prefilledData, setPrefilledData] = useState(null);
   const [previewImage, setPreviewImage] = useState(null);
+  const [activeTab, setActiveTab] = useState('overview');
 
   const isAuthenticated = useSelector((s) => s?.auth?.isAuthenticated);
   const userRole = useSelector((s) => s?.auth?.user?.role?.toLowerCase()?.trim());
   const postLoginBooking = useSelector((s) => s?.booking?.postLoginBooking);
+
+  // ─── Sidebar check-in state ──────────────────────────────────────────────────
+  const [checkIn] = useCheckInMutation();
+  const [checkOut] = useCheckOutMutation();
+  const [sidebarCheckedIn, setSidebarCheckedIn] = useState(false);
+
+  const { data: peopleData } = useGetPeopleAtVenueQuery(id, {
+    skip: !id || !isAuthenticated,
+  });
+
+  useEffect(() => {
+    if (peopleData?.data?.isCurrentUserActive !== undefined) {
+      setSidebarCheckedIn(peopleData.data.isCurrentUserActive);
+    }
+  }, [peopleData]);
+
+  const { data: confirmedBookingsData } = useGetConfirmedBookingsForEntityQuery(id, {
+    skip: !id || !isAuthenticated,
+  });
+  const { data: subscriptionData } = useGetSubscriptionStatusQuery(undefined, {
+    skip: !isAuthenticated,
+  });
+
+  const hasActiveBooking = confirmedBookingsData?.hasConfirmedBooking || false;
+  const hasActiveSubscription = subscriptionData?.data?.status === 'active' || subscriptionData?.data?.active;
+  const canAccessNetworking = hasActiveBooking || hasActiveSubscription;
 
   const { data: response, isLoading, isError, error } = useGetEntityDataByIdQuery(id);
   const workspace = response?.data;
@@ -223,23 +252,36 @@ const WorkspaceDetailPage = () => {
     }
   }, [isAuthenticated, userRole, workspace?._id, postLoginBooking, dispatch]);
 
-  // Check for active booking to prompt check-in
-  const { data: confirmedBookingsData } = useGetConfirmedBookingsForEntityQuery(id, {
-    skip: !id || !isAuthenticated,
-  });
-
+  // Sidebar check-in: confirmedBookingsData is declared in the state block above
   useEffect(() => {
     if (confirmedBookingsData?.hasConfirmedBooking && isAuthenticated) {
-      // Visibility is now handled during booking
+      // Visibility is now managed via sidebar check-in button
     }
   }, [confirmedBookingsData, id, isAuthenticated]);
 
-  const handlePromptCheckIn = async () => {
+  const handleSidebarCheckIn = async () => {
     try {
       await checkIn({ entityId: id }).unwrap();
-      toastService.success("You're checked in! Visit the Community tab to see others.");
+      setSidebarCheckedIn(true);
+      setActiveTab('networking');
+      toastService.success("You're now visible in the Networking Hub!");
+      // Emit presence event via socket
+      const socket = getSocket();
+      if (socket) socket.emit('presenceUpdate', { entityId: id, action: 'checkedIn' });
     } catch (err) {
       toastService.error(err?.data?.message || 'Failed to check in');
+    }
+  };
+
+  const handleSidebarCheckOut = async () => {
+    try {
+      await checkOut({ entityId: id }).unwrap();
+      setSidebarCheckedIn(false);
+      toastService.success('Your visibility is now hidden');
+      const socket = getSocket();
+      if (socket) socket.emit('presenceUpdate', { entityId: id, action: 'checkedOut' });
+    } catch (err) {
+      toastService.error(err?.data?.message || 'Failed to check out');
     }
   };
 
@@ -408,15 +450,15 @@ const WorkspaceDetailPage = () => {
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2">
-            <Tabs defaultValue="overview">
-              <TabsList className="w-full flex flex-wrap sm:flex-nowrap justify-start sm:justify-center items-center gap-3 px-2 py-2 md:mb-0 mb-0 overflow-x-auto">
-                <TabsTrigger value="overview" className="min-w-max">Overview</TabsTrigger>
-                <TabsTrigger value="amenities" className="min-w-max">Available Amenities</TabsTrigger>
-                <TabsTrigger value="hours" className="min-w-max">Available Hours</TabsTrigger>
-                <TabsTrigger value="menu" className="min-w-max">Menu</TabsTrigger>
-                <TabsTrigger value="networking" className="min-w-max">Networking</TabsTrigger>
-                <TabsTrigger value="reviews" className="min-w-max">Reviews</TabsTrigger>
-                <TabsTrigger value="events" className="min-w-max">Events</TabsTrigger>
+            <Tabs value={activeTab} onValueChange={setActiveTab}>
+              <TabsList className="w-full flex flex-wrap justify-start items-center gap-2 px-2 py-2 bg-transparent border-b border-slate-100/80">
+                <TabsTrigger value="overview" className="min-w-max rounded-lg">Overview</TabsTrigger>
+                <TabsTrigger value="amenities" className="min-w-max rounded-lg">Amenities</TabsTrigger>
+                <TabsTrigger value="hours" className="min-w-max rounded-lg">Hours</TabsTrigger>
+                <TabsTrigger value="menu" className="min-w-max rounded-lg">Menu</TabsTrigger>
+                <TabsTrigger value="networking" className="min-w-max rounded-lg">Networking</TabsTrigger>
+                <TabsTrigger value="reviews" className="min-w-max rounded-lg">Reviews</TabsTrigger>
+                <TabsTrigger value="events" className="min-w-max rounded-lg">Events</TabsTrigger>
               </TabsList>
 
               <TabsContent value="overview" className="mt-3">
@@ -621,6 +663,90 @@ const WorkspaceDetailPage = () => {
           </div>
 
           <div className="space-y-6 sticky top-4 h-fit">
+
+            {/* ─── Sidebar Check-In Card ─────────────────────────────── */}
+            {isAuthenticated && userRole === 'professional' && (
+              <Card 
+                className="overflow-hidden border-0 shadow-2xl transition-all duration-300" 
+                style={{ 
+                  borderRadius: '24px', 
+                  background: sidebarCheckedIn 
+                    ? 'linear-gradient(145deg, #ffffff 0%, #f0fdfa 100%)' 
+                    : 'linear-gradient(145deg, #ffffff 0%, #f8fafc 100%)',
+                  border: '1px solid',
+                  borderColor: sidebarCheckedIn ? 'rgba(32, 176, 142, 0.2)' : 'rgba(226, 232, 240, 0.8)'
+                }}
+              >
+                <CardContent className="p-6">
+                  <div className="flex items-start gap-4 mb-6">
+                    <div className={`p-3 rounded-2xl transition-all duration-500 flex-shrink-0 ${sidebarCheckedIn ? 'bg-[#20B08E] shadow-lg shadow-[#20B08E]/20' : 'bg-slate-100'}`}>
+                      <Icon 
+                        name={sidebarCheckedIn ? 'CheckmarkWhite' : 'UsersThemeColour'} 
+                        className={`w-6 h-6 ${sidebarCheckedIn ? 'text-white' : 'text-slate-400'}`} 
+                      />
+                    </div>
+                    <div className="flex-1">
+                      <div className="flex items-center justify-between mb-1">
+                        <h4 className={`text-sm font-black uppercase tracking-wider ${sidebarCheckedIn ? 'text-[#20B08E]' : 'text-slate-800'}`}>
+                          {sidebarCheckedIn ? 'Checked In' : 'Networking'}
+                        </h4>
+                        {sidebarCheckedIn && (
+                          <span className="flex items-center gap-1.5 text-[10px] text-emerald-600 font-black bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-100 animate-in fade-in zoom-in duration-500">
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                            LIVE NOW
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-xs text-slate-500 font-medium leading-relaxed">
+                        {sidebarCheckedIn 
+                          ? 'Your profile is now visible to others in the hub. Happy networking!' 
+                          : 'Check in to let others know you\'re working here and join the community.'}
+                      </p>
+                    </div>
+                  </div>
+
+                  {!canAccessNetworking && (
+                    <div className="flex items-center gap-2 text-[10px] text-amber-700 bg-amber-50/50 border border-amber-100 rounded-xl px-3 py-2.5 font-bold mb-4">
+                      <Icon name="Information" className="w-4 h-4 text-amber-500 flex-shrink-0" />
+                      <span>Active booking or subscription required to check in</span>
+                    </div>
+                  )}
+
+                  <div className="relative group">
+                    {sidebarCheckedIn ? (
+                      <Button
+                        onClick={handleSidebarCheckOut}
+                        className="w-full bg-white text-slate-500 border-2 border-slate-100 py-3 text-xs font-black uppercase tracking-[0.1em] rounded-xl hover:bg-slate-50 hover:border-slate-200 hover:text-slate-700 transition-all duration-300 flex items-center justify-center gap-2 group-hover:shadow-md"
+                      >
+                        <span className="w-2 h-2 rounded-full bg-slate-200 group-hover:bg-slate-300 transition-colors" />
+                        Go Invisible
+                      </Button>
+                    ) : (
+                      <Button
+                        onClick={handleSidebarCheckIn}
+                        disabled={!canAccessNetworking}
+                        className={`w-full py-3.5 text-xs font-black uppercase tracking-[0.15em] rounded-xl transition-all duration-500 flex items-center justify-center gap-3 ${
+                          canAccessNetworking
+                            ? 'bg-[#20B08E] text-white shadow-[0_10px_20px_-5px_rgba(32,176,142,0.3)] hover:shadow-[0_15px_25px_-5px_rgba(32,176,142,0.4)] hover:scale-[1.02] active:scale-[0.98]'
+                            : 'bg-slate-100 text-slate-300 cursor-not-allowed opacity-70'
+                        }`}
+                      >
+                        <Icon 
+                          name="CheckmarkWhite" 
+                          className={`w-5 h-5 transition-transform duration-500 ${canAccessNetworking ? 'text-white group-hover:scale-110' : 'text-slate-200'}`} 
+                        />
+                        {canAccessNetworking ? "Check In Now" : "Locked"}
+                      </Button>
+                    )}
+                    {canAccessNetworking && !sidebarCheckedIn && (
+                      <div className="absolute -inset-0.5 bg-gradient-to-r from-teal-400 to-emerald-400 rounded-xl blur opacity-0 group-hover:opacity-20 transition duration-500 pointer-events-none" />
+                    )}
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+
+            {/* ─── Book This Space Card ────────────────────────────────── */}
             <Card className="py-2 md:mt-16 mt-0">
               <CardHeader>
                 <CardTitle className="mb-1 text-xl">Book This Space</CardTitle>

@@ -23,7 +23,7 @@ import NetworkingChatOverlay from './NetworkingChatOverlay';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '../BookingOverview/ui/tabs';
 
 const NetworkingTab = ({ venueId, venueName }) => {
-  const currentUserId = useSelector((s) => s.auth?.user?._id);
+  const currentUserId = useSelector((s) => s.auth?.user?.id || s.auth?.user?._id);
   const isAuthenticated = useSelector((s) => s.auth?.isAuthenticated);
   
   const { data: peopleData, isLoading, refetch } = useGetPeopleAtVenueQuery(venueId, {
@@ -38,7 +38,6 @@ const NetworkingTab = ({ venueId, venueName }) => {
   const [isOptedIn, setIsOptedIn] = useState(false);
   const [showChatOverlay, setShowChatOverlay] = useState(false);
   const [activeConversationId, setActiveConversationId] = useState(null);
-  const [hasAutomaticallyCheckedIn, setHasAutomaticallyCheckedIn] = useState(false);
   const navigate = useNavigate();
 
   // Auto-fetch conversationId for the entity chat
@@ -91,20 +90,14 @@ const NetworkingTab = ({ venueId, venueName }) => {
     }
   }, [venueId, refetch, isAuthenticated]);
 
-  // Check if current user is in hereNow list and handle automatic check-in
+  // Check if current user is in hereNow list
   useEffect(() => {
     if (peopleData?.data && currentUserId) {
       // Check if backend tells us we are checked in, OR fallback to checking hereNow
-      const isHere = peopleData.data.isCurrentUserActive || (peopleData.data.hereNow && peopleData.data.hereNow.some(u => u._id === currentUserId));
+      const isHere = peopleData.data.isCurrentUserActive || (peopleData.data.hereNow && peopleData.data.hereNow.some(u => String(u._id) === String(currentUserId)));
       setIsOptedIn(isHere);
-
-      // Automatic check-in for active bookers/subscribers if not already in and not manually opted out
-      if (canAccessNetworking && !isHere && !hasAutomaticallyCheckedIn) {
-        handleCheckIn();
-        setHasAutomaticallyCheckedIn(true);
-      }
     }
-  }, [peopleData, currentUserId, canAccessNetworking, hasAutomaticallyCheckedIn]);
+  }, [peopleData, currentUserId]);
 
   const handleCheckIn = async () => {
     try {
@@ -163,69 +156,46 @@ const NetworkingTab = ({ venueId, venueName }) => {
   const isCurrentlyVisible = isOptedIn;
 
   return (
-    <div className="space-y-12 pt-8">
-      {/* Premium Networking Hub Section */}
-      <div className="bg-white border border-slate-100 rounded-3xl p-10 shadow-2xl shadow-slate-200/50 relative overflow-hidden group transition-all hover:shadow-primary/5">
-        <div className="absolute top-0 right-0 w-80 h-80 bg-primary/5 rounded-full blur-[100px] -mr-40 -mt-40 transition-all group-hover:bg-primary/10"></div>
-        <div className="flex flex-col lg:flex-row items-center justify-between gap-10 relative z-10">
-          <div className="flex-1 text-center lg:text-left">
-            <div className="flex items-center justify-center lg:justify-start gap-4 mb-4">
-              <div className="p-3 bg-primary/10 rounded-2xl shadow-sm border border-primary/10">
-                <Icon name="UsersThemeColour" className="w-10 h-10 text-primary" />
-              </div>
-              <div>
-                <h3 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Networking Hub</h3>
-                <div className="flex items-center justify-center lg:justify-start gap-2 mt-1">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                  <span className="text-xs font-black text-emerald-500 uppercase tracking-widest">{hereNow.length} Active Professionals</span>
-                </div>
-              </div>
-            </div>
-            <p className="text-sm text-slate-500 leading-relaxed max-w-2xl font-medium">
-              Connect with fellow WorkLeisure members currently at {venueName || 'this venue'}. Your profile is only visible to others while you are checked in.
-            </p>
+    <div className="space-y-4 pt-2">
+      {/* Compact presence strip */}
+      <div className="flex items-center justify-between px-1 pb-2">
+        <div className="flex items-center gap-3">
+          <div className="p-2 bg-primary/10 rounded-xl">
+            <Icon name="UsersThemeColour" className="w-5 h-5 text-primary" />
           </div>
-          <div className="flex-shrink-0 w-full lg:w-auto flex flex-col sm:flex-row items-center gap-4">
-             {/* <Button
-                onClick={handleOpenGroupChat}
-                disabled={isChatLoading}
-                className="w-full sm:w-auto bg-slate-900 text-white px-10 py-4 text-xs font-black uppercase tracking-widest rounded-2xl shadow-2xl shadow-slate-900/20 hover:bg-slate-800 hover:scale-[1.02] active:scale-95 transition-all flex items-center justify-center gap-3 border border-slate-800"
-             >
-                <Icon name="Comment" className="w-5 h-5" />
-                {isChatLoading ? 'Opening...' : 'Join Group Chat'}
-             </Button> */}
-             
-             {isCurrentlyVisible ? (
-                <Button 
-                  onClick={handleCheckOut} 
-                  className="w-full sm:w-auto bg-white text-slate-400 border-2 border-slate-100 px-8 py-4 text-xs font-black uppercase tracking-widest rounded-2xl hover:bg-slate-50 hover:border-slate-200 transition-all group/btn flex items-center justify-center gap-2"
-                >
-                  <span className="w-2 h-2 rounded-full bg-slate-300 group-hover/btn:bg-slate-400 transition-colors"></span>
-                  Hide Profile
-                </Button>
-              ) : (
-                <Button 
-                 onClick={handleCheckIn} 
-                 disabled={!canAccessNetworking}
-                 className={`w-full sm:w-auto px-12 py-4 text-xs font-black uppercase tracking-widest rounded-2xl shadow-xl transition-all flex items-center justify-center gap-3 ${
-                   canAccessNetworking 
-                     ? 'bg-[#20B08E] text-white shadow-[#20B08E]/20 hover:scale-[1.02] active:scale-95 hover:shadow-[#20B08E]/40' 
-                     : 'bg-slate-50 text-slate-300 cursor-not-allowed border border-slate-100 shadow-none'
-                 }`}
-                >
-                  <Icon name="CheckmarkWhite" className={`w-8 h-8 ${canAccessNetworking ? 'text-white' : 'text-slate-200'}`} />
-                  {canAccessNetworking ? "I'm Working Here" : "Booking Required"}
-                </Button>
-              )}
+          <div>
+            <p className="text-sm font-black text-slate-800 tracking-tight">Networking Hub</p>
+            <div className="flex items-center gap-1.5 mt-0.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              <span className="text-[10px] font-black text-emerald-500 uppercase tracking-widest">
+                {hereNow.length} Active {hereNow.length === 1 ? 'Professional' : 'Professionals'}
+              </span>
+            </div>
           </div>
         </div>
+        {isCurrentlyVisible && (
+          <span className="flex items-center gap-1.5 text-[9px] text-emerald-500 font-black bg-emerald-50 px-3 py-1.5 rounded-full border border-emerald-100 tracking-widest uppercase">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+            You&apos;re Visible
+          </span>
+        )}
       </div>
 
       <Tabs defaultValue="hub" className="w-full">
-        <TabsList className="flex justify-start sm:justify-center items-center gap-6 px-4 mb-10 overflow-x-auto no-scrollbar border-b-2 border-slate-50 pb-0">
-          <TabsTrigger value="hub" className="text-xs px-2">Present Now</TabsTrigger>
-          <TabsTrigger value="feed" className="text-xs px-2">Networking Feed</TabsTrigger>
-          <TabsTrigger value="chat" className="text-xs px-2">Venue Chat</TabsTrigger>
+        <TabsList className="flex justify-start sm:justify-center items-center gap-4 px-4 mb-8 border-b-2 border-slate-50 pb-0 bg-transparent">
+          <TabsTrigger value="hub" className="group text-xs px-3 flex items-center gap-2">
+            Present Now
+            <span className="flex items-center gap-1 text-[9px] bg-emerald-50 text-emerald-600 group-data-[state=active]:bg-white/30 group-data-[state=active]:text-white group-data-[state=active]:border-transparent px-2 py-0.5 rounded-full border border-emerald-100 font-black transition-all">
+              {hereNow.length > 0 ? (
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 group-data-[state=active]:bg-white animate-pulse" />
+              ) : (
+                <span className="w-1.5 h-1.5 rounded-full bg-slate-300 group-data-[state=active]:bg-white/50" />
+              )}
+              {hereNow.length}
+            </span>
+          </TabsTrigger>
+          <TabsTrigger value="feed" className="text-xs px-3">Networking Feed</TabsTrigger>
+          <TabsTrigger value="chat" className="text-xs px-3">Venue Chat</TabsTrigger>
         </TabsList>
 
         <TabsContent value="hub" className="animate-in fade-in duration-500">

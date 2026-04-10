@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import AdminPortalHeader from '../AdminPortalHeader';
 import TablePagination from '../Pagination';
 import { Button } from '../../features/BookingOverview/ui/button';
@@ -45,17 +45,25 @@ const getEditLockedLabel = (event = {}) => {
 
 const AdminAllEventsPage = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const [activeStatus, setActiveStatus] = useState('All');
+  const [searchTerm, setSearchTerm] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
+  const currentPath = `${location.pathname}${location.search}`;
+  const fallbackBackPath =
+    typeof location.state?.from === 'string' && location.state.from.trim()
+      ? location.state.from
+      : '/admin/dashboard';
 
   const adminQueryParams = useMemo(
     () => ({
       ...(activeStatus !== 'All' && activeStatus !== 'Past Events' ? { status: activeStatus } : {}),
       dateFilter: activeStatus === 'Past Events' ? 'past' : 'active',
+      ...(searchTerm.trim() ? { search: searchTerm.trim() } : {}),
       page: currentPage,
       limit: EVENTS_PER_PAGE,
     }),
-    [activeStatus, currentPage],
+    [activeStatus, currentPage, searchTerm],
   );
 
   const {
@@ -66,11 +74,21 @@ const AdminAllEventsPage = () => {
 
   const events = useMemo(() => adminEventsResponse?.data || [], [adminEventsResponse]);
   const totalCount = adminEventsResponse?.pagination?.total || 0;
-  const hasActiveFilters = activeStatus !== 'All';
+  const hasActiveFilters = activeStatus !== 'All' || Boolean(searchTerm.trim());
 
   const handleResetFilters = () => {
     setActiveStatus('All');
+    setSearchTerm('');
     setCurrentPage(1);
+  };
+
+  const handleBack = () => {
+    if (window.history.length > 1) {
+      navigate(-1);
+      return;
+    }
+
+    navigate(fallbackBackPath, { replace: true });
   };
 
   if (isLoading) {
@@ -104,13 +122,20 @@ const AdminAllEventsPage = () => {
     <div>
       <AdminPortalHeader title="All Events" />
       <div className="mx-auto max-w-7xl px-3 py-3">
-        <div className="mb-2">
+        <div className="mb-2 flex flex-wrap gap-2">
           <Button
             type="button"
-            onClick={() => navigate(-1)}
+            onClick={handleBack}
             className="rounded-2xl border border-[#0d9488]/20 bg-white px-5 py-2 text-[#0d9488] shadow-sm hover:bg-[#f0fdfa]"
           >
             ← Back
+          </Button>
+          <Button
+            type="button"
+            onClick={() => navigate('/admin/change-requests')}
+            className="rounded-2xl border border-[#0d9488]/20 bg-white px-5 py-2 text-[#0d9488] shadow-sm hover:bg-[#f0fdfa]"
+          >
+            View Change Requests
           </Button>
         </div>
         <section className="overflow-hidden rounded-lg bg-[#0d9488] text-white shadow-[0_20px_60px_rgba(13,148,136,0.25)]">
@@ -124,6 +149,18 @@ const AdminAllEventsPage = () => {
 
         <div className="mt-3 rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
           <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="min-w-[280px] flex-1">
+              <input
+                type="text"
+                value={searchTerm}
+                onChange={(e) => {
+                  setSearchTerm(e.target.value);
+                  setCurrentPage(1);
+                }}
+                placeholder="Search by title, host, venue, city"
+                className="w-full rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm text-slate-900 outline-none transition focus:border-[#0d9488] focus:ring-4 focus:ring-[#0d9488]/15"
+              />
+            </div>
             <div className="flex flex-wrap gap-3">
               {statuses.map((status) => (
                 <button
@@ -185,6 +222,7 @@ const AdminAllEventsPage = () => {
                       onClick: () =>
                         navigate(`/admin/events/detail?eventId=${event._id}`, {
                           state: {
+                            from: currentPath,
                             eventType: 'admin',
                             isAdminView: true,
                             eventId: event._id,
@@ -210,9 +248,21 @@ const AdminAllEventsPage = () => {
 
                   return (
                     <tr key={event._id} className="border-t border-slate-100">
-                      <td className="px-5 py-4 font-semibold text-slate-900">{event.title}</td>
+                      <td className="px-5 py-4 font-semibold text-slate-900">
+                        <div
+                          title={event.title || '-'}
+                          className="max-w-[220px] truncate text-nowrap"
+                        >
+                          {event.title || '-'}
+                        </div>
+                      </td>
                       <td className="px-5 py-4 text-slate-700">
-                        {formatCategoryLabel(event.category)}
+                        <div
+                          title={formatCategoryLabel(event.category) || '-'}
+                          className="max-w-[180px] truncate text-nowrap"
+                        >
+                          {formatCategoryLabel(event.category) || '-'}
+                        </div>
                       </td>
                       <td className="px-5 py-4 text-slate-700 text-nowrap">{event.hostName}</td>
                       <td className="px-5 py-4 text-slate-700 text-nowrap">{event.venueName}</td>

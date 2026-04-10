@@ -298,8 +298,11 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
     {
       title: 'Event Management',
       icon: <Icon name="UsersWhite" className="w-10 h-10 " />,
-      path: '/admin/event-approvals',
-      activePaths: ['/admin/event-approvals', '/admin/all-events', '/admin/events'],
+      subMenus: [
+        { title: 'Event Approvals', path: '/admin/event-approvals' },
+        { title: 'All Events', path: '/admin/all-events' },
+        { title: 'Change Requests', path: '/admin/change-requests' },
+      ],
     },
     {
       title: 'CRM Management',

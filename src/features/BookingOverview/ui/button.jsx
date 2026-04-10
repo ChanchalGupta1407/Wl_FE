@@ -32,6 +32,7 @@ const Button = React.forwardRef(
       red: 'bg-red-600 text-white border border-red-600 hover:bg-red-700',
       redOutline: 'bg-white text-red-600 border border-red-300 hover:bg-red-50',
       white: '!bg-white !hover:bg-white text-[#0d9488]',
+      closeButton: 'bg-transparent hover:bg-transparent text-primary hover:text-slate-700',
     };
 
     const sizes = {

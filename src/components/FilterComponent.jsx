@@ -31,6 +31,17 @@ const FilterComponent = ({ filters, onApply, onReset }) => {
                   className="w-full h-9  white-bg rounded-md shadow-sm border border-gray p-2 text-base md:text-[12px] lg:text-base"
                 />
               )}
+              {filter.type === 'checkbox' && (
+                <label className="flex items-center gap-2 h-9 p-2 text-sm text-gray-700 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={filter.value || false}
+                    onChange={(e) => filter.onChange(e.target.checked)}
+                    className="w-4 h-4 text-primary bg-gray-100 border-gray-300 rounded focus:ring-primary"
+                  />
+                  {filter.label}
+                </label>
+              )}
             </div>
             <div className="w-full text-nowrap text-base md:text-[12px] lg:text-base">
               {filter.type === 'select' && (

@@ -12,6 +12,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '../../BookingOverview/ui/select';
+import CountryPhoneInput from '@/components/common/CountryPhoneInput';
 
 const AdminUserEditForm = ({ userId, onClose }) => {
   const dispatch = useDispatch();
@@ -138,17 +139,14 @@ const AdminUserEditForm = ({ userId, onClose }) => {
 
         <div className="mb-4">
           <label className="block text-gray text-sm font-bold mb-2">Contact No.</label>
-          <input
-            type="text"
-            name="contact_no"
-            id="contact_no"
-            required
+          <CountryPhoneInput
             value={formData.contact_no}
-            onChange={handleChange}
-            className="shadow border rounded w-full py-2 px-3 text-gray focus:outline-none
-    focus:ring-1
-    focus:ring-[var(--focus-color)]
-    focus:border-[var(--focus-color)]"
+            onChange={(value) =>
+              setFormData({
+                ...formData,
+                contact_no: value,
+              })
+            }
           />
         </div>
 

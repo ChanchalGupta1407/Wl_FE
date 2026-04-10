@@ -26,6 +26,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '../../BookingOverview/ui/select';
+import CountryPhoneInput from '@/components/common/CountryPhoneInput';
 
 const defaultWeeklyAvailability = {
   Monday: { open: '09:00', close: '18:00', status: 'Open' },
@@ -445,18 +446,15 @@ const Profile = () => {
                       />
                     </div>
                   )}
-                  <div>
-                    <label className="text-xs md:text-sm font-medium text-gray">Contact No.</label>
-                    <RequiredLabel />
-                    <input
-                      type="text"
-                      pattern="[0-9]{10}"
-                      name="contact"
+                  <div className="w-full">
+                    <label className="text-xs md:text-sm font-medium text-gray mb-1 flex items-center gap-1">
+                      Contact No. <RequiredLabel />
+                    </label>
+                    <CountryPhoneInput
                       value={entityData.contact_no || ''}
-                      onChange={handleContactChange}
+                      onChange={(value) => handleContactChange({ target: { value } })}
                       onBlur={validatePhoneNumber}
-                      required
-                      className="mt-1 block w-full p-2.5 md:p-3 text-sm md:text-base border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
+                      className="mt-1"
                     />
                     {entityData.contactError && (
                       <p

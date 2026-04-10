@@ -43,6 +43,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '../../BookingOverview/ui/select';
+import CountryPhoneInput from '@/components/common/CountryPhoneInput';
 
 const AdminEntityDetail = () => {
   const { id: entityId } = useParams();
@@ -681,12 +682,11 @@ const AdminEntityDetail = () => {
                 </div>
                 <div>
                   <Label className="block text-sm font-medium text-gray mb-1">Contact No.</Label>
-                  <input
-                    type="text"
-                    name="contact_no"
+                  <CountryPhoneInput
                     value={formData.contact_no}
-                    onChange={handleChange}
-                    className="mt-1 block w-full px-3 py-2 border border-gray rounded-md shadow-sm focus:outline-none focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)]  sm:text-sm"
+                    onChange={(value) =>
+                      handleChange({ target: { name: 'contact_no', value } })
+                    }
                   />
                 </div>
                 {/* <div>

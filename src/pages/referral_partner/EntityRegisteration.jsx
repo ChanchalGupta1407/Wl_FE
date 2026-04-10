@@ -8,6 +8,7 @@ import toastService from '../../utils/toastService';
 import Icon from '../../components/Icon/Icon';
 import Button from '../../components/common/Button';
 import Modal from '../../components/Modal';
+import CountryPhoneInput from '@/components/common/CountryPhoneInput';
 
 import { useSelector } from 'react-redux'; // Import useSelector
 
@@ -345,14 +346,9 @@ const EntityRegistration = () => {
                 >
                   Contact Number <span className="text-red-500">*</span>
                 </label>
-                <input
-                  type="text"
-                  id="contact_no"
-                  name="contact_no"
+                <CountryPhoneInput
                   value={formData.contact_no}
-                  onChange={(e) => handleChange('contact_no', e.target.value)}
-                  className="w-full mt-1 p-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 text-sm sm:text-base"
-                  placeholder="Enter contact number"
+                  onChange={(value) => handleChange('contact_no', value)}
                 />
               </div>
               <div className="border-t border-gray-200 pt-6">

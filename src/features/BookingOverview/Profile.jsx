@@ -16,6 +16,7 @@ import Button from '../../components/common/Button';
 import { updateUser } from '@/store/slices/authSlice';
 
 import DashboardHeader from '../../components/DashboardHeader';
+import CountryPhoneInput from '@/components/common/CountryPhoneInput';
 
 const shouldHideDerivedProfileName = (user = {}) => {
   if (user?.isNewUser !== true) {
@@ -419,26 +420,21 @@ const ProfessionalProfile = () => {
             />
           </div>
 
-          <div>
+          <div className="w-full">
             <label
               htmlFor="contactNo"
-              className="flex items-center gap-2 text-sm font-medium text-gray"
+              className="flex items-center gap-2 text-sm font-medium text-gray mb-1"
             >
               <Icon name="Phone" className="w-10 h-10 text-teal-primary" />
-              Contact Number <RequiredLabel />
+              <span>Contact Number <RequiredLabel /></span>
             </label>
-            <input
-              type="tel"
-              id="contactNo"
-              maxLength={10}
-              pattern="[0-9]*"
-              className="mt-1 block w-full p-2.5 text-sm md:text-base md:p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
+            <CountryPhoneInput
               value={contactNo}
-              onChange={(e) => {
-                const val = e.target.value.replace(/\D/g, '').slice(0, 10);
-                setContactNo(val);
+              onChange={(value) => {
+                setContactNo(value);
               }}
               disabled={!isEditing}
+              className="mt-1"
             />
           </div>
 

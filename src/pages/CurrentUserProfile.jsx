@@ -9,6 +9,7 @@ import {
 import { addCurrentUser } from '@/store/slices/currentUserSlice';
 import Loading from '../components/Loading';
 import Icon from '../components/Icon/Icon';
+import CountryPhoneInput from '@/components/common/CountryPhoneInput';
 
 const CurrentUserProfile = () => {
   const userStoreData = useSelector((store) => store?.currentUserData?.currentUser);
@@ -48,18 +49,17 @@ const CurrentUserProfile = () => {
     });
   };
 
-  const handleContactChange = (e) => {
+  const handleContactChange = (value) => {
     setUserData({
       ...userData,
-      contact_no: e.target.value,
+      contact_no: value,
       contactError: '',
     });
   };
 
   const validatePhoneNumber = () => {
     setErrorVibrate(false);
-    const contactPattern = /^\d{10}$/;
-    if (!contactPattern.test(userData.contact_no)) {
+    if (!userData.contact_no || userData.contact_no.length < 7) {
       setUserData((prevData) => ({
         ...prevData,
         contactError: 'Please enter a valid mobile number',
@@ -173,15 +173,11 @@ const CurrentUserProfile = () => {
                 <Icon name="Phone" className="w-4 h-4 text-emerald-600" />
                 Contact No.
               </label>
-              <input
-                type="number"
-                name="contact"
+              <CountryPhoneInput
                 value={userData?.contact_no}
                 onChange={handleContactChange}
                 onBlur={validatePhoneNumber}
                 required
-                placeholder="Enter 10 digit mobile number"
-                className="w-full px-4 py-3 bg-[#f9fafb] border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all duration-200 disabled:bg-gray-50 disabled:text-gray-600 text-gray-800 placeholder-gray-400"
               />
               {userData.contactError && (
                 <p

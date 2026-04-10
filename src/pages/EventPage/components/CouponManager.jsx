@@ -14,6 +14,7 @@ const CouponManager = ({
   onToggle,
   coupons,
   price,
+  eventDate,
   onUpdateCoupon,
   onAddCoupon,
   onRemoveCoupon,
@@ -170,6 +171,7 @@ const CouponManager = ({
                         key={coupon.expiryDate || `empty-${index}`}
                         value={coupon.expiryDate || null}
                         minDate={today}
+                        maxDate={eventDate || null}
                         theme="light"
                         onChange={(value) => onUpdateCoupon(index, 'expiryDate', value)}
                       />

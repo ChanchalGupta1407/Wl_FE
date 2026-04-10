@@ -71,6 +71,11 @@ const AdminSidebar = ({ open, setOpen }) => {
       path: '/admin/all-events',
     },
     {
+      title: 'Change Requests',
+      icon: <MdOutlineEdit />,
+      path: '/admin/change-requests',
+    },
+    {
       title: 'Transactions',
       icon: <MdPayment />,
       path: '/admin/transactions',

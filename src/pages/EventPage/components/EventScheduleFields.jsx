@@ -9,6 +9,8 @@ const EventScheduleFields = ({
   startTime,
   endTime,
   minDate,
+  disabledHours,
+  disabledMinutes,
   onDateChange,
   onStartTimeChange,
   onEndTimeChange,
@@ -33,6 +35,8 @@ const EventScheduleFields = ({
             value={startTime}
             theme="light"
             placeholder="hh:mm"
+            disabledHours={disabledHours}
+            disabledMinutes={disabledMinutes}
             onChange={onStartTimeChange}
           />
         </div>
@@ -47,6 +51,8 @@ const EventScheduleFields = ({
             value={endTime}
             theme="light"
             placeholder="hh:mm"
+            disabledHours={disabledHours}
+            disabledMinutes={disabledMinutes}
             onChange={onEndTimeChange}
           />
         </div>

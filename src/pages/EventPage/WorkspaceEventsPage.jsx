@@ -13,6 +13,8 @@ const WorkspaceEventsPage = () => {
   );
   const events = workspaceEventsResponse?.data || [];
   const canHostEvent = workspace?.allowEventHosting !== false;
+  const backTarget = workspace?._id ? `/workspace/${workspace._id}` : '/workspace';
+  const backState = workspace?._id ? { workspace } : undefined;
 
   const handleHostEventClick = () => {
     if (!canHostEvent) {
@@ -32,7 +34,12 @@ const WorkspaceEventsPage = () => {
         <div className="mb-4">
           <Button
             type="button"
-            onClick={() => navigate(-1)}
+            onClick={() =>
+              navigate(backTarget, {
+                replace: true,
+                ...(backState ? { state: backState } : {}),
+              })
+            }
             className="rounded-2xl border border-[#0d9488]/20 bg-white px-5 py-2 text-[#0d9488] shadow-sm hover:bg-[#f0fdfa]"
           >
             Back

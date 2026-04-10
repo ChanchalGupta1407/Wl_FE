@@ -35,6 +35,10 @@ const MobileNav = () => {
 
   if (!role) return null;
 
+  const isPathActive = (path) => location.pathname === path || location.pathname.startsWith(path + '/');
+  const isMenuItemActive = (item) =>
+    item.activePaths?.some((path) => isPathActive(path)) || isPathActive(item.path);
+
   const getMenuItems = () => {
     switch (role) {
       case 'professional':
@@ -209,7 +213,12 @@ const MobileNav = () => {
             title: 'Event Management',
             icon: <Icon name="UsersWhite" className="w-10 h-10 " />,
             path: '/admin/event-approvals',
-            activePaths: ['/admin/event-approvals', '/admin/all-events', '/admin/events'],
+            activePaths: [
+              '/admin/event-approvals',
+              '/admin/all-events',
+              '/admin/change-requests',
+              '/admin/events',
+            ],
           },
           {
             title: 'Entities',
@@ -327,14 +336,18 @@ const MobileNav = () => {
                   key={index}
                   to={item.path}
                   onClick={() => setShowMoreMenu(false)}
-                  className={({ isActive }) =>
+                  className={() =>
                     `flex flex-col items-center justify-center p-3 rounded-lg transition-colors ${
-                      isActive ? 'bg-white/20 text-white' : 'hover:bg-white/10 text-white/80'
+                      isMenuItemActive(item)
+                        ? 'bg-white/20 text-white'
+                        : 'hover:bg-white/10 text-white/80'
                     }`
                   }
                 >
                   <div
-                    className={`w-12 h-12 flex items-center justify-center rounded-full mb-2 ${item.path === location.pathname ? 'bg-white/30' : 'bg-white/10'}`}
+                    className={`w-12 h-12 flex items-center justify-center rounded-full mb-2 ${
+                      isMenuItemActive(item) ? 'bg-white/30' : 'bg-white/10'
+                    }`}
                   >
                     {React.cloneElement(item.icon, { className: 'w-6 h-6' })}
                   </div>
@@ -354,9 +367,9 @@ const MobileNav = () => {
               <NavLink
                 to={item.path}
                 end={item.path.endsWith('dashboard') || item.path === '/entity-manager'}
-                className={({ isActive }) =>
+                className={() =>
                   `flex flex-col items-center justify-center py-1 min-h-[44px] w-full transition-colors ${
-                    isActive ? 'text-white' : 'text-white/70 hover:text-white'
+                    isMenuItemActive(item) ? 'text-white' : 'text-white/70 hover:text-white'
                   }`
                 }
               >

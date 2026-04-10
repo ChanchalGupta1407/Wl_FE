@@ -89,7 +89,7 @@ const EventPaymentModal = ({
   const renderConfirmStep = () => (
     <div className="space-y-4">
       {/* Event Details */}
-      <div className="rounded-lg border border-slate-200 bg-slate-50 px-6 py-3">
+      <div className="rounded-lg border border-slate-200 bg-slate-50 px-6 py-2">
         <h3 className="text-lg font-semibold text-slate-900 mb-4">Event Details</h3>
         <div className="space-y-1">
           <div className="flex justify-between">
@@ -135,40 +135,7 @@ const EventPaymentModal = ({
           )}
         </div>
       </div>
-      {/* Payment Method */}{' '}
-      {!isFreeEvent && (
-        <div className="rounded-lg border border-slate-200 bg-white px-6 py-3">
-          <h3 className="text-lg font-semibold text-slate-900 mb-4">Payment Method</h3>
-          <div className="flex items-center gap-3 p-4 rounded-xl bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200">
-            <div className="flex items-center justify-center w-12 h-12 rounded-full bg-blue-100">
-              <FiCreditCard className="w-6 h-6 text-blue-600" />
-            </div>
-            <div className="flex-1">
-              <p className="font-medium text-slate-900">Razorpay Secure Payment</p>
-              <p className="text-sm text-slate-600">Credit Card, Debit Card, UPI, Net Banking</p>
-              {selectedPaymentMethod && (
-                <p className="text-xs text-slate-600 mt-1">
-                  Selected payment method:{' '}
-                  {selectedPaymentMethod
-                    .replace(/-/g, ' ')
-                    .replace(/\b\w/g, (c) => c.toUpperCase())}
-                </p>
-              )}
-              {!!couponCode && couponDiscount > 0 && (
-                <p className="text-xs text-emerald-700 mt-1">
-                  Coupon applied: {couponCode} saved {formatCurrency(couponDiscount)} for this
-                  booking
-                </p>
-              )}
-            </div>
-            <div className="flex items-center gap-1">
-              <FiShield className="w-4 h-4 text-green-600" />
-              <span className="text-sm font-medium text-green-600">Secure</span>
-            </div>
-          </div>
-        </div>
-      )}
-      {/* Security Notice */}
+      {/* Payment Method */} {/* Security Notice */}
       <div className="rounded-xl border border-amber-200 bg-amber-50 p-4">
         <div className="flex items-start gap-3">
           <FiLock className="w-5 h-5 text-amber-600 mt-0.5" />
@@ -241,14 +208,20 @@ const EventPaymentModal = ({
             {paymentStep === 'success' && 'Success!'}
           </h2>
           {paymentStep === 'confirm' && (
-            <Button onClick={onCancel} disabled={processing} className="transition-colors">
+            <Button
+              variant="closeButton"
+              size="sm"
+              onClick={onCancel}
+              disabled={processing}
+              className="transition-colors"
+            >
               <FiX className="w-5 h-5" />
             </Button>
           )}
         </div>
 
         {/* Content */}
-        <div className="p-6 overflow-y-auto max-h-[calc(90vh-140px)]">
+        <div className="px-3 py-3 overflow-y-auto max-h-[calc(90vh-140px)]">
           {paymentStep === 'confirm' && renderConfirmStep()}
           {paymentStep === 'processing' && renderProcessingStep()}
           {paymentStep === 'success' && renderSuccessStep()}

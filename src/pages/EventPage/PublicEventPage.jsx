@@ -292,7 +292,7 @@ const PublicEventsPage = () => {
       <div className="mb-4">
         <button
           type="button"
-          onClick={() => navigate(-1)}
+          onClick={() => navigate('/', { replace: true })}
           className=" inline-flex bg-primary sm:w-auto rounded-lg text-xs md:text-sm border border-[#0d9488]/20 bg-white px-5 md:py-2 py-2 text-[#0d9488] shadow-sm hover:bg-[#f0fdfa]"
         >
           ← Back
@@ -615,7 +615,7 @@ const PublicEventsPage = () => {
                           <span>{event.venueName}</span>
                         </div>
                         <div className="flex items-center gap-2 relative right-1.5 bottom-3">
-                          <Icon name="MapPin" className="h-9 w-9 text-[#0d9488]" />
+                          <Icon name="MapPin" className="h-12 w-12 text-[#0d9488]" />
                           <span>{event.location?.city}</span>
                         </div>
                       </div>

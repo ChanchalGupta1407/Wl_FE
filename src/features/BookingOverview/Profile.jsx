@@ -71,6 +71,7 @@ const ProfessionalProfile = () => {
   const [hideMyRegularStatus, setHideMyRegularStatus] = useState(false);
 
   const [uploadFile] = useUploadFileMutation();
+  const hasPasswordSet = fetchedUserData?.data?.user?.hasPasswordSet !== false;
 
   useEffect(() => {
     if (!redirectAfterCompletionRef.current && typeof location.state?.from === 'string') {
@@ -436,6 +437,26 @@ const ProfessionalProfile = () => {
               disabled={!isEditing}
               className="mt-1"
             />
+          </div>
+
+          <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <p className="text-sm font-semibold text-slate-900">Password</p>
+                <p className="mt-1 text-xs text-slate-600">
+                  {hasPasswordSet
+                    ? 'You can change your password anytime for email sign in.'
+                    : 'Set your password once so you can sign in with email and password, not only OTP.'}
+                </p>
+              </div>
+              <Button
+                type="button"
+                onClick={() => navigate('/change-profile-password')}
+                className="w-full sm:w-auto rounded-md bg-primary px-4 py-2 text-sm white-text"
+              >
+                {hasPasswordSet ? 'Change Password' : 'Set Password'}
+              </Button>
+            </div>
           </div>
 
           <div>

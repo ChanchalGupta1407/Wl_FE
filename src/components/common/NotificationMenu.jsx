@@ -50,11 +50,14 @@ const NotificationMenu = () => {
     if (isSuccess && historicalNotifications?.body?.notifications) {
       const normalized = historicalNotifications.body.notifications.map((n) => ({
         ...n,
+        ...(n.data || {}),
         read: n.opened,
       }));
       dispatch(setNotifications(normalized));
     }
   }, [isSuccess, historicalNotifications, dispatch]);
+
+  const getNotificationPayload = (notification) => notification?.data || notification || {};
 
   const toggleMenu = () => {
     setIsOpen(!isOpen);
@@ -62,7 +65,12 @@ const NotificationMenu = () => {
 
   // Helper to determine navigation path
   const getNotificationLink = (notification, role) => {
+    const payload = getNotificationPayload(notification);
     const { type, bookingId, conversationId } = notification;
+
+    if (payload?.path) {
+      return payload.path;
+    }
 
     if (type === NOTIFICATION_TYPES.MESSAGE && conversationId) {
       return 'CHAT_WIDGET';
@@ -97,11 +105,18 @@ const NotificationMenu = () => {
     return null;
   };
 
+  const isEventBroadcastNotification = (notification) => {
+    const payload = getNotificationPayload(notification);
+    return payload?.type === 'new_event_broadcast' && payload?.eventId;
+  };
+
   const handleNotificationClick = async (notification) => {
     try {
-      if (!notification.read) {
-        await markNotificationAsOpened(notification._id).unwrap();
-        dispatch(markAsRead(notification._id));
+      const notificationId = notification._id || notification.id || notification.notificationId;
+
+      if (!notification.read && notificationId) {
+        await markNotificationAsOpened(notificationId).unwrap();
+        dispatch(markAsRead(notificationId));
       }
 
       const link = getNotificationLink(notification, user?.role);
@@ -124,7 +139,12 @@ const NotificationMenu = () => {
   const handleMarkAllAsRead = async () => {
     try {
       const unread = notifications.filter((n) => !n.read);
-      await Promise.all(unread.map((n) => markNotificationAsOpened(n._id).unwrap()));
+      await Promise.all(
+        unread
+          .map((n) => n._id || n.id || n.notificationId)
+          .filter(Boolean)
+          .map((notificationId) => markNotificationAsOpened(notificationId).unwrap()),
+      );
       dispatch(markAllAsRead());
     } catch (err) {
       console.error('Failed to mark all as read', err);
@@ -253,7 +273,7 @@ const NotificationMenu = () => {
                 <ul className="divide-y divide-gray-50">
                   {notifications.map((notification) => (
                     <li
-                      key={notification._id}
+                      key={notification._id || notification.id || notification.notificationId}
                       onClick={() => handleNotificationClick(notification)}
                       className={`relative group flex gap-4 px-4 py-4 hover:bg-[var(--bg-hover)] transition-colors cursor-pointer ${
                         !notification.read ? 'bg-teal-50' : 'white-bg'
@@ -282,24 +302,81 @@ const NotificationMenu = () => {
 
                       {/* Content */}
                       <div className="flex-1 min-w-0 space-y-1">
-                        <p
-                          className={`text-sm leading-snug ${
-                            !notification.read
-                              ? 'text-primary font-bold'
-                              : 'text-dark-gray font-medium'
-                          }`}
-                        >
-                          {/* We could try to extract a title, but message is usually the full text. Keeping it simple. */}
-                          {notification.type.replace(/_/g, ' ')}
-                        </p>
-                        <p
-                          className={`text-sm text-gray line-clamp-2 ${!notification.read ? 'font-medium' : ''}`}
-                        >
-                          {notification.message}
-                        </p>
-                        <p className="text-xs text-light-gray pt-1">
-                          {getTimeAgo(notification.createdAt)}
-                        </p>
+                        {isEventBroadcastNotification(notification) ? (
+                          (() => {
+                            const payload = getNotificationPayload(notification);
+                            return (
+                              <>
+                                <p
+                                  className={`text-sm leading-snug ${
+                                    !notification.read
+                                      ? 'text-primary font-bold'
+                                      : 'text-dark-gray font-medium'
+                                  }`}
+                                >
+                                  {payload.eventTitle || 'New Event'}
+                                </p>
+                                <div className="rounded-2xl border border-teal-100 bg-white p-3 shadow-sm">
+                                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-teal-600">
+                                    Event Created
+                                  </p>
+                                  <p className="mt-2 text-sm text-gray">
+                                    A new event is live now. You can join it directly.
+                                  </p>
+                                  <div className="mt-3 space-y-1 text-xs text-gray">
+                                    <p>
+                                      <span className="font-semibold text-dark-gray">Date:</span>{' '}
+                                      {payload.dateLine || '-'}
+                                    </p>
+                                    <p>
+                                      <span className="font-semibold text-dark-gray">Time:</span>{' '}
+                                      {payload.timeLine || '-'}
+                                    </p>
+                                    <p>
+                                      <span className="font-semibold text-dark-gray">Venue:</span>{' '}
+                                      {payload.venueName || '-'}
+                                    </p>
+                                  </div>
+                                  <button
+                                    type="button"
+                                    onClick={(event) => {
+                                      event.stopPropagation();
+                                      handleNotificationClick(notification);
+                                    }}
+                                    className="mt-3 inline-flex rounded-xl bg-primary px-3 py-2 text-xs font-semibold text-white transition hover:opacity-90"
+                                  >
+                                    Join Event
+                                  </button>
+                                </div>
+                                <p className="text-xs text-light-gray pt-1">
+                                  {getTimeAgo(notification.createdAt)}
+                                </p>
+                              </>
+                            );
+                          })()
+                        ) : (
+                          <>
+                            <p
+                              className={`text-sm leading-snug ${
+                                !notification.read
+                                  ? 'text-primary font-bold'
+                                  : 'text-dark-gray font-medium'
+                              }`}
+                            >
+                              {notification.type.replace(/_/g, ' ')}
+                            </p>
+                            <p
+                              className={`text-sm text-gray line-clamp-2 ${
+                                !notification.read ? 'font-medium' : ''
+                              }`}
+                            >
+                              {notification.message}
+                            </p>
+                            <p className="text-xs text-light-gray pt-1">
+                              {getTimeAgo(notification.createdAt)}
+                            </p>
+                          </>
+                        )}
                       </div>
                     </li>
                   ))}

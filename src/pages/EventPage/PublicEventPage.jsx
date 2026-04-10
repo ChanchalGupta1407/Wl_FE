@@ -224,7 +224,7 @@ const PublicEventsPage = () => {
       profileUser?.profileComplete === true ||
       Boolean(profileUser?.name && profileUser?.email && profileUser?.contact_no);
 
-    if (isProfileComplete === false) {
+    if (!isProfileComplete) {
       const targetPath =
         authModal.action === 'create'
           ? '/booking/events/create'

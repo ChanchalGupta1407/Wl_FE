@@ -4,19 +4,23 @@ export const organisationApi = api.injectEndpoints({
   tagTypes: ['OrganisationEmployee', 'OrganisationDashboard'],
   endpoints: (builder) => ({
     getAllOrganisations: builder.query({
-      query: ({ page = 1, limit = 10, search = '', status = '' } = {}) => {
+      query: ({ page = 1, limit = 10, search = '', status = '', includeDeleted, onlyDeleted } = {}) => {
         const params = new URLSearchParams({ page, limit });
         if (search) params.append('search', search);
         if (status) params.append('status', status);
+        if (includeDeleted) params.append('includeDeleted', includeDeleted);
+        if (onlyDeleted) params.append('onlyDeleted', onlyDeleted);
         return `/admin/organisations?${params.toString()}`;
       },
       providesTags: ['Organisations'],
     }),
     getPendingOrganisations: builder.query({
-      query: ({ page = 1, limit = 10, search = '', status = '' } = {}) => {
+      query: ({ page = 1, limit = 10, search = '', status = '', includeDeleted, onlyDeleted } = {}) => {
         const params = new URLSearchParams({ page, limit });
         if (search) params.append('search', search);
         if (status) params.append('status', status);
+        if (includeDeleted) params.append('includeDeleted', includeDeleted);
+        if (onlyDeleted) params.append('onlyDeleted', onlyDeleted);
         return `/admin/organisations/pending?${params.toString()}`;
       },
       providesTags: ['Organisations'],
@@ -33,6 +37,13 @@ export const organisationApi = api.injectEndpoints({
       query: (organisationId) => ({
         url: `/admin/organisations/${organisationId}`,
         method: 'DELETE',
+      }),
+      invalidatesTags: ['Organisations'],
+    }),
+    restoreOrganisation: builder.mutation({
+      query: (organisationId) => ({
+        url: `/admin/organisations/${organisationId}/restore`,
+        method: 'PATCH',
       }),
       invalidatesTags: ['Organisations'],
     }),
@@ -180,6 +191,7 @@ export const {
   useGetPendingOrganisationsQuery,
   useVerifyOrganisationMutation,
   useDeleteOrganisationMutation,
+  useRestoreOrganisationMutation,
   useGetOrganisationEmployeesQuery,
   useUpdateOrganisationEmployeeMutation,
   useRemoveOrganisationEmployeeMutation,

@@ -4,7 +4,7 @@ import Button from '@/components/common/Button';
 
   const UserCard = ({ user, currentUserId, onConnect, onChat, connectionStatus, isLocalPresence, hideActionButton }) => {
   const isWP = user.role === 'professional' || user.role === 'Professional';
-  const isMe = user._id === currentUserId;
+  const isMe = Boolean(user?._id && currentUserId && String(user._id) === String(currentUserId));
 
   const getStatusLabel = () => {
     if (connectionStatus === 'accepted') return 'Connected';
@@ -23,7 +23,15 @@ import Button from '@/components/common/Button';
         <div className="relative">
           <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-[1.5rem] overflow-hidden bg-slate-50 flex-shrink-0 border-2 border-white shadow-xl transition-all duration-700 group-hover:scale-105 group-hover:rounded-[2rem] group-hover:rotate-3">
             {user.profile_img || user.photoURL ? (
-              <img src={user.profile_img || user.photoURL} alt={user.name} className="w-full h-full object-cover" />
+              <img
+                src={user.profile_img || user.photoURL}
+                alt={user.name}
+                className="w-full h-full object-cover"
+                onError={(e) => {
+                  e.target.onerror = null;
+                  e.target.src = `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(user.name || 'U')}&backgroundColor=060e20&textColor=ffffff`;
+                }}
+              />
             ) : (
               <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-slate-800 to-slate-900 text-white text-2xl font-black">
                 {user.name?.charAt(0) || 'U'}
@@ -77,7 +85,7 @@ import Button from '@/components/common/Button';
             )}
 
             {/* Action Button */}
-            {!isMe && connectionStatus !== 'accepted' && !hideActionButton && (
+            {!isMe && connectionStatus !== 'accepted' && connectionStatus !== 'pending' && !hideActionButton && (
               <Button
                 onClick={() => onConnect(user._id)}
                 disabled={connectionStatus === 'pending'}

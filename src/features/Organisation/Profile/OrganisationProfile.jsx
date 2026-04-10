@@ -23,6 +23,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '../../BookingOverview/ui/select';
+import CountryPhoneInput from '@/components/common/CountryPhoneInput';
 
 const OrganisationProfile = () => {
   const navigate = useNavigate();
@@ -352,16 +353,15 @@ const OrganisationProfile = () => {
                   <label className="text-sm  mb-1 block px-2">
                     Mobile Number <RequiredLabel />
                   </label>
-                  <input
-                    type="text"
-                    name="contact_no"
-                    value={formData.contact_no}
-                    onChange={handleChange}
-                    disabled={!isEditMode}
-                    className={`border text-sm border-gray rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-[var(--focus-color)] ${
-                      !isEditMode ? 'bg-gray text-gray' : ''
-                    }`}
-                  />
+                  <div className={!isEditMode ? 'opacity-70 pointer-events-none' : ''}>
+                    <CountryPhoneInput
+                      value={formData.contact_no}
+                      onChange={(value) =>
+                        handleChange({ target: { name: 'contact_no', value } })
+                      }
+                      disabled={!isEditMode}
+                    />
+                  </div>
                 </div>
                 <div>
                   <label className="text-sm  mb-1 block px-2">

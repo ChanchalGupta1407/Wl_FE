@@ -604,7 +604,7 @@ const CreateEvent = ({ role = 'professional' }) => {
     }
 
     const profileUser = professionalProfileResponse?.data?.user;
-    const isProfileComplete =
+ const isProfileComplete =
       profileUser?.profileComplete === true ||
       currentUser?.profileComplete === true ||
       Boolean(currentUser?.name && currentUser?.email && currentUser?.contact_no);

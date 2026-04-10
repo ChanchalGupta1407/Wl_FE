@@ -18,7 +18,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from '../BookingOverview/ui/
 
 const CommunityFeed = ({ venueId, canPost, mode = 'venue' }) => {
   const user = useSelector((s) => s.auth?.user);
-  const currentUserId = user?._id;
+  const currentUserId = user?.id || user?._id;
   const [newPostContent, setNewPostContent] = useState('');
   const [selectedImage, setSelectedImage] = useState(null);
   const [imagePreview, setImagePreview] = useState(null);
@@ -65,8 +65,9 @@ const CommunityFeed = ({ venueId, canPost, mode = 'venue' }) => {
           successMessage: 'Image uploaded successfully!',
           errorMessage: 'Failed to upload post image',
         });
-        if (uploadResponse?.fileUrl) {
-          imageUrls.push(uploadResponse.fileUrl);
+        const imgUrl = uploadResponse?.data?.optimizedImageUrl || uploadResponse?.data?.fileUrl || uploadResponse?.data?.imageUrl;
+        if (imgUrl) {
+          imageUrls.push(imgUrl);
         }
       }
 
@@ -335,9 +336,9 @@ const CommunityFeed = ({ venueId, canPost, mode = 'venue' }) => {
                   {post.content}
                 </p>
 
-                {post.image && (
+                {(post.images?.[0] || post.image) && (
                   <div className="mb-8 rounded-2xl overflow-hidden border border-slate-100 shadow-lg animate-in fade-in duration-700">
-                    <img src={post.image} alt="Post content" className="w-full object-cover max-h-[500px]" />
+                    <img src={post.images?.[0] || post.image} alt="Post content" className="w-full object-cover max-h-[500px]" />
                   </div>
                 )}
 

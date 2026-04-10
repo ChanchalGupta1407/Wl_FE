@@ -56,6 +56,7 @@ const TabsTrigger = React.forwardRef(({ className = '', children, value, ...prop
     <button
       ref={ref}
       type="button"
+      data-state={isActive ? 'active' : 'inactive'}
       className={`
         inline-flex items-center justify-center whitespace-nowrap rounded-[30px] py-2 px-4 md:text-sm text-xs font-medium 
         ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 

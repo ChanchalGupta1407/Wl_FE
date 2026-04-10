@@ -15,6 +15,8 @@ import AuthLayout from '../components/AuthLayout';
 import Icon from '../components/Icon/Icon';
 import { RequiredLabel } from '../utils/helperFunctions';
 import { reverseGeocode } from '../utils/geocoding';
+import CountryPhoneInput from '../components/common/CountryPhoneInput';
+import CountrySelect from '../components/common/CountrySelect';
 
 import toastService from '../utils/toastService';
 import debounce from 'lodash/debounce';
@@ -226,8 +228,8 @@ const Register = () => {
 
     if (!formData.contact_no?.trim()) {
       errors.contact_no = 'Contact number is required';
-    } else if (!/^[0-9]{10}$/.test(formData.contact_no)) {
-      errors.contact_no = 'Please enter a valid 10-digit contact number';
+    } else if (formData.contact_no.length < 7) {
+      errors.contact_no = 'Please enter a valid contact number';
     }
 
     if (formData.role === 'entity_manager' && !formData.entity_name?.trim()) {
@@ -944,16 +946,10 @@ const Register = () => {
                     Contact No. <RequiredLabel />
                   </span>
                 </label>
-                <input
-                  type="number"
-                  placeholder="Contact No"
-                  name="contact_no"
+                <CountryPhoneInput
                   value={formData.contact_no}
-                  onChange={handleContactChange}
-                  onBlur={() => validatePhoneNumber(formData.contact_no)}
-                  className="mt-1 border border-gray-300 rounded-md w-full px-3 sm:px-3 py-2 sm:py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
-                  required
-                  autoComplete="off"
+                  onChange={(value) => setFormData({ ...formData, contact_no: value, contactError: '' })}
+                  error={formData.contactError}
                 />
                 {formData.contactError && (
                   <p className="text-red-500 text-xs sm:text-sm mt-1">{formData.contactError}</p>

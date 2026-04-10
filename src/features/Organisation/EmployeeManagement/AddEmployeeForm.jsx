@@ -13,6 +13,7 @@ import {
 } from '@/store/slices/employeeFormSlice';
 import { RequiredLabel } from '@/utils/helperFunctions';
 import Button from '../../../components/common/Button';
+import CountryPhoneInput from '@/components/common/CountryPhoneInput';
 
 const AddEmployeeForm = () => {
   const navigate = useNavigate();
@@ -246,13 +247,11 @@ const AddEmployeeForm = () => {
                   <label className="text-sm mb-1 block px-2">
                     Contact Number <RequiredLabel />
                   </label>
-                  <input
-                    type="text"
-                    name="contact_no"
+                  <CountryPhoneInput
                     value={formData.contact_no}
-                    onChange={handleChange}
-                    required
-                    className="border text-sm border-gray rounded-md px-3 py-2 w-full focus:outline-none focus:ring-2 focus:border-transparent focus:ring-[var(--focus-color)]"
+                    onChange={(value) => {
+                      setFormData((prev) => ({ ...prev, contact_no: value }));
+                    }}
                   />
                 </div>
                 <div className="md:col-span-2">

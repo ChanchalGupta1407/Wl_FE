@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useMemo, useState, useEffect, useRef } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { Button } from '../../features/BookingOverview/ui/button';
 import EventAuthModal from './EventAuthModal';
@@ -28,6 +28,7 @@ import { EVENT_TIME_OPTIONS } from './eventConstants';
 
 const PublicEventsPage = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const isAuthenticated = useSelector((state) => state?.auth?.isAuthenticated);
   const currentUser = useSelector((state) => state?.auth?.user);
   const currentUserRole = String(currentUser?.role || '').toLowerCase().trim();
@@ -56,6 +57,19 @@ const PublicEventsPage = () => {
     selectedEventId: null,
     eventTitle: '',
   });
+
+  const upcomingEventsRef = useRef(null);
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+
+    const timer = setTimeout(() => {
+      if (upcomingEventsRef.current) {
+        upcomingEventsRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }, 2000);
+    return () => clearTimeout(timer);
+  }, []);
 
   const {
     data: eventsResponse,
@@ -395,7 +409,7 @@ const PublicEventsPage = () => {
 
               <div>
                 <label className="mb-2 block text-xs font-medium text-white/80">Date</label>
-                <div className="flex md:h-12 h-9 items-center rounded-lg border border-white/10 bg-white px-2">
+                <div className="flex md:h-12 h-9 items-center rounded-lg border border-white/10 bg-white">
                   <CommonDatePicker value={selectedDate} onChange={setSelectedDate} theme="light" />
                 </div>
               </div>
@@ -540,7 +554,7 @@ const PublicEventsPage = () => {
           )}
         </section>
 
-        <section className="mt-10">
+        <section className="mt-10" ref={upcomingEventsRef}>
           <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
             <div>
               <h2 className="text-2xl font-bold text-slate-900">Upcoming Events</h2>
@@ -601,7 +615,7 @@ const PublicEventsPage = () => {
                       </div>
                     </div>
 
-                    <div className="p-5">
+                    <div className="px-3 py-3">
                       <div className="flex items-center gap-4 text-sm text-slate-500">
                         <span>{formatDate(schedule.date)}</span>
                         <span>{formatTimeTo12Hour(schedule.startTime)}</span>
@@ -614,9 +628,9 @@ const PublicEventsPage = () => {
                           <Icon name="User" className="h-9 w-9 text-[#0d9488]" />
                           <span>{event.venueName}</span>
                         </div>
-                        <div className="flex items-center gap-2 relative right-1.5 bottom-3">
-                          <Icon name="MapPin" className="h-9 w-9 text-[#0d9488]" />
-                          <span>{event.location?.city}</span>
+                        <div className="flex items-center gap-2 relative bottom-3 right-1.5">
+                          <Icon name="MapPin" className="h-12 w-12 text-[#0d9488]" />
+                          <span className="text-sm text-slate-600 relative -left-[6px]">{event.location?.city}</span>
                         </div>
                       </div>
 
@@ -639,7 +653,7 @@ const PublicEventsPage = () => {
                         </div>
                       </div>
 
-                      <div className="mt-5 flex flex-col gap-3 sm:flex-row">
+                      <div className="mt-5 flex flex-row gap-3 sm:flex-row">
                         <Button
                           type="button"
                           onClick={() =>

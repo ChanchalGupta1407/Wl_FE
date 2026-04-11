@@ -576,9 +576,9 @@ const EventDetailPage = ({ role = 'professional' }) => {
                       <Icon name="Clock" className="h-7 w-7 text-[#0d9488]" />
                       <span>{formatTimeRange(schedule.startTime, schedule.endTime)}</span>
                     </div>
-                    <div className="flex items-center gap-3">
-                      <Icon name="MapPin" className="h-8 w-8 text-[#0d9488]" />
-                      <span>{event.venueName}</span>
+                    <div className="flex items-center gap-3 relative bottom-2">
+                      <Icon name="MapPin" className="h-12 w-12 text-[#0d9488] relative right-2" />
+                      <span className="relative -left-[18px]">{event.venueName}</span>
                     </div>
                   </div>
 

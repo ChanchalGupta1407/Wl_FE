@@ -140,17 +140,25 @@ export default function Navbar() {
                     Subscription Plans
                   </Link>
 
-                  <Link
-                    className={`group relative inline-flex items-center gap-2 overflow-hidden rounded-lg border border-primary px-4 py-2 md:text-lg lg:text-lg font-medium transition-all duration-300 ${isEventsRoute
-                      ? 'border-[#0d9488] bg-[linear-gradient(135deg,#ecfdf5_0%,#ccfbf1_100%)] text-[#0d9488] shadow-[0_10px_24px_rgba(13,148,136,0.18)]'
-                      : 'border-[#0d9488]/15 bg-white text-black-hover-teal hover:border-[#0d9488] hover:text-[#0d9488] hover:shadow-[0_8px_20px_rgba(13,148,136,0.14)]'
-                      }`}
-                    to="/events"
-                  >
-                    <span className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(45,212,191,0.18),transparent_60%)] opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
-                    <span className="relative">Events</span>
-                    <span className="relative h-2.5 w-2.5 rounded-full bg-[#14b8a6]" />
-                  </Link>
+                  <div className="relative">
+                    <div className="absolute -top-3 -right-2 z-20 flex">
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-60"></span>
+                      <span className="relative flex px-2 py-0.5 items-center justify-center rounded-full bg-gradient-to-r from-red-500 to-rose-500 text-[10px] font-black tracking-widest text-white shadow-md pointer-events-none">
+                        NEW 🔥
+                      </span>
+                    </div>
+                    <Link
+                      className={`group relative inline-flex items-center gap-2 overflow-hidden rounded-lg border border-primary px-4 py-2 md:text-lg lg:text-lg font-medium transition-all duration-300 ring-2 ring-[#14b8a6]/50 ring-offset-2 animate-[pulse_3s_infinite] ${isEventsRoute
+                        ? 'border-[#0d9488] bg-[linear-gradient(135deg,#ecfdf5_0%,#ccfbf1_100%)] text-[#0d9488] shadow-[0_10px_24px_rgba(13,148,136,0.18)]'
+                        : 'border-[#0d9488]/15 bg-white text-black-hover-teal hover:border-[#0d9488] hover:text-[#0d9488] hover:shadow-[0_8px_20px_rgba(13,148,136,0.14)]'
+                        }`}
+                      to="/events"
+                    >
+                      <span className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(45,212,191,0.18),transparent_60%)] opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+                      <span className="relative">Events</span>
+
+                    </Link>
+                  </div>
 
                   <Link to="/register">
                     <Button className="flex gap-2 md:px-10 lg:px-4 md:text-lg lg:text-lg font-medium hover:shadow-[0_0_12px_2px_rgba(20,184,166,0.8)] hover:-translate-y-[2px] transition-all duration-300 bg-primary ">
@@ -259,22 +267,26 @@ export default function Navbar() {
                     Subscription Plans
                   </Link>
 
-                  <Link
-                    to="/events"
-                    className={`group relative inline-flex items-center gap-2 overflow-hidden rounded-lg border px-5 py-1 md:text-lg lg:text-lg font-medium transition-all duration-300 ${isEventsRoute
-                      ? 'border-white/70 bg-white text-[#0d9488] shadow-[0_14px_28px_rgba(15,23,42,0.2)]'
-                      : 'border-white/25 bg-white/10 text-white hover:border-white/55 hover:bg-white/16'
-                      }`}
-                  >
-                    <span className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.22),transparent_60%)] opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
-                    <span className="relative">Events</span>
-                    <Icon name="RightArrowWhite" className="w-8 h-8 fill-white" />
-                    {/* <span
-                      className={`relative h-2.5 w-2.5 rounded-full ${
-                        isEventsRoute ? 'bg-[#14b8a6]' : 'bg-white/80 group-hover:bg-white'
-                      }`}
-                    /> */}
-                  </Link>
+                  <div className="relative">
+                    <div className="absolute -top-3 -right-2 z-20 flex">
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-60"></span>
+                      <span className="relative flex px-2 py-0.5 items-center justify-center rounded-full bg-gradient-to-r from-red-500 to-rose-500 text-[10px] font-black tracking-widest text-white shadow-md pointer-events-none">
+                        NEW 🔥
+                      </span>
+                    </div>
+                    <Link
+                      to="/events"
+                      className={`group relative inline-flex items-center gap-2 overflow-hidden rounded-lg border px-5 py-1 md:text-lg lg:text-lg font-medium transition-all duration-300 ring-2 ring-white/50 ring-offset-2 ring-offset-primary animate-[pulse_3s_infinite] ${isEventsRoute
+                        ? 'border-white/70 bg-white text-[#0d9488] shadow-[0_14px_28px_rgba(15,23,42,0.2)]'
+                        : 'border-white/25 bg-white/10 text-white hover:border-white/55 hover:bg-white/16'
+                        }`}
+                    >
+                      <span className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.22),transparent_60%)] opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+                      <span className="relative">Events</span>
+                      {/* <Icon name="RightArrowWhite" className="w-8 h-8 fill-white" /> */}
+
+                    </Link>
+                  </div>
 
                   <Link to="/register">
                     <Button className="flex gap-2 md:px-9 lg:px-4 md:text-lg lg:text-lg font-medium hover:shadow-[0_0_12px_2px_rgba(20,184,166,0.8)] hover:-translate-y-[2px] transition-all duration-300 bg-primary">
@@ -408,17 +420,25 @@ export default function Navbar() {
                 >
                   Subscription Plans
                 </Link>
-                <Link
-                  to="/events"
-                  onClick={() => setOpen(false)}
-                  className={`mt-2 flex items-center justify-between rounded-lg border px-4 py-3 text-base font-semibold transition ${isEventsRoute
-                    ? 'border-[#0d9488] bg-[linear-gradient(135deg,rgba(13,148,136,0.24),rgba(20,184,166,0.08))] text-white shadow-[0_12px_24px_rgba(13,148,136,0.18)]'
-                    : 'border-white/15 bg-white/5 text-white hover:border-[#2dd4bf]/40 hover:bg-white/10'
-                    }`}
-                >
-                  <span>Events</span>
-                  <span className="h-2.5 w-2.5 rounded-full bg-[#14b8a6]" />
-                </Link>
+                <div className="relative">
+                  <div className="absolute -top-1 -right-1 z-20 flex">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-60"></span>
+                    <span className="relative flex px-2 py-0.5 items-center justify-center rounded-full bg-gradient-to-r from-red-500 to-rose-500 text-[10px] font-black tracking-widest text-white shadow-md pointer-events-none">
+                      NEW 🔥
+                    </span>
+                  </div>
+                  <Link
+                    to="/events"
+                    onClick={() => setOpen(false)}
+                    className={`mt-2 flex items-center justify-between rounded-lg border px-4 py-3 text-base font-semibold transition ring-1 ring-[#14b8a6]/40 animate-[pulse_3s_infinite] ${isEventsRoute
+                      ? 'border-[#0d9488] bg-[linear-gradient(135deg,rgba(13,148,136,0.24),rgba(20,184,166,0.08))] text-white shadow-[0_12px_24px_rgba(13,148,136,0.18)]'
+                      : 'border-white/15 bg-white/5 text-white hover:border-[#2dd4bf]/40 hover:bg-white/10'
+                      }`}
+                  >
+                    <span>Events</span>
+
+                  </Link>
+                </div>
                 <Link to="/signin">
                   <Button
                     variant="teal"

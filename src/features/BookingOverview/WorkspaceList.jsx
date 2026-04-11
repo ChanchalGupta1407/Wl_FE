@@ -277,7 +277,7 @@ const WorkspaceList = ({
                         onClick={(e) => {
                           e.preventDefault();
                           e.stopPropagation();
-                          navigate('/events');
+                          navigate('/events', { state: { autoScrollToUpcoming: true } });
                         }}
                       >
                         <Icon name="CalenderIcon" className="w-6 h-6 mr-1" />

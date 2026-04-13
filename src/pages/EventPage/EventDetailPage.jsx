@@ -679,6 +679,11 @@ const EventDetailPage = ({ role = 'professional' }) => {
     ? isAdminEventEditable(event)
     : isEditableHostedEvent(event) && isHostedView;
   const canViewFullCouponDetails = isAdminView || isHostedView || isEventCreator;
+  const visibleCoupons = (event.coupons || []).filter((coupon) => {
+    if (canViewFullCouponDetails) return true;
+    const isExpired = Boolean(coupon.expiryDate && coupon.expiryDate < today);
+    return coupon.isActive && !isExpired;
+  });
   const canRequestChange =
     isHostedView && String(event.status || '').trim().toLowerCase() === 'approved' && !isPastEvent;
   const hasPendingChangeRequest = event.changeRequest?.status === 'pending';
@@ -2077,6 +2082,133 @@ const EventDetailPage = ({ role = 'professional' }) => {
                   </p>
                 </section>
 
+                {event.pricingType === 'Paid' && (
+                  <section className="rounded-lg border border-slate-200 bg-white p-6">
+                    <h2 className="text-xl font-bold text-slate-900">Ticketing And Offers</h2>
+                    <div className="mt-5 space-y-4">
+                      {event.groupingOffers?.length ? (
+                        <div>
+                          <p className="text-sm font-medium text-slate-500">Grouping offers</p>
+                          <div className="mt-3 grid gap-3">
+                            {event.groupingOffers.map((offer) => (
+                              <div
+                                key={offer.id || `${offer.people}-${offer.price}`}
+                                className="rounded-2xl border border-slate-200 bg-[#f8fffe] p-4 text-sm"
+                              >
+                                <span className="font-semibold text-slate-900">
+                                  {offer.people} seats
+                                </span>
+                                <span className="ml-2 text-slate-600">
+                                  at {formatCurrency(offer.price)} per person
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      ) : (
+                        <p className="text-sm text-slate-600">No grouping offers added.</p>
+                      )}
+
+                      {visibleCoupons.length ? (
+                        <div>
+                          <p className="text-sm font-medium text-slate-500">Available coupons</p>
+                          <div className="mt-3 grid gap-3">
+                            {visibleCoupons.map((coupon) => {
+                              const isExpired = Boolean(coupon.expiryDate && coupon.expiryDate < today);
+                              
+                              return (
+                              <div
+                                key={coupon.id || coupon.code}
+                                className={`rounded-2xl border ${!coupon.isActive || isExpired ? 'opacity-70 border-slate-200 bg-slate-50' : 'border-slate-200 bg-white'} px-4 py-4 text-sm`}
+                              >
+                                <div className="flex items-center gap-2 mb-1">
+                                  <p className="font-semibold text-slate-900">{coupon.code}</p>
+                                  {isExpired && (
+                                    <span className="rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-semibold text-red-600">
+                                      Expired
+                                    </span>
+                                  )}
+                                  {!coupon.isActive && (
+                                    <span className="rounded-full bg-slate-200 px-2 py-0.5 text-[10px] font-semibold text-slate-700">
+                                      Inactive
+                                    </span>
+                                  )}
+                                </div>
+                                <p className="text-slate-600">
+                                  {coupon.discountType === 'Percentage'
+                                    ? `${coupon.discountValue}% off`
+                                    : `${formatCurrency(coupon.discountValue)} off`}
+                                </p>
+                                {canViewFullCouponDetails ? (
+                                  <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                                    <div>
+                                      <p className="text-xs font-medium uppercase tracking-[0.12em] text-slate-400">
+                                        Discount Type
+                                      </p>
+                                      <p className="mt-1 text-slate-700">
+                                        {coupon.discountType || '-'}
+                                      </p>
+                                    </div>
+                                    <div>
+                                      <p className="text-xs font-medium uppercase tracking-[0.12em] text-slate-400">
+                                        Expiry Date
+                                      </p>
+                                      <p className="mt-1 text-slate-700">
+                                        {formatCouponExpiryDate(coupon.expiryDate)}
+                                      </p>
+                                    </div>
+                                    <div>
+                                      <p className="text-xs font-medium uppercase tracking-[0.12em] text-slate-400">
+                                        Max Total Uses
+                                      </p>
+                                      <p className="mt-1 text-slate-700">
+                                        {coupon.maxTotalUses ?? '-'}
+                                      </p>
+                                    </div>
+                                    <div>
+                                      <p className="text-xs font-medium uppercase tracking-[0.12em] text-slate-400">
+                                        Max Uses Per User
+                                      </p>
+                                      <p className="mt-1 text-slate-700">
+                                        {coupon.maxUsesPerUser ?? '-'}
+                                      </p>
+                                    </div>
+                                    <div>
+                                      <p className="text-xs font-medium uppercase tracking-[0.12em] text-slate-400">
+                                        Active
+                                      </p>
+                                      <p className="mt-1 text-slate-700">
+                                        {coupon.isActive ? 'Yes' : 'No'}
+                                      </p>
+                                    </div>
+                                  </div>
+                                ) : (
+                                  <div className="mt-3 space-y-2 text-xs text-slate-500">
+                                    <div>
+                                      <p className="font-medium uppercase tracking-[0.12em] text-slate-400">
+                                        Expiry Date
+                                      </p>
+                                      <p className="mt-1 text-slate-700">
+                                        {coupon.expiryDate
+                                          ? formatCouponExpiryDate(coupon.expiryDate)
+                                          : 'NA'}
+                                      </p>
+                                    </div>
+                                    <p>Apply this coupon during booking to check availability.</p>
+                                  </div>
+                                )}
+                              </div>
+                            );
+                            })}
+                          </div>
+                        </div>
+                      ) : (
+                        <p className="text-sm text-slate-600">No active coupon codes available.</p>
+                      )}
+                    </div>
+                  </section>
+                )}
+
                 {eventImages.length > 1 && (
                   <section className="rounded-lg border border-slate-200 bg-white p-6">
                     <h2 className="text-xl font-bold text-slate-900">Event Gallery</h2>
@@ -2205,116 +2337,6 @@ const EventDetailPage = ({ role = 'professional' }) => {
                   </div>
                 </section>
 
-                {event.pricingType === 'Paid' && (
-                  <section className="rounded-lg border border-slate-200 bg-white p-6">
-                    <h2 className="text-xl font-bold text-slate-900">Ticketing And Offers</h2>
-                    <div className="mt-5 space-y-4">
-                      {event.groupingOffers?.length ? (
-                        <div>
-                          <p className="text-sm font-medium text-slate-500">Grouping offers</p>
-                          <div className="mt-3 grid gap-3">
-                            {event.groupingOffers.map((offer) => (
-                              <div
-                                key={offer.id || `${offer.people}-${offer.price}`}
-                                className="rounded-2xl border border-slate-200 bg-[#f8fffe] p-4 text-sm"
-                              >
-                                <span className="font-semibold text-slate-900">
-                                  {offer.people} seats
-                                </span>
-                                <span className="ml-2 text-slate-600">
-                                  at {formatCurrency(offer.price)} per person
-                                </span>
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      ) : (
-                        <p className="text-sm text-slate-600">No grouping offers added.</p>
-                      )}
-
-                      {event.coupons?.length ? (
-                        <div>
-                          <p className="text-sm font-medium text-slate-500">Available coupons</p>
-                          <div className="mt-3 grid gap-3">
-                            {event.coupons.map((coupon) => (
-                              <div
-                                key={coupon.id || coupon.code}
-                                className="rounded-2xl border border-slate-200 bg-white px-4 py-4 text-sm"
-                              >
-                                <p className="font-semibold text-slate-900">{coupon.code}</p>
-                                <p className="mt-1 text-slate-600">
-                                  {coupon.discountType === 'Percentage'
-                                    ? `${coupon.discountValue}% off`
-                                    : `${formatCurrency(coupon.discountValue)} off`}
-                                </p>
-                                {canViewFullCouponDetails ? (
-                                  <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                                    <div>
-                                      <p className="text-xs font-medium uppercase tracking-[0.12em] text-slate-400">
-                                        Discount Type
-                                      </p>
-                                      <p className="mt-1 text-slate-700">
-                                        {coupon.discountType || '-'}
-                                      </p>
-                                    </div>
-                                    <div>
-                                      <p className="text-xs font-medium uppercase tracking-[0.12em] text-slate-400">
-                                        Expiry Date
-                                      </p>
-                                      <p className="mt-1 text-slate-700">
-                                        {formatCouponExpiryDate(coupon.expiryDate)}
-                                      </p>
-                                    </div>
-                                    <div>
-                                      <p className="text-xs font-medium uppercase tracking-[0.12em] text-slate-400">
-                                        Max Total Uses
-                                      </p>
-                                      <p className="mt-1 text-slate-700">
-                                        {coupon.maxTotalUses ?? '-'}
-                                      </p>
-                                    </div>
-                                    <div>
-                                      <p className="text-xs font-medium uppercase tracking-[0.12em] text-slate-400">
-                                        Max Uses Per User
-                                      </p>
-                                      <p className="mt-1 text-slate-700">
-                                        {coupon.maxUsesPerUser ?? '-'}
-                                      </p>
-                                    </div>
-                                    <div>
-                                      <p className="text-xs font-medium uppercase tracking-[0.12em] text-slate-400">
-                                        Active
-                                      </p>
-                                      <p className="mt-1 text-slate-700">
-                                        {coupon.isActive ? 'Yes' : 'No'}
-                                      </p>
-                                    </div>
-                                  </div>
-                                ) : (
-                                  <div className="mt-3 space-y-2 text-xs text-slate-500">
-                                    <div>
-                                      <p className="font-medium uppercase tracking-[0.12em] text-slate-400">
-                                        Expiry Date
-                                      </p>
-                                      <p className="mt-1 text-slate-700">
-                                        {coupon.expiryDate
-                                          ? formatCouponExpiryDate(coupon.expiryDate)
-                                          : 'NA'}
-                                      </p>
-                                    </div>
-                                    <p>Apply this coupon during booking to check availability.</p>
-                                  </div>
-                                )}
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      ) : (
-                        <p className="text-sm text-slate-600">No coupon codes added.</p>
-                      )}
-                    </div>
-                  </section>
-                )}
               </div>
             </div>
           </section>

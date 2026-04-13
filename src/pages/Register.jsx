@@ -326,12 +326,17 @@ const Register = () => {
       userLocation.lat !== 0 &&
       userLocation.lng !== 0;
 
+    let finalContactNo = formData.contact_no;
+    if (formData.contact_no && /^\d{10}$/.test(formData.contact_no.trim())) {
+      finalContactNo = '+91' + formData.contact_no.trim();
+    }
+
     // Base payload
     let formReqBody = {
       name: formData.name || formData.companyName || '',
       email: formData.email,
       password: formData.password,
-      contact_no: formData.contact_no,
+      contact_no: finalContactNo,
       role: (formData.role || 'professional').toLowerCase(), // Default to 'professional' if role not set
       recaptchaToken: currentRecaptchaToken, // Add reCAPTCHA token
       recaptchaAction: 'signup', // Pass the action for backend verification
@@ -456,11 +461,11 @@ const Register = () => {
     validatePhoneNumber(contact_no);
   };
   function validatePhoneNumber(contact_no) {
-    const contactPattern = /^\d{10}$/;
+    const contactPattern = /^(\+\d{7,15}|\d{10})$/;
     if (!contactPattern.test(contact_no)) {
       setFormData((prevData) => ({
         ...prevData,
-        contactError: 'Please enter a valid mobile number',
+        contactError: 'Please enter a valid 10-digit contact number or with country code.',
       }));
       setIsFormValid(false);
     } else {

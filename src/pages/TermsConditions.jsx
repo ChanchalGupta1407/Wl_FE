@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom';
+﻿import { useNavigate } from 'react-router-dom';
 import Button from '../components/common/Button';
 
 const TermsConditions = () => {
@@ -20,7 +20,7 @@ const TermsConditions = () => {
         <div className="relative flex items-center justify-between h-full px-8 rounded-lg">
           {/* Back Button */}
           <Button
-            className="bg-primary white-text px-4 py-1 rounded-lg text-sm xl:text-lg"
+            className="bg-[#0d9488] text-white px-4 py-1 rounded-lg text-sm xl:text-lg"
             onClick={() => navigate('/')}
             title="Back"
           >
@@ -35,7 +35,7 @@ const TermsConditions = () => {
                     /> */}
 
           {/* Title */}
-          <h1 className="white-text text-2xl lg:text-6xl font-bold">Terms & Conditions</h1>
+          <h1 className="text-white text-2xl lg:text-6xl font-bold">Terms & Conditions</h1>
         </div>
       </header>
 

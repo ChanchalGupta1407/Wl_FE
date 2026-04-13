@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
   useGetEntityDetailsQuery,
@@ -572,17 +572,17 @@ const AdminEntityDetail = () => {
   if (isLoading) return <Loading />;
   if (isError)
     return (
-      <div className="text-danger">Error: {error?.data?.message || 'Failed to load entity.'}</div>
+      <div className="text-red-500">Error: {error?.data?.message || 'Failed to load entity.'}</div>
     );
 
   return (
     <>
       <AdminPortalHeader title="Entity Details" />
-      <div className="min-h-screen bg-gray p-4 sm:p-6 lg:px-4 lg:py-4">
+      <div className="min-h-screen bg-gray-50 p-4 sm:p-6 lg:px-4 lg:py-4">
         <div className="max-w-7xl mx-auto">
           <Button
             onClick={() => navigate(-1)}
-            className="mb-6 inline-flex items-center bg-primary py-1.5 px-4 text-sm font-medium transition-colors duration-200"
+            className="mb-6 inline-flex items-center bg-[#0d9488] py-1.5 px-4 text-sm font-medium transition-colors duration-200"
             title="Back"
           >
             <FaArrowLeft className="mr-2" /> Back to Entities
@@ -594,7 +594,7 @@ const AdminEntityDetail = () => {
             <Button
               onClick={handleDownloadQRCode}
               disabled={isDownloadingQR}
-              className="mt-4 md:mt-0 inline-flex items-center bg-primary py-1.5 px-4 text-sm font-medium transition-colors duration-200"
+              className="mt-4 md:mt-0 inline-flex items-center bg-[#0d9488] py-1.5 px-4 text-sm font-medium transition-colors duration-200"
               title="Download QR Code"
             >
               <FaDownload className="mr-2" />
@@ -603,9 +603,9 @@ const AdminEntityDetail = () => {
           </div>
 
           {/* Onboarding Payment Status Card */}
-          <div className="white-bg rounded-xl shadow-md p-6 sm:p-8 mb-6">
+          <div className="bg-white rounded-xl shadow-md p-6 sm:p-8 mb-6">
             <div className="flex justify-between items-center mb-4 border-b pb-2">
-              <h2 className="text-2xl font-bold text-gray">Onboarding Payment</h2>
+              <h2 className="text-2xl font-bold text-gray-600">Onboarding Payment</h2>
               <span
                 className={`px-3 py-1 rounded-full text-sm font-semibold capitalize ${
                   entityData?.data?.onboardingPayment?.status === 'completed'
@@ -647,7 +647,7 @@ const AdminEntityDetail = () => {
                 <Button
                   onClick={handleWaivePayment}
                   disabled={isWaivingPayment}
-                  className="bg-primary text-white px-2"
+                  className="bg-[#0d9488] text-white px-2"
                 >
                   {isWaivingPayment ? 'Waiving...' : 'Waive Payment Fee'}
                 </Button>
@@ -657,31 +657,31 @@ const AdminEntityDetail = () => {
 
           <form onSubmit={handleSubmit} className="space-y-6">
             {/* Basic Information Card */}
-            <div className="white-bg rounded-xl shadow-md p-6 sm:p-8 lg:px-4 lg:py-4">
-              <h2 className="text-2xl font-bold text-gray mb-6 border-b pb-3">Basic Information</h2>
+            <div className="bg-white rounded-xl shadow-md p-6 sm:p-8 lg:px-4 lg:py-4">
+              <h2 className="text-2xl font-bold text-gray-600 mb-6 border-b pb-3">Basic Information</h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                  <Label className="block text-sm font-medium text-gray mb-1">Name</Label>
+                  <Label className="block text-sm font-medium text-gray-600 mb-1">Name</Label>
                   <input
                     type="text"
                     name="name"
                     value={formData.name}
                     onChange={handleChange}
-                    className="mt-1 block w-full px-3 py-2 border border-gray rounded-md shadow-sm focus:outline-none focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)]  sm:text-sm"
+                    className="mt-1 block w-full px-3 py-2 border border-gray-100 rounded-md shadow-sm focus:outline-none focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)]  sm:text-sm"
                   />
                 </div>
                 <div>
-                  <Label className="block text-sm font-medium text-gray mb-1">Email</Label>
+                  <Label className="block text-sm font-medium text-gray-600 mb-1">Email</Label>
                   <input
                     type="email"
                     name="email"
                     value={formData.email}
                     onChange={handleChange}
-                    className="mt-1 block w-full px-3 py-2 border border-gray rounded-md shadow-sm focus:outline-none focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)]  sm:text-sm"
+                    className="mt-1 block w-full px-3 py-2 border border-gray-100 rounded-md shadow-sm focus:outline-none focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)]  sm:text-sm"
                   />
                 </div>
                 <div>
-                  <Label className="block text-sm font-medium text-gray mb-1">Contact No.</Label>
+                  <Label className="block text-sm font-medium text-gray-600 mb-1">Contact No.</Label>
                   <CountryPhoneInput
                     value={formData.contact_no}
                     onChange={(value) =>
@@ -690,27 +690,27 @@ const AdminEntityDetail = () => {
                   />
                 </div>
                 {/* <div>
-                <Label className="block text-sm font-medium text-gray mb-1">Opening Time</Label>
+                <Label className="block text-sm font-medium text-gray-600 mb-1">Opening Time</Label>
                 <input
                   type="time"
                   name="opening_time"
                   value={formData.opening_time}
                   onChange={handleChange}
-                  className="mt-1 block w-full px-3 py-2 border border-gray rounded-md shadow-sm focus:outline-none focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)]  sm:text-sm"
+                  className="mt-1 block w-full px-3 py-2 border border-gray-100 rounded-md shadow-sm focus:outline-none focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)]  sm:text-sm"
                 />
               </div>
               <div>
-                <Label className="block text-sm font-medium text-gray mb-1">Closing Time</Label>
+                <Label className="block text-sm font-medium text-gray-600 mb-1">Closing Time</Label>
                 <input
                   type="time"
                   name="closing_time"
                   value={formData.closing_time}
                   onChange={handleChange}
-                  className="mt-1 block w-full px-3 py-2 border border-gray rounded-md shadow-sm focus:outline-none focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)]  sm:text-sm"
+                  className="mt-1 block w-full px-3 py-2 border border-gray-100 rounded-md shadow-sm focus:outline-none focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)]  sm:text-sm"
                 />
               </div> */}
                 <div>
-                  <Label className="block text-sm font-medium text-gray mb-1">Status</Label>
+                  <Label className="block text-sm font-medium text-gray-600 mb-1">Status</Label>
                   <Select
                     variant="modern"
                     value={formData.status || ''}
@@ -720,7 +720,7 @@ const AdminEntityDetail = () => {
                       })
                     }
                   >
-                    <SelectTrigger className="mt-1 w-full pl-3 pr-10 py-2 text-sm border border-gray rounded-md focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)]">
+                    <SelectTrigger className="mt-1 w-full pl-3 pr-10 py-2 text-sm border border-gray-100 rounded-md focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)]">
                       <SelectValue placeholder="Select Status" />
                     </SelectTrigger>
 
@@ -731,7 +731,7 @@ const AdminEntityDetail = () => {
                   </Select>
                 </div>
                 <div>
-                  <Label className="block text-sm font-medium text-gray mb-1">
+                  <Label className="block text-sm font-medium text-gray-600 mb-1">
                     Activity Status
                   </Label>
                   <Select
@@ -743,7 +743,7 @@ const AdminEntityDetail = () => {
                       })
                     }
                   >
-                    <SelectTrigger className="mt-1 w-full pl-3 pr-10 py-2 text-sm border border-gray rounded-md focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)]">
+                    <SelectTrigger className="mt-1 w-full pl-3 pr-10 py-2 text-sm border border-gray-100 rounded-md focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)]">
                       <SelectValue placeholder="Select Activity Status" />
                     </SelectTrigger>
 
@@ -754,7 +754,7 @@ const AdminEntityDetail = () => {
                   </Select>
                 </div>
                 <div>
-                  <Label className="block text-sm font-medium text-gray mb-1">Audit Status</Label>
+                  <Label className="block text-sm font-medium text-gray-600 mb-1">Audit Status</Label>
                   <Select
                     variant="modern"
                     value={formData.audit_status || 'Pending'}
@@ -764,7 +764,7 @@ const AdminEntityDetail = () => {
                       })
                     }
                   >
-                    <SelectTrigger className="mt-1 w-full pl-3 pr-10 py-2 text-sm border border-gray rounded-md focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)]">
+                    <SelectTrigger className="mt-1 w-full pl-3 pr-10 py-2 text-sm border border-gray-100 rounded-md focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)]">
                       <SelectValue placeholder="Select Audit Status" />
                     </SelectTrigger>
 
@@ -776,7 +776,7 @@ const AdminEntityDetail = () => {
                   </Select>
                 </div>
                 <div>
-                  <Label className="block text-sm font-medium text-gray mb-1">
+                  <Label className="block text-sm font-medium text-gray-600 mb-1">
                     Price Per Hour (₹)
                   </Label>
                   <input
@@ -784,11 +784,11 @@ const AdminEntityDetail = () => {
                     name="pricePerHour"
                     value={formData.pricePerHour ?? ''}
                     onChange={handleChange}
-                    className="mt-1 block w-full px-3 py-2 border border-gray rounded-md shadow-sm focus:outline-none focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)] sm:text-sm"
+                    className="mt-1 block w-full px-3 py-2 border border-gray-100 rounded-md shadow-sm focus:outline-none focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)] sm:text-sm"
                   />
                 </div>
                 <div>
-                  <Label className="block text-sm font-medium text-gray mb-1">
+                  <Label className="block text-sm font-medium text-gray-600 mb-1">
                     Price Per Day (₹)
                   </Label>
                   <input
@@ -796,11 +796,11 @@ const AdminEntityDetail = () => {
                     name="pricePerDay"
                     value={formData.pricePerDay ?? ''}
                     onChange={handleChange}
-                    className="mt-1 block w-full px-3 py-2 border border-gray rounded-md shadow-sm focus:outline-none focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)] sm:text-sm"
+                    className="mt-1 block w-full px-3 py-2 border border-gray-100 rounded-md shadow-sm focus:outline-none focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)] sm:text-sm"
                   />
                 </div>
                 <div>
-                  <Label className="block text-sm font-medium text-gray mb-1">
+                  <Label className="block text-sm font-medium text-gray-600 mb-1">
                     Price Per Month (₹)
                   </Label>
                   <input
@@ -808,86 +808,86 @@ const AdminEntityDetail = () => {
                     name="pricePerMonth"
                     value={formData.pricePerMonth ?? ''}
                     onChange={handleChange}
-                    className="mt-1 block w-full px-3 py-2 border border-gray rounded-md shadow-sm focus:outline-none focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)] sm:text-sm"
+                    className="mt-1 block w-full px-3 py-2 border border-gray-100 rounded-md shadow-sm focus:outline-none focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)] sm:text-sm"
                   />
                 </div>
               </div>
             </div>
 
             {/* Address Information Card */}
-            <div className="white-bg rounded-xl shadow-md p-6 sm:p-8">
-              <h2 className="text-2xl font-bold text-gray mb-6 border-b pb-3">
+            <div className="bg-white rounded-xl shadow-md p-6 sm:p-8">
+              <h2 className="text-2xl font-bold text-gray-600 mb-6 border-b pb-3">
                 Address Information
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                  <Label className="block text-sm font-medium text-gray mb-1">Street</Label>
+                  <Label className="block text-sm font-medium text-gray-600 mb-1">Street</Label>
                   <input
                     type="text"
                     name="street"
                     value={formData.address.street}
                     onChange={handleAddressChange}
-                    className="mt-1 block w-full px-3 py-2 border border-gray rounded-md shadow-sm focus:outline-none focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)]  sm:text-sm"
+                    className="mt-1 block w-full px-3 py-2 border border-gray-100 rounded-md shadow-sm focus:outline-none focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)]  sm:text-sm"
                   />
                 </div>
                 <div>
-                  <Label className="block text-sm font-medium text-gray mb-1">City</Label>
+                  <Label className="block text-sm font-medium text-gray-600 mb-1">City</Label>
                   <input
                     type="text"
                     name="city"
                     value={formData.address.city}
                     onChange={handleAddressChange}
-                    className="mt-1 block w-full px-3 py-2 border border-gray rounded-md shadow-sm focus:outline-none focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)]  sm:text-sm"
+                    className="mt-1 block w-full px-3 py-2 border border-gray-100 rounded-md shadow-sm focus:outline-none focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)]  sm:text-sm"
                   />
                 </div>
                 <div>
-                  <Label className="block text-sm font-medium text-gray mb-1">State</Label>
+                  <Label className="block text-sm font-medium text-gray-600 mb-1">State</Label>
                   <input
                     type="text"
                     name="state"
                     value={formData.address.state}
                     onChange={handleAddressChange}
-                    className="mt-1 block w-full px-3 py-2 border border-gray rounded-md shadow-sm focus:outline-none focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)]  sm:text-sm"
+                    className="mt-1 block w-full px-3 py-2 border border-gray-100 rounded-md shadow-sm focus:outline-none focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)]  sm:text-sm"
                   />
                 </div>
                 <div>
-                  <Label className="block text-sm font-medium text-gray mb-1">Pincode</Label>
+                  <Label className="block text-sm font-medium text-gray-600 mb-1">Pincode</Label>
                   <input
                     type="text"
                     name="pincode"
                     value={formData.address.pincode}
                     onChange={handleAddressChange}
-                    className="mt-1 block w-full px-3 py-2 border border-gray rounded-md shadow-sm focus:outline-none focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)]  sm:text-sm"
+                    className="mt-1 block w-full px-3 py-2 border border-gray-100 rounded-md shadow-sm focus:outline-none focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)]  sm:text-sm"
                   />
                 </div>
                 <div>
-                  <Label className="block text-sm font-medium text-gray mb-1">Country</Label>
+                  <Label className="block text-sm font-medium text-gray-600 mb-1">Country</Label>
                   <input
                     type="text"
                     name="country"
                     value={formData.address.country}
                     onChange={handleAddressChange}
-                    className="mt-1 block w-full px-3 py-2 border border-gray rounded-md shadow-sm focus:outline-none focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)]  sm:text-sm"
+                    className="mt-1 block w-full px-3 py-2 border border-gray-100 rounded-md shadow-sm focus:outline-none focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)]  sm:text-sm"
                   />
                 </div>
               </div>
             </div>
 
             {/* WiFi Details Card */}
-            <div className="white-bg rounded-xl shadow-md p-6 sm:p-8">
-              <h2 className="text-2xl font-bold text-gray mb-6 border-b pb-3">WiFi Details</h2>
+            <div className="bg-white rounded-xl shadow-md p-6 sm:p-8">
+              <h2 className="text-2xl font-bold text-gray-600 mb-6 border-b pb-3">WiFi Details</h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                  <Label className="block text-sm font-medium text-gray mb-1">
+                  <Label className="block text-sm font-medium text-gray-600 mb-1">
                     WiFi Name (SSID)
                   </Label>
-                  <p className="mt-1 px-3 py-2 border border-gray rounded-md bg-gray sm:text-sm">
+                  <p className="mt-1 px-3 py-2 border border-gray-100 rounded-md bg-gray-50 sm:text-sm">
                     {entityData?.data?.wifi?.ssid || 'Not configured'}
                   </p>
                 </div>
                 <div>
-                  <Label className="block text-sm font-medium text-gray mb-1">WiFi Password</Label>
-                  <p className="mt-1 px-3 py-2 border border-gray rounded-md bg-gray sm:text-sm text-gray-800">
+                  <Label className="block text-sm font-medium text-gray-600 mb-1">WiFi Password</Label>
+                  <p className="mt-1 px-3 py-2 border border-gray-100 rounded-md bg-gray-50 sm:text-sm text-gray-800">
                     {entityData?.data?.wifi?.password || 'Not configured'}
                   </p>
                 </div>
@@ -895,23 +895,23 @@ const AdminEntityDetail = () => {
             </div>
 
             {/* Key Highlights Card */}
-            <div className="white-bg rounded-xl shadow-md p-6 sm:p-8">
-              <h2 className="text-2xl font-bold text-gray mb-6 border-b pb-3">Key Highlights</h2>
+            <div className="bg-white rounded-xl shadow-md p-6 sm:p-8">
+              <h2 className="text-2xl font-bold text-gray-600 mb-6 border-b pb-3">Key Highlights</h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {formData.keyHighlights.map((highlight, index) => (
                   <div
                     key={index}
-                    className="flex items-center p-3 border border-gray rounded-md bg-gray"
+                    className="flex items-center p-3 border border-gray-100 rounded-md bg-gray-50"
                   >
-                    <span className="text-gray font-medium">{highlight.name}</span>
+                    <span className="text-gray-600 font-medium">{highlight.name}</span>
                   </div>
                 ))}
               </div>
             </div>
 
             {/* Images Card */}
-            <div className="white-bg rounded-xl shadow-md p-6 sm:p-8">
-              <h2 className="text-2xl font-bold text-gray mb-6 border-b pb-3">Images</h2>
+            <div className="bg-white rounded-xl shadow-md p-6 sm:p-8">
+              <h2 className="text-2xl font-bold text-gray-600 mb-6 border-b pb-3">Images</h2>
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
                 {formData.images.map((imageUrl, index) => (
                   <div
@@ -928,7 +928,7 @@ const AdminEntityDetail = () => {
                         href={imageUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="white-text text-xl"
+                        className="text-white text-xl"
                       >
                         &#x1F50D; {/* Magnifying Glass Icon */}
                       </a>
@@ -939,8 +939,8 @@ const AdminEntityDetail = () => {
             </div>
 
             {/* Weekly Availability Card */}
-            <div className="white-bg rounded-xl shadow-md p-6 sm:p-8">
-              <h2 className="text-2xl font-bold text-gray mb-6 border-b pb-3">
+            <div className="bg-white rounded-xl shadow-md p-6 sm:p-8">
+              <h2 className="text-2xl font-bold text-gray-600 mb-6 border-b pb-3">
                 Weekly Availability
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -948,11 +948,11 @@ const AdminEntityDetail = () => {
                   ([day, availability]) => (
                     <div
                       key={day}
-                      className="flex justify-between items-center p-3 border border-gray rounded-lg shadow-sm bg-gray"
+                      className="flex justify-between items-center p-3 border border-gray-100 rounded-lg shadow-sm bg-gray-50"
                     >
-                      <span className="font-medium text-gray">{day}</span>
+                      <span className="font-medium text-gray-600">{day}</span>
                       <span
-                        className={`font-semibold ${availability.status === 'Open' ? 'text-success' : 'text-danger'}`}
+                        className={`font-semibold ${availability.status === 'Open' ? 'text-green-500' : 'text-red-500'}`}
                       >
                         {availability.status === 'Open'
                           ? `${availability.open} - ${availability.close}`
@@ -965,7 +965,7 @@ const AdminEntityDetail = () => {
             </div>
 
             {/* Audit Verification Section Card */}
-            <div className="white-bg rounded-xl shadow-md p-6 sm:p-8">
+            <div className="bg-white rounded-xl shadow-md p-6 sm:p-8">
               <SectionHeader
                 title="Audit Verification"
                 isOpen={isAuditVerificationOpen}
@@ -1087,8 +1087,8 @@ const AdminEntityDetail = () => {
                     <Button
                       type="button"
                       onClick={handleSubmitAudit}
-                      textColor="white-text"
-                      className="px-6 py-1.5 rounded font-semibold bg-primary flex items-center gap-2"
+                      textColor="text-white"
+                      className="px-6 py-1.5 rounded font-semibold bg-[#0d9488] flex items-center gap-2"
                       disabled={isUploading || isSubmittingVerification}
                       title="Submit for Verification"
                     >
@@ -1103,8 +1103,8 @@ const AdminEntityDetail = () => {
               <Button
                 type="submit"
                 disabled={!isChanged}
-                textColor="white-text"
-                className=" mt-4 py-1.5 px-6 rounded font-semibold bg-primary"
+                textColor="text-white"
+                className=" mt-4 py-1.5 px-6 rounded font-semibold bg-[#0d9488]"
                 title="Save Changes"
               >
                 Save Changes
@@ -1125,7 +1125,7 @@ const AdminEntityDetail = () => {
           >
             <input
               type="text"
-              className="w-full p-2 border border-gray rounded-md focus:outline-none focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)] "
+              className="w-full p-2 border border-gray-100 rounded-md focus:outline-none focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)] "
               placeholder="Enter rejection reason"
               value={rejectionReasonInput}
               onChange={(e) => setRejectionReasonInput(e.target.value)}

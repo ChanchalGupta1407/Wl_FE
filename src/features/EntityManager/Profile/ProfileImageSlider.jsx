@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import Slider from 'react-slick';
 import 'slick-carousel/slick/slick.css';
 import 'slick-carousel/slick/slick-theme.css';
@@ -43,7 +43,7 @@ const ProfileImageSlider = ({ images = [], togglePopup }) => {
 
       {/* Edit Button */}
       <div
-        className="absolute z-10 top-2 md:top-3 right-2 gray-button cursor-pointer"
+        className="absolute z-10 top-2 md:top-3 right-2 text-gray-600 hover:bg-gray-50 cursor-pointer"
         onClick={togglePopup}
       >
         <Icon className="w-8 h-8 md:w-10 md:h-10" name="Edit" />

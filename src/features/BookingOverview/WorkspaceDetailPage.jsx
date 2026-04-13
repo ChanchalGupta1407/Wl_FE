@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+﻿import React, { useState, useEffect, useMemo } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
@@ -73,7 +73,7 @@ const MenuTabContent = ({ entityId, entityName }) => {
           {isAuthenticated && hasConfirmedBooking ? (
             <Button
               onClick={() => dispatch(openFoodModal({ entityId, entityName }))}
-              className="bg-primary white-text px-4 py-1.5 text-sm font-medium rounded-lg"
+              className="bg-[#0d9488] text-white px-4 py-1.5 text-sm font-medium rounded-lg"
             >
               🛒 Order Food
             </Button>
@@ -213,14 +213,14 @@ const WorkspaceDetailPage = () => {
 
   const workspaceAddress = workspace?.address
     ? [
-        workspace.address.street,
-        workspace.address.city,
-        workspace.address.state,
-        workspace.address.pincode,
-        workspace.address.country,
-      ]
-        .filter(Boolean)
-        .join(', ')
+      workspace.address.street,
+      workspace.address.city,
+      workspace.address.state,
+      workspace.address.pincode,
+      workspace.address.country,
+    ]
+      .filter(Boolean)
+      .join(', ')
     : 'Address not available';
 
   const isAddressAvailable = workspaceAddress !== 'Address not available';
@@ -289,13 +289,13 @@ const WorkspaceDetailPage = () => {
 
   if (isError || !workspace) {
     return (
-      <div className="min-h-screen bg-gray flex items-center justify-center">
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
-          <div className="text-xl text-gray">
+          <div className="text-xl text-gray-600">
             {error?.data?.message || 'Failed to load workspace details'}
           </div>
           <div className="mt-4 space-x-3">
-            <Button onClick={() => navigate(0)} className="btn-teal">
+            <Button onClick={() => navigate(0)} className="bg-[#0d9488] text-white border-0 transition-all duration-200 hover:bg-[#13c2b3]">
               Try Again
             </Button>
             <Button variant="outline" onClick={() => navigate('/')} className="ml-2">
@@ -315,9 +315,8 @@ const WorkspaceDetailPage = () => {
           <Icon
             key={star}
             name="StarFilled"
-            className={`w-7 h-7 ${
-              star <= rounded ? 'fill-[var(--color-yellow)] text-warning' : 'text-gray'
-            }`}
+            className={`w-7 h-7 ${star <= rounded ? 'fill-[var(--color-yellow)] text-yellow-500' : 'text-gray-600'
+              }`}
           />
         ))}
       </div>
@@ -401,13 +400,13 @@ const WorkspaceDetailPage = () => {
         <div className="max-w-7xl flex mx-auto px-4 py-4">
           <Button
             onClick={() => navigate(-1)}
-            className="flex items-center gap-2 text-sm sm:text-base font-medium px-3 sm:px-4 py-2 rounded-lg bg-white shadow-sm hover:bg-gray-50 transition border border-gray-100"
+            className="flex items-center gap-1 text-xs sm:text-base font-medium px-2 sm:px-3 md:px-4 py-0 md:py-2 rounded-lg bg-[#0d9488] shadow-sm transition border border-gray-100"
             variant="ghost"
           >
             <span className="flex items-center justify-center p-1">
-              <Icon name="LeftArrow" className="w-7 h-7" />
+              <Icon name="LeftArrowWhite" className="w-4 h-4 md:w-7 md:h-7" />
             </span>
-            <span className="text-primary text-base">Back</span>
+            <span className="bg-[#0d9488] text-white text-xs sm:text-base">Back</span>
           </Button>
         </div>
       </div>
@@ -415,7 +414,7 @@ const WorkspaceDetailPage = () => {
       <div className="max-w-7xl mx-auto px-4 py-2 space-y-6">
         <Card>
           <CardContent className="p-0 relative">
-            <div className="w-full h-[26rem] sm:h-96 rounded-[20px] flex items-center justify-center bg-gray overflow-hidden">
+            <div className="w-full h-[26rem] sm:h-96 rounded-[20px] flex items-center justify-center bg-gray-50 overflow-hidden">
               {optimizedImages[selectedImageIndex] || workspaceImages[selectedImageIndex] ? (
                 <img
                   src={optimizedImages[selectedImageIndex] || workspaceImages[selectedImageIndex]}
@@ -431,11 +430,11 @@ const WorkspaceDetailPage = () => {
               <div
                 className="absolute left-4 right-4 sm:left-6 sm:right-auto w-full sm:w-auto max-w-[calc(100%-2rem)] sm:max-w-[24rem] px-4 md:px-8 py-4 rounded-tr-3xl rounded-bl-2xl rounded-br-2xl bottom-4 sm:bottom-6 shadow-2xl backdrop-blur-sm bg-black/80"
               >
-                <h1 className="text-xl sm:text-2xl font-bold white-text mb-2">{workspace.name}</h1>
+                <h1 className="text-xl sm:text-2xl font-bold text-white mb-2">{workspace.name}</h1>
                 <div className="flex items-center gap-1 ">
                   <StarRating rating={averageRating} size={16} />
                   {totalReviews > 0 && (
-                    <span className="ml-1 white-text">({totalReviews} reviews)</span>
+                    <span className="ml-1 text-white">({totalReviews} reviews)</span>
                   )}
                 </div>
               </div>
@@ -472,17 +471,17 @@ const WorkspaceDetailPage = () => {
                         workspace.keyHighlights.map((highlight, index) => (
                           <div
                             key={index}
-                            className="flex items-center gap-2 px-4 py-2 rounded-full border border-teal-primary/30 text-teal-primary bg-white shadow-sm hover:shadow-md transition-shadow"
+                            className="flex items-center gap-2 px-4 py-2 rounded-full border border-[#0f766e]/30 text-[#0d9488] bg-white shadow-sm hover:shadow-md transition-shadow"
                           >
                             {highlight.image ? (
                               <img
                                 src={highlight.image}
                                 alt={highlight.name}
-                                className="w-8 h-8 rounded-full object-cover border border-teal-primary/10 cursor-pointer hover:scale-110 transition"
+                                className="w-8 h-8 rounded-full object-cover border border-[#0f766e]/10 cursor-pointer hover:scale-110 transition"
                                 onClick={() => setPreviewImage(highlight.image)}
                               />
                             ) : (
-                              <Icon name="StarFilled" className="w-5 h-5 text-teal-primary" />
+                              <Icon name="StarFilled" className="w-5 h-5 text-[#0d9488]" />
                             )}
                             <span className="text-sm font-semibold">
                               {highlight.name || highlight.title || `Highlight ${index + 1}`}
@@ -490,7 +489,7 @@ const WorkspaceDetailPage = () => {
                           </div>
                         ))
                       ) : (
-                        <p className="text-gray italic">No highlights available</p>
+                        <p className="text-gray-600 italic">No highlights available</p>
                       )}
                     </div>
                   </CardContent>
@@ -519,7 +518,7 @@ const WorkspaceDetailPage = () => {
                                 {iconName ? (
                                   <Icon
                                     name={iconName}
-                                    className="h-8 w-8 md:w-16 md:h-16 white-text"
+                                    className="h-8 w-8 md:w-16 md:h-16 text-white"
                                   />
                                 ) : (
                                   <img
@@ -527,20 +526,20 @@ const WorkspaceDetailPage = () => {
                                     alt={amenity?.value || amenity?.name || 'Amenity'}
                                     className="w-6 h-6 object-contain filter brightness-0 invert"
                                     onError={(e) =>
-                                      (e.currentTarget.src =
-                                        'https://cdn-icons-png.flaticon.com/512/565/565547.png')
+                                    (e.currentTarget.src =
+                                      'https://cdn-icons-png.flaticon.com/512/565/565547.png')
                                     }
                                   />
                                 )}
                               </div>
-                              <p className="mt-2 text-sm font-medium text-gray">
+                              <p className="mt-2 text-sm font-medium text-gray-600">
                                 {amenity?.value || amenity?.name || `Amenity ${index + 1}`}
                               </p>
                             </div>
                           );
                         })
                       ) : (
-                        <p className="text-gray text-center py-4 col-span-4">
+                        <p className="text-gray-600 text-center py-4 col-span-4">
                           No amenities listed.
                         </p>
                       )}
@@ -564,7 +563,7 @@ const WorkspaceDetailPage = () => {
                           <span className="font-semibold capitalize">{day}</span>
                           <span
                             className={
-                              hours.status === 'Closed' ? 'text-danger' : 'text-teal-primary '
+                              hours.status === 'Closed' ? 'text-red-500' : 'text-[#0d9488] '
                             }
                           >
                             {hours.status === 'Closed'
@@ -604,14 +603,14 @@ const WorkspaceDetailPage = () => {
                           <div key={review.id} className="border-b pb-4 last:border-0">
                             <div className="flex items-center justify-between mb-2">
                               <div className="flex items-center gap-3">
-                                <div className="w-10 h-10 bg-teal-primary rounded-full flex items-center justify-center white-text font-bold">
+                                <div className="w-10 h-10 bg-[#0d9488] rounded-full flex items-center justify-center text-white font-bold">
                                   {review.userId?.name?.charAt(0) || 'A'}
                                 </div>
                                 <div>
                                   <div className="font-medium">
                                     {review.userId?.name || 'Anonymous'}
                                   </div>
-                                  <div className="text-sm text-gray">
+                                  <div className="text-sm text-gray-600">
                                     {new Date(review.createdAt).toLocaleDateString()}
                                   </div>
                                 </div>
@@ -624,7 +623,7 @@ const WorkspaceDetailPage = () => {
                           </div>
                         ))
                       ) : (
-                        <p className="text-gray">No reviews yet. Be the first to review!</p>
+                        <p className="text-gray-600">No reviews yet. Be the first to review!</p>
                       )}
                     </div>
                   </CardContent>
@@ -678,7 +677,7 @@ const WorkspaceDetailPage = () => {
                 }}
               >
                 <CardContent className="p-6">
-                  <div className="flex items-start gap-4 mb-6">
+                  <div className="flex items-start gap-4 mt-6 mb-6">
                     <div className={`p-3 rounded-2xl transition-all duration-500 flex-shrink-0 ${sidebarCheckedIn ? 'bg-[#20B08E] shadow-lg shadow-[#20B08E]/20' : 'bg-slate-100'}`}>
                       <Icon 
                         name={sidebarCheckedIn ? 'CheckmarkWhite' : 'UsersThemeColour'} 
@@ -756,14 +755,14 @@ const WorkspaceDetailPage = () => {
               </CardHeader>
 
               <CardContent className="space-y-6 px-4 sm:px-6 mb-2">
-                <div className="p-3 bg-gray rounded-lg">
+                <div className="p-3 bg-gray-50 rounded-lg">
                   <div className="flex items-center justify-between text-sm">
                     <span>Available Seats:</span>
                     <span
                       className={
                         totalAvailableSeats
-                          ? 'text-teal-primary font-bold'
-                          : 'text-danger font-bold'
+                          ? 'text-[#0d9488] font-bold'
+                          : 'text-red-500 font-bold'
                       }
                     >
                       {totalAvailableSeats} / {totalSeats}
@@ -772,7 +771,7 @@ const WorkspaceDetailPage = () => {
                 </div>
 
                 {/* <div className="space-y-2">
-                  <label className="text-teal-primary font-medium">Promo Code</label>
+                  <label className="text-[#0d9488] font-medium">Promo Code</label>
 
                   <div className="flex gap-2">
                     <input
@@ -783,7 +782,7 @@ const WorkspaceDetailPage = () => {
 
                     <button
                       type="button"
-                      className="px-4 lg:py-2 py-1 rounded-lg bg-primary text-white font-medium"
+                      className="px-4 lg:py-2 py-1 rounded-lg bg-[#0d9488] text-white font-medium"
                     >
                       Apply
                     </button>
@@ -793,13 +792,13 @@ const WorkspaceDetailPage = () => {
 
                 <Button
                   onClick={handleBookClick}
-                  className="w-full bg-primary white-text py-2 text-sm sm:text-base font-semibold rounded-lg shadow"
+                  className="w-full bg-[#0d9488] text-white py-2 text-sm sm:text-base font-semibold rounded-lg shadow"
                   disabled={!totalAvailableSeats}
                 >
                   {totalAvailableSeats ? 'Book Now' : 'Fully Booked'}
                 </Button>
 
-                <div className="text-xs text-gray text-center">
+                <div className="text-xs text-gray-600 text-center">
                   Free cancellation up to 24 hours before booking
                 </div>
               </CardContent>
@@ -814,20 +813,20 @@ const WorkspaceDetailPage = () => {
               }}
             >
               <CardHeader>
-                <CardTitle className="text-teal-primary text-xl sm:text-2xl font-semibold mb-2">
+                <CardTitle className="text-[#0d9488] text-xl sm:text-2xl font-semibold mb-2">
                   Contact Host
                 </CardTitle>
               </CardHeader>
-              <div className="rounded-[18px] bg-slate-50 px-4 py-4 sm:px-6 mb-4">
-                <div className="flex items-start gap-3 mb-3 items-center">
-                  <Icon name="MapPin" className="w-9 h-9 text-teal-primary mt-1" />
-                  <span className="text-sm sm:text-base text-gray break-words">{workspaceAddress}</span>
+              <div className="rounded-[18px] bg-slate-50 md:px-2 md:py-4 px-4 py-2 sm:px-6 mb-4">
+                <div className="flex flex-col gap-3 mb-3 sm:flex-row sm:items-start">
+                  <Icon name="MapPin" className="w-9 h-9 text-[#0d9488]" />
+                  <span className="text-sm sm:text-base text-gray-600 break-words min-w-0">{workspaceAddress}</span>
                 </div>
                 {hasCoords && isAddressAvailable && (
                   <button
                     type="button"
                     onClick={() => openGoogleMapsByCoords(lat, lng)}
-                    className="text-xs sm:text-sm text-primary underline whitespace-nowrap cursor-pointer"
+                    className="text-xs sm:text-sm text-[#0d9488] underline whitespace-nowrap cursor-pointer self-start"
                   >
                     Get Directions
                   </button>
@@ -837,7 +836,7 @@ const WorkspaceDetailPage = () => {
               <CardContent className="flex flex-col items-center px-4 sm:px-6 pb-8">
                 <a
                   href={hostPhone ? `tel:${hostPhone}` : undefined}
-                  className={`flex items-center justify-center rounded-[14px] py-2 px-4 w-full bg-primary white-text text-sm sm:text-base font-semibold shadow-none ${!hostPhone ? 'opacity-50 cursor-not-allowed' : ''}`}
+                  className={`flex items-center justify-center rounded-lg py-1 md:py-2 px-4 w-full bg-[#0d9488] text-white text-sm sm:text-base font-semibold shadow-none ${!hostPhone ? 'opacity-50 cursor-not-allowed' : ''}`}
                   onClick={(e) => {
                     if (!isAuthenticated) {
                       e.preventDefault();
@@ -884,7 +883,7 @@ const WorkspaceDetailPage = () => {
             {/* CLOSE BUTTON – SAME AS BEFORE */}
             <div className="text-center mt-4">
               <Button
-                className="bg-primary white-text px-6 py-1.5 rounded-lg"
+                className="bg-[#0d9488] text-white px-6 py-1.5 rounded-lg"
                 onClick={() => setPreviewImage(null)}
               >
                 Close

@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 
 const TabsContext = React.createContext();
 
@@ -61,7 +61,7 @@ const TabsTrigger = React.forwardRef(({ className = '', children, value, ...prop
         inline-flex items-center justify-center whitespace-nowrap rounded-[30px] py-2 px-4 md:text-sm text-xs font-medium 
         ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 
         focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50
-        ${isActive ? 'bg-primary white-text shadow-sm' : 'hover:bg-background/50 border border-primary text-teal-primary '}
+        ${isActive ? 'bg-[#0d9488] text-white shadow-sm' : 'hover:bg-background/50 border border-primary text-[#0d9488] '}
         ${className}
       `}
       onClick={() => onValueChange(value)}

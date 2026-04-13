@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+﻿import React, { useEffect } from 'react';
 import { FcDatabase } from 'react-icons/fc';
 import { FcAcceptDatabase } from 'react-icons/fc';
 import { FcDeleteDatabase } from 'react-icons/fc';
@@ -68,7 +68,7 @@ const RefDashboard = () => {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
         <div className="bg-white p-1 md:p-4 rounded-lg shadow-lg flex items-center justify-between">
           <div className="flex items-center">
-            <div className="w-14 h-14 white-text rounded-full flex items-center justify-center text-2xl mr-4 ">
+            <div className="w-14 h-14 text-white rounded-full flex items-center justify-center text-2xl mr-4 ">
               <FaLayerGroup className="text-5xl md:text-5xl text-blue-500" />
             </div>
             <div>
@@ -79,7 +79,7 @@ const RefDashboard = () => {
         </div>
         <div className="bg-white p-1 md:p-4 rounded-lg shadow-lg flex items-center justify-between">
           <div className="flex items-center">
-            <div className="w-14 h-14 white-text rounded-full flex items-center justify-center text-2xl mr-4 ">
+            <div className="w-14 h-14 text-white rounded-full flex items-center justify-center text-2xl mr-4 ">
               <FaLayerGroup className="text-5xl md:text-5xl text-blue-500" />
             </div>
             <div>

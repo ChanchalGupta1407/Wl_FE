@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import ConfirmationModal from './ConfirmationModal';
 import { useSelector } from 'react-redux';
@@ -102,7 +102,7 @@ const DashboardHeader = ({ title }) => {
     }, 300);
   };
   return (
-    <div className="fixed top-0 left-0 right-0 lg:sticky lg:left-auto lg:right-auto z-30 border-b white-bg py-3 md:py-4 px-3 md:px-6 flex justify-between items-center shadow-sm">
+    <div className="fixed top-0 left-0 right-0 lg:sticky lg:left-auto lg:right-auto z-30 border-b bg-white py-3 md:py-4 px-3 md:px-6 flex justify-between items-center shadow-sm">
       {/* Mobile Back Button */}
       {canGoBack && (
         <button
@@ -113,7 +113,7 @@ const DashboardHeader = ({ title }) => {
           <Icon name="LeftArrow" className="w-5 h-5 md:w-6 md:h-6 mt-[8px]" />
         </button>
       )}
-      <h1 className="text-sm md:text-lg lg:text-2xl font-bold text-gray flex-grow lg:flex-grow-0 px-2 md:px-0">
+      <h1 className="text-sm md:text-lg lg:text-2xl font-bold text-gray-600 flex-grow lg:flex-grow-0 px-2 md:px-0">
         {title}
       </h1>
 
@@ -121,7 +121,7 @@ const DashboardHeader = ({ title }) => {
         {authUser?.role === 'professional' && (
           <button
             onClick={handleQRScanClick}
-            className="flex items-center justify-center cursor-pointer rounded-full h-8 w-8 md:h-9 md:w-9 border-2 border-primary bg-primary hover:opacity-90 transition-opacity flex-shrink-0"
+            className="flex items-center justify-center cursor-pointer rounded-full h-8 w-8 md:h-9 md:w-9 border-2 border-primary bg-[#0d9488] hover:opacity-90 transition-opacity flex-shrink-0"
             title="Scan QR Code"
           >
             <Icon name="CameraWhite" className="w-4 h-4 md:w-5 md:h-5" />
@@ -133,14 +133,14 @@ const DashboardHeader = ({ title }) => {
         <div className="relative flex-shrink-0">
           <div className="relative flex shrink-0 overflow-hidden rounded-full h-8 w-8 md:h-9 md:w-9 border-2 border-primary">
             <div
-              className="flex h-full w-full items-center justify-center rounded-full bg-color-custom text-teal-primary cursor-pointer"
+              className="flex h-full w-full items-center justify-center rounded-full bg-white/90 text-[#0d9488] cursor-pointer"
               onClick={handleSettingsClick}
             >
               <Icon name="Profile" className="w-8 h-8 md:w-10 md:h-10" />
             </div>
           </div>
           {dropdownOpen && (
-            <div className="absolute right-0 md:right-2 z-30 mt-2 w-44 md:w-48 white-bg border border-gray rounded shadow-lg">
+            <div className="absolute right-0 md:right-2 z-30 mt-2 w-44 md:w-48 bg-white border border-gray-100 rounded shadow-lg">
               <ul>
                 <li
                   className="px-3 md:px-2 py-2 hover:bg-[var(--bg-hover)] cursor-pointer flex items-center gap-2 text-sm md:text-base"

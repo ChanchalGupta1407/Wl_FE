@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import AdminPortalHeader from '../../../components/AdminPortalHeader';
 import {
   useGetEntityQuery,
@@ -351,7 +351,7 @@ function AdminPortalEntity() {
       {isMenuOpen && (
         <div className="fixed inset-0 z-40" onClick={closeActionsMenu}>
           <div
-            className="absolute z-50 w-48 rounded-md white-bg shadow-lg border"
+            className="absolute z-50 w-48 rounded-md bg-white shadow-lg border"
             style={{
               top: menuAnchorEl?.getBoundingClientRect().bottom + window.scrollY,
               left: menuAnchorEl?.getBoundingClientRect().right - 192 + window.scrollX,
@@ -402,7 +402,7 @@ function AdminPortalEntity() {
                     if (menuRow?._id) handleDeleteEntity(menuRow._id);
                     closeActionsMenu();
                   }}
-                  className="w-full flex items-center gap-3 px-4 py-1 text-sm hover:bg-[var(--bg-hover)] text-danger"
+                  className="w-full flex items-center gap-3 px-4 py-1 text-sm hover:bg-[var(--bg-hover)] text-red-500"
                 >
                   <Icon name="Delete" className="w-10 h-10" />
                   <span>Delete</span>
@@ -431,7 +431,7 @@ function AdminPortalEntity() {
             <h2 className="text-lg font-semibold mb-4">Change Entity Status</h2>
             <form onSubmit={handleStatusChangeSubmit}>
               <div className="mb-4">
-                <label htmlFor="newStatus" className="block text-gray text-sm font-bold mb-2">
+                <label htmlFor="newStatus" className="block text-gray-600 text-sm font-bold mb-2">
                   Select New Status:
                 </label>
                 <Select
@@ -439,7 +439,7 @@ function AdminPortalEntity() {
                   value={newStatus || ''}
                   onValueChange={(val) => setNewStatus(val)}
                 >
-                  <SelectTrigger className="bg-white shadow border rounded w-full py-2 px-3 text-gray leading-tight focus:outline-none focus:shadow-outline">
+                  <SelectTrigger className="bg-white shadow border rounded w-full py-2 px-3 text-gray-600 leading-tight focus:outline-none focus:shadow-outline">
                     <SelectValue placeholder="-- Select --" />
                   </SelectTrigger>
 
@@ -455,13 +455,13 @@ function AdminPortalEntity() {
                 <button
                   type="button"
                   onClick={() => setShowStatusModal(false)}
-                  className="bg-gray hover:bg-[var(--bg-hover)] text-danger border border-[var(--color-red)]  py-1 px-4 rounded focus:outline-none focus:shadow-outline"
+                  className="bg-gray-50 hover:bg-[var(--bg-hover)] text-red-500 border border-[var(--color-red)]  py-1 px-4 rounded focus:outline-none focus:shadow-outline"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="bg-primary white-text py-1 px-4 rounded focus:outline-none focus:shadow-outline"
+                  className="bg-[#0d9488] text-white py-1 px-4 rounded focus:outline-none focus:shadow-outline"
                 >
                   Update Status
                 </button>
@@ -506,25 +506,25 @@ function AdminPortalEntity() {
         <Modal onClose={() => setShowDeleteModal(false)}>
           <div className="w-full max-w-md overflow-hidden">
             <div className="flex items-center justify-between px-6 py-4">
-              <h2 className="text-xl font-semibold black-text">Delete Entity</h2>
+              <h2 className="text-xl font-semibold text-black">Delete Entity</h2>
             </div>
 
-            <div className="px-6 text-base text-gray">
+            <div className="px-6 text-base text-gray-600">
               Are you sure you want to delete this entity? This action cannot be undone.
             </div>
 
-            <div className="flex justify-end gap-3  py-2 mt-3">
+            <div className="flex justify-end gap-3 py-2 mt-3">
               <button
                 type="button"
                 onClick={() => setShowDeleteModal(false)}
-                className="rounded-md border border-[var(--color-red)] px-4 py-1 text-base text-danger hover:bg-red-50"
+                className="rounded-md border border-[var(--color-red)] px-4 py-1 text-base text-red-500 hover:bg-red-50"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={handleConfirmDelete}
-                className="rounded-md bg-primary px-4 py-1 text-base"
+                className="rounded-md bg-[#0d9488] px-4 py-1 text-base"
               >
                 Delete
               </button>

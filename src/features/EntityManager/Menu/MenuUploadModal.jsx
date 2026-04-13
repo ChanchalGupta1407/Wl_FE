@@ -219,7 +219,7 @@ const MenuUploadModal = ({ isOpen, onClose, entityId }) => {
         {/* Header */}
         <div className="flex items-center justify-between px-8 py-3 border-b border-gray-100">
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-primary rounded-xl text-white">
+            <div className="p-2 bg-[#0d9488] rounded-xl text-white">
               <MdAutoFixHigh size={22} />
             </div>
             <div>
@@ -280,7 +280,7 @@ const MenuUploadModal = ({ isOpen, onClose, entityId }) => {
               <button
                 onClick={handleExtract}
                 disabled={!file || isExtracting}
-                className="w-52 py-2 px-6 bg-primary rounded-lg disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-lg shadow-purple-200"
+                className="w-52 py-2 px-6 bg-[#0d9488] rounded-lg disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-lg shadow-purple-200"
               >
                 {isExtracting ? (
                   <span className="flex items-center justify-center gap-2">

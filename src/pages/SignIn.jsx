@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+﻿import React, { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import {
@@ -632,7 +632,7 @@ const SignIn = () => {
           name="email"
           value={formData.email}
           onChange={onChange}
-          className="mt-1 border border-gray rounded-md w-full px-3 sm:px-4 py-2 sm:py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)] focus:border-transparent"
+          className="mt-1 border border-gray-100 rounded-md w-full px-3 sm:px-4 py-2 sm:py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)] focus:border-transparent"
           required
         />
       </motion.div>
@@ -651,11 +651,11 @@ const SignIn = () => {
             name="password"
             value={formData.password}
             onChange={onChange}
-            className="mt-1 border border-gray rounded-md w-full px-3 sm:px-4 py-2 sm:py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)] focus:border-transparent pr-10"
+            className="mt-1 border border-gray-100 rounded-md w-full px-3 sm:px-4 py-2 sm:py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)] focus:border-transparent pr-10"
             required
           />
           <span
-            className="absolute right-3 top-[55%] transform -translate-y-1/2 cursor-pointer text-black-hover-teal"
+            className="absolute right-3 top-[55%] transform -translate-y-1/2 cursor-pointer text-black transition-colors duration-200 hover:text-[#0d9488]"
             onClick={() => setShowPassword((prev) => !prev)}
             onKeyDown={(e) => {
               if (e.key === 'Enter' || e.key === ' ') {
@@ -686,7 +686,7 @@ const SignIn = () => {
       </div>
       <button
         type="submit"
-        className="button w-full white-text py-2 sm:py-3 bg-primary rounded-lg text-sm sm:text-base font-semibold transition-transform duration-300 ease-in-out"
+        className="button w-full text-white py-2 sm:py-3 bg-[#0d9488] rounded-lg text-sm sm:text-base font-semibold transition-transform duration-300 ease-in-out"
         disabled={isLoading || !isRecaptchaReady}
       >
         {isLoading ? 'Signing In..' : 'Sign In'}
@@ -712,13 +712,7 @@ const SignIn = () => {
               placeholder="Enter your email"
               value={otpContact.email}
               onChange={(e) => handleOtpContactChange('email', e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  e.preventDefault();
-                  handleSendOtp();
-                }
-              }}
-              className="mt-1 border border-gray rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)] focus:border-transparent"
+              className="mt-1 border border-gray-100 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)] focus:border-transparent"
             />
           </motion.div>
 
@@ -727,7 +721,7 @@ const SignIn = () => {
           <button
             type="button"
             onClick={handleSendOtp}
-            className="button w-full white-text py-2 bg-primary rounded-lg text-lg font-semibold transition-transform duration-300 ease-in-out"
+            className="button w-full text-white py-2 bg-[#0d9488] rounded-lg text-lg font-semibold transition-transform duration-300 ease-in-out"
             disabled={isSendingOtp || isResendingOtp || isVerifyingOtp}
           >
             {isSendingOtp ? 'Sending OTP..' : 'Send OTP'}
@@ -784,7 +778,7 @@ const SignIn = () => {
           <button
             type="button"
             onClick={handleVerifyOtp}
-            className="button w-full white-text py-2 bg-primary rounded-lg text-lg font-semibold transition-transform duration-300 ease-in-out"
+            className="button w-full text-white py-2 bg-[#0d9488] rounded-lg text-lg font-semibold transition-transform duration-300 ease-in-out"
             disabled={isVerifyingOtp || isSendingOtp || isResendingOtp}
           >
             {isVerifyingOtp ? 'Verifying..' : 'Verify OTP'}
@@ -796,7 +790,7 @@ const SignIn = () => {
               onClick={() => resetOtpState(authMode)}
               className="font-semibold text-white hover:underline"
             >
-              <div className="flex items-center gap-2 bg-primary px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm">
+              <div className="flex items-center gap-2 bg-[#0d9488] px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm">
                 <Icon name="ArrrowLeftWhite" className="w-4 h-4" />
                 Back
               </div>
@@ -809,7 +803,7 @@ const SignIn = () => {
                 type="button"
                 onClick={handleResendOtp}
                 disabled={isResendingOtp || isSendingOtp || isVerifyingOtp}
-                className="font-semibold text-primary hover:underline"
+                className="font-semibold text-[#0d9488] hover:underline"
               >
                 {isResendingOtp ? 'Resending OTP..' : 'Resend OTP'}
               </Button>
@@ -851,7 +845,7 @@ const SignIn = () => {
         >
           <div className="flex items-center justify-between w-full">
             <div className="flex items-center gap-4">
-              <div className="h-12 w-12 rounded-md bg-primary grid place-items-center shrink-0">
+              <div className="h-12 w-12 rounded-md bg-[#0d9488] grid place-items-center shrink-0">
                 <Icon name="WorkingProfessional" className="w-8 h-8 object-contain" />
               </div>
 
@@ -895,7 +889,7 @@ const SignIn = () => {
         >
           <div className="flex items-center justify-between w-full">
             <div className="flex items-center gap-4">
-              <div className="h-12 w-12 rounded-md bg-primary grid place-items-center shrink-0">
+              <div className="h-12 w-12 rounded-md bg-[#0d9488] grid place-items-center shrink-0">
                 <Icon name="EntityOwner" className="w-8 h-8 object-contain" />
               </div>
 
@@ -925,8 +919,8 @@ const SignIn = () => {
       subtitle="Enter your credentials to access your account"
       leftPanelContent={
         <div className="flex flex-col h-full justify-center">
-          <h1 className="text-4xl font-bold white-text mb-2">Welcome Back</h1>
-          <p className="white-text mb-8 max-w-sm">
+          <h1 className="text-4xl font-bold text-white mb-2">Welcome Back</h1>
+          <p className="text-white mb-8 max-w-sm">
             Login to manage bookings, workspace access, and your account dashboard.
           </p>
         </div>
@@ -944,8 +938,8 @@ const SignIn = () => {
               onClick={() => handleAuthModeChange(mode.id)}
               className={`rounded-lg border px-3 sm:px-4 py-2 sm:py-3 text-xs sm:text-sm font-semibold transition-all ${
                 authMode === mode.id
-                  ? 'border-primary bg-primary text-white'
-                  : 'border-gray-300 bg-white text-gray-700 hover:border-primary hover:text-primary'
+                  ? 'border-primary bg-[#0d9488] text-white'
+                  : 'border-gray-300 bg-white text-gray-700 hover:border-primary hover:text-[#0d9488]'
               }`}
             >
               {mode.label}
@@ -957,8 +951,8 @@ const SignIn = () => {
             onClick={() => handleAuthModeChange('mobile-otp')}
             className={`rounded-lg border px-4 py-3 text-sm font-semibold transition-all ${
               authMode === 'mobile-otp'
-                ? 'border-primary bg-primary text-white'
-                : 'border-gray-300 bg-white text-gray-700 hover:border-primary hover:text-primary'
+                ? 'border-primary bg-[#0d9488] text-white'
+                : 'border-gray-300 bg-white text-gray-700 hover:border-primary hover:text-[#0d9488]'
             }`}
           >
             Mobile OTP
@@ -975,7 +969,7 @@ const SignIn = () => {
       <div className="flex flex-col gap-3 sm:gap-4 mt-6 sm:mt-8 justify-center items-center w-full px-2 md:px-0">
         <button
           type="button"
-          className="flex justify-center gap-2 sm:gap-3 items-center py-2 sm:py-2.5 px-3 sm:px-4 border border-gray rounded-md shadow-sm white-bg text-xs sm:text-sm font-medium gray-button whitespace-nowrap"
+          className="flex justify-center gap-2 sm:gap-3 items-center py-2 sm:py-2.5 px-3 sm:px-4 border border-gray-100 rounded-md shadow-sm bg-white text-xs sm:text-sm font-medium text-gray-600 hover:bg-gray-50 whitespace-nowrap"
           onClick={handleGoogleSignIn}
           disabled={isLoading}
         >
@@ -994,7 +988,7 @@ const SignIn = () => {
             {/* <button
               type="button"
               onClick={() => handleAuthModeChange('mobile-otp')}
-              className="text-teal-primary font-semibold hover:underline"
+              className="text-[#0d9488] font-semibold hover:underline"
             >
               Use mobile OTP
             </button> */}
@@ -1009,7 +1003,7 @@ const SignIn = () => {
                 dispatch(addRole('professional'));
                 navigate('/register');
               }}
-              className="text-teal-primary font-semibold hover:underline"
+              className="text-[#0d9488] font-semibold hover:underline"
             >
               Sign Up
             </button>

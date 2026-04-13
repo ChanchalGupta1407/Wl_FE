@@ -102,7 +102,7 @@ const NetworkingDashboard = () => {
 
       <div className="flex-1 overflow-y-auto w-full">
         {/* Luminous Hero Section */}
-        <div className="bg-primary text-white pt-12 pb-24 px-6 overflow-hidden relative shadow-[inset_0_-20px_40px_rgba(0,0,0,0.1)]">
+        <div className="bg-[#0d9488] text-white pt-12 pb-24 px-6 overflow-hidden relative shadow-[inset_0_-20px_40px_rgba(0,0,0,0.1)]">
           <div className="max-w-6xl mx-auto relative z-10">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-8">
               <div className="max-w-2xl transform transition-all hover:scale-[1.01] duration-500">
@@ -212,7 +212,7 @@ const NetworkingDashboard = () => {
                       </div>
                       <h3 className="md:text-xl text-lg font-semibold text-slate-800">Start Building Your Network</h3>
                       <p className="text-slate-400 mt-2 max-w-xs mx-auto">Visit venues and check-in to discover other professionals working there.</p>
-                      <Button className="mt-6 bg-primary pb-2 text-white px-6 rounded-xl font-semibold transition-all">Explore Venues</Button>
+                      <Button className="mt-6 bg-[#0d9488] pb-2 text-white px-6 rounded-xl font-semibold transition-all">Explore Venues</Button>
                     </div>
                   )}
                 </div>

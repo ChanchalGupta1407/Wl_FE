@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+﻿import React, { useState, useEffect, useRef } from 'react';
 import ProfileImageSlider from './ProfileImageSlider';
 import EditImagesOverlay from './EditImagesOverlay';
 import ProfileImageBg from './ProfileImageBg';
@@ -373,7 +373,7 @@ const Profile = () => {
         </div>
       )}
       <div className="flex items-center justify-center min-h-screen p-2 md:px-4 md:py-4">
-        <div className="white-bg shadow-lg rounded-lg overflow-hidden w-full transform transition-transform duration-300">
+        <div className="bg-white shadow-lg rounded-lg overflow-hidden w-full transform transition-transform duration-300">
           <div className="p-4 md:p-6 md:mt-0 mt-2">
             {noImages && <ProfileImageBg togglePopup={togglePopup} />}
             {!noImages && (
@@ -385,7 +385,7 @@ const Profile = () => {
               <div className="grid md:grid-cols-2 grid-cols-1 gap-8 my-10">
                 <div className="space-y-5">
                   <div>
-                    <label className="text-xs md:text-sm font-medium text-gray">Entity Name</label>
+                    <label className="text-xs md:text-sm font-medium text-gray-600">Entity Name</label>
                     <RequiredLabel />
                     <input
                       type="text"
@@ -397,7 +397,7 @@ const Profile = () => {
                     />
                   </div>
                   <div>
-                    <label className="text-xs md:text-sm font-medium text-gray">Email</label>
+                    <label className="text-xs md:text-sm font-medium text-gray-600">Email</label>
                     <RequiredLabel />
                     <input
                       type="text"
@@ -411,7 +411,7 @@ const Profile = () => {
                     />
                     {entityData.emailError && (
                       <p
-                        className={`text-danger text-sm font-semibold mt-1 ${errorVibrate ? 'animate-vibrate' : ''}`}
+                        className={`text-red-500 text-sm font-semibold mt-1 ${errorVibrate ? 'animate-vibrate' : ''}`}
                       >
                         {entityData.emailError}
                       </p>
@@ -420,7 +420,7 @@ const Profile = () => {
                 </div>
                 <div className="space-y-5">
                   <div>
-                    <label className="text-xs md:text-sm font-medium text-gray">Address</label>
+                    <label className="text-xs md:text-sm font-medium text-gray-600">Address</label>
                     <RequiredLabel />
                     <div className="flex items-center space-x-2">
                       <input
@@ -428,12 +428,12 @@ const Profile = () => {
                         name="formattedAddress"
                         value={entityData.address.formattedAddress || ''}
                         readOnly
-                        className="mt-1 block w-full p-2.5 text-sm md:text-base md:p-3 border rounded-md shadow-md bg-gray focus:outline-none"
+                        className="mt-1 block w-full p-2.5 text-sm md:text-base md:p-3 border rounded-md shadow-md bg-gray-50 focus:outline-none"
                       />
                       <button
                         type="button"
                         onClick={handleEditAddressClick}
-                        className="mt-1 px-4 py-2.5 md:py-3 bg-primary white-text font-bold rounded-md shadow-md text-xs md:text-sm"
+                        className="mt-1 px-4 py-2.5 md:py-3 bg-[#0d9488] text-white font-bold rounded-md shadow-md text-xs md:text-sm"
                       >
                         Edit
                       </button>
@@ -441,9 +441,9 @@ const Profile = () => {
                   </div>
                   {entityData.pricePerHour != 150 && (
                     <div>
-                      <label className="text-xs md:text-sm font-medium text-gray">
+                      <label className="text-xs md:text-sm font-medium text-gray-600">
                         Price Per Hour (₹){' '}
-                        <span className="text-xs text-gray ml-1">(optional)</span>
+                        <span className="text-xs text-gray-600 ml-1">(optional)</span>
                       </label>
                       <input
                         type="text"
@@ -456,7 +456,7 @@ const Profile = () => {
                     </div>
                   )}
                   <div className="w-full">
-                    <label className="text-xs md:text-sm font-medium text-gray mb-1 flex items-center gap-1">
+                    <label className="text-xs md:text-sm font-medium text-gray-600 mb-1 flex items-center gap-1">
                       Contact No. <RequiredLabel />
                     </label>
                     <CountryPhoneInput
@@ -467,7 +467,7 @@ const Profile = () => {
                     />
                     {entityData.contactError && (
                       <p
-                        className={`text-danger text-sm font-semibold mt-1 ${errorVibrate ? 'animate-vibrate' : ''}`}
+                        className={`text-red-500 text-sm font-semibold mt-1 ${errorVibrate ? 'animate-vibrate' : ''}`}
                       >
                         {entityData.contactError}
                       </p>
@@ -477,7 +477,7 @@ const Profile = () => {
                     <button
                       type="button"
                       onClick={handleGenerateQrCode}
-                      className="w-full bg-teal-600 hover:bg-teal-700 white-text font-bold py-2.5 md:py-3 px-4 rounded-md flex items-center justify-center transition-colors text-xs md:text-sm"
+                      className="w-full bg-teal-600 hover:bg-teal-700 text-white font-bold py-2.5 md:py-3 px-4 rounded-md flex items-center justify-center transition-colors text-xs md:text-sm"
                     >
                       <Icon name="CameraWhite" className="mr-2 w-5 h-5 md:w-5 md:h-5" /> Generate QR Code
                     </button>
@@ -490,7 +490,7 @@ const Profile = () => {
                     <h3 className="text-md md:text-xl font-semibold text-gray-800 mb-4">Bank Details</h3>
                     <div className="grid md:grid-cols-2 grid-cols-1 gap-6 bg-gray-50 p-4 md:p-6 rounded-lg border border-gray-200">
                       <div>
-                        <label className="text-xs md:text-sm font-medium text-gray">Account Number</label>
+                        <label className="text-xs md:text-sm font-medium text-gray-600">Account Number</label>
                         <input
                           type="text"
                           value={entityData.bankDetails?.accountNumber || ''}
@@ -509,7 +509,7 @@ const Profile = () => {
                       </div>
 
                       <div>
-                        <label className="text-xs md:text-sm font-medium text-gray">IFSC Code</label>
+                        <label className="text-xs md:text-sm font-medium text-gray-600">IFSC Code</label>
                         <input
                           type="text"
                           value={entityData.bankDetails?.ifsc || ''}
@@ -525,7 +525,7 @@ const Profile = () => {
                       </div>
 
                       <div className="md:col-span-2">
-                        <label className="text-xs md:text-sm font-medium text-gray">Beneficiary Name</label>
+                        <label className="text-xs md:text-sm font-medium text-gray-600">Beneficiary Name</label>
                         <input
                           type="text"
                           value={entityData.bankDetails?.beneficiaryName || ''}
@@ -544,7 +544,7 @@ const Profile = () => {
                       </div>
 
                       <div>
-                        <label className="text-xs md:text-sm font-medium text-gray">Cashout Frequency</label>
+                        <label className="text-xs md:text-sm font-medium text-gray-600">Cashout Frequency</label>
                         <Select
                           variant="modern"
                           value={entityData.cashoutFrequency || 'Manual'}
@@ -555,7 +555,7 @@ const Profile = () => {
                             })
                           }
                         >
-                          <SelectTrigger className="mt-1 w-full px-3 py-2 text-sm border border-gray rounded-md focus:ring-2 focus:ring-[var(--focus-color)] bg-white text-gray-800">
+                          <SelectTrigger className="mt-1 w-full px-3 py-2 text-sm border border-gray-100 rounded-md focus:ring-2 focus:ring-[var(--focus-color)] bg-white text-gray-800">
                             <SelectValue placeholder="Select Frequency" />
                           </SelectTrigger>
                           <SelectContent>
@@ -565,7 +565,7 @@ const Profile = () => {
                             <SelectItem className="text-sm md:text-base" value="Monthly">Monthly</SelectItem>
                           </SelectContent>
                         </Select>
-                        <p className="text-xs text-gray mt-1 flex items-center gap-1">
+                        <p className="text-xs text-gray-600 mt-1 flex items-center gap-1">
                           <Icon name="Info" className="w-4 h-4" />
                           How often you can request cashouts.
                         </p>
@@ -578,7 +578,7 @@ const Profile = () => {
                       <h3 className="text-lg md:text-xl font-semibold text-gray-800 mb-4">WiFi Details</h3>
                       <div className="grid md:grid-cols-2 grid-cols-1 gap-6 bg-gray-50 p-4 md:p-6 rounded-lg border">
                         <div>
-                          <label className="text-xs md:text-sm font-medium text-gray">WiFi Name (SSID)</label>
+                          <label className="text-xs md:text-sm font-medium text-gray-600">WiFi Name (SSID)</label>
                           <input
                             type="text"
                             value={wifi.ssid}
@@ -591,7 +591,7 @@ const Profile = () => {
                         </div>
 
                         <div>
-                          <label className="text-xs md:text-sm font-medium text-gray">WiFi Password</label>
+                          <label className="text-xs md:text-sm font-medium text-gray-600">WiFi Password</label>
                           <div className="relative">
                             <input
                               type={showPassword ? 'text' : 'password'}
@@ -623,8 +623,8 @@ const Profile = () => {
                               )}
                             </button>
                           </div>
-                          <p className="text-xs text-gray mt-1">Minimum 8 characters required</p>
-                          <p className="text-xs text-gray mt-1">
+                          <p className="text-xs text-gray-600 mt-1">Minimum 8 characters required</p>
+                          <p className="text-xs text-gray-600 mt-1">
                             Password is saved securely and cannot be viewed again. You can reset it anytime.
                           </p>
                         </div>
@@ -697,7 +697,7 @@ const Profile = () => {
               {/* Weekly Availability */}
               <div className="mt-0 md:mt-6">
                 <div className="flex justify-between items-center mb-2">
-                  <label className="text-sm font-medium text-gray">Weekly Availability</label>
+                  <label className="text-sm font-medium text-gray-600">Weekly Availability</label>
                   <button
                     type="button"
                     onClick={() => setIsAvailabilityModalOpen(true)}
@@ -706,16 +706,16 @@ const Profile = () => {
                     Edit Availability
                   </button>
                 </div>
-                <div className="bg-gray p-4 md:p-6 rounded-lg shadow-inner">
+                <div className="bg-gray-50 p-4 md:p-6 rounded-lg shadow-inner">
                   {Object.keys(weeklyAvailability).map((day) => (
                     <div key={day} className="flex items-center space-x-3 mb-2">
                       <span className="font-medium w-28">{day}:</span>
                       {weeklyAvailability[day].status === 'Closed' ? (
-                        <span className="bg-red-100 text-danger px-3 py-1 rounded-full text-xs md:text-sm">
+                        <span className="bg-red-100 text-red-500 px-3 py-1 rounded-full text-xs md:text-sm">
                           Closed
                         </span>
                       ) : (
-                        <span className="bg-teal-light text-teal-primary px-3 py-1 rounded-full text-xs md:text-sm">
+                        <span className="bg-[#ccfbf1] text-[#0d9488] px-3 py-1 rounded-full text-xs md:text-sm">
                           {weeklyAvailability[day].open} - {weeklyAvailability[day].close}
                         </span>
                       )}
@@ -738,17 +738,17 @@ const Profile = () => {
         {/* Availability Modal */}
         {isAvailabilityModalOpen && (
           <div className="fixed inset-0 bg-black/30 backdrop-blur-sm px-3 flex justify-center items-center z-50">
-            <div className="white-bg w-full max-w-4xl rounded-2xl shadow-xl p-6 relative max-h-[90vh] overflow-y-auto border-t-4 border-primary">
-              <h2 className="text-lg md:text-xl font-bold mb-6 text-teal-primary text-center">
+            <div className="bg-white w-full max-w-4xl rounded-2xl shadow-xl p-6 relative max-h-[90vh] overflow-y-auto border-t-4 border-primary">
+              <h2 className="text-lg md:text-xl font-bold mb-6 text-[#0d9488] text-center">
                 Set Weekly Availability
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {Object.keys(weeklyAvailability).map((day) => (
-                  <div key={day} className="bg-gray border border-gray p-5 rounded-lg shadow-sm">
-                    <h3 className="font-semibold mb-3 text-teal-primary">{day}</h3>
+                  <div key={day} className="bg-gray-50 border border-gray-100 p-5 rounded-lg shadow-sm">
+                    <h3 className="font-semibold mb-3 text-[#0d9488]">{day}</h3>
                     <div className="flex space-x-4 mb-3">
                       <div>
-                        <label className="text-sm text-gray">Opening</label>
+                        <label className="text-sm text-gray-600">Opening</label>
                         <input
                           type="time"
                           value={weeklyAvailability[day].open}
@@ -757,7 +757,7 @@ const Profile = () => {
                         />
                       </div>
                       <div>
-                        <label className="text-sm text-gray">Closing</label>
+                        <label className="text-sm text-gray-600">Closing</label>
                         <input
                           type="time"
                           value={weeklyAvailability[day].close}
@@ -767,7 +767,7 @@ const Profile = () => {
                       </div>
                     </div>
                     <div>
-                      <label className="text-sm text-gray">Status</label>
+                      <label className="text-sm text-gray-600">Status</label>
                       <Select
                         variant="modern"
                         value={weeklyAvailability[day].status}
@@ -788,13 +788,13 @@ const Profile = () => {
               <div className="flex justify-end mt-8 space-x-4 pb-8 lg:pb-0">
                 <button
                   onClick={() => setIsAvailabilityModalOpen(false)}
-                  className="px-5 py-1 lg:py-2 rounded-lg bg-gray gray-button border transition"
+                  className="px-5 py-1 lg:py-2 rounded-lg bg-gray-50 text-gray-600 hover:bg-gray-50 border transition"
                 >
                   Cancel
                 </button>
                 <button
                   onClick={handleSaveAvailability}
-                  className="px-6 py-1 lg:py-2 rounded-lg bg-primary white-text md:font-semibold shadow-md"
+                  className="px-6 py-1 lg:py-2 rounded-lg bg-[#0d9488] text-white md:font-semibold shadow-md"
                 >
                   Save Changes
                 </button>
@@ -805,11 +805,11 @@ const Profile = () => {
 
         {/* QR Code Modal */}
         {showQrCodeModal && (
-          <div className="fixed inset-0 black-bg backdrop-blur-sm flex justify-center items-center z-50 px-6 md:px-0">
-            <div className="white-bg p-8 rounded-lg shadow-xl relative">
+          <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex justify-center items-center z-50 px-6 md:px-0">
+            <div className="bg-white p-8 rounded-lg shadow-xl relative">
               <button
                 onClick={() => setShowQrCodeModal(false)}
-                className="absolute top-2 right-2 text-gray text-2xl"
+                className="absolute top-2 right-2 text-gray-600 text-2xl"
               >
                 ✕
               </button>
@@ -830,7 +830,7 @@ const Profile = () => {
                       type="button"
                       onClick={handleDownloadQRCode}
                       disabled={isDownloadingQR}
-                      className="bg-primary white-text font-bold py-2 px-6 rounded-md flex items-center justify-center"
+                      className="bg-[#0d9488] text-white font-bold py-2 px-6 rounded-md flex items-center justify-center"
                     >
                       <Icon name="Download" className="mr-2 w-10 h-10" />
                       {isDownloadingQR ? 'Downloading...' : 'Download QR Code'}
@@ -838,7 +838,7 @@ const Profile = () => {
                   </div>
                 </>
               ) : (
-                <p className="text-danger text-center">Failed to load QR Code.</p>
+                <p className="text-red-500 text-center">Failed to load QR Code.</p>
               )}
             </div>
           </div>

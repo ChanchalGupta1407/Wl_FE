@@ -2,8 +2,7 @@ import React, { Suspense, lazy, useEffect } from 'react';
 import { createBrowserRouter, RouterProvider, Navigate } from 'react-router-dom';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
-import './styles/_main.scss';
-import './styles/_theme.scss';
+// Styles loaded via src/index.css → src/styles/globals.css
 import Loading from './components/Loading';
 const WorkspaceListingPage = lazy(
   () => import('./features/BookingOverview/WorkspaceListingPage.jsx'),

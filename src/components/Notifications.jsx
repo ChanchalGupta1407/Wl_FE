@@ -1,4 +1,4 @@
-import { useRef, useEffect, useState } from 'react';
+﻿import { useRef, useEffect, useState } from 'react';
 import NotificationIcon from './NotificationIcon';
 import NotificationItem from './NotificationItem';
 
@@ -68,7 +68,7 @@ const Notifications = () => {
 
       {/* Notification Dropdown */}
       {isOpen && (
-        <div className="absolute right-0 z-10 white-bg shadow-md rounded w-80 max-h-96 overflow-auto mt-2">
+        <div className="absolute right-0 z-10 bg-white shadow-md rounded w-80 max-h-96 overflow-auto mt-2">
           <ul>
             {notifications.map((n) => (
               <NotificationItem

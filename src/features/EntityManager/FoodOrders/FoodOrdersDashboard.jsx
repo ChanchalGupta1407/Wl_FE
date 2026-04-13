@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+﻿import React, { useState, useMemo } from 'react';
 import { useSelector } from 'react-redux';
 import { MdRestaurantMenu, MdDeliveryDining } from 'react-icons/md';
 import { IoCheckmarkCircle, IoTime, IoClose } from 'react-icons/io5';
@@ -90,7 +90,7 @@ const FoodOrdersDashboard = () => {
         <div className="max-w-[1400px] mx-auto mb-6">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pt-5 md:pt-0 mb-6">
             <div className="flex items-center gap-3">
-              <MdDeliveryDining className="md:text-3xl text-xl text-primary" />
+              <MdDeliveryDining className="md:text-3xl text-xl text-[#0d9488]" />
               <div>
                 <h2 className="md:text-2xl text-lg font-bold text-gray-800 tracking-tight">Active Orders</h2>
                 <p className="text-xs font-semibold text-gray-400 uppercase tracking-widest">

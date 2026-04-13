@@ -1,4 +1,4 @@
-import useCanGoBack from '../hooks/useCanGoBack';
+﻿import useCanGoBack from '../hooks/useCanGoBack';
 import { useState } from 'react';
 import { useGetCurrentUserDetailsQuery } from '@/store/services/userApi';
 import CurrentUserProfile from '../pages/CurrentUserProfile';
@@ -60,7 +60,7 @@ function AdminPortalHeader({ title, onHandleClick, showButton }) {
   };
   return (
     <>
-      <div className="fixed top-0 left-0 right-0 lg:sticky lg:left-auto lg:right-auto z-30 white-bg py-4 px-4 flex items-center">
+      <div className="fixed top-0 left-0 right-0 lg:sticky lg:left-auto lg:right-auto z-30 bg-white py-4 px-4 flex items-center">
         {/* Mobile Back Button */}
         {canGoBack && (
           <button
@@ -75,7 +75,7 @@ function AdminPortalHeader({ title, onHandleClick, showButton }) {
           {showButton && (
             <button
               onClick={onHandleClick}
-              className="border-2 button white-text px-3 py-2 rounded-xl"
+              className="border-2 button text-white px-3 py-2 rounded-xl"
             >
               + Add Entity
             </button>
@@ -91,14 +91,14 @@ function AdminPortalHeader({ title, onHandleClick, showButton }) {
           <div className="relative">
             <div className="relative flex shrink-0 overflow-hidden rounded-full h-10 w-10 border-2 border-primary">
               <div
-                className="flex h-full w-full items-center justify-center rounded-full bg-color-custom text-teal-primary cursor-pointer"
+                className="flex h-full w-full items-center justify-center rounded-full bg-white/90 text-[#0d9488] cursor-pointer"
                 onClick={handleSettingsClick}
               >
                 <Icon name="Profile" className="w-9 h-9" />
               </div>
             </div>
             {dropdownOpen && (
-              <div className="absolute right-2 z-30 mt-2 w-48 white-bg border border-gray rounded shadow-lg">
+              <div className="absolute right-2 z-30 mt-2 w-48 bg-white border border-gray-100 rounded shadow-lg">
                 <ul>
                   <li
                     className="px-2 py-2 hover:bg-[var(--bg-hover)] rounded-xl cursor-pointer flex items-center gap-2"
@@ -131,7 +131,7 @@ function AdminPortalHeader({ title, onHandleClick, showButton }) {
           )}
         </div>
       </div>
-      <div className="h-px w-full bg-gray" />
+      <div className="h-px w-full bg-gray-50" />
 
       <ConfirmationModal
         text="Are you sure you want to log out?"

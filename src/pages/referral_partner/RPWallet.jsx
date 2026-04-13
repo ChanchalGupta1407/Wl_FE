@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 
 import {
   useGetPaymentMethodsQuery,
@@ -104,7 +104,7 @@ const AddCardModal = ({ isOpen, onClose }) => {
           </div>
 
           <div className="mb-6">
-            <div className="bg-gradient-to-r from-green-600 to-green-700 rounded-lg p-6 white-text shadow-lg">
+            <div className="bg-gradient-to-r from-green-600 to-green-700 rounded-lg p-6 text-white shadow-lg">
               <div className="flex justify-between items-start mb-8">
                 <div className="text-xs font-medium">CARD</div>
                 <div className="w-8 h-6 bg-white bg-opacity-20 rounded"></div>
@@ -203,7 +203,7 @@ const AddCardModal = ({ isOpen, onClose }) => {
 
             <button
               type="submit"
-              className="w-full bg-green-600 white-text py-3 px-4 rounded-md hover:bg-green-700 transition-colors font-medium"
+              className="w-full bg-green-600 text-white py-3 px-4 rounded-md hover:bg-green-700 transition-colors font-medium"
               disabled={isLoading}
             >
               {isLoading ? 'Adding...' : 'Add'}
@@ -312,7 +312,7 @@ const RefWallet = () => {
                               card.cardType === 'Mastercard' ? 'bg-red-500' : 'bg-blue-500'
                             } flex items-center justify-center`}
                           >
-                            <span className="white-text text-xs font-bold">
+                            <span className="text-white text-xs font-bold">
                               {card.cardType === 'Mastercard' ? 'MC' : 'V'}
                             </span>
                           </div>
@@ -411,7 +411,7 @@ const RefWallet = () => {
                         onClick={() => setActiveStatusFilter(filter)}
                         className={`px-6 py-2 rounded-full text-sm font-medium transition-colors ${
                           activeStatusFilter === filter
-                            ? 'bg-gray-800 white-text'
+                            ? 'bg-gray-800 text-white'
                             : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                         }`}
                       >

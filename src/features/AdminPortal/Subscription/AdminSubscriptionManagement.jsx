@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import AdminPortalHeader from '../../../components/AdminPortalHeader';
 import DataTable from '../../../components/DataTable';
@@ -70,7 +70,7 @@ function AdminSubscriptionManagement() {
       field: 'action',
       render: (_, row) => (
         <button
-          className="px-4 py-1.5 rounded-lg bg-primary/10 text-primary transition-all text-xs font-bold"
+          className="px-4 py-1.5 rounded-lg bg-[#0d9488]/10 text-[#0d9488] transition-all text-xs font-bold"
           onClick={() => navigate(`/admin/subscriptions/${row._id}`)}
         >
           View Details

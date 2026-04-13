@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+﻿import { useEffect, useState } from 'react';
 import { useCreateMasterDataMutation, useUpdateMasterDataMutation } from '@services/adminApi';
 import IconSelector from '../../../components/IconSelector';
 import Button from '../../../components/common/Button';
@@ -102,12 +102,12 @@ export default function AddNewMasterData({
         <div className="flex justify-end gap-4 mt-6">
           <Button
             type="button"
-            className="px-4 py-1.5 bg-white text-primary rounded-lg"
+            className="px-4 py-1.5 bg-white text-[#0d9488] rounded-lg"
             onClick={onClose}
           >
             Cancel
           </Button>
-          <Button type="submit" className="px-6 py-1.5 bg-primary button rounded-lg">
+          <Button type="submit" className="px-6 py-1.5 bg-[#0d9488] button rounded-lg">
             {editingMasterData ? 'Update' : 'Add'}
           </Button>
         </div>

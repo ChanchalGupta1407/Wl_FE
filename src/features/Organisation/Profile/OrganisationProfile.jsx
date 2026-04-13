@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+﻿import { useState, useEffect } from 'react';
 import {
   useGetMyOrganisationQuery,
   useUpdateMyOrganisationMutation,
@@ -205,9 +205,9 @@ const OrganisationProfile = () => {
             Organisation Profile
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="flex flex-col items-center border rounded-md p-4 pt-16 md:h-[89%] white-bg">
+            <div className="flex flex-col items-center border rounded-md p-4 pt-16 md:h-[89%] bg-white">
               <div className="relative">
-                <div className="w-20 h-20 md:w-24 md:h-24 xl:w-36 xl:h-36 rounded-full overflow-hidden bg-gray flex items-center justify-center">
+                <div className="w-20 h-20 md:w-24 md:h-24 xl:w-36 xl:h-36 rounded-full overflow-hidden bg-gray-50 flex items-center justify-center">
                   {profileImage ? (
                     <img
                       src={profileImage}
@@ -217,14 +217,14 @@ const OrganisationProfile = () => {
                   ) : (
                     <Icon
                       name="Profile"
-                      className="w-20 h-20 md:w-24 md:h-24 xl:w-36 xl:h-36 text-teal-primary"
+                      className="w-20 h-20 md:w-24 md:h-24 xl:w-36 xl:h-36 text-[#0d9488]"
                     />
                   )}
                 </div>
 
                 <label
                   htmlFor="profile-upload"
-                  className="absolute -bottom-3 md:-bottom-4 -right-4 md:-right-2 bg-teal-primary p-2 rounded-full cursor-pointer border shadow-md"
+                  className="absolute -bottom-3 md:-bottom-4 -right-4 md:-right-2 bg-[#0d9488] p-2 rounded-full cursor-pointer border shadow-md"
                 >
                   <Icon name="CameraWhite" className="w-8 h-8" />
                 </label>
@@ -239,8 +239,8 @@ const OrganisationProfile = () => {
               </div>
               <div className="mt-4 text-center ">
                 <p className="font-semibold">{organisation.owner?.name}</p>
-                <p className="text-sm text-gray break-words">{organisation?.companyName}</p>
-                <p className="text-sm text-gray break-all whitespace-normal w-full text-center">
+                <p className="text-sm text-gray-600 break-words">{organisation?.companyName}</p>
+                <p className="text-sm text-gray-600 break-all whitespace-normal w-full text-center">
                   {organisation?.email}
                 </p>
               </div>
@@ -248,7 +248,7 @@ const OrganisationProfile = () => {
               {profileImage && (
                 <button
                   onClick={handleRemoveProfileImage}
-                  className="text-xs text-danger mt-2 hover:underline"
+                  className="text-xs text-red-500 mt-2 hover:underline"
                 >
                   Remove Profile Image
                 </button>
@@ -256,7 +256,7 @@ const OrganisationProfile = () => {
 
               <button
                 onClick={() => navigate('/change-profile-password')}
-                className="mt-20 text-teal-primary font-medium hover:underline"
+                className="mt-20 text-[#0d9488] font-medium hover:underline"
               >
                 Change Password
               </button>
@@ -266,7 +266,7 @@ const OrganisationProfile = () => {
                 <h3 className="md:text-lg font-medium">Organisation Information</h3>
                 <button
                   onClick={() => setIsEditMode(!isEditMode)}
-                  className="text-base hover:underline text-teal-primary "
+                  className="text-base hover:underline text-[#0d9488] "
                 >
                   <span className="flex items-center gap-1">
                     <Icon name="Edit" className="w-12 h-12" /> Edit
@@ -284,8 +284,8 @@ const OrganisationProfile = () => {
                     value={formData.name}
                     onChange={handleChange}
                     disabled={!isEditMode}
-                    className={`border text-sm border-gray rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-[var(--focus-color)] ${
-                      !isEditMode ? 'bg-gray text-gray' : ''
+                    className={`border text-sm border-gray-100 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-[var(--focus-color)] ${
+                      !isEditMode ? 'bg-gray-50 text-gray-600' : ''
                     }`}
                   />
                 </div>
@@ -299,8 +299,8 @@ const OrganisationProfile = () => {
                     value={formData.companyName}
                     onChange={handleChange}
                     disabled={!isEditMode}
-                    className={`border text-sm border-gray rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-[var(--focus-color)] ${
-                      !isEditMode ? 'bg-gray text-gray' : ''
+                    className={`border text-sm border-gray-100 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-[var(--focus-color)] ${
+                      !isEditMode ? 'bg-gray-50 text-gray-600' : ''
                     }`}
                   />
                 </div>
@@ -321,9 +321,9 @@ const OrganisationProfile = () => {
                     <SelectTrigger
                       disabled={!isEditMode}
                       className={`
-      w-full px-3 py-2 text-sm border border-gray rounded-md
+      w-full px-3 py-2 text-sm border border-gray-100 rounded-md
       focus:ring-2 focus:ring-[var(--focus-color)]
-      ${!isEditMode ? 'bg-gray text-gray cursor-not-allowed opacity-70' : ''}
+      ${!isEditMode ? 'bg-gray-50 text-gray-600 cursor-not-allowed opacity-70' : ''}
     `}
                     >
                       <SelectValue placeholder="Select Company Type" />
@@ -346,7 +346,7 @@ const OrganisationProfile = () => {
                     value={formData.email}
                     readOnly
                     tabIndex={-1}
-                    className="border text-sm border-gray rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-[var(--focus-color)] bg-gray text-gray cursor-not-allowed"
+                    className="border text-sm border-gray-100 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-[var(--focus-color)] bg-gray-50 text-gray-600 cursor-not-allowed"
                   />
                 </div>
                 <div>
@@ -373,8 +373,8 @@ const OrganisationProfile = () => {
                     value={formData.gstNumber}
                     onChange={handleChange}
                     disabled={!isEditMode}
-                    className={`border text-sm border-gray rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-[var(--focus-color)] ${
-                      !isEditMode ? 'bg-gray text-gray' : ''
+                    className={`border text-sm border-gray-100 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-[var(--focus-color)] ${
+                      !isEditMode ? 'bg-gray-50 text-gray-600' : ''
                     }`}
                   />
                 </div>
@@ -388,8 +388,8 @@ const OrganisationProfile = () => {
                     value={formData.website}
                     onChange={handleChange}
                     disabled={!isEditMode}
-                    className={`border text-sm border-gray rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-[var(--focus-color)] ${
-                      !isEditMode ? 'bg-gray text-gray' : ''
+                    className={`border text-sm border-gray-100 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-[var(--focus-color)] ${
+                      !isEditMode ? 'bg-gray-50 text-gray-600' : ''
                     }`}
                   />
                 </div>
@@ -401,8 +401,8 @@ const OrganisationProfile = () => {
                     value={formData.linkedin}
                     onChange={handleChange}
                     disabled={!isEditMode}
-                    className={`border text-sm border-gray rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-[var(--focus-color)] ${
-                      !isEditMode ? 'bg-gray text-gray' : ''
+                    className={`border text-sm border-gray-100 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-[var(--focus-color)] ${
+                      !isEditMode ? 'bg-gray-50 text-gray-600' : ''
                     }`}
                   />
                 </div>
@@ -414,8 +414,8 @@ const OrganisationProfile = () => {
                     value={formData.instagram}
                     onChange={handleChange}
                     disabled={!isEditMode}
-                    className={`border text-sm md:pb-12 border-gray rounded-md px-3 py-2 md:h-[73%] w-full focus:ring-2 focus:ring-[var(--focus-color)] ${
-                      !isEditMode ? 'bg-gray text-gray' : ''
+                    className={`border text-sm md:pb-12 border-gray-100 rounded-md px-3 py-2 md:h-[73%] w-full focus:ring-2 focus:ring-[var(--focus-color)] ${
+                      !isEditMode ? 'bg-gray-50 text-gray-600' : ''
                     }`}
                   />
                 </div>
@@ -434,8 +434,8 @@ const OrganisationProfile = () => {
                       value={formData.address.street}
                       onChange={handleChange}
                       disabled={!isEditMode}
-                      className={`border text-sm border-gray rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-[var(--focus-color)] ${
-                        !isEditMode ? 'bg-gray text-gray' : ''
+                      className={`border text-sm border-gray-100 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-[var(--focus-color)] ${
+                        !isEditMode ? 'bg-gray-50 text-gray-600' : ''
                       }`}
                     />
                   </div>
@@ -449,8 +449,8 @@ const OrganisationProfile = () => {
                       value={formData.address.city}
                       onChange={handleChange}
                       disabled={!isEditMode}
-                      className={`border text-sm border-gray rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-[var(--focus-color)] ${
-                        !isEditMode ? 'bg-gray text-gray' : ''
+                      className={`border text-sm border-gray-100 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-[var(--focus-color)] ${
+                        !isEditMode ? 'bg-gray-50 text-gray-600' : ''
                       }`}
                     />
                   </div>
@@ -464,8 +464,8 @@ const OrganisationProfile = () => {
                       value={formData.address.state}
                       onChange={handleChange}
                       disabled={!isEditMode}
-                      className={`border text-sm border-gray rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-[var(--focus-color)] ${
-                        !isEditMode ? 'bg-gray text-gray' : ''
+                      className={`border text-sm border-gray-100 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-[var(--focus-color)] ${
+                        !isEditMode ? 'bg-gray-50 text-gray-600' : ''
                       }`}
                     />
                   </div>
@@ -479,8 +479,8 @@ const OrganisationProfile = () => {
                       value={formData.address.pincode}
                       onChange={handleChange}
                       disabled={!isEditMode}
-                      className={`border text-sm border-gray rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-[var(--focus-color)] ${
-                        !isEditMode ? 'bg-gray text-gray' : ''
+                      className={`border text-sm border-gray-100 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-[var(--focus-color)] ${
+                        !isEditMode ? 'bg-gray-50 text-gray-600' : ''
                       }`}
                     />
                   </div>
@@ -490,7 +490,7 @@ const OrganisationProfile = () => {
               <div className="flex justify-end mt-4">
                 <button
                   onClick={handleSave}
-                  className={`bg-primary white-text px-6 py-2 rounded-md  ${
+                  className={`bg-[#0d9488] text-white px-6 py-2 rounded-md  ${
                     !isEditMode || isUpdating ? 'opacity-50 cursor-not-allowed' : ''
                   }`}
                   disabled={!isEditMode || isUpdating}

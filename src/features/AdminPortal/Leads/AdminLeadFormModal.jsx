@@ -338,7 +338,7 @@ const AdminLeadFormModal = ({ isOpen, onClose, initialData, onSuccess, isSubmitt
               </Button>
               <Button
                 type="submit"
-                className="rounded-lg bg-primary px-5 py-1 text-white hover:bg-opacity-90"
+                className="rounded-lg bg-[#0d9488] px-5 py-1 text-white hover:bg-opacity-90"
                 disabled={isSubmitting}
               >
                 {isSubmitting ? 'Saving...' : initialData ? 'Save Changes' : 'Add Lead'}

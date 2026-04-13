@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import AdminPortalHeader from '../../../components/AdminPortalHeader';
 import Icon from '../../../components/Icon/Icon';
 import {
@@ -148,7 +148,7 @@ function AdminUserManagement() {
       title: 'Change User Role',
       message: `Select a new role for the user (current role: ${currentRole}):`,
       confirmButtonText: 'Change Role',
-      confirmButtonClass: 'bg-primary',
+      confirmButtonClass: 'bg-[#0d9488]',
       type: 'changeRole', // Add a type to identify the action
       action: () => {}, // Placeholder, actual action will be in handleConfirmAction
       customContent: (
@@ -234,7 +234,7 @@ function AdminUserManagement() {
               handleBlockUser(row.id, value);
             }}
             className={`px-2 py-0.5 rounded-full text-sm font-semibold underline-offset-4 ${
-              value ? 'text-danger hover:underline' : 'text-success hover:underline'
+              value ? 'text-red-500 hover:underline' : 'text-green-500 hover:underline'
             }`}
             title={value ? 'Click to Unblock' : 'Click to Block'}
             aria-label={value ? 'Unblock user' : 'Block user'}

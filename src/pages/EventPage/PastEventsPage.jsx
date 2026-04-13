@@ -44,7 +44,7 @@ const PastEventsPage = () => {
         </Button>
       </div>
 
-      <section className="relative overflow-hidden rounded-[10px] bg-primary">
+      <section className="relative overflow-hidden rounded-[10px] bg-[#0d9488]">
         <div className="absolute inset-0">
           <img
             src="https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=1600&q=80"

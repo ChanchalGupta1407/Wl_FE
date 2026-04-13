@@ -185,7 +185,7 @@ const AdminEventApprovalPage = () => {
               <p className="mt-1 text-sm text-white/85">
                 Review host submissions, update notes, and control when events become public.
               </p>
-              <div className="rounded-lg bg-primary border border-white text-white px-3 py-1 text-center flex gap-3 items-center w-28 mt-3">
+              <div className="rounded-lg bg-[#0d9488] border border-white text-white px-3 py-1 text-center flex gap-3 items-center w-28 mt-3">
                 <p className="text-xs font-medium tracking-[0.16em] ">
                   {dateFilter === 'past' ? 'Past' : 'Active'}
                 </p>
@@ -245,7 +245,7 @@ const AdminEventApprovalPage = () => {
                   }}
                   className={`rounded-lg px-4 py-1.5 text-sm font-medium ${
                     dateFilter === key
-                      ? 'bg-primary text-white'
+                      ? 'bg-[#0d9488] text-white'
                       : 'border border-slate-200 bg-white text-slate-700 hover:border-slate-400'
                   }`}
                 >

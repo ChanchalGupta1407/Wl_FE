@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { useCreatePlanMutation, useUpdatePlanMutation } from '../../../store/services/planApi';
 import Icon from '../../../components/Icon/Icon';
 import {
@@ -118,13 +118,13 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
   return (
     <form onSubmit={handleSubmit} className="mt-4 space-y-4">
       {error && (
-        <div className="rounded-md bg-red-50 border border-red-200 p-3 text-sm text-danger">
+        <div className="rounded-md bg-red-50 border border-red-200 p-3 text-sm text-red-500">
           Error: {error.message}
         </div>
       )}
 
       <div>
-        <label htmlFor="planId" className="block text-sm font-medium text-gray">
+        <label htmlFor="planId" className="block text-sm font-medium text-gray-600">
           Plan ID
         </label>
         <div className="flex items-center mt-1">
@@ -287,7 +287,7 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
         <button
           type="button"
           onClick={handleAddFeature}
-          className="mt-2 inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm white-text bg-teal-600 hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-500"
+          className="mt-2 inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-teal-600 hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-500"
         >
           <Icon name="PlusWhite" className="mr-2 h-5 w-5" />
           Add Feature
@@ -361,7 +361,7 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
         </button>
         <button
           type="submit"
-          className="inline-flex justify-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm white-text bg-teal-600 hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-500"
+          className="inline-flex justify-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-teal-600 hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-500"
           disabled={isLoading}
         >
           {isLoading ? (

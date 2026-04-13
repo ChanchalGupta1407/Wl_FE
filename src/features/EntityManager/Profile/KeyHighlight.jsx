@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 
 import {
   useSelectAdminHighlightMutation,
@@ -169,7 +169,7 @@ const KeyHighlights = ({ entityId, keyHighlights = [], onUpdate }) => {
               className="group flex items-center gap-2 pl-2 pr-1 py-1.5 rounded-full border border-gray-200 bg-white shadow-sm hover:shadow-md hover:border-primary/40 transition-all duration-200"
             >
               {/* Icon / Image */}
-              <div className="w-7 h-7 rounded-full bg-primary/10 flex items-center justify-center overflow-hidden flex-shrink-0">
+              <div className="w-7 h-7 rounded-full bg-[#0d9488]/10 flex items-center justify-center overflow-hidden flex-shrink-0">
                 {highlight.image ? (
                   <img
                     src={highlight.image}
@@ -178,7 +178,7 @@ const KeyHighlights = ({ entityId, keyHighlights = [], onUpdate }) => {
                     className="w-full h-full object-cover cursor-pointer"
                   />
                 ) : (
-                  <Icon name="StarFilled" className="w-4 h-4 text-primary" />
+                  <Icon name="StarFilled" className="w-4 h-4 text-[#0d9488]" />
                 )}
               </div>
 
@@ -208,7 +208,7 @@ const KeyHighlights = ({ entityId, keyHighlights = [], onUpdate }) => {
       {/* Add Button */}
       <Button
         onClick={() => setIsModalOpen(true)}
-        className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold bg-primary text-white rounded-lg hover:bg-primary/90 shadow-sm hover:shadow-md transition-all duration-200"
+        className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold bg-[#0d9488] text-white rounded-lg hover:bg-[#0d9488]/90 shadow-sm hover:shadow-md transition-all duration-200"
       >
         <Icon name="PlusWhite" className="w-4 h-4" />
         Add Highlights
@@ -279,7 +279,7 @@ const KeyHighlights = ({ entityId, keyHighlights = [], onUpdate }) => {
                   <Button
                     onClick={handleAddCustomHighlight}
                     disabled={isSubmitting}
-                    className="px-5 py-2.5 text-sm font-semibold bg-primary text-white rounded-lg hover:bg-primary/90 transition whitespace-nowrap disabled:opacity-60"
+                    className="px-5 py-2.5 text-sm font-semibold bg-[#0d9488] text-white rounded-lg hover:bg-[#0d9488]/90 transition whitespace-nowrap disabled:opacity-60"
                   >
                     {isSubmitting ? 'Adding…' : '+ Add'}
                   </Button>
@@ -299,13 +299,13 @@ const KeyHighlights = ({ entityId, keyHighlights = [], onUpdate }) => {
                           onClick={() => handleToggleAdminInModal(highlight)}
                           className={`relative flex flex-col items-center gap-2 p-4 rounded-xl border text-center transition-all duration-200
                             ${selected
-                              ? 'border-primary bg-primary/5 ring-2 ring-primary/20'
+                              ? 'border-primary bg-[#0d9488]/5 ring-2 ring-primary/20'
                               : 'border-gray-200 bg-white hover:border-primary/40 hover:bg-gray-50'
                             }`}
                         >
                           {/* Checkmark */}
                           {selected && (
-                            <span className="absolute top-2 right-2 w-5 h-5 bg-primary rounded-full flex items-center justify-center">
+                            <span className="absolute top-2 right-2 w-5 h-5 bg-[#0d9488] rounded-full flex items-center justify-center">
                               <Icon name="Check" className="w-3 h-3 text-white" />
                             </span>
                           )}
@@ -314,11 +314,11 @@ const KeyHighlights = ({ entityId, keyHighlights = [], onUpdate }) => {
                             {highlight.image ? (
                               <img src={highlight.image} className="w-full h-full object-cover" alt={highlight.label} />
                             ) : (
-                              <Icon name={highlight.icon || 'Star'} className={`w-6 h-6 ${selected ? 'text-primary' : 'text-gray-400'}`} />
+                              <Icon name={highlight.icon || 'Star'} className={`w-6 h-6 ${selected ? 'text-[#0d9488]' : 'text-gray-400'}`} />
                             )}
                           </div>
 
-                          <p className={`text-xs font-medium leading-tight ${selected ? 'text-primary' : 'text-gray-600'}`}>
+                          <p className={`text-xs font-medium leading-tight ${selected ? 'text-[#0d9488]' : 'text-gray-600'}`}>
                             {highlight.label || highlight.name}
                           </p>
                         </button>
@@ -338,7 +338,7 @@ const KeyHighlights = ({ entityId, keyHighlights = [], onUpdate }) => {
                     {modalHighlights.map((h, i) => (
                       <span
                         key={i}
-                        className="inline-flex items-center gap-1 text-xs px-2.5 py-1 bg-primary/10 text-primary rounded-full font-medium"
+                        className="inline-flex items-center gap-1 text-xs px-2.5 py-1 bg-[#0d9488]/10 text-[#0d9488] rounded-full font-medium"
                       >
                         <Icon name="StarFilled" className="w-3 h-3" />
                         {h.label || h.name}
@@ -361,7 +361,7 @@ const KeyHighlights = ({ entityId, keyHighlights = [], onUpdate }) => {
               <Button
                 onClick={handleApplyChanges}
                 disabled={isSaving}
-                className="px-6 py-2.5 text-sm font-semibold bg-primary text-white rounded-lg hover:bg-primary/90 shadow-sm hover:shadow-md transition disabled:opacity-60 flex items-center gap-2"
+                className="px-6 py-2.5 text-sm font-semibold bg-[#0d9488] text-white rounded-lg hover:bg-[#0d9488]/90 shadow-sm hover:shadow-md transition disabled:opacity-60 flex items-center gap-2"
               >
                 {isSaving ? (
                   <>

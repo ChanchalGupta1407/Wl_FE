@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import Switch from './Switch';
 import ConfirmModal from './ConfirmModal';
 import Icon from './Icon/Icon';
@@ -37,7 +37,7 @@ const AmenityAndSpaceCard = ({
     <>
       <div
         className={`group transition-all duration-300 cursor-pointer border-2 rounded-lg border-primary ${
-          isActive ? 'border-primary shadow-lg' : 'hover:border-primary hover:shadow-md border-gray'
+          isActive ? 'border-primary shadow-lg' : 'hover:border-primary hover:shadow-md border-gray-100'
         }`}
         onClick={onToggleActive}
       >
@@ -46,17 +46,17 @@ const AmenityAndSpaceCard = ({
             <div
               className={`p-0 rounded-lg ${
                 isActive
-                  ? 'white-bg border-2 border-primary  '
-                  : 'bg-primary/10 border-2 border-primary  '
+                  ? 'bg-white border-2 border-primary  '
+                  : 'bg-[#0d9488]/10 border-2 border-primary  '
               } transition-colors duration-300`}
             >
-              <Icon name={icon} className={`h-14 w-16 ${isActive ? 'white-text' : 'text-black'}`} />
+              <Icon name={icon} className={`h-14 w-16 ${isActive ? 'text-white' : 'text-black'}`} />
             </div>
 
             <div>
               <h3 className="font-semibold md:text-lg  mb-1">{title}</h3>
               {masterDataDescription && (
-                <p className="text-sm text-gray">{masterDataDescription}</p>
+                <p className="text-sm text-gray-600">{masterDataDescription}</p>
               )}
             </div>
           </div>
@@ -78,7 +78,7 @@ const AmenityAndSpaceCard = ({
             {onEdit && (
               <button
                 onClick={() => onEdit(id, type, title, icon, masterDataDescription)}
-                className="text-teal-hover-600 focus:outline-none"
+                className="text-[#0d9488] transition-colors duration-200 hover:text-[#13c2b3] focus:outline-none"
                 aria-label="Edit"
               >
                 <Icon name="Edit" className="h-10 w-10" />
@@ -88,7 +88,7 @@ const AmenityAndSpaceCard = ({
             {onDelete && (
               <button
                 onClick={() => onDelete(id, type, title)}
-                className="text-danger hover:text-[var(--color-red)] focus:outline-none"
+                className="text-red-500 hover:text-[var(--color-red)] focus:outline-none"
                 aria-label="Delete"
               >
                 <Icon name="Delete" className="h-10 w-10" />

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import DashboardHeader from '../DashboardHeader';
 import { useGetPromoCodesQuery } from '../../store/services/promoCodeApi';
 import Loading from '../Loading';
@@ -20,7 +20,7 @@ function GiftVoucherCard({ voucher, onViewDetails }) {
 
   return (
     <div className="relative bg-white rounded-xl shadow-md hover:shadow-lg overflow-hidden transition-all duration-300 hover:scale-[1.02] w-full border border-gray-100">
-      <div className="absolute top-0 left-0 w-full h-1.5 bg-primary" />
+      <div className="absolute top-0 left-0 w-full h-1.5 bg-[#0d9488]" />
 
       <div className="p-4">
         <div className="flex justify-between items-start mb-3">
@@ -35,7 +35,7 @@ function GiftVoucherCard({ voucher, onViewDetails }) {
 
           <button
             onClick={() => onViewDetails(voucher)}
-            className="w-8 h-8 flex items-center justify-center rounded-full bg-primary shadow-sm hover:bg-opacity-90 transition-colors"
+            className="w-8 h-8 flex items-center justify-center rounded-full bg-[#0d9488] shadow-sm hover:bg-opacity-90 transition-colors"
             aria-label="View details"
           >
             <Icon name="EyeOutLIneWhite" alt="View details" className="w-4 h-4" />
@@ -43,7 +43,7 @@ function GiftVoucherCard({ voucher, onViewDetails }) {
         </div>
 
         <div className="mb-3">
-          <div className="text-base sm:text-lg lg:text-xl font-bold text-primary mb-1">{discountLabel}</div>
+          <div className="text-base sm:text-lg lg:text-xl font-bold text-[#0d9488] mb-1">{discountLabel}</div>
           <p className="text-xs sm:text-xs text-gray-600 line-clamp-2">
             {voucher.message || voucher.description || ''}
           </p>
@@ -73,7 +73,7 @@ function GiftVoucherCard({ voucher, onViewDetails }) {
         </div>
       </div>
 
-      <div className="h-10 bg-primary flex items-center justify-center px-2">
+      <div className="h-10 bg-[#0d9488] flex items-center justify-center px-2">
         <span className="text-xs sm:text-sm font-mono text-white tracking-wider truncate">CODE: {voucher.code}</span>
       </div>
     </div>
@@ -116,11 +116,11 @@ function VoucherModal({ voucher, onClose }) {
           <Icon name="Close" alt="Close" className="w-6 h-6 sm:w-8 sm:h-8" />
         </button>
 
-        <div className="h-2 sm:h-3 bg-gradient-to-r bg-primary" />
+        <div className="h-2 sm:h-3 bg-gradient-to-r bg-[#0d9488]" />
 
         <div className="p-4 sm:p-8">
           <div className="flex gap-2 sm:gap-4 mb-4 items-start sm:mb-6">
-            <div className="p-2 sm:p-3 bg-primary rounded-xl flex items-center justify-center flex-shrink-0">
+            <div className="p-2 sm:p-3 bg-[#0d9488] rounded-xl flex items-center justify-center flex-shrink-0">
               <Icon name="GiftWhite" alt="Gift" className="w-5 h-5 sm:w-7 sm:h-7 lg:w-8 lg:h-8" />
             </div>
             <div className="min-w-0">

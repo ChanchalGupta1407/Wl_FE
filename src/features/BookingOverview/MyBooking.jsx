@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback, useEffect } from 'react';
+﻿import React, { useState, useMemo, useCallback, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
 import {
@@ -369,12 +369,12 @@ const MyBooking = () => {
   const NoData = () => (
     <div className="col-span-full flex flex-col items-center justify-center py-16 text-center">
       <img src={nodata} alt="No Bookings" className="w-40 h-40 mb-6 opacity-50" />
-      <h2 className="text-2xl font-bold text-gray mb-2">No Bookings Found</h2>
-      <p className="text-gray mb-4">
+      <h2 className="text-2xl font-bold text-gray-600 mb-2">No Bookings Found</h2>
+      <p className="text-gray-600 mb-4">
         You currently have no {tab} bookings
         {filter !== 'all' && ` for ${filter}`}.
       </p>
-      <Button className="bg-primary px-6 py-1.5" onClick={() => navigate('/workspace')}>
+      <Button className="bg-[#0d9488] px-6 py-1.5" onClick={() => navigate('/workspace')}>
         Create a Booking
       </Button>
     </div>
@@ -429,7 +429,7 @@ const MyBooking = () => {
   return (
     <>
       <DashboardHeader title="My Bookings" />
-      <div className="w-full bg-gray min-h-screen pt-[0px] lg:pt-0">
+      <div className="w-full bg-gray-50 min-h-screen pt-[0px] lg:pt-0">
         {/* Sticky Header for Mobile: Tabs and Filter */}
         <div className="sticky top-[72px] z-[10] bg-white border-b border-gray-200 shadow-sm w-full">
           <div className="p-2 sm:p-3 flex flex-col gap-2 sm:gap-3">
@@ -450,7 +450,7 @@ const MyBooking = () => {
               </div>
               <Button
                 size="sm"
-                className="bg-primary text-xs sm:text-sm whitespace-nowrap px-3 py-1.5 sm:px-4 sm:py-2 shrink-0 rounded-lg shadow-sm"
+                className="bg-[#0d9488] text-white text-xs sm:text-sm whitespace-nowrap px-3 py-1.5 sm:px-4 sm:py-2 shrink-0 rounded-lg shadow-sm"
                 onClick={() => navigate('/workspace')}
               >
                 + Booking
@@ -469,7 +469,7 @@ const MyBooking = () => {
             </>
           ) : error ? (
             <div className="col-span-full text-center py-16">
-              <p className="text-danger">Error fetching bookings.</p>
+              <p className="text-red-500">Error fetching bookings.</p>
             </div>
           ) : filteredBookings.length ? (
             filteredBookings.map((b) => (
@@ -536,7 +536,7 @@ const MyBooking = () => {
                   Keep Booking
                 </Button>
                 <Button
-                  className="px-5 py-2.5 text-sm font-medium text-white bg-primary rounded-lg shadow-sm hover:opacity-90 transition-opacity"
+                  className="px-5 py-2.5 text-sm font-medium text-white bg-[#0d9488] rounded-lg shadow-sm hover:opacity-90 transition-opacity"
                   onClick={handleConfirmFinish}
                   disabled={isFinishing}
                 >
@@ -559,7 +559,7 @@ const MyBooking = () => {
             }}
             className="px-3 sm:px-6"
           >
-            <p className="text-base text-gray relative bottom-1">
+            <p className="text-base text-gray-600 relative bottom-1">
               Are you sure you want to cancel this booking?
             </p>
             <div className="mt-4 p-3 bg-yellow-50 border border-yellow-100 rounded-lg text-sm text-gray-700">
@@ -609,7 +609,7 @@ const MyBooking = () => {
 
             <div className="flex justify-end gap-4 mt-9">
               <Button
-                className="border border-[var(--color-red)] px-4 py-1 text-danger"
+                className="border border-[var(--color-red)] px-4 py-1 text-red-500"
                 onClick={() => {
                   setCancelBooking(null);
                   setRefundType('credits');
@@ -618,7 +618,7 @@ const MyBooking = () => {
                 No
               </Button>
               <Button
-                className="px-4 py-1 bg-primary"
+                className="px-4 py-1 bg-[#0d9488]"
                 disabled={isCancelling}
                 onClick={handleCancelBooking}
               >

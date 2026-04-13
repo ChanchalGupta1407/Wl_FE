@@ -242,7 +242,7 @@ const EventPaymentModal = ({
               variant="outline"
               onClick={handlePayment}
               disabled={processing || loading}
-              className="flex-1 bg-primary text-white hover:bg-primary/90 disabled:bg-primary/70 disabled:text-white/70 disabled:cursor-not-allowed transition-colors"
+              className="flex-1 bg-[#0d9488] text-white hover:bg-[#0d9488]/90 disabled:bg-[#0d9488]/70 disabled:text-white/70 disabled:cursor-not-allowed transition-colors"
             >
               {processing || loading
                 ? 'Processing...'

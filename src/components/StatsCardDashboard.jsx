@@ -1,4 +1,4 @@
-import { cn } from '@/lib/utils';
+﻿import { cn } from '@/lib/utils';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import Icon from './Icon/Icon';
 
@@ -8,7 +8,7 @@ const StatsCardDashboard = ({
   value,
   trend = 'neutral',
   className,
-  iconColor = 'bg-primary/10',
+  iconColor = 'bg-[#0d9488]/10',
   tooltipText,
 }) => {
   return (
@@ -16,7 +16,7 @@ const StatsCardDashboard = ({
       <div className="h-full">
         <div
           className={cn(
-            'rounded-lg border white-bg bg-card text-card-foreground shadow-lg transition-all hover:shadow-xl animate-fade-in relative h-full',
+            'rounded-lg border bg-white bg-card text-card-foreground shadow-lg transition-all hover:shadow-xl animate-fade-in relative h-full',
             className,
           )}
         >
@@ -62,8 +62,8 @@ const StatsCardDashboard = ({
                 <div
                   className={cn(
                     'flex items-center text-xs md:text-sm font-medium',
-                    trend === 'up' && 'text-success',
-                    trend === 'down' && 'text-danger',
+                    trend === 'up' && 'text-green-500',
+                    trend === 'down' && 'text-red-500',
                   )}
                 >
                   {trend === 'up' && (

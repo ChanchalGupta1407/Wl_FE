@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import OrganisationHeader from '../../../components/OrganisationHeader';
 
@@ -15,7 +15,7 @@ const EmployeeList = () => {
       <div className="flex justify-end mb-4 mt-6 pr-4">
         <button
           onClick={handleAddEmployeeClick}
-          className="bg-primary white-text px-6 py-1.5 rounded-lg font-medium flex items-center gap-2 transition-colors"
+          className="bg-[#0d9488] text-white px-6 py-1.5 rounded-lg font-medium flex items-center gap-2 transition-colors"
         >
           Add Employee
           <span>+</span>
@@ -23,8 +23,8 @@ const EmployeeList = () => {
       </div>
 
       <div className="p-3 md:p-4">
-        <div className="white-bg p-4 rounded-lg shadow-md">
-          <h2 className="text-gray text-lg font-semibold mb-4">Current Employees</h2>
+        <div className="bg-white p-4 rounded-lg shadow-md">
+          <h2 className="text-gray-600 text-lg font-semibold mb-4">Current Employees</h2>
           <p>Employee list will be displayed here.</p>
           {/* Placeholder for employee list table/cards */}
         </div>

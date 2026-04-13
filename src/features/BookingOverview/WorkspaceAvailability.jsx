@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { useSelector } from 'react-redux';
 import { useGetAvailableTablesQuery } from '@/store/services/entityManagerApi';
 
@@ -48,10 +48,10 @@ const WorkspaceAvailability = ({
   }
 
   if (isLoading) return <span className="text-gray-500 text-sm">Checking availability…</span>;
-  if (isError) return <span className="text-danger text-sm">Error checking seats</span>;
+  if (isError) return <span className="text-red-500 text-sm">Error checking seats</span>;
 
   return (
-    <span className="font-semibold text-teal-primary">
+    <span className="font-semibold text-[#0d9488]">
       {data?.data?.availableSeats ?? 0} seats available for selected time
     </span>
   );

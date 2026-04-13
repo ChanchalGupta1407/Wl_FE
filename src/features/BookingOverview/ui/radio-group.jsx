@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 
 const RadioGroup = React.forwardRef(
   ({ className = '', children, value, onValueChange, ...props }, ref) => {
@@ -38,10 +38,10 @@ const RadioGroupItem = React.forwardRef(
           role="radio"
           aria-checked={value === props.value}
           className={`
-          aspect-square h-4 w-4 rounded-full border border-primary text-primary ring-offset-background 
+          aspect-square h-4 w-4 rounded-full border border-primary text-[#0d9488] ring-offset-background 
           focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 
           disabled:cursor-not-allowed disabled:opacity-50
-          ${value === props.value ? 'bg-primary text-primary-foreground' : ''}
+          ${value === props.value ? 'bg-[#0d9488] text-[#0d9488]-foreground' : ''}
           ${className}
         `}
           onClick={() => onValueChange?.(props.value)}

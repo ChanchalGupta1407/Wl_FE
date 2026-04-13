@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import Icon from './Icon/Icon';
 
 const AddImageCard = ({ handleFileUpload, fileName, onImageUploadSuccess }) => {
@@ -26,7 +26,7 @@ const AddImageCard = ({ handleFileUpload, fileName, onImageUploadSuccess }) => {
           </div>
         </label>
 
-        <p className="text-xs text-gray">
+        <p className="text-xs text-gray-600">
           Upload an image up to <span className="font-semibold">2MB</span>
         </p>
         {fileName && (

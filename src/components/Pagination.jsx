@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import PropTypes from 'prop-types';
 
 export default function TablePagination({
@@ -52,7 +52,7 @@ export default function TablePagination({
         className={
           variant === 'workspace'
             ? 'px-4 py-2 rounded-lg border border-gray-200 bg-white hover:bg-gray-100 transition disabled:opacity-40'
-            : 'px-3 py-1 rounded-md border bg-gray disabled:opacity-50 disabled:cursor-not-allowed white-bg black-text hover:bg-[var(--teal-hover)]'
+            : 'px-3 py-1 rounded-md border bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed bg-white text-black hover:bg-[var(--teal-hover)]'
         }
       >
         Prev
@@ -60,7 +60,7 @@ export default function TablePagination({
 
       {pages.map((p, idx) =>
         typeof p === 'string' ? (
-          <span key={p + idx} className="px-2 text-gray select-none">
+          <span key={p + idx} className="px-2 text-gray-600 select-none">
             …
           </span>
         ) : (
@@ -80,7 +80,7 @@ export default function TablePagination({
         className={
           variant === 'workspace'
             ? 'px-4 py-2 rounded-lg border border-gray-200 bg-white hover:bg-gray-100 transition disabled:opacity-40'
-            : 'px-3 py-1 rounded-md border bg-gray disabled:opacity-50 disabled:cursor-not-allowed white-bg black-text hover:bg-[var(--teal-hover)]'
+            : 'px-3 py-1 rounded-md border bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed bg-white text-black hover:bg-[var(--teal-hover)]'
         }
       >
         Next
@@ -99,7 +99,7 @@ function PageButton({ page, currentPage, onClick, variant }) {
         className={`w-8 h-8 rounded-lg border text-sm font-medium transition
       ${
         isActive
-          ? 'bg-primary text-white border-primary shadow-md'
+          ? 'bg-[#0d9488] text-white border-primary shadow-md'
           : 'bg-white border-gray-200 hover:bg-gray-100'
       }`}
       >
@@ -115,8 +115,8 @@ function PageButton({ page, currentPage, onClick, variant }) {
       className={`px-3 py-1 rounded-md border border-primary
       ${
         isActive
-          ? 'font-bold text-teal-primary bg-gray'
-          : 'white-bg black-text hover:bg-[var(--teal-hover)]'
+          ? 'font-bold text-[#0d9488] bg-gray-50'
+          : 'bg-white text-black hover:bg-[var(--teal-hover)]'
       }`}
     >
       {page}

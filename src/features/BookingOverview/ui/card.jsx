@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 
 const Card = React.forwardRef(({ className = '', children, ...props }, ref) => {
   return (
@@ -39,7 +39,7 @@ const CardTitle = React.forwardRef(({ className = '', children, ...props }, ref)
     <h2
       ref={ref}
       className={`
-        text-xl font-bold leading-none tracking-normal text-teal-primary 
+        text-xl font-bold leading-none tracking-normal text-[#0d9488] 
         ${className}
       `}
       {...props}

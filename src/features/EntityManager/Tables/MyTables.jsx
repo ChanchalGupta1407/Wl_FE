@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+﻿import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import Icon from '../../../components/Icon/Icon';
 import {
@@ -233,7 +233,7 @@ export function TableDemo() {
             <div className="flex flex-col md:flex-row items-center justify-between border-b px-6 py-4 gap-4">
               <button
                 onClick={handleAdd}
-                className="bg-primary py-1.5 px-3 rounded-lg font-semibold flex items-center gap-2 white-text text-xs md:text-sm lg:text-base"
+                className="bg-[#0d9488] py-1.5 px-3 rounded-lg font-semibold flex items-center gap-2 text-white text-xs md:text-sm lg:text-base"
               >
                 <Icon name="PlusWhite" className="w-4 h-4 font-semibold md:w-5 md:h-5" />
                 Add Table
@@ -244,7 +244,7 @@ export function TableDemo() {
                   <button
                     disabled={disable}
                     onClick={handleSave}
-                    className={`flex items-center gap-2 font-semibold text-xs md:text-sm lg:text-base ${disable ? 'text-gray' : 'text-success'
+                    className={`flex items-center gap-2 font-semibold text-xs md:text-sm lg:text-base ${disable ? 'text-gray-600' : 'text-green-500'
                       }`}
                   >
                     <Icon name="Save" className="w-5 h-5 md:w-6 md:h-6" />
@@ -256,7 +256,7 @@ export function TableDemo() {
                   <button
                     disabled={disable}
                     onClick={handleSave}
-                    className={`flex items-center gap-2 font-semibold text-xs md:text-sm lg:text-base ${disable ? 'text-gray' : 'text-success'
+                    className={`flex items-center gap-2 font-semibold text-xs md:text-sm lg:text-base ${disable ? 'text-gray-600' : 'text-green-500'
                       }`}
                   >
                     <Icon name="Save" className="w-5 h-5 md:w-6 md:h-6" />
@@ -274,7 +274,7 @@ export function TableDemo() {
             <div className="overflow-x-auto">
               <table className="min-w-full border-collapse">
                 <thead>
-                  <tr className="bg-teal-primary white-text text-xs md:text-sm">
+                  <tr className="bg-[#0d9488] text-white text-xs md:text-sm">
                     <th className="py-4 text-center">Table Number</th>
                     <th className="py-4 text-center">Seat Count</th>
                     {showActions && <th className="py-3 text-center">Actions</th>}
@@ -321,14 +321,14 @@ export function TableDemo() {
                               onClick={() => handleConfirm(index)}
                               disabled={editableRowIndex !== null && editableRowIndex !== index}
                             >
-                              <Icon name="Delete" className="text-danger w-5 h-5 md:w-6 md:h-6" />
+                              <Icon name="Delete" className="text-red-500 w-5 h-5 md:w-6 md:h-6" />
                             </button>
 
                             {editableRowIndex === index ? (
                               <button onClick={() => handleSaveRow(index)}>
                                 <Icon
                                   name="Checkmark"
-                                  className="text-success w-5 h-5 md:w-6 md:h-6"
+                                  className="text-green-500 w-5 h-5 md:w-6 md:h-6"
                                 />
                               </button>
                             ) : (
@@ -338,7 +338,7 @@ export function TableDemo() {
                               >
                                 <Icon
                                   name="Edit"
-                                  className="text-success w-5 h-5 md:w-6 md:h-6"
+                                  className="text-green-500 w-5 h-5 md:w-6 md:h-6"
                                 />
                               </button>
                             )}
@@ -355,13 +355,13 @@ export function TableDemo() {
       </div>
 
       {showConfirm && (
-        <div className="fixed inset-0  black-bg flex items-center justify-center  z-50 ">
-          <div className="white-bg rounded-lg w-[420px] text-center border border-primary">
-            <Icon name="Warning" className="w-14 h-14 text-warning mx-auto mb-2" />
+        <div className="fixed inset-0  bg-black/50 flex items-center justify-center  z-50 ">
+          <div className="bg-white rounded-lg w-[420px] text-center border border-primary">
+            <Icon name="Warning" className="w-14 h-14 text-yellow-500 mx-auto mb-2" />
             <strong className="font-bold mb-4 text-nowrap text-sm md:text-base">
               Are you sure you want to delete this table?
             </strong>
-            <p className="text-xs md:text-sm text-gray mt-3">
+            <p className="text-xs md:text-sm text-gray-600 mt-3">
               This action cannot be undone. Deleting this table may affect current or future
               bookings associated with it.{' '}
             </p>
@@ -372,7 +372,7 @@ export function TableDemo() {
               >
                 No
               </button>
-              <button onClick={handleDelete} className="bg-danger white-text px-6 py-1 rounded text-xs md:text-sm lg:text-base">
+              <button onClick={handleDelete} className="bg-red-500 text-white px-6 py-1 rounded text-xs md:text-sm lg:text-base">
                 Yes
               </button>
             </div>

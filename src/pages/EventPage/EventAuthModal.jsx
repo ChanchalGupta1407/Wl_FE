@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+﻿import { useEffect, useRef, useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { Button } from '../../features/BookingOverview/ui/button';
 import toastService from '../../utils/toastService';
@@ -359,7 +359,7 @@ const EventAuthModal = ({ open, action, eventTitle, onClose, onVerified }) => {
         role="dialog"
         aria-modal="true"
         tabIndex={-1}
-        className="relative w-full max-w-[min(95vw,28rem)] max-h-[calc(100vh-3rem)] overflow-y-auto rounded-[15px] border border-primary bg-white px-6 py-6 text-primary sm:px-6"
+        className="relative w-full max-w-[min(95vw,28rem)] max-h-[calc(100vh-3rem)] overflow-y-auto rounded-[15px] border border-primary bg-white px-6 py-6 text-[#0d9488] sm:px-6"
       >
         {/* Background Effects */}
         <div className="pointer-events-none bg-white absolute inset-0 z-0">
@@ -381,21 +381,21 @@ const EventAuthModal = ({ open, action, eventTitle, onClose, onVerified }) => {
 
         <div className="relative z-10 flex items-start justify-between">
           <div className="flex-1 text-center">
-            <p className="text-base font-medium leading-7 text-primary">
+            <p className="text-base font-medium leading-7 text-[#0d9488]">
               Find offline experiences, join communities and connect with people
             </p>
-            <h2 className="md:mt-8 mt-4 text-2xl font-bold text-primary">
+            <h2 className="md:mt-8 mt-4 text-2xl font-bold text-[#0d9488]">
               {step === 'entry' ? 'Enter Your Email' : 'Enter Your OTP'}
             </h2>
             {step === 'entry' ? (
-              <p className="mt-4 text-sm text-primary">
+              <p className="mt-4 text-sm text-[#0d9488]">
                 Use your email to receive a one-time OTP and continue.
               </p>
             ) : (
-              <p className="mt-4 text-sm text-primary">We have sent the OTP to your email.</p>
+              <p className="mt-4 text-sm text-[#0d9488]">We have sent the OTP to your email.</p>
             )}
             {eventTitle && (
-              <p className="mt-2 break-words text-sm tracking-[0.18em] font-bold text-primary underline">
+              <p className="mt-2 break-words text-sm tracking-[0.18em] font-bold text-[#0d9488] underline">
                 {eventTitle}
               </p>
             )}
@@ -426,7 +426,7 @@ const EventAuthModal = ({ open, action, eventTitle, onClose, onVerified }) => {
                   emailError ? 'border-red-400/70' : 'border-slate-200'
                 }`}
               />
-              {emailError && <p className="text-base text-primary">{emailError}</p>}
+              {emailError && <p className="text-base text-[#0d9488]">{emailError}</p>}
             </div>
 
             {/* {!isEmailMethod ? (
@@ -460,26 +460,26 @@ const EventAuthModal = ({ open, action, eventTitle, onClose, onVerified }) => {
               type="button"
               onClick={handleSendOtp}
               disabled={isSendingOtp || isResendingOtp || isVerifyingOtp}
-              className="h-12 w-full rounded-lg !bg-primary text-base font-bold uppercase tracking-[0.02em] !text-white hover:opacity-95 border border-white disabled:opacity-60"
+              className="h-12 w-full rounded-lg !bg-[#0d9488] text-base font-bold uppercase tracking-[0.02em] !text-white hover:opacity-95 border border-white disabled:opacity-60"
             >
               {isSendingOtp ? 'Sending...' : 'Send OTP'}
             </Button>
 
-            <p className="text-center text-sm leading-6 text-primary">
+            <p className="text-center text-sm leading-6 text-[#0d9488]">
               By continuing, you agree to our Terms of Service Privacy Policy
             </p>
 
             {/* <button
               type="button"
               onClick={handleSwitchMethod}
-              className="mx-auto block text-center text-base font-semibold text-primary transition underline"
+              className="mx-auto block text-center text-base font-semibold text-[#0d9488] transition underline"
             >
               {isEmailMethod ? 'Sign in with Phone Number' : 'Sign in with Email'}
             </button> */}
           </div>
         ) : (
           <div className="relative z-10 mt-3 space-y-1">
-            <div className="rounded-lg border border-primary bg-primary  text-center py-2 text-sm font-medium text-[#fff]">
+            <div className="rounded-lg border border-primary bg-[#0d9488]  text-center py-2 text-sm font-medium text-[#fff]">
               OTP sent successfully to your email
             </div>
 
@@ -525,21 +525,21 @@ const EventAuthModal = ({ open, action, eventTitle, onClose, onVerified }) => {
                 type="button"
                 onClick={handleVerifyOtp}
                 disabled={isVerifyingOtp || isSendingOtp || isResendingOtp}
-                className="h-12 w-full rounded-lg bg-primary text-base font-bold uppercase tracking-[0.02em] text-white hover:opacity-95 disabled:opacity-60"
+                className="h-12 w-full rounded-lg bg-[#0d9488] text-base font-bold uppercase tracking-[0.02em] text-white hover:opacity-95 disabled:opacity-60"
               >
                 {isVerifyingOtp ? 'Verifying...' : 'Verify'}
               </Button>
 
-              <p className="text-center text-sm text-primary">
+              <p className="text-center text-sm text-[#0d9488]">
                 Didn&apos;t receive code?{' '}
                 {secondsLeft > 0 ? (
-                  <span className="font-semibold text-primary underline">Resend in {secondsLeft}s</span>
+                  <span className="font-semibold text-[#0d9488] underline">Resend in {secondsLeft}s</span>
                 ) : (
                   <button
                     type="button"
                     onClick={handleResendOtp}
                     disabled={isResendingOtp || isSendingOtp || isVerifyingOtp}
-                    className="font-semibold text-primary underline transition disabled:cursor-not-allowed disabled:opacity-60"
+                    className="font-semibold text-[#0d9488] underline transition disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {isResendingOtp ? 'Resending...' : 'Resend OTP'}
                   </button>

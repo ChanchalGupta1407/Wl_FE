@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import AmenityAndSpaceCard from '../../../components/AmenityAndSpaceCard';
 import Modal from '../../../components/Modal';
 import Loading from '../../../components/Loading';
@@ -75,9 +75,9 @@ export default function AdminMasterData() {
   return (
     <div className="w-full">
       <AdminPortalHeader title="Master Data Management" />
-      <div className="grid px-1 py-4 md:p-6 w-full h-full bg-gray">
+      <div className="grid px-1 py-4 md:p-6 w-full h-full bg-gray-50">
         <div className="flex rounded-lg">
-          <div className="white-bg w-full p-6 rounded-lg shadow-lg">
+          <div className="bg-white w-full p-6 rounded-lg shadow-lg">
             <h2 className="md:text-lg xl:text-2xl text-center md:text-left text-black font-bold mb-4">
               AMENITY
             </h2>
@@ -105,7 +105,7 @@ export default function AdminMasterData() {
                   setEditingMasterData(null); // Clear editing data when adding new
                   setIsOpenModal(true);
                 }}
-                className="button w-24 h-10 font-bold white-text bg-primary mt-0.5 py-2 px-4 rounded-lg shadow-md transition-all duration-300 ease-in-out"
+                className="button w-24 h-10 font-bold text-white bg-[#0d9488] mt-0.5 py-2 px-4 rounded-lg shadow-md transition-all duration-300 ease-in-out"
               >
                 Add
               </button>
@@ -113,7 +113,7 @@ export default function AdminMasterData() {
           </div>
         </div>
         <div className="flex rounded-lg pt-6">
-          <div className="white-bg w-full p-6 rounded-lg shadow-lg">
+          <div className="bg-white w-full p-6 rounded-lg shadow-lg">
             <h2 className="md:text-lg xl:text-2xl text-center md:text-left text-black font-bold mb-4">
               Space Type
             </h2>
@@ -143,7 +143,7 @@ export default function AdminMasterData() {
                   setEditingMasterData(null); // Clear editing data when adding new
                   setIsOpenModal(true);
                 }}
-                className="button w-24 h-10 font-bold mt-0.5 white-text bg-primary py-2 px-4 rounded-lg shadow-md transition-all duration-300 ease-in-out"
+                className="button w-24 h-10 font-bold mt-0.5 text-white bg-[#0d9488] py-2 px-4 rounded-lg shadow-md transition-all duration-300 ease-in-out"
               >
                 Add
               </button>
@@ -151,7 +151,7 @@ export default function AdminMasterData() {
           </div>
         </div>
         <div className="flex rounded-lg pt-6">
-          <div className="white-bg w-full p-6 rounded-lg shadow-lg flex flex-col min-h-[220px] mb-6">
+          <div className="bg-white w-full p-6 rounded-lg shadow-lg flex flex-col min-h-[220px] mb-6">
             <h2 className="md:text-lg xl:text-2xl text-center md:text-left text-black font-bold mb-4">
               Key Highlights
             </h2>
@@ -182,7 +182,7 @@ export default function AdminMasterData() {
                   setEditingMasterData(null); // Clear editing data when adding new
                   setIsOpenModal(true);
                 }}
-                className="button w-24 h-10 font-bold mt-0.5 white-text bg-primary py-2 px-4 rounded-lg shadow-md transition-all duration-300 ease-in-out"
+                className="button w-24 h-10 font-bold mt-0.5 text-white bg-[#0d9488] py-2 px-4 rounded-lg shadow-md transition-all duration-300 ease-in-out"
               >
                 Add
               </button>{' '}

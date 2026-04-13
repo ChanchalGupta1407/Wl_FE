@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import BasicDatePicker from '../../../components/DatePicker';
 import BookingCard from './BookingCard';
 import { useFilterByDateForEntityQuery } from '@/store/services/entityManagerApi';
@@ -99,7 +99,7 @@ const AllBookings = ({ handleSeeBookings }) => {
 
   if (error) {
     return (
-      <div className="min-h-screen flex items-center justify-center text-danger">
+      <div className="min-h-screen flex items-center justify-center text-red-500">
         Error: {error.message}
       </div>
     );
@@ -161,7 +161,7 @@ const AllBookings = ({ handleSeeBookings }) => {
               </Select>
 
               <button
-                className="px-4 py-2 bg-primary white-text rounded w-full sm:w-auto"
+                className="px-4 py-2 bg-[#0d9488] text-white rounded w-full sm:w-auto"
                 onClick={handleResetFilters}
               >
                 Reset
@@ -171,12 +171,12 @@ const AllBookings = ({ handleSeeBookings }) => {
         </div>
 
         {/* Results Count */}
-        <div className="mb-4 text-gray">
+        <div className="mb-4 text-gray-600">
           Showing {currentBookings.length} of {totalBookings} bookings
         </div>
 
         {/* Booking Cards */}
-        <div className="white-bg rounded-xl border shadow-lg p-6 sm:p-8">
+        <div className="bg-white rounded-xl border shadow-lg p-6 sm:p-8">
           {currentBookings.length > 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
               {currentBookings.map((booking) => (
@@ -184,7 +184,7 @@ const AllBookings = ({ handleSeeBookings }) => {
               ))}
             </div>
           ) : (
-            <div className="text-center text-gray py-6">No bookings found</div>
+            <div className="text-center text-gray-600 py-6">No bookings found</div>
           )}
         </div>
 

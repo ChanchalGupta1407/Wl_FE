@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import Sidebar from '../../components/Sidebar';
 import DashboardHeader from '../../components/DashboardHeader'; // Import DashboardHeader
@@ -26,7 +26,7 @@ const BookingLayout = () => {
   };
 
   return (
-    <div className="flex h-screen bg-gray overflow-y-hidden">
+    <div className="flex h-screen bg-gray-50 overflow-y-hidden">
       <Sidebar open={open} setOpen={setOpen} />
       {/* Main Content */}
       <div className="flex-1 flex flex-col overflow-hidden">

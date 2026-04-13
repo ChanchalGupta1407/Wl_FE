@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+﻿import React, { useState, useMemo } from 'react';
 import { MdRestaurantMenu, MdAutoFixHigh } from 'react-icons/md';
 import { FiEdit2, FiTrash2, FiEye, FiCheck } from 'react-icons/fi';
 import { IoClose } from 'react-icons/io5';
@@ -304,7 +304,7 @@ const AdminMenuManagement = () => {
               <button
                 onClick={handleAiCategorize}
                 disabled={isCategorizingAI}
-                className="flex items-center gap-2 px-4 py-2 text-sm font-medium bg-primary text-white rounded-xl  transition shadow-lg shadow-purple-200 disabled:opacity-50"
+                className="flex items-center gap-2 px-4 py-2 text-sm font-medium bg-[#0d9488] text-white rounded-xl  transition shadow-lg shadow-purple-200 disabled:opacity-50"
               >
                 <MdAutoFixHigh size={18} />
                 {isCategorizingAI ? 'Analyzing...' : 'AI Categorize'}
@@ -334,7 +334,7 @@ const AdminMenuManagement = () => {
                   <button
                     onClick={handleApplyAiSuggestions}
                     disabled={isUpdatingCategory}
-                    className="px-4 py-1.5 text-xs font-medium text-white bg-primary rounded-lg transition disabled:opacity-50"
+                    className="px-4 py-1.5 text-xs font-medium text-white bg-[#0d9488] rounded-lg transition disabled:opacity-50"
                   >
                     {isUpdatingCategory ? 'Applying...' : 'Apply All Suggestions'}
                   </button>
@@ -467,7 +467,7 @@ const AdminMenuManagement = () => {
                   className={`px-4 py-2 text-xs font-bold rounded-xl border whitespace-nowrap transition-all duration-300 ${
                     foodTypeFilter === ft
                       ? ft === 'all'
-                        ? 'bg-primary text-white border-primary shadow-lg'
+                        ? 'bg-[#0d9488] text-white border-primary shadow-lg'
                         : 'text-white border-transparent shadow-lg'
                       : 'bg-white/50 backdrop-blur-md text-gray-600 border-white/60 hover:bg-white/80'
                   }`}
@@ -642,14 +642,14 @@ const AdminMenuManagement = () => {
                         <div className="flex items-center justify-center gap-3">
                           <button
                             onClick={() => setSelectedItem(item)}
-                            className="p-2 text-primary  hover:bg-blue-50 rounded-lg transition-all"
+                            className="p-2 text-[#0d9488]  hover:bg-blue-50 rounded-lg transition-all"
                             title="View Details"
                           >
                             <FiEye size={18} />
                           </button>
                           <button
                             onClick={() => setMenuModal({ isOpen: true, item })}
-                            className="p-2 text-primary hover:bg-blue-50 rounded-lg transition-all"
+                            className="p-2 text-[#0d9488] hover:bg-blue-50 rounded-lg transition-all"
                             title="Edit Item"
                           >
                             <FiEdit2 size={18} />
@@ -658,7 +658,7 @@ const AdminMenuManagement = () => {
                             onClick={() =>
                               setDeleteModal({ isOpen: true, id: item._id, name: item.name })
                             }
-                            className="p-2 text-primary hover:bg-red-50 rounded-lg transition-all"
+                            className="p-2 text-[#0d9488] hover:bg-red-50 rounded-lg transition-all"
                             title="Delete"
                           >
                             <FiTrash2 size={18} />

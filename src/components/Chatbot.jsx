@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+﻿import React, { useState, useRef, useEffect } from 'react';
 import { FaComments, FaTimes, FaPaperPlane, FaMinus } from 'react-icons/fa';
 import { useAskChatbotMutation, useGetQuestionsQuery } from '../store/services/chatbotApi';
 import Logo from '../assets/WL-chatbot.png';
@@ -109,7 +109,7 @@ const Chatbot = () => {
       {/*====================== Floating Button ======================*/}
       {!open && (
         <button
-          className="fixed bottom-6 right-4 lg:right-6 z-50 bg-teal-700-hover-600 white-text rounded-full 
+          className="fixed bottom-6 right-4 lg:right-6 z-50 bg-[#134e4a] duration-200 hover:bg-[#0d9488] text-white rounded-full 
           shadow-lg h-12 w-12 text-xl lg:w-16 lg:h-16 lg:text-3xl flex items-center justify-center  transition-colors"
           onClick={() => {
             setOpen(true);
@@ -122,8 +122,8 @@ const Chatbot = () => {
       )}
       {/*====================== Minimized Bar ======================*/}
       {open && minimized && (
-        <div className="fixed bottom-6 right-6 z-50 w-80 max-w-[90vw] bg-teal-primary rounded-xl shadow-2xl flex items-center justify-between px-4 py-3 border border-primary cursor-pointer">
-          <span className="font-bold text-lg white-text">WorkLeisure Support</span>
+        <div className="fixed bottom-6 right-6 z-50 w-80 max-w-[90vw] bg-[#0d9488] rounded-xl shadow-2xl flex items-center justify-between px-4 py-3 border border-primary cursor-pointer">
+          <span className="font-bold text-lg text-white">WorkLeisure Support</span>
           <div className="flex items-center gap-2">
             <button onClick={() => setMinimized(false)} aria-label="Expand chatbot">
               <FaMinus className="text-xl text-[var(--color-white)] hover:text-[var(--text-hover)] transition " />
@@ -195,7 +195,7 @@ const Chatbot = () => {
                   {/* Show follow-up prompt as a button */}
                   {msg.isFollowUp && showFollowUpPrompt && suggestedOptions.length === 0 && (
                     <button
-                      className="underline text-teal-primary text-xs"
+                      className="underline text-[#0d9488] text-xs"
                       onClick={handleFollowUpPrompt}
                     >
                       Ask me more
@@ -211,7 +211,7 @@ const Chatbot = () => {
                 {suggestedOptions.map((option, idx) => (
                   <button
                     key={idx}
-                    className="px-4 py-2 rounded-2xl shadow text-sm max-w-[75%] bg-teal-primary white-text text-left rounded-br-none"
+                    className="px-4 py-2 rounded-2xl shadow text-sm max-w-[75%] bg-[#0d9488] text-white text-left rounded-br-none"
                     onClick={() => handleSend(option)}
                   >
                     {option}

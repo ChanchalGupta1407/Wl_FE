@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+﻿import React, { useState, useMemo } from 'react';
 import { useSelector } from 'react-redux';
 import { Link, useOutletContext, useNavigate } from 'react-router-dom';
 import { IoEyeOutline, IoAddCircleOutline, IoCloudUploadOutline } from 'react-icons/io5';
@@ -131,22 +131,22 @@ const MenuManagement = () => {
           <div className="flex flex-col gap-4 mb-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-center gap-3 pt-3 md:pt-0">
-                <MdRestaurantMenu className="text-3xl sm:text-4xl text-primary" />
-                <span className="px-3 py-1 text-xs sm:text-sm font-semibold bg-white text-primary border border-primary/20 rounded-full shadow-sm">
+                <MdRestaurantMenu className="text-3xl sm:text-4xl text-[#0d9488]" />
+                <span className="px-3 py-1 text-xs sm:text-sm font-semibold bg-white text-[#0d9488] border border-primary/20 rounded-full shadow-sm">
                   {items.length} Total Items
                 </span>
               </div>
               <div className="flex flex-col sm:flex-roaw sm:items-center gap-3">
                 <button
                   onClick={() => setShowUploadModal(true)}
-                  className="flex items-center gap-2 px-3 py-2 text-sm sm:text-base font-medium text-primary border border-primary rounded-lg hover:bg-primary/5 transition"
+                  className="flex items-center gap-2 px-3 py-2 text-sm sm:text-base font-medium text-[#0d9488] border border-primary rounded-lg hover:bg-[#0d9488]/5 transition"
                 >
                   <IoCloudUploadOutline className="text-base sm:text-lg" />
                   Upload Menu
                 </button>
                 <button
                   onClick={() => setMenuModal({ isOpen: true, item: null })}
-                  className="flex items-center gap-2 px-4 py-2 text-sm sm:px-5 sm:py-2.5 sm:text-base font-bold white-text bg-primary rounded-lg hover:shadow-lg transition-all shadow-md"
+                  className="flex items-center gap-2 px-4 py-2 text-sm sm:px-5 sm:py-2.5 sm:text-base font-bold text-white bg-[#0d9488] rounded-lg hover:shadow-lg transition-all shadow-md"
                 >
                   <IoAddCircleOutline className="text-lg sm:text-xl" />
                   Add Item
@@ -174,7 +174,7 @@ const MenuManagement = () => {
                     className={`px-3 py-2 text-[11px] sm:text-xs font-bold rounded-lg border transition-all duration-300 ${
                       foodTypeFilter === ft
                         ? ft === 'all'
-                          ? 'bg-primary text-white border-primary shadow-lg'
+                          ? 'bg-[#0d9488] text-white border-primary shadow-lg'
                           : `text-white border-transparent shadow-lg`
                         : 'bg-white/50 backdrop-blur-md text-gray-600 border-white/60 hover:border-[#20B08E]/30 hover:bg-[#20B08E]/5'
                     }`}

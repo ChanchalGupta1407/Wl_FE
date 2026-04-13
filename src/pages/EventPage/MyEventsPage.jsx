@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import DashboardHeader from '../../components/DashboardHeader';
 import { Button } from '../../features/BookingOverview/ui/button';
 import { useGetMyEventsQuery } from '../../store/services/eventApi';
+import { useShare } from '../../hooks/useShare';
 import {
   formatCategoryLabel,
   formatDate,
@@ -40,6 +41,29 @@ const isEditableHostedEvent = (event = {}) => {
 
 const EventSummaryCard = ({ event, type, onView, onEdit }) => {
   const schedule = getEventSchedule(event);
+  const { handleShare } = useShare();
+
+  const handleShareClick = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    const dateStr = formatDate(schedule.date);
+    const timeStr = formatTimeRange(schedule.startTime, schedule.endTime);
+    const priceStr = formatPrice(event);
+    
+    let extraStr = '';
+    // Often rules or offers exist in strings. Let's conditionally add them if available
+    if (event.offers) extraStr += `\n🎁 Offers: ${event.offers}`;
+    if (event.ticketingRules) extraStr += `\n📋 Rules: Available on link`;
+
+    const shareText = `Hey! Check out this event "${event.title}" 🎟️. Join me here:\n\n📅 Date: ${dateStr}\n⏰ Time: ${timeStr}\n📍 Venue: ${event.venueName || 'TBD'}\n🪑 Seats: ${type === 'joined' ? (event.bookedSeats || 1) + ' booked' : event.remainingSeats + ' left'}\n💰 Ticket Price: ${priceStr}${extraStr}\n\nCheck out the full FAQs, details and get your tickets here:`;
+
+    handleShare({
+      title: `Event: ${event.title}`,
+      text: shareText,
+      url: `${window.location.origin}/booking/events/detail?eventId=${event._id}`
+    });
+  };
 
   return (
     <article className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md">
@@ -118,24 +142,38 @@ const EventSummaryCard = ({ event, type, onView, onEdit }) => {
         </div>
       )}
 
-      <div className="mt-5 flex flex-wrap gap-3">
-        <Button
-          type="button"
-          onClick={() => onView?.(event)}
-          className="rounded-2xl bg-[#0d9488] px-5 py-2 text-white hover:bg-[#0f766e]"
-        >
-          View Event
-        </Button>
-
-        {type === 'hosted' && isEditableHostedEvent(event) && (
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap gap-2">
           <Button
             type="button"
-            onClick={() => onEdit?.(event)}
-            className="rounded-2xl border border-[#0d9488] bg-white px-5 py-2 text-[#0d9488] hover:bg-[#f0fdfa]"
+            onClick={() => onView?.(event)}
+            className="rounded-2xl bg-[#0d9488] px-5 py-2 text-white hover:bg-[#0f766e]"
           >
-            Edit Event
+            View Event
           </Button>
-        )}
+
+          {type === 'hosted' && isEditableHostedEvent(event) && (
+            <Button
+              type="button"
+              onClick={() => onEdit?.(event)}
+              className="rounded-2xl border border-[#0d9488] bg-white px-5 py-2 text-[#0d9488] hover:bg-[#f0fdfa]"
+            >
+              Edit Event
+            </Button>
+          )}
+        </div>
+        <button
+          type="button"
+          onClick={handleShareClick}
+          className="flex items-center justify-center p-2 rounded-full border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 transition-colors"
+          title="Share Event"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path>
+            <polyline points="16 6 12 2 8 6"></polyline>
+            <line x1="12" y1="2" x2="12" y2="15"></line>
+          </svg>
+        </button>
       </div>
     </article>
   );

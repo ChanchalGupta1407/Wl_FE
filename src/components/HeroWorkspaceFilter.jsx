@@ -358,7 +358,7 @@ px-4 py-1
                 className="
                   h-10
                   rounded-xl
-                  bg-transparent
+                  !bg-transparent
                   border-none
                   text-white
                   shadow-none

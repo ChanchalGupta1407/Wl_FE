@@ -1,8 +1,9 @@
-﻿import { useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useEffect, useMemo, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import DashboardHeader from '../../../components/DashboardHeader';
 import { Button } from '../../BookingOverview/ui/button';
+import toastService from '../../../utils/toastService';
 import {
   formatCategoryLabel,
   formatDate,
@@ -16,6 +17,7 @@ import {
   useGetVenuePendingEventsQuery,
   useApproveVenueEventMutation,
   useRejectVenueEventMutation,
+  useUpdateEventMutation,
 } from '../../../store/services/eventApi';
 
 const getEventDisplayStatus = (event) => {
@@ -60,6 +62,7 @@ const isEditableHostedEvent = (event = {}) => {
 
 const EntityEvent = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const currentUser = useSelector((state) => state?.auth?.user);
   const currentUserId = currentUser?.id || currentUser?._id;
   const [activeMode, setActiveMode] = useState('hosted');
@@ -88,6 +91,19 @@ const EntityEvent = () => {
 
   const [approveEvent, { isLoading: isApproving }] = useApproveVenueEventMutation();
   const [rejectEvent, { isLoading: isRejecting }] = useRejectVenueEventMutation();
+  const [updateEvent, { isLoading: isSavingNotes }] = useUpdateEventMutation();
+
+  useEffect(() => {
+    if (location.state?.activeMode) {
+      setActiveMode(location.state.activeMode);
+    }
+    if (location.state?.activeFilter) {
+      setActiveFilter(location.state.activeFilter);
+    }
+    if (location.state?.approvalFilter) {
+      setApprovalFilter(location.state.approvalFilter);
+    }
+  }, [location.state]);
 
   useEffect(() => {
     setNotesById(
@@ -134,6 +150,18 @@ const EntityEvent = () => {
       // The query will automatically refetch due to RTK Query
     } catch (err) {
       void err;
+    }
+  };
+
+  const handleSaveVenueNotes = async (eventId) => {
+    try {
+      await updateEvent({
+        eventId,
+        venueNotes: notesById[eventId] || '',
+      }).unwrap();
+      toastService.success('Venue notes saved successfully');
+    } catch (err) {
+      toastService.error(err?.data?.message || 'Failed to save venue notes');
     }
   };
 
@@ -468,7 +496,12 @@ const EntityEvent = () => {
                             type="button"
                             onClick={() =>
                               navigate(`/entity-manager/events/detail?eventId=${event._id}`, {
-                                state: { eventType: 'hosted', eventId: event._id },
+                                state: {
+                                  eventType: 'approval',
+                                  eventId: event._id,
+                                  activeMode: 'approvals',
+                                  approvalFilter,
+                                },
                               })
                             }
                             className="w-full sm:w-auto rounded-2xl border border-[#0d9488] bg-white px-4 sm:px-5 py-2 text-xs sm:text-base text-[#0d9488] hover:bg-[#f0fdfa]"
@@ -477,6 +510,32 @@ const EntityEvent = () => {
                           </Button>
                           {!isEntityReviewLocked ? (
                             <>
+                              <Button
+                                type="button"
+                                disabled={isSavingNotes || isApproving || isRejecting}
+                                onClick={() => handleSaveVenueNotes(event._id)}
+                                className="w-full sm:w-auto rounded-2xl border border-slate-200 bg-white px-4 sm:px-5 md:py-2 py-1 text-xs sm:text-base text-slate-700 hover:bg-slate-50"
+                              >
+                                Save Notes
+                              </Button>
+                              <Button
+                                type="button"
+                                onClick={() =>
+                                  navigate(`/entity-manager/events/create?eventId=${event._id}`, {
+                                    state: {
+                                      editEvent: event,
+                                      isEditMode: true,
+                                      eventId: event._id,
+                                      eventType: 'approval',
+                                      activeMode: 'approvals',
+                                      approvalFilter,
+                                    },
+                                  })
+                                }
+                                className="w-full sm:w-auto rounded-2xl border border-[#0d9488] bg-white px-4 sm:px-5 md:py-2 py-1 text-xs sm:text-base text-[#0d9488] hover:bg-[#f0fdfa]"
+                              >
+                                Edit Event
+                              </Button>
                               <Button
                                 type="button"
                                 disabled={isApproving || isRejecting}

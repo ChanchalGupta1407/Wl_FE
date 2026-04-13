@@ -215,9 +215,9 @@ const buildEventFormState = ({
   startTime: buildEventSchedule(editEvent || {}).startTime || '',
   endTime: buildEventSchedule(editEvent || {}).endTime || '',
   capacity:
-    editEvent?.capacity ||
-    (isEntityRole && !isEditMode ? String(entityPrefill?.capacity || '') : '') ||
-    '',
+    typeof editEvent?.capacity !== 'undefined' && editEvent?.capacity !== null
+      ? String(editEvent.capacity)
+      : '',
   category: (() => {
     const categories = Array.isArray(editEvent?.category)
       ? editEvent.category
@@ -564,7 +564,6 @@ const CreateEvent = ({ role = 'professional' }) => {
       city: selectedWorkspacePrefill.city,
       state: selectedWorkspacePrefill.state,
       postalCode: selectedWorkspacePrefill.postalCode,
-      capacity: selectedWorkspacePrefill.capacity || prev.capacity,
     }));
   }, [shouldShowWorkspaceVenueSelector, selectedWorkspacePrefill, venueSelection, isEditMode]);
 
@@ -924,7 +923,6 @@ const CreateEvent = ({ role = 'professional' }) => {
         city: selectedWorkspacePrefill.city,
         state: selectedWorkspacePrefill.state,
         postalCode: selectedWorkspacePrefill.postalCode,
-        capacity: selectedWorkspacePrefill.capacity,
       }));
       return;
     }
@@ -1250,6 +1248,14 @@ const CreateEvent = ({ role = 'professional' }) => {
         );
         if (isAdminRole) {
           navigate(rolePaths.detail, { replace: true });
+        } else if (isEntityRole && location.state?.activeMode === 'approvals') {
+          navigate(rolePaths.myEvents, {
+            replace: true,
+            state: {
+              activeMode: 'approvals',
+              approvalFilter: location.state?.approvalFilter || 'pending',
+            },
+          });
         } else {
           const updatedEventId = updatedEvent?._id || editEvent?._id;
           navigate(`${rolePaths.detail}?eventId=${updatedEventId}`, {

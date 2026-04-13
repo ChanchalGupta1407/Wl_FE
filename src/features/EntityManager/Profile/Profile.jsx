@@ -228,9 +228,13 @@ const Profile = () => {
   };
   const validatePhoneNumber = () => {
     setErrorVibrate(false);
-    if (!/^\d{10}$/.test(entityData.contact_no)) {
-      setEntityData((prev) => ({ ...prev, contactError: 'Please enter a valid mobile number' }));
+    const formattedContact = entityData.contact_no ? entityData.contact_no.trim() : '';
+    if (!/^(\+\d{7,15}|\d{10})$/.test(formattedContact)) {
+      setEntityData((prev) => ({ ...prev, contactError: 'Please enter a valid 10-digit contact number or with country code.' }));
+      return false;
     }
+    setEntityData((prev) => ({ ...prev, contactError: '' }));
+    return true;
   };
   const handleEmailChange = (e) =>
     setEntityData({ ...entityData, email: e.target.value, emailError: '' });
@@ -266,9 +270,8 @@ const Profile = () => {
       toastService.error('Entity data not available');
       return;
     }
-    if (!/^\d{10}$/.test(entityData.contact_no)) {
-      setEntityData((prev) => ({ ...prev, contactError: 'Please enter a valid mobile number' }));
-      toastService.error('Invalid contact number. Please enter 10 digits.');
+    if (!validatePhoneNumber()) {
+      toastService.error('Please enter a valid 10-digit contact number or with country code.');
       return;
     }
     if (entityData.pricePerHour !== undefined && entityData.pricePerHour !== '') {
@@ -279,6 +282,12 @@ const Profile = () => {
       }
     }
     if (!validateWifi()) return;
+
+    let finalContactNo = entityData.contact_no;
+    if (entityData.contact_no && /^\d{10}$/.test(entityData.contact_no.trim())) {
+      finalContactNo = '+91' + entityData.contact_no.trim();
+    }
+
     try {
       const keyHighlights = entityData.keyHighlights.map((h) => ({
         _id: h._id,
@@ -294,7 +303,7 @@ const Profile = () => {
         name: entityData.name,
         description: entityData.description,
         address: entityData.address,
-        contact_no: entityData.contact_no,
+        contact_no: finalContactNo,
         images: entityData.images,
         weeklyAvailability,
         keyHighlights,

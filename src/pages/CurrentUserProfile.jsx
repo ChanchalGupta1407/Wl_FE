@@ -59,10 +59,16 @@ const CurrentUserProfile = () => {
 
   const validatePhoneNumber = () => {
     setErrorVibrate(false);
-    if (!userData.contact_no || userData.contact_no.length < 7) {
+    const formattedContact = userData.contact_no ? String(userData.contact_no).trim() : '';
+    if (!/^(\+\d{7,15}|\d{10})$/.test(formattedContact)) {
       setUserData((prevData) => ({
         ...prevData,
-        contactError: 'Please enter a valid mobile number',
+        contactError: 'Please enter a valid 10-digit contact number or with country code.',
+      }));
+    } else {
+      setUserData((prevData) => ({
+        ...prevData,
+        contactError: '',
       }));
     }
   };
@@ -91,10 +97,15 @@ const CurrentUserProfile = () => {
     if (!userData.emailError && !userData.contactError) {
       setErrorVibrate(false);
 
+      let finalContactNo = userData.contact_no;
+      if (userData.contact_no && /^\d{10}$/.test(String(userData.contact_no).trim())) {
+        finalContactNo = '+91' + String(userData.contact_no).trim();
+      }
+
       const body = {
-        name: userStoreData.name,
-        email: userStoreData.email,
-        contact_no: userStoreData.contact_no,
+        name: userData.name,
+        email: userData.email,
+        contact_no: finalContactNo,
       };
 
       const response = await updateUserDetails(body);

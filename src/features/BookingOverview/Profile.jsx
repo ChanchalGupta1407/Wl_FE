@@ -168,10 +168,19 @@ const ProfessionalProfile = () => {
     }
 
     try {
-      // Validate contact number (10 digits)
-      if (contactNo && !/^\d{10}$/.test(contactNo)) {
-        toastService.error('Please enter a valid 10-digit contact number.');
-        return;
+      // Validate contact number (10 digits or country code format)
+      if (contactNo) {
+        const formattedContact = contactNo.trim();
+        // Allow + followed by 7-15 digits OR exactly 10 digits
+        if (!/^(\+\d{7,15}|\d{10})$/.test(formattedContact)) {
+          toastService.error('Please enter a valid 10-digit contact number or with country code.');
+          return;
+        }
+      }
+
+      let finalContactNo = contactNo;
+      if (contactNo && /^\d{10}$/.test(contactNo.trim())) {
+        finalContactNo = '+91' + contactNo.trim();
       }
 
       // Validate pincode (6 digits) for residential address
@@ -214,7 +223,7 @@ const ProfessionalProfile = () => {
       const body = {
         name,
         email,
-        contact_no: contactNo,
+        contact_no: finalContactNo,
         profile_img: profilePictureUrl,
         bio,
         company,

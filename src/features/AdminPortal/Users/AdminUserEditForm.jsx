@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useGetUserByIdQuery, useUpdateUserDetailsMutation } from '@/store/services/userApi';
 import { addCurrentUser } from '@/store/slices/currentUserSlice';
@@ -97,7 +97,7 @@ const AdminUserEditForm = ({ userId, onClose }) => {
         <h2 className="text-xl font-bold mb-4">Edit User: {formData.name}</h2>
 
         <div className="mb-4">
-          <label className="block text-gray text-sm font-bold mb-2">Name</label>
+          <label className="block text-gray-600 text-sm font-bold mb-2">Name</label>
           <input
             type="text"
             name="name"
@@ -112,7 +112,7 @@ const AdminUserEditForm = ({ userId, onClose }) => {
     w-full
     py-2
     px-3
-    text-gray
+    text-gray-600
     focus:outline-none
     focus:ring-1
     focus:ring-[var(--focus-color)]
@@ -122,7 +122,7 @@ const AdminUserEditForm = ({ userId, onClose }) => {
         </div>
 
         <div className="mb-4">
-          <label className="block text-gray text-sm font-bold mb-2">Email</label>
+          <label className="block text-gray-600 text-sm font-bold mb-2">Email</label>
           <input
             type="email"
             name="email"
@@ -130,7 +130,7 @@ const AdminUserEditForm = ({ userId, onClose }) => {
             required
             value={formData.email}
             onChange={handleChange}
-            className="shadow border rounded w-full py-2 px-3 text-gray focus:outline-none
+            className="shadow border rounded w-full py-2 px-3 text-gray-600 focus:outline-none
     focus:ring-1
     focus:ring-[var(--focus-color)]
     focus:border-[var(--focus-color)]"
@@ -138,7 +138,7 @@ const AdminUserEditForm = ({ userId, onClose }) => {
         </div>
 
         <div className="mb-4">
-          <label className="block text-gray text-sm font-bold mb-2">Contact No.</label>
+          <label className="block text-gray-600 text-sm font-bold mb-2">Contact No.</label>
           <CountryPhoneInput
             value={formData.contact_no}
             onChange={(value) =>
@@ -151,7 +151,7 @@ const AdminUserEditForm = ({ userId, onClose }) => {
         </div>
 
         <div className="mb-4">
-          <label className="block text-gray text-sm font-bold mb-2">Role</label>
+          <label className="block text-gray-600 text-sm font-bold mb-2">Role</label>
 
           <Select
             variant="modern"
@@ -191,7 +191,7 @@ const AdminUserEditForm = ({ userId, onClose }) => {
             id="isBlocked"
             checked={formData.isBlocked}
             onChange={handleChange}
-            className="h-4 w-4 border-gray rounded"
+            className="h-4 w-4 border-gray-100 rounded"
           />
           <label className="ml-2 text-sm">Is Blocked</label>
         </div>
@@ -201,7 +201,7 @@ const AdminUserEditForm = ({ userId, onClose }) => {
         <div className="flex justify-end gap-3 mt-6">
           <button
             onClick={onClose}
-            className="bg-gray hover:bg-[var(--bg-hover)] text-danger border border-[var(--color-red)] px-4 py-1 rounded-md transition text-sm lg:text-base md:py-1.5"
+            className="bg-gray-50 hover:bg-[var(--bg-hover)] text-red-500 border border-[var(--color-red)] px-4 py-1 rounded-md transition text-sm lg:text-base md:py-1.5"
           >
             Cancel
           </button>
@@ -209,7 +209,7 @@ const AdminUserEditForm = ({ userId, onClose }) => {
           <button
             onClick={handleSubmit}
             disabled={isUpdating}
-            className="bg-primary white-text px-6 py-1 rounded-md transition text-sm lg:text-base md:py-1.5"
+            className="bg-[#0d9488] text-white px-6 py-1 rounded-md transition text-sm lg:text-base md:py-1.5"
           >
             {isUpdating ? 'Updating...' : 'Update User'}
           </button>

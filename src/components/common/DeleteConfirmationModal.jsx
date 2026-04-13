@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { FiX } from 'react-icons/fi';
 
 const DeleteConfirmationModal = ({ isOpen, onClose, onConfirm, itemType, itemName }) => {
@@ -6,7 +6,7 @@ const DeleteConfirmationModal = ({ isOpen, onClose, onConfirm, itemType, itemNam
 
   return (
     <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex justify-center items-center z-50">
-      <div className="white-bg p-6 rounded-2xl shadow-xl w-11/12 max-w-md border border-gray-100">
+      <div className="bg-white p-6 rounded-2xl shadow-xl w-11/12 max-w-md border border-gray-100">
         <div className="flex justify-between items-center mb-4">
           <h2 className="text-xl font-bold text-slate-800">Confirm Deletion</h2>
           <button
@@ -30,7 +30,7 @@ const DeleteConfirmationModal = ({ isOpen, onClose, onConfirm, itemType, itemNam
           </button>
           <button
             onClick={onConfirm}
-            className="px-8 py-2 bg-danger text-white rounded-xl font-semibold hover:bg-danger-hover transition-all shadow-md active:scale-95"
+            className="px-8 py-2 bg-red-500 text-white rounded-xl font-semibold hover:bg-danger-hover transition-all shadow-md active:scale-95"
           >
             Delete
           </button>

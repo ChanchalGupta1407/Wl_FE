@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import SaveAndNextButton from '../components/SaveAndNextButton';
@@ -128,7 +128,7 @@ const CurrentUserProfile = () => {
       <div className="w-full flex md:flex-row">
         {/* Right Side: Form */}
         <div className="relative w-full bg-white rounded-lg shadow-2xl animate-scale-in overflow-hidden mt-4">
-          <div className="relative bg-gradient-to-r from-emerald-500 to-teal-600 px-6 py-2 white-text">
+          <div className="relative bg-gradient-to-r from-emerald-500 to-teal-600 px-6 py-2 text-white">
             <div className="text-center ">
               <div className="h-14 w-14 lg:w-16 lg:h-16 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-4 backdrop-blur-sm">
                 <Icon name="Profile" className="text-lg lg:text-2xl w-10 h-10" />
@@ -206,7 +206,7 @@ const CurrentUserProfile = () => {
           </form>
 
           {showAlert && (
-            <div className="fixed bottom-8 left-1/2 transform -translate-x-1/2 bg-teal-600 white-text font-bold px-4 py-2 rounded-lg shadow-lg">
+            <div className="fixed bottom-8 left-1/2 transform -translate-x-1/2 bg-teal-600 text-white font-bold px-4 py-2 rounded-lg shadow-lg">
               Your changes have been updated!
             </div>
           )}

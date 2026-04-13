@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { useSelector } from 'react-redux';
 import Icon from '../../../components/Icon/Icon';
 import { useGetUserSupportTicketsQuery } from '../../../store/services/supportTicketApi';
@@ -77,12 +77,12 @@ const Support = () => {
       <DashboardHeader title="Help & Support" />
       <div className="p-2 md:px-4 md:py-4 text-sm md:text-base mt-3 pb-32 lg:pb-0">
         {/* Header Content with Button */}
-        <div className="white-bg rounded-xl shadow-sm p-4 md:p-6 mb-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 md:gap-0">
+        <div className="bg-white rounded-xl shadow-sm p-4 md:p-6 mb-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 md:gap-0">
           <div>
-            <h2 className="text-lg md:text-xl font-bold text-gray flex-grow lg:flex-grow-0">
+            <h2 className="text-lg md:text-xl font-bold text-gray-600 flex-grow lg:flex-grow-0">
               Track and view your support tickets
             </h2>
-            <p className="text-gray mt-1 text-xs md:text-sm">
+            <p className="text-gray-600 mt-1 text-xs md:text-sm">
               We are here to help you with any issue you might be having.
             </p>
           </div>

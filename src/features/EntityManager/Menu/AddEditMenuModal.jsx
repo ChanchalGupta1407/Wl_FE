@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { IoClose, IoAdd, IoCloudUploadOutline } from 'react-icons/io5';
 import toastService from '../../../utils/toastService';
 import { useSelector } from 'react-redux';
@@ -261,7 +261,7 @@ const AddEditMenuModal = ({ isOpen, onClose, item = null }) => {
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-primary/10 rounded-lg text-primary">
+            <div className="p-2 bg-[#0d9488]/10 rounded-lg text-[#0d9488]">
               {isEdit ? <IoCloudUploadOutline size={20} /> : <IoAdd size={20} />}
             </div>
             <div>
@@ -487,7 +487,7 @@ const AddEditMenuModal = ({ isOpen, onClose, item = null }) => {
               {form.tags.map((tag, i) => (
                 <span
                   key={i}
-                  className="flex items-center gap-1.5 px-2.5 py-1 bg-primary/10 text-primary text-xs font-medium rounded-lg border border-primary/10 transition-colors hover:bg-primary/20"
+                  className="flex items-center gap-1.5 px-2.5 py-1 bg-[#0d9488]/10 text-[#0d9488] text-xs font-medium rounded-lg border border-primary/10 transition-colors hover:bg-[#0d9488]/20"
                 >
                   {tag}
                   <IoClose
@@ -509,7 +509,7 @@ const AddEditMenuModal = ({ isOpen, onClose, item = null }) => {
               <button
                 type="button"
                 onClick={addCustomizationGroup}
-                className="flex items-center gap-1 text-xs font-semibold text-primary hover:text-primary/80 transition-colors"
+                className="flex items-center gap-1 text-xs font-semibold text-[#0d9488] hover:text-[#0d9488]/80 transition-colors"
               >
                 <IoAdd size={16} /> Add Group
               </button>

@@ -43,7 +43,7 @@ const UpcomingEventsSection = ({
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-3 relative bottom-9">
+        <div className="flex flex-wrap gap-3 relative md:bottom-9 bottom-2">
           {/* {approvedEvents.length > 2 && (
             <Button
               type="button"

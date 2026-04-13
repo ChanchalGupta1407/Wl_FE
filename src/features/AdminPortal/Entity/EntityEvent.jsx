@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+﻿import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import DashboardHeader from '../../../components/DashboardHeader';
@@ -45,7 +45,7 @@ const getApprovalGroup = (event) => {
   return getEventDateStatus(event) === 'past'
     ? 'past'
     : String(event.status || '') === 'Approved' ||
-        String(event.venueApprovalStatus || 'Pending') === 'Approved'
+      String(event.venueApprovalStatus || 'Pending') === 'Approved'
       ? 'active'
       : 'pending';
 };
@@ -271,7 +271,7 @@ const EntityEvent = () => {
                           </div>
 
                           <div className="mt-5 rounded-2xl border border-primary bg-white p-3 sm:p-4 text-xs sm:text-sm">
-                            <p className="font-semibold text-primary">Admin notes</p>
+                            <p className="font-semibold text-[#0d9488]">Admin notes</p>
                             <p className="mt-1">
                               {event.adminNotes?.trim() || 'No admin notes yet.'}
                             </p>
@@ -350,7 +350,7 @@ const EntityEvent = () => {
                   <p className="mt-2 text-xs sm:text-sm text-slate-500">Please refresh and try again.</p>
                 </div>
               ) : filteredApprovalEvents.length > 0 ? (
-<div className="grid gap-5 sm:grid-cols-1 md:grid-cols-2">
+                <div className="grid gap-5 sm:grid-cols-1 md:grid-cols-2">
                   {filteredApprovalEvents.map((event) => {
                     const schedule = getEventSchedule(event);
                     const isPastEvent = getEventDateStatus(event) === 'past';
@@ -376,15 +376,14 @@ const EntityEvent = () => {
                             </p>
                           </div>
                           <span
-                            className={`rounded-full px-2 sm:px-3 py-1 text-[10px] sm:text-xs font-semibold whitespace-nowrap ${
-                              isVenueApproved
+                            className={`rounded-full px-2 sm:px-3 py-1 text-[10px] sm:text-xs font-semibold whitespace-nowrap ${isVenueApproved
                                 ? 'bg-emerald-100 text-emerald-700'
                                 : isVenueRejected
                                   ? 'bg-red-100 text-red-700'
                                   : isAdminApproved
-                                    ? 'bg-blue-100 text-primary'
+                                    ? 'bg-blue-100 text-[#0d9488]'
                                     : 'bg-amber-100 text-amber-700'
-                            }`}
+                              }`}
                           >
                             {isVenueApproved
                               ? 'Venue Approved'
@@ -455,11 +454,11 @@ const EntityEvent = () => {
                                 ? 'Past event review is closed'
                                 : isVenueRejected
                                   ? 'Venue rejection already submitted.'
-                                : isAdminApproved
-                                  ? 'Admin already approved this event. Venue review is view-only.'
-                                  : isVenueApproved
-                                    ? 'Venue approval already submitted.'
-                                    : 'Add venue-specific approval notes'
+                                  : isAdminApproved
+                                    ? 'Admin already approved this event. Venue review is view-only.'
+                                    : isVenueApproved
+                                      ? 'Venue approval already submitted.'
+                                      : 'Add venue-specific approval notes'
                             }
                           />
                         </div>

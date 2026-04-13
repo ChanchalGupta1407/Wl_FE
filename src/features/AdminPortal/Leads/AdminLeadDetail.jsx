@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import AdminPortalHeader from '@/components/AdminPortalHeader';
 import {
@@ -109,7 +109,7 @@ const AdminLeadDetail = () => {
         <div className="flex justify-between flex-wrap gap-4 mb-6">
           <button
             onClick={() => navigate(-1)}
-            className="flex items-center text-primary font-medium hover:underline"
+            className="flex items-center text-[#0d9488] font-medium hover:underline"
           >
             {'<-'} Back to Leads
           </button>
@@ -191,7 +191,7 @@ const AdminLeadDetail = () => {
               <button
                 type="submit"
                 disabled={isAddingNote}
-                className="bg-primary text-white p-2 rounded-md hover:bg-opacity-90"
+                className="bg-[#0d9488] text-white p-2 rounded-md hover:bg-opacity-90"
               >
                 {isAddingNote ? 'Adding...' : 'Add'}
               </button>
@@ -204,7 +204,7 @@ const AdminLeadDetail = () => {
                     key={activity.id}
                     className="relative pl-6 border-l-2 border-gray-200 pb-2 last:pb-0"
                   >
-                    <div className="absolute -left-[9px] top-0 w-4 h-4 rounded-full bg-primary ring-4 ring-white" />
+                    <div className="absolute -left-[9px] top-0 w-4 h-4 rounded-full bg-[#0d9488] ring-4 ring-white" />
                     <p className="text-xs text-gray-500 mb-1">
                       {formatLeadDateTime(activity.date)}
                       <span className="ml-2 uppercase bg-gray-100 px-1 rounded">

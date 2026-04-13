@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { 
   useGetPeopleAtVenueQuery, 
@@ -156,12 +156,27 @@ const NetworkingTab = ({ venueId, venueName }) => {
   const isCurrentlyVisible = isOptedIn;
 
   return (
-    <div className="space-y-4 pt-2">
-      {/* Compact presence strip */}
-      <div className="flex items-center justify-between px-1 pb-2">
-        <div className="flex items-center gap-3">
-          <div className="p-2 bg-primary/10 rounded-xl">
-            <Icon name="UsersThemeColour" className="w-5 h-5 text-primary" />
+    <div className="space-y-12 pt-8">
+      {/* Premium Networking Hub Section */}
+      <div className="bg-white border border-slate-100 rounded-3xl p-10 shadow-2xl shadow-slate-200/50 relative overflow-hidden group transition-all hover:shadow-primary/5">
+        <div className="absolute top-0 right-0 w-80 h-80 bg-[#0d9488]/5 rounded-full blur-[100px] -mr-40 -mt-40 transition-all group-hover:bg-[#0d9488]/10"></div>
+        <div className="flex flex-col lg:flex-row items-center justify-between gap-10 relative z-10">
+          <div className="flex-1 text-center lg:text-left">
+            <div className="flex items-center justify-center lg:justify-start gap-4 mb-4">
+              <div className="p-3 bg-[#0d9488]/10 rounded-2xl shadow-sm border border-primary/10">
+                <Icon name="UsersThemeColour" className="w-10 h-10 text-[#0d9488]" />
+              </div>
+              <div>
+                <h3 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Networking Hub</h3>
+                <div className="flex items-center justify-center lg:justify-start gap-2 mt-1">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                  <span className="text-xs font-black text-emerald-500 uppercase tracking-widest">{hereNow.length} Active Professionals</span>
+                </div>
+              </div>
+            </div>
+            <p className="text-sm text-slate-500 leading-relaxed max-w-2xl font-medium">
+              Connect with fellow WorkLeisure members currently at {venueName || 'this venue'}. Your profile is only visible to others while you are checked in.
+            </p>
           </div>
           <div>
             <p className="text-sm font-black text-slate-800 tracking-tight">Networking Hub</p>

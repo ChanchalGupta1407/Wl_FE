@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import reset from '../assets/Reset.png';
 import Button from './common/Button';
@@ -20,7 +20,7 @@ const ResetPageUi = () => {
 
         <Button
           onClick={() => navigate('/signin')}
-          textColor="white-text"
+          textColor="text-white"
           bgColor="bg-teal-600 hover:bg-teal-700"
           className="py-2 px-8 rounded-lg text-lg font-semibold focus:outline-none focus:ring-4 focus:ring-teal-400 focus:ring-opacity-50 transition-all duration-200"
           title="Back to Sign In"

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+﻿import React, { useState, useEffect, useRef } from 'react';
 import Icon from '../components/Icon/Icon';
 import { useSelector } from 'react-redux';
 import SectionHeader from '../components/SectionHeader';
@@ -500,7 +500,7 @@ const Audit = () => {
                 );
               })
             ) : (
-              <p className="text-gray">No pending amenities to display.</p>
+              <p className="text-gray-600">No pending amenities to display.</p>
             )}
           </div>
         )}
@@ -546,7 +546,7 @@ const Audit = () => {
                 );
               })
             ) : (
-              <p className="text-gray">No pending space types to display.</p>
+              <p className="text-gray-600">No pending space types to display.</p>
             )}
           </div>
         )}
@@ -560,16 +560,16 @@ const Audit = () => {
         {isGSTOpen && (
           <div className="mb-3 md:mb-8">
             {isGstVerified && !isNewGstUploadPending ? (
-              <div className="p-6 border-2 border-gray rounded-lg flex flex-col md:flex-row items-center justify-between">
+              <div className="p-6 border-2 border-gray-100 rounded-lg flex flex-col md:flex-row items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <Icon name="Checkmark" className="text-success text-xl w-12 h-12" />
-                  <span className="text-lg font-semibold text-success">GST Verified</span>
+                  <Icon name="Checkmark" className="text-green-500 text-xl w-12 h-12" />
+                  <span className="text-lg font-semibold text-green-500">GST Verified</span>
                 </div>
                 <a
                   href={fetchedResData.data.gst?.fileUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-teal-primary hover:underline text-sm"
+                  className="text-[#0d9488] hover:underline text-sm"
                 >
                   View Certificate
                 </a>
@@ -601,7 +601,7 @@ const Audit = () => {
         <div className="flex items-center justify-center mt-3 md:mt-0 md:justify-end">
           <Button
             type="button"
-            className="px-4 py-2 md:px-6 md:py-1.5 rounded font-semibold bg-primary flex items-center gap-2"
+            className="px-4 py-2 md:px-6 md:py-1.5 rounded font-semibold bg-[#0d9488] flex text-white items-center gap-2"
             onClick={handleSubmit}
             disabled={isAnyUploading || submitLockRef.current}
             title="Submit for Verification"

@@ -1,4 +1,4 @@
-import * as React from 'react';
+﻿import * as React from 'react';
 import { useGetTablesForEntityQuery } from '@/store/services/entityManagerApi';
 
 // Utility function
@@ -20,9 +20,9 @@ const SittingChart = ({ checked, selectedTable }) => {
     .map((table) => createData(table.table_no, table.occupancy, table.isAvailable));
 
   return (
-    <div className="max-h-[400px] overflow-auto border rounded-md shadow-sm white-bg">
+    <div className="max-h-[400px] overflow-auto border rounded-md shadow-sm bg-white">
       <table className="min-w-[300px] max-w-[500px] w-full border-collapse">
-        <thead className="sticky top-0 white-bg z-10">
+        <thead className="sticky top-0 bg-white z-10">
           <tr>
             <th className="px-4 py-3 text-sm font-semibold text-left border-b">Table</th>
             <th className="px-4 py-3 text-sm font-semibold text-center border-b">Availability</th>
@@ -38,7 +38,7 @@ const SittingChart = ({ checked, selectedTable }) => {
               <td className="px-4 py-3 text-center">
                 <span
                   className={`inline-block w-[14px] h-[14px] rounded-full ${
-                    row.isAvailable ? 'bg-success' : 'bg-danger'
+                    row.isAvailable ? 'bg-green-500' : 'bg-red-500'
                   }`}
                 />
               </td>
@@ -49,7 +49,7 @@ const SittingChart = ({ checked, selectedTable }) => {
 
           {rowData.length === 0 && (
             <tr>
-              <td colSpan={3} className="px-4 py-6 text-center text-sm text-gray">
+              <td colSpan={3} className="px-4 py-6 text-center text-sm text-gray-600">
                 No tables found
               </td>
             </tr>

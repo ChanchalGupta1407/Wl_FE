@@ -53,14 +53,14 @@ const WorkspaceLayout = () => {
               {user ? (
                 <>
                   <Button
-                    className="text-xs sm:text-sm px-3 py-1.5 bg-primary flex items-center gap-1.5"
+                    className="text-xs sm:text-sm px-3 text-white py-1.5 bg-[#0d9488] flex items-center gap-1.5"
                     onClick={() => navigate(getDashboardPath())}
                   >
                     <MdDashboard size={16} />
                     <span className="hidden sm:inline">Dashboard</span>
                   </Button>
                   <Button
-                    className="text-xs sm:text-sm px-3 py-1.5 bg-primary flex items-center gap-1.5"
+                    className="text-xs sm:text-sm px-3 text-white py-1.5 bg-[#0d9488] flex items-center gap-1.5"
                     onClick={() => navigate('/booking/my-bookings')}
                   >
                     <span>My Bookings</span>
@@ -75,7 +75,7 @@ const WorkspaceLayout = () => {
                     Sign In
                   </Button>
                   <Button
-                    className="text-xs sm:text-sm px-3 sm:px-4 py-1.5 bg-primary"
+                    className="text-xs sm:text-sm px-3 sm:px-4 py-1.5 bg-[#0d9488]"
                     onClick={() => navigate('/register')}
                   >
                     Sign Up

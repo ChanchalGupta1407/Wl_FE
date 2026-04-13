@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import toastService from '../utils/toastService';
@@ -254,7 +254,7 @@ const SendMoneyPage = () => {
         <div className="mb-4 flex flex-col items-center justify-between border-b pb-4">
           <div className="text-center">
             <p className="text-lg font-semibold text-gray-700">Your Credits:</p>
-            <p className="text-2xl font-bold text-teal-primary">
+            <p className="text-2xl font-bold text-[#0d9488]">
               ₹{(currentBalance || 0).toFixed(2)}
             </p>
           </div>
@@ -318,7 +318,7 @@ const SendMoneyPage = () => {
         <button
           onClick={handleSendMoney}
           disabled={getAmountValue() <= 0 || overallLoading}
-          className="w-full bg-primary hover:bg-teal-700 white-text font-bold py-3 px-4 rounded-lg focus:outline-none focus:ring-4 focus:ring-teal-300 disabled:bg-gray-400 disabled:cursor-not-allowed flex items-center justify-center transition-all shadow-md"
+          className="w-full bg-[#0d9488] hover:bg-teal-700 text-white font-bold py-3 px-4 rounded-lg focus:outline-none focus:ring-4 focus:ring-teal-300 disabled:bg-gray-400 disabled:cursor-not-allowed flex items-center justify-center transition-all shadow-md"
         >
           {isCreatingOrder || isVerifyingPayment ? (
             'Processing...'

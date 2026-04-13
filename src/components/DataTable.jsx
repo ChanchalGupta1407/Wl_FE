@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import FilterComponent from './FilterComponent';
 import TablePagination from './Pagination';
 import DataTableRow from './DataTableRow.jsx';
@@ -35,8 +35,8 @@ const DataTable = ({
         </div>
 
         <div className="w-full overflow-x-auto rounded-lg border border-gray-100 shadow-sm animate-fade-in custom-scrollbar">
-          <table className="min-w-full text-left text-sm bg-color-custom table-fixed">
-            <thead className="background text-teal-primary uppercase text-xs border-b">
+          <table className="min-w-full text-left text-sm bg-white/90 table-fixed">
+            <thead className="background text-[#0d9488] uppercase text-xs border-b">
               <tr>
                 {columns.map((col, index) => (
                   <th key={index} className="py-3 px-6 text-nowrap">
@@ -49,12 +49,12 @@ const DataTable = ({
               </tr>
             </thead>
 
-            <tbody className="white-bg">
+            <tbody className="bg-white">
               {data.length === 0 ? (
                 <tr>
                   <td
                     colSpan={columns.length + (actions && actions.length > 0 ? 1 : 0)}
-                    className="text-center py-4 text-gray"
+                    className="text-center py-4 text-gray-600"
                   >
                     No records found.
                   </td>

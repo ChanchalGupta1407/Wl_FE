@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import AdminPortalHeader from '@/components/AdminPortalHeader';
 import Button from '../../../components/common/Button';
@@ -103,8 +103,8 @@ const AdminCampaignCreate = () => {
                 {/* Progress Tracker */}
                 <div className="flex justify-between items-center mb-8 bg-white p-4 rounded-lg shadow-sm border border-gray-100">
                     {[1, 2, 3].map(num => (
-                        <div key={num} className={`flex items-center text-sm font-semibold ${step >= num ? 'text-primary' : 'text-gray-400'}`}>
-                            <div className={`w-8 h-8 rounded-full flex items-center justify-center border-2 mr-2 ${step >= num ? 'border-primary bg-primary text-white' : 'border-gray-300'}`}>
+                        <div key={num} className={`flex items-center text-sm font-semibold ${step >= num ? 'text-[#0d9488]' : 'text-gray-400'}`}>
+                            <div className={`w-8 h-8 rounded-full flex items-center justify-center border-2 mr-2 ${step >= num ? 'border-primary bg-[#0d9488] text-white' : 'border-gray-300'}`}>
                                 {num}
                             </div>
                             <span className="hidden sm:inline">
@@ -216,7 +216,7 @@ const AdminCampaignCreate = () => {
                                         </div>
                                     </div>
                                 )}
-                                <p className="mt-4 text-sm font-bold text-gray-700 bg-blue-50 inline-block px-3 py-1 rounded text-primary">
+                                <p className="mt-4 text-sm font-bold text-gray-700 bg-blue-50 inline-block px-3 py-1 rounded text-[#0d9488]">
                                     Estimated Recipients: {audienceEstimate}
                                 </p>
                                 <p className="text-xs text-gray-500 mt-1">* This number strictly excludes users opted out of marketing emails.</p>
@@ -294,7 +294,7 @@ const AdminCampaignCreate = () => {
                                 </div>
                                 <div className="flex justify-between border-b pb-2">
                                     <span className="font-medium text-gray-600">Estimated Recipients:</span>
-                                    <span className="font-semibold text-primary text-lg">{audienceEstimate}</span>
+                                    <span className="font-semibold text-[#0d9488] text-lg">{audienceEstimate}</span>
                                 </div>
                                 <div className="flex justify-between border-b pb-2">
                                     <span className="font-medium text-gray-600">Subject:</span>
@@ -371,13 +371,13 @@ const AdminCampaignCreate = () => {
                             Save as Draft
                         </Button>
                         {step < 3 ? (
-                            <Button onClick={handleNext} className="bg-primary text-white hover:bg-opacity-90 px-6 py-2" disabled={step === 1 && !campaign.name}>
+                            <Button onClick={handleNext} className="bg-[#0d9488] text-white hover:bg-opacity-90 px-6 py-2" disabled={step === 1 && !campaign.name}>
                                 Next: {step === 1 ? 'Compose' : 'Review'}
                             </Button>
                         ) : (
                             <Button
                                 onClick={() => handleSubmit()}
-                                className="bg-primary text-white hover:bg-opacity-90 px-6 py-2"
+                                className="bg-[#0d9488] text-white hover:bg-opacity-90 px-6 py-2"
                                 disabled={audienceEstimate === 0 || !campaign.subject}
                             >
                                 {campaign.scheduleMode === 'now' ? 'Send Now' : 'Schedule Campaign'}

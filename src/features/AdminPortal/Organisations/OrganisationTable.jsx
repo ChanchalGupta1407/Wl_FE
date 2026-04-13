@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import DataTable from '../../../components/DataTable';
 import Icon from '../../../components/Icon/Icon';
@@ -77,7 +77,7 @@ const OrganisationTable = ({
     return (
       <span
         className={`px-3 py-1 rounded-full text-xs font-semibold ${
-          map[status] || 'bg-gray text-gray'
+          map[status] || 'bg-gray-50 text-gray-600'
         }`}
       >
         {status}
@@ -147,7 +147,7 @@ const OrganisationTable = ({
 
       {openDialog && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-6 md:px-0">
-          <div className="w-full max-w-[420px] rounded-lg border border-primary white-bg p-6 shadow-xl">
+          <div className="w-full max-w-[420px] rounded-lg border border-primary bg-white p-6 shadow-xl">
             <h3 className="mb-2 text-center text-lg font-semibold capitalize">
               {actionType} Organisation
             </h3>
@@ -158,12 +158,12 @@ const OrganisationTable = ({
 
             <div className="flex justify-center gap-3">
               <Button
-                className="border px-4 py-1 text-danger border-[var(--color-red)]"
+                className="border px-4 py-1 text-red-500 border-[var(--color-red)]"
                 onClick={() => setOpenDialog(false)}
               >
                 Cancel
               </Button>
-              <Button className="bg-primary px-4 py-1" onClick={handleConfirm}>
+              <Button className="bg-[#0d9488] px-4 py-1" onClick={handleConfirm}>
                 Confirm
               </Button>
             </div>

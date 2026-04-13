@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+﻿import React, { useState, useEffect, useRef } from 'react';
 import { useSelector } from 'react-redux';
 import { getSocket } from '../../utils/socketService';
 import { useGetConversationMessagesQuery } from '../../store/services/api';
@@ -115,7 +115,7 @@ const NetworkingChatOverlay = ({ conversationId, venueName, venueId, onClose, is
 
   const renderAvatar = (name) => {
     return (
-      <div className="w-8 h-8 rounded-full flex-shrink-0 flex items-center justify-center bg-teal-primary text-white font-bold text-[10px] shadow-sm border-2 border-white">
+      <div className="w-8 h-8 rounded-full flex-shrink-0 flex items-center justify-center bg-[#0d9488] text-white font-bold text-[10px] shadow-sm border-2 border-white">
         {name?.charAt(0)?.toUpperCase() || 'U'}
       </div>
     );
@@ -163,7 +163,7 @@ const NetworkingChatOverlay = ({ conversationId, venueName, venueId, onClose, is
         )}
         
         <div className="flex-1 flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl flex-shrink-0 flex items-center justify-center bg-teal-primary text-white shadow-lg">
+          <div className="w-10 h-10 rounded-xl flex-shrink-0 flex items-center justify-center bg-[#0d9488] text-white shadow-lg">
             <Icon name="Comment" className="w-5 h-5" />
           </div>
           <div className="flex-1 min-w-0">
@@ -246,7 +246,7 @@ const NetworkingChatOverlay = ({ conversationId, venueName, venueId, onClose, is
                     }}
                   >
                     {!isMe && showAvatar && (
-                      <span className="block text-[10px] font-black text-teal-primary uppercase tracking-tighter mb-1">
+                      <span className="block text-[10px] font-black text-[#0d9488] uppercase tracking-tighter mb-1">
                         {senderName}
                       </span>
                     )}
@@ -267,7 +267,7 @@ const NetworkingChatOverlay = ({ conversationId, venueName, venueId, onClose, is
 
       {/* WL-Themed Input Area */}
       <div className="p-4 sm:p-6 bg-white border-t border-gray-100 shadow-[0_-4px_20px_rgba(0,0,0,0.03)] flex items-center gap-3">
-        <div className={`flex-1 flex items-center bg-slate-50 border border-slate-100 rounded-2xl px-4 py-1.5 transition-all focus-within:bg-white focus-within:border-teal-primary/30 focus-within:shadow-md ${
+        <div className={`flex-1 flex items-center bg-slate-50 border border-slate-100 rounded-2xl px-4 py-1.5 transition-all focus-within:bg-white focus-within:border-[#0f766e]/30 focus-within:shadow-md ${
           !canChat ? 'opacity-60 grayscale' : ''
         }`}>
           <input

@@ -145,7 +145,7 @@ const GlobalFeedbackModal = () => {
         <button
           disabled={isSubmitting || !ratings.overallExperience}
           onClick={handleSubmit}
-          className="px-8 md:py-2.5 py-2 rounded-lg bg-primary text-white text-xs md:text-sm font-semibold hover:bg-primary/90 transition-all shadow-md active:scale-95 disabled:shadow-none"
+          className="px-8 md:py-2.5 py-2 rounded-lg bg-[#0d9488] text-white text-xs md:text-sm font-semibold hover:bg-[#0d9488]/90 transition-all shadow-md active:scale-95 disabled:shadow-none"
         >
           {isSubmitting ? 'Submitting...' : 'Submit'}
         </button>

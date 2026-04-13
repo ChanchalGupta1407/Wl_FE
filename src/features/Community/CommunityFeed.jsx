@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { useSelector } from 'react-redux';
 import { 
   useGetCommunityPostsQuery, 
@@ -213,7 +213,7 @@ const CommunityFeed = ({ venueId, canPost, mode = 'venue' }) => {
               <div className="bg-slate-50/80 backdrop-blur-sm rounded-2xl p-6 space-y-4 animate-in fade-in slide-in-from-top-4 border border-slate-100 shadow-sm">
                  <div className="flex items-center gap-3 mb-2 px-2">
                    <div className="p-2 bg-white rounded-xl shadow-sm">
-                     <Icon name="Note" className="w-5 h-5 text-primary" />
+                     <Icon name="Note" className="w-5 h-5 text-[#0d9488]" />
                    </div>
                    <h5 className="text-sm font-black text-slate-800 uppercase tracking-widest">Create a Poll</h5>
                  </div>
@@ -240,7 +240,7 @@ const CommunityFeed = ({ venueId, canPost, mode = 'venue' }) => {
                      <button 
                         type="button" 
                         onClick={addPollOption}
-                        className="flex items-center justify-center gap-2 border-2 border-dashed border-slate-200 rounded-xl px-5 py-3 text-xs font-black uppercase tracking-widest text-slate-400 hover:text-primary hover:border-primary/30 hover:bg-white transition-all"
+                        className="flex items-center justify-center gap-2 border-2 border-dashed border-slate-200 rounded-xl px-5 py-3 text-xs font-black uppercase tracking-widest text-slate-400 hover:text-[#0d9488] hover:border-primary/30 hover:bg-white transition-all"
                      >
                        <Icon name="Plus" className="w-4 h-4" />
                        Add Option
@@ -255,9 +255,9 @@ const CommunityFeed = ({ venueId, canPost, mode = 'venue' }) => {
                  <button 
                     type="button" 
                     onClick={() => setShowPollCreator(!showPollCreator)}
-                    className={`hover:text-primary transition-all flex items-center gap-2 group ${showPollCreator ? 'text-primary' : ''}`}
+                    className={`hover:text-[#0d9488] transition-all flex items-center gap-2 group ${showPollCreator ? 'text-[#0d9488]' : ''}`}
                  >
-                   <div className={`p-2 rounded-xl transition-all ${showPollCreator ? 'bg-primary/10' : 'bg-slate-50 group-hover:bg-primary/5'}`}>
+                   <div className={`p-2 rounded-xl transition-all ${showPollCreator ? 'bg-[#0d9488]/10' : 'bg-slate-50 group-hover:bg-[#0d9488]/5'}`}>
                      <Icon name="Note" className="w-5 h-5" />
                    </div>
                    <span className="text-xs font-black uppercase tracking-widest">Poll</span>
@@ -265,9 +265,9 @@ const CommunityFeed = ({ venueId, canPost, mode = 'venue' }) => {
                   <button 
                     type="button" 
                     onClick={() => imageInputRef.current?.click()}
-                    className={`hover:text-primary transition-all flex items-center gap-2 group ${imagePreview ? 'text-primary' : ''}`}
+                    className={`hover:text-[#0d9488] transition-all flex items-center gap-2 group ${imagePreview ? 'text-[#0d9488]' : ''}`}
                   >
-                    <div className={`p-2 rounded-xl transition-all ${imagePreview ? 'bg-primary/10' : 'bg-slate-50 group-hover:bg-primary/5'}`}>
+                    <div className={`p-2 rounded-xl transition-all ${imagePreview ? 'bg-[#0d9488]/10' : 'bg-slate-50 group-hover:bg-[#0d9488]/5'}`}>
                       <Icon name="CloudUploadThemeColour" className="w-5 h-5" />
                     </div>
                     <span className="text-xs font-black uppercase tracking-widest">Image</span>
@@ -318,7 +318,7 @@ const CommunityFeed = ({ venueId, canPost, mode = 'venue' }) => {
                       <div className="flex items-center gap-3 mt-1.5">
                         <p className="text-xs text-slate-400 font-black uppercase tracking-widest opacity-70">{post.author?.designation || 'Professional'}</p>
                         {activeFeed !== 'venue' && post.entity?.name && (
-                          <span className="text-[9px] bg-primary/10 text-primary px-2.5 py-1 rounded-full font-black uppercase tracking-widest flex items-center gap-1.5 border border-primary/10 shadow-sm">
+                          <span className="text-[9px] bg-[#0d9488]/10 text-[#0d9488] px-2.5 py-1 rounded-full font-black uppercase tracking-widest flex items-center gap-1.5 border border-primary/10 shadow-sm">
                             <Icon name="Location" className="w-3 h-3" />
                             {post.entity.name}
                           </span>
@@ -345,8 +345,8 @@ const CommunityFeed = ({ venueId, canPost, mode = 'venue' }) => {
                 {post.poll && (
                   <div className="bg-slate-50/50 backdrop-blur-md rounded-2xl p-6 sm:p-8 mb-8 border border-slate-100 shadow-inner group/poll">
                      <h5 className="text-sm font-black text-slate-900 mb-6 flex items-center gap-3">
-                       <div className="p-2 bg-primary/20 rounded-xl shadow-sm">
-                         <Icon name="Note" className="w-4 h-4 text-primary" />
+                       <div className="p-2 bg-[#0d9488]/20 rounded-xl shadow-sm">
+                         <Icon name="Note" className="w-4 h-4 text-[#0d9488]" />
                        </div>
                        {post.poll.question}
                      </h5>
@@ -367,12 +367,12 @@ const CommunityFeed = ({ venueId, canPost, mode = 'venue' }) => {
                              <div className={`flex items-center justify-between px-6 py-4 bg-white border border-slate-100 rounded-2xl text-sm font-black text-slate-700 relative z-10 transition-all ${!anyVoted ? 'hover:bg-slate-50 hover:border-primary/20 cursor-pointer' : 'cursor-default'} overflow-hidden`}>
                                 <span className="relative z-20 flex items-center gap-3">
                                   {opt.text}
-                                  {hasVoted && <Icon name="Verified" className="w-4 h-4 text-primary animate-in zoom-in" />}
+                                  {hasVoted && <Icon name="Verified" className="w-4 h-4 text-[#0d9488] animate-in zoom-in" />}
                                 </span>
-                                <span className="relative z-20 font-black text-slate-400 group-hover/opt:text-primary transition-colors">{percentage}%</span>
+                                <span className="relative z-20 font-black text-slate-400 group-hover/opt:text-[#0d9488] transition-colors">{percentage}%</span>
                                 
                                 <div 
-                                  className="absolute left-0 top-0 h-full bg-primary/5 transition-all duration-1000 ease-out z-0 origin-left" 
+                                  className="absolute left-0 top-0 h-full bg-[#0d9488]/5 transition-all duration-1000 ease-out z-0 origin-left" 
                                   style={{ width: `${percentage}%` }}
                                 />
                              </div>
@@ -398,8 +398,8 @@ const CommunityFeed = ({ venueId, canPost, mode = 'venue' }) => {
                       </div>
                       <span className="text-xs font-black tracking-widest">{post.likes?.length || 0}</span>
                    </button>
-                   <button className="flex items-center gap-2.5 text-slate-400 hover:text-primary transition-all group/action">
-                      <div className="p-2 bg-slate-50 group-hover/action:bg-primary/5 rounded-xl transition-all">
+                   <button className="flex items-center gap-2.5 text-slate-400 hover:text-[#0d9488] transition-all group/action">
+                      <div className="p-2 bg-slate-50 group-hover/action:bg-[#0d9488]/5 rounded-xl transition-all">
                         <Icon name="Note" className="w-5 h-5" />
                       </div>
                       <span className="text-xs font-black tracking-widest">{post.comments?.length || 0} REPLIES</span>

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import AdminLeadsTable from './AdminLeadsTable';
 import AdminLeadFormModal from './AdminLeadFormModal';
 import AdminPortalHeader from '@/components/AdminPortalHeader';
@@ -126,7 +126,7 @@ const AdminLeadsManagement = () => {
               </Select>
 
               <button
-                className="bg-primary white-text py-[7px] px-4 rounded-lg w-full sm:w-auto"
+                className="bg-[#0d9488] text-white py-[7px] px-4 rounded-lg w-full sm:w-auto"
                 onClick={() => {
                   setSearchTerm('');
                   setFilterStatus('all');
@@ -138,7 +138,7 @@ const AdminLeadsManagement = () => {
               </button>
 
               <button
-                className="bg-primary flex gap-2 white-text py-[7px] px-4 rounded-lg w-full sm:w-auto items-center justify-center text-nowrap"
+                className="bg-[#0d9488] flex gap-2 text-white py-[7px] px-4 rounded-lg w-full sm:w-auto items-center justify-center text-nowrap"
                 onClick={() => setIsModalOpen(true)}
               >
                 <Icon name="PlusWhite" className="w-6 h-6" /> Add Lead

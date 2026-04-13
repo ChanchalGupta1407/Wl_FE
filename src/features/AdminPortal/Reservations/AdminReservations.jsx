@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import AdminPortalHeader from '../../../components/AdminPortalHeader';
 import {
   useGetAllBookingsQuery,
@@ -108,7 +108,7 @@ const AdminReservations = () => {
       label: 'Type',
       field: 'booking_type',
       render: (_, row) => (
-        <span className="px-2 py-1 bg-blue-50 text-primary rounded text-xs font-medium">
+        <span className="px-2 py-1 bg-blue-50 text-[#0d9488] rounded text-xs font-medium">
           {row.booking_type}
         </span>
       ),

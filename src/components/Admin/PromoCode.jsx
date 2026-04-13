@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+﻿import { useState, useEffect } from 'react';
 import Icon from '../Icon/Icon';
 import AdminPortalHeader from '../AdminPortalHeader';
 import { useGetEntityQuery } from '../../store/services/adminApi';
@@ -416,7 +416,7 @@ function PromoDetailsModal({ promo, onClose, onReplaceImage }) {
           <div className="flex flex-col gap-4 mt-2">
             <input type="file" accept="image/*" onChange={handleFileChange} />
             <Button
-              className="bg-primary text-white px-3 py-1 rounded disabled:opacity-50"
+              className="bg-[#0d9488] text-white px-3 py-1 rounded disabled:opacity-50"
               onClick={handleReplace}
               disabled={!newFile}
               title={promo.voucher_image ? 'Replace Image' : 'Add Image'}
@@ -614,7 +614,7 @@ export default function PromoCode() {
         </div>
         <Button
           onClick={() => setShowCreate(true)}
-          className="bg-primary text-white items-center gap-1 flex px-4 py-2 rounded-xl justify-center"
+          className="bg-[#0d9488] text-white items-center gap-1 flex px-4 py-2 rounded-xl justify-center"
           title="Create Promo"
         >
           <Icon name="PlusWhite" className="w-6 h-6" /> Create
@@ -641,7 +641,7 @@ export default function PromoCode() {
                     )}
                   </div>
                   <Button
-                    className="rounded-full bg-primary flex items-center justify-center"
+                    className="rounded-full bg-[#0d9488] flex items-center justify-center"
                     onClick={() => setViewPromo(promo)}
                     title="View"
                   >
@@ -909,7 +909,7 @@ function ModalActions({ onClose, submitLabel }) {
       </Button>
       <Button
         type="submit"
-        className="bg-primary text-white px-8 py-1 rounded-lg"
+        className="bg-[#0d9488] text-white px-8 py-1 rounded-lg"
         title={submitLabel}
       >
         {submitLabel}
@@ -930,4 +930,4 @@ function Input({ label, name, required, ...props }) {
   );
 }
 
-export const RequiredLabel = () => <span className="text-danger ml-1">*</span>;
+export const RequiredLabel = () => <span className="text-red-500 ml-1">*</span>;

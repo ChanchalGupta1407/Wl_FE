@@ -1,4 +1,4 @@
-import toastService from './toastService';
+﻿import toastService from './toastService';
 import { jsPDF } from 'jspdf';
 
 // Utility debounce function
@@ -10,7 +10,7 @@ export const debounce = (func, delay) => {
   };
 };
 export const RequiredLabel = () => {
-  return <span className="text-danger ml-1">*</span>;
+  return <span className="text-red-500 ml-1">*</span>;
 };
 export const isValidUrl = (url) => {
   if (!url) return true; // allow empty

@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 
 const Button = React.forwardRef(
   (
@@ -18,13 +18,13 @@ const Button = React.forwardRef(
       'inline-flex items-center justify-center rounded-md md:text-sm text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none';
 
     const variants = {
-      default: 'bg-primary white-text hover:bg-primary/90',
+      default: 'bg-[#0d9488] text-white hover:bg-[#0d9488]/90',
       destructive: 'bg-destructive text-destructive-foreground hover:bg-destructive/90',
       outline: 'border border-input hover:bg-accent hover:text-accent-foreground',
       secondary: 'bg-secondary text-secondary-foreground hover:bg-secondary/80',
       ghost: 'hover:bg-accent hover:text-accent-foreground',
-      link: 'underline-offset-4 hover:underline text-primary',
-      teal: 'bg-teal-600 white-text hover:bg-teal-700 focus:ring-teal-500',
+      link: 'underline-offset-4 hover:underline text-[#0d9488]',
+      teal: 'bg-teal-600 text-white hover:bg-teal-700 focus:ring-teal-500',
       tealOutline:
         'bg-white text-[#0d9488] border border-[#0d9488] hover:bg-[#f0fdfa] focus:ring-[#0d9488]',
       amber: 'bg-amber-500 text-white border border-amber-500 hover:bg-amber-600',
@@ -32,7 +32,7 @@ const Button = React.forwardRef(
       red: 'bg-red-600 text-white border border-red-600 hover:bg-red-700',
       redOutline: 'bg-white text-red-600 border border-red-300 hover:bg-red-50',
       white: '!bg-white !hover:bg-white text-[#0d9488]',
-      closeButton: 'bg-transparent hover:bg-transparent text-primary hover:text-slate-700',
+      closeButton: 'bg-transparent hover:bg-transparent text-[#0d9488] hover:text-slate-700',
     };
 
     const sizes = {

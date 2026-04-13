@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { IoChevronDownCircleOutline, IoChevronUpCircleOutline } from 'react-icons/io5';
 import { MdInfoOutline } from 'react-icons/md';
 
@@ -17,7 +17,7 @@ const SectionHeader = ({ title, isOpen, onToggle, infoText }) => {
       </div>
       <div className="relative group">
         <MdInfoOutline className="text cursor-pointer" size={20} />
-        <div className="absolute right-0 md:left-auto top-full mt-2 md:mt-0 md:top-1/2 md:transform md:-translate-y-1/2 bg-black white-text text-xs md:text-sm p-2 rounded invisible group-hover:visible w-44 md:w-auto md:whitespace-nowrap">
+        <div className="absolute right-0 md:left-auto top-full mt-2 md:mt-0 md:top-1/2 md:transform md:-translate-y-1/2 bg-black text-white text-xs md:text-sm p-2 rounded invisible group-hover:visible w-44 md:w-auto md:whitespace-nowrap">
           {infoText}
         </div>
       </div>

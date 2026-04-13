@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useForgetPasswordMutation } from '@/store/services/userApi';
 import EmailPage from '../components/EmailPage';
@@ -101,15 +101,15 @@ const ForgotPassword = () => {
                 name="email"
                 value={email}
                 onChange={handleEmailChange}
-                className="mt-1 border border-gray rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)] focus:border-transparent"
+                className="mt-1 border border-gray-100 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)] focus:border-transparent"
                 required
               />
             </div>
             <button
               type="submit"
               disabled={!isValidEmail}
-              className={`w-full white-text py-2 rounded-lg text-lg bg-primary font-semibold transition duration-200 ${
-                isValidEmail ? 'button cursor-pointer' : 'bg-gray cursor-not-allowed'
+              className={`w-full text-white py-2 rounded-lg text-lg bg-[#0d9488] font-semibold transition duration-200 ${
+                isValidEmail ? 'button cursor-pointer' : 'bg-gray-50 cursor-not-allowed'
               }`}
             >
               Next
@@ -117,14 +117,14 @@ const ForgotPassword = () => {
           </form>
         ) : (
           <form onSubmit={handleSendResetLink} className="space-y-6">
-            <p className="text-gray text-center">
+            <p className="text-gray-600 text-center">
               Sending reset link to <span className="font-bold">{email}</span>
             </p>
             <button
               type="submit"
               disabled={isLoading}
-              className={`w-full white-text py-2 bg-primary rounded-lg text-lg font-semibold transition duration-200 ${
-                !isLoading ? 'button cursor-pointer' : 'bg-gray cursor-not-allowed'
+              className={`w-full text-white py-2 bg-[#0d9488] rounded-lg text-lg font-semibold transition duration-200 ${
+                !isLoading ? 'button cursor-pointer' : 'bg-gray-50 cursor-not-allowed'
               }`}
             >
               {isLoading ? 'Sending...' : 'Send Reset Link'}
@@ -135,7 +135,7 @@ const ForgotPassword = () => {
         <Button
           type="button"
           onClick={() => navigate('/signin')}
-          className="mt-6 w-full text-center text-sm font-semibold text-primary hover:underline"
+          className="mt-6 w-full text-center text-sm font-semibold text-[#0d9488] hover:underline"
         >
           Back to Sign In
         </Button>

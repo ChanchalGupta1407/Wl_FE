@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom';
+﻿import { useNavigate } from 'react-router-dom';
 
 const PrivacyPolicy = ({ onClose }) => {
   const navigate = useNavigate();
@@ -19,7 +19,7 @@ const PrivacyPolicy = ({ onClose }) => {
         <div className="relative flex items-center justify-between h-full px-8 rounded-lg">
           {/* Back Button */}
           <button
-            className="bg-primary white-text px-4 py-1 rounded-lg text-sm xl:text-lg"
+            className="bg-[#0d9488] text-white px-4 py-1 rounded-lg text-sm xl:text-lg"
             onClick={() => {
               if (onClose) onClose();
               else navigate(-1);
@@ -36,7 +36,7 @@ const PrivacyPolicy = ({ onClose }) => {
                     /> */}
 
           {/* Title */}
-          <h1 className="white-text text-2xl  font-bold">Privacy Policy</h1>
+          <h1 className="text-white text-2xl  font-bold">Privacy Policy</h1>
         </div>
       </header>
 

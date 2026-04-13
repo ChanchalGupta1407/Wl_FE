@@ -1,4 +1,4 @@
-import { useDispatch } from 'react-redux';
+﻿import { useDispatch } from 'react-redux';
 import { useState } from 'react';
 import { Input } from '../features/BookingOverview/ui/input';
 import { Checkbox } from '../features/BookingOverview/ui/checkbox';
@@ -46,12 +46,12 @@ const HeroWorkspaceFilter = ({
       <div className="flex flex-col gap-4 px-1 md:px-2 lg:px-2.5">
         {/* Search */}
         <div className="relative w-full rounded-full">
-          <div className="absolute -inset-1 rounded-full bg-primary blur-sm opacity-45" />
+          <div className="absolute -inset-1 rounded-full bg-[#0d9488] blur-sm opacity-45" />
 
           <div className="relative z-10 rounded-full overflow-hidden">
             <Icon
               name="Search"
-              className="absolute left-5 top-1/2 -translate-y-1/2 w-8 h-8 text-teal-primary z-20"
+              className="absolute left-5 top-1/2 -translate-y-1/2 w-8 h-8 text-[#0d9488] z-20"
             />
 
             <Input
@@ -113,7 +113,7 @@ const HeroWorkspaceFilter = ({
             className="flex items-center gap-3 text-white font-medium"
           >
             <span className="inline-flex items-center justify-center w-6 h-6 md:w-8 md:h-8 rounded-full bg-white/15 border border-white/20">
-              <Icon name="Filter" className="w-6 h-6 text-teal-primary fill-teal-primary" />
+              <Icon name="Filter" className="w-6 h-6 text-[#0d9488] fill-teal-primary" />
             </span>
 
             <span className="flex items-center gap-2 text-sm">
@@ -122,7 +122,7 @@ const HeroWorkspaceFilter = ({
                 filters.selectedDate ||
                 filters.selectedFrom ||
                 filters.selectedTo) && (
-                <span className="flex items-center justify-center text-xs w-5 h-5 rounded-full bg-primary text-white">
+                <span className="flex items-center justify-center text-xs w-5 h-5 rounded-full bg-[#0d9488] text-white">
                   {filters.amenities?.length || 1}
                 </span>
               )}
@@ -138,7 +138,7 @@ const HeroWorkspaceFilter = ({
               onClick={() => dispatch(setOpenNow(!filters.openNow))}
               className={`
                 relative w-12 h-6 left-0 rounded-full transition-all
-                ${filters.openNow ? 'bg-primary' : 'bg-white/25'}
+                ${filters.openNow ? 'bg-[#0d9488]' : 'bg-white/25'}
               `}
             >
               <span
@@ -256,7 +256,7 @@ px-4 py-1
               >
                 <div className="flex flex-col gap-2">
                   <div className="flex items-center text-white/70 text-sm">
-                    <span className="w-0 h-0 bg-primary" />
+                    <span className="w-0 h-0 bg-[#0d9488]" />
                     From
                   </div>
 
@@ -329,7 +329,7 @@ px-4 py-1
 
           {/*  Time  */}
           <div className="flex items-center gap-3 min-w-[260px] justify-center">
-            <Icon name="Clock" className="w-9 h-9 text-teal-primary" />
+            <Icon name="Clock" className="w-9 h-9 text-[#0d9488]" />
 
             <CommonTimePicker
               value={filters.selectedFrom}
@@ -424,7 +424,7 @@ px-4 py-1
               onClick={() => dispatch(setOpenNow(!filters.openNow))}
               className={`
                 relative w-12 h-6 rounded-full transition-all
-                ${filters.openNow ? 'bg-primary' : 'bg-white/25'}
+                ${filters.openNow ? 'bg-[#0d9488]' : 'bg-white/25'}
               `}
             >
               <span
@@ -457,7 +457,7 @@ px-4 py-1
                   px-4 py-2 rounded-full text-sm font-medium transition-all
                   ${
                     filters.spaceType === ''
-                      ? 'bg-primary text-white'
+                      ? 'bg-[#0d9488] text-white'
                       : 'text-white/80 hover:text-white'
                   }
                 `}
@@ -474,7 +474,7 @@ px-4 py-1
                     px-4 py-2 rounded-full text-base font-medium transition-all
                     ${
                       filters.spaceType === type
-                        ? 'bg-primary text-white'
+                        ? 'bg-[#0d9488] text-white'
                         : 'text-white/80 hover:text-white'
                     }
                   `}

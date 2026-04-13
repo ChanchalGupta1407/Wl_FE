@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import AuthLayout from '../components/AuthLayout';
 import { auth, verifyOTP } from '../firebase';
@@ -145,7 +145,7 @@ const OtpLogin = () => {
           />
           <button
             type="submit"
-            className="w-full button white-text bg-teal-600 hover:bg-teal-700 py-2 rounded-lg text-lg font-semibold transition duration-200 cursor-pointer"
+            className="w-full button text-white bg-teal-600 hover:bg-teal-700 py-2 rounded-lg text-lg font-semibold transition duration-200 cursor-pointer"
             disabled={loading || isVerifyingAndSigningIn}
           >
             {loading ? 'Sending...' : 'Send OTP'}
@@ -167,7 +167,7 @@ const OtpLogin = () => {
           />
           <button
             type="submit"
-            className="w-full button white-text bg-teal-600 hover:bg-teal-700 py-2 rounded-lg text-lg font-semibold transition duration-200"
+            className="w-full button text-white bg-teal-600 hover:bg-teal-700 py-2 rounded-lg text-lg font-semibold transition duration-200"
             disabled={loading}
           >
             {loading || isVerifyingAndSigningIn ? 'Verifying...' : 'Verify OTP'}

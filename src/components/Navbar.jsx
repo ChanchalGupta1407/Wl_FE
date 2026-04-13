@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { HashLink } from 'react-router-hash-link';
 import Button from './common/Button';
@@ -62,7 +62,7 @@ export default function Navbar() {
         }`}
     >
       {scrolled ? (
-        <div className="mx-auto w-full max-w-6xl rounded-3xl md:rounded-[2.5rem] border border-color bg-color-custom shadow-lg">
+        <div className="mx-auto w-full max-w-6xl rounded-3xl md:rounded-[2.5rem] border border-[#0d9488] bg-white/90 shadow-lg">
           <div className="flex h-20 md:h-20 items-center justify-between px-4 md:px-0">
             <Link
               to="/"
@@ -84,12 +84,12 @@ export default function Navbar() {
                   <Link
                     to="/"
                     onClick={() => window.scrollTo(0, 0)}
-                    className="md:text-lg lg:text-lg font-medium text-black-hover-teal underline-offset-4 whitespace-nowrap"
+                    className="md:text-lg lg:text-lg font-medium text-black transition-colors duration-200 hover:text-[#0d9488] underline-offset-4 whitespace-nowrap"
                   >
                     Home
                   </Link>
                   <Link
-                    className="md:text-lg lg:text-lg font-medium text-black-hover-teal underline-offset-4 whitespace-nowrap"
+                    className="md:text-lg lg:text-lg font-medium text-black transition-colors duration-200 hover:text-[#0d9488] underline-offset-4 whitespace-nowrap"
                     to="/signin"
                   >
                     Sign In
@@ -98,13 +98,13 @@ export default function Navbar() {
               ) : showMinimal ? (
                 <>
                   <Link
-                    className="md:text-lg lg:text-lg font-medium text-black-hover-teal underline-offset-4 whitespace-nowrap"
+                    className="md:text-lg lg:text-lg font-medium text-black transition-colors duration-200 hover:text-[#0d9488] underline-offset-4 whitespace-nowrap"
                     to="/signin"
                   >
                     Sign In
                   </Link>
                   <Link
-                    className="md:text-lg lg:text-lg font-medium text-black-hover-teal underline-offset-4 whitespace-nowrap"
+                    className="md:text-lg lg:text-lg font-medium text-black transition-colors duration-200 hover:text-[#0d9488] underline-offset-4 whitespace-nowrap"
                     to={subscriptionPath}
                   >
                     Subscription Plans
@@ -113,7 +113,7 @@ export default function Navbar() {
               ) : (
                 <>
                   <Link
-                    className="md:text-lg lg:text-lg font-medium text-black-hover-teal underline-offset-4"
+                    className="md:text-lg lg:text-lg font-medium text-black transition-colors duration-200 hover:text-[#0d9488] underline-offset-4"
                     to="/"
                     onClick={() => window.scrollTo(0, 0)}
                   >
@@ -122,12 +122,12 @@ export default function Navbar() {
                   <HashLink
                     smooth
                     to="/#about"
-                    className="md:text-lg lg:text-lg font-medium text-black-hover-teal underline-offset-4"
+                    className="md:text-lg lg:text-lg font-medium text-black transition-colors duration-200 hover:text-[#0d9488] underline-offset-4"
                   >
                     About Us
                   </HashLink>
                   <Link
-                    className="md:text-lg lg:text-lg font-medium text-black-hover-teal underline-offset-4"
+                    className="md:text-lg lg:text-lg font-medium text-black transition-colors duration-200 hover:text-[#0d9488] underline-offset-4"
                     to="/contact-us"
                   >
                     Contact Us
@@ -143,7 +143,7 @@ export default function Navbar() {
                   <Link
                     className={`group relative inline-flex items-center gap-2 overflow-hidden rounded-lg border border-primary px-4 py-2 md:text-lg lg:text-lg font-medium transition-all duration-300 ${isEventsRoute
                       ? 'border-[#0d9488] bg-[linear-gradient(135deg,#ecfdf5_0%,#ccfbf1_100%)] text-[#0d9488] shadow-[0_10px_24px_rgba(13,148,136,0.18)]'
-                      : 'border-[#0d9488]/15 bg-white text-black-hover-teal hover:border-[#0d9488] hover:text-[#0d9488] hover:shadow-[0_8px_20px_rgba(13,148,136,0.14)]'
+                      : 'border-[#0d9488]/15 bg-white text-black transition-colors duration-200 hover:text-[#0d9488] hover:border-[#0d9488]  hover:shadow-[0_8px_20px_rgba(13,148,136,0.14)]'
                       }`}
                     to="/events"
                   >
@@ -153,7 +153,7 @@ export default function Navbar() {
                   </Link>
 
                   <Link to="/register">
-                    <Button className="flex gap-2 md:px-10 lg:px-4 md:text-lg lg:text-lg font-medium hover:shadow-[0_0_12px_2px_rgba(20,184,166,0.8)] hover:-translate-y-[2px] transition-all duration-300 bg-primary ">
+                    <Button className="flex gap-2 md:px-10 lg:px-4 md:text-lg lg:text-lg font-medium hover:shadow-[0_0_12px_2px_rgba(20,184,166,0.8)] hover:-translate-y-[2px] transition-all duration-300 bg-[#0d9488] text-white">
                       Register
                       <Icon name="RightArrowWhite" className="w-8 h-8 fill-white" />
                     </Button>
@@ -165,7 +165,7 @@ export default function Navbar() {
             <Button
               type="button"
               onClick={() => setOpen(true)}
-              className="md:hidden inline-flex h-10 w-10 items-center justify-center rounded-full border border-color focus:outline-none"
+              className="md:hidden inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#0d9488] focus:outline-none"
               aria-label="Open menu"
               aria-expanded={open}
               aria-controls="mobile-sheet"
@@ -277,7 +277,7 @@ export default function Navbar() {
                   </Link>
 
                   <Link to="/register">
-                    <Button className="flex gap-2 md:px-9 lg:px-4 md:text-lg lg:text-lg font-medium hover:shadow-[0_0_12px_2px_rgba(20,184,166,0.8)] hover:-translate-y-[2px] transition-all duration-300 bg-primary">
+                    <Button className="flex gap-2 md:px-9 lg:px-4 md:text-lg lg:text-lg font-medium hover:shadow-[0_0_12px_2px_rgba(20,184,166,0.8)] hover:-translate-y-[2px] transition-all duration-300 bg-[#0d9488]">
                       Register
                       <Icon name="RightArrowWhite" className="w-8 h-8 fill-white" />
                     </Button>
@@ -289,7 +289,7 @@ export default function Navbar() {
             <Button
               type="button"
               onClick={() => setOpen(true)}
-              className="md:hidden inline-flex h-10 w-10 items-center justify-center rounded-full border border-color focus:outline-none"
+              className="md:hidden inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#0d9488] focus:outline-none"
               aria-label="Open menu"
               aria-expanded={open}
               aria-controls="mobile-sheet"
@@ -319,7 +319,7 @@ export default function Navbar() {
         role="dialog"
         aria-modal="true"
       >
-        <div className="h-full bg-black opacity-85 white-text shadow-2xl flex flex-col">
+        <div className="h-full bg-black opacity-85 text-white shadow-2xl flex flex-col">
           <div className="flex flex-col px-6 py-6">
             <div className="flex items-center justify-between">
               <Link

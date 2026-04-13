@@ -1,4 +1,4 @@
-import { createPortal } from 'react-dom';
+﻿import { createPortal } from 'react-dom';
 import { useEffect } from 'react';
 import Button from './common/Button';
 import { HiXMark } from 'react-icons/hi2';
@@ -25,18 +25,18 @@ function Modal({
       aria-modal="true"
     >
       <div
-        className={`relative w-full ${maxWidthClassName} rounded-lg border border-primary bg-color-custom py-6 px-0 max-h-[90vh] overflow-y-auto`}
+        className={`relative w-full ${maxWidthClassName} rounded-lg border border-primary bg-white/90 py-6 px-0 max-h-[90vh] overflow-y-auto`}
         style={{ boxShadow: '2px 4px 8px 6px rgba(0, 1, 1, 0.1)' }}
         onClick={(e) => e.stopPropagation()}
       >
         {showCloseButton && (
           <Button
-            className="absolute top-2 right-4 p-1 rounded-full bg-primary"
+            className="absolute top-2 right-4 p-1 rounded-full bg-[#0d9488]"
             type="button"
             onClick={onClose}
             aria-label="Close modal"
           >
-            <HiXMark className="xl:w-4 xl:h-4 white-text" />
+            <HiXMark className="xl:w-4 xl:h-4 text-white" />
           </Button>
         )}
 

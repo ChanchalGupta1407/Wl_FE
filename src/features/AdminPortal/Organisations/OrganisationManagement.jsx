@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import OrganisationTable from './OrganisationTable';
 import AddOrganisationModal from './AddOrganisationModal';
 import {
@@ -111,7 +111,7 @@ const OrganisationManagement = () => {
                     setIncludeDeleted(e.target.checked);
                     if (!e.target.checked) setOnlyDeleted(false);
                   }}
-                  className="rounded text-primary focus:ring-primary"
+                  className="rounded text-[#0d9488] focus:ring-primary"
                 />
                 Include Deleted
               </label>
@@ -123,14 +123,14 @@ const OrganisationManagement = () => {
                     setOnlyDeleted(e.target.checked);
                     if (e.target.checked) setIncludeDeleted(true);
                   }}
-                  className="rounded text-primary focus:ring-primary"
+                  className="rounded text-[#0d9488] focus:ring-primary"
                 />
                 Only Deleted
               </label>
             </div>
 
             <button
-              className="bg-primary white-text  py-2 px-4 rounded w-full sm:w-auto"
+              className="bg-[#0d9488] text-white  py-2 px-4 rounded w-full sm:w-auto"
               onClick={() => {
                 setSearchTerm('');
                 setFilterStatus('all');
@@ -142,7 +142,7 @@ const OrganisationManagement = () => {
             </button>
 
             <button
-              className="bg-primary flex gap-2 white-text py-1 px-6 rounded w-full sm:w-auto items-center justify-center text-nowrap"
+              className="bg-[#0d9488] flex gap-2 text-white py-1 px-6 rounded w-full sm:w-auto items-center justify-center text-nowrap"
               onClick={() => setIsModalOpen(true)}
             >
               <Icon name="PlusWhite" className="w-8 h-8" /> Add Organisation

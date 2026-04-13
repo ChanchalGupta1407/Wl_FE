@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import { IoArrowUp } from 'react-icons/io5';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
@@ -60,39 +60,39 @@ const Home = () => {
 
   const features = [
     {
-      icon: <Icon name="Parking" alt="Parking" className="h-16 w-16 text-teal-primary " />,
+      icon: <Icon name="Parking" alt="Parking" className="h-16 w-16 text-[#0d9488] " />,
       title: 'Parking',
       description: 'Convenient parking options available',
     },
     {
-      icon: <Icon name="Wifi" alt="High Speed Wi-Fi" className="h-16 w-16 text-teal-primary" />,
+      icon: <Icon name="Wifi" alt="High Speed Wi-Fi" className="h-16 w-16 text-[#0d9488]" />,
       title: 'High Speed Wi-Fi',
       description: 'Ultra-fast internet for productivity',
     },
     {
       icon: (
-        <Icon name="ChargingPlug" alt="Charging Plugs" className="h-16 w-16 text-teal-primary" />
+        <Icon name="ChargingPlug" alt="Charging Plugs" className="h-16 w-16 text-[#0d9488]" />
       ),
       title: 'Charging Plugs',
       description: 'Plenty of charging stations available',
     },
     {
-      icon: <Icon name="MeetingRoom" alt="Meeting Rooms" className="h-16 w-16 text-teal-primary" />,
+      icon: <Icon name="MeetingRoom" alt="Meeting Rooms" className="h-16 w-16 text-[#0d9488]" />,
       title: 'Meeting Rooms',
       description: 'Professional spaces for collaboration',
     },
     {
-      icon: <Icon name="247Access" alt="24/7 Access" className="h-16 w-16 text-teal-primary" />,
+      icon: <Icon name="247Access" alt="24/7 Access" className="h-16 w-16 text-[#0d9488]" />,
       title: '24/7 Access',
       description: 'Work whenever inspiration strikes',
     },
     {
-      icon: <Icon name="WheelChair" alt="Accessibility" className="h-16 w-16 text-teal-primary" />,
+      icon: <Icon name="WheelChair" alt="Accessibility" className="h-16 w-16 text-[#0d9488]" />,
       title: 'Wheel Chair Accessibility',
       description: 'Inclusive spaces for everyone',
     },
     {
-      icon: <Icon name="Restroom" alt="Restrooms" className="h-16 w-16 text-teal-primary" />,
+      icon: <Icon name="Restroom" alt="Restrooms" className="h-16 w-16 text-[#0d9488]" />,
       title: 'Restrooms',
       description: 'Clean and well-maintained facilities',
     },
@@ -101,7 +101,7 @@ const Home = () => {
         <Icon
           name="MineralWaterBottle"
           alt="Mineral Water"
-          className="h-16 w-16 text-teal-primary"
+          className="h-16 w-16 text-[#0d9488]"
         />
       ),
       title: 'Mineral Water',
@@ -332,7 +332,7 @@ const Home = () => {
   ];
 
   return (
-    <div className="font-outfit white-bg w-full overflow-x-hidden">
+    <div className="font-outfit bg-white w-full overflow-x-hidden">
       <SEO
         title="WorkLeisure | Premium Hospitality Venues as Productivity Workspaces in India & UAE"
         description="Transform cafes, lounges & hotels into vibrant work-friendly spaces. Book premium hospitality venues during off-peak hours in India for remote professionals, freelancers & entrepreneurs. Increase venue revenue, boost occupancy — work when you want, where you want."
@@ -370,13 +370,13 @@ premium hospitality space for work India,"
         </div>
       </div>
       {/* Stats Section */}
-      <section className="py-8 px-4 bg-teal-gradient white-text">
+      <section className="py-8 px-4 bg-gradient-to-r from-[#0d9488] to-[#13c2b3] text-white">
         <div className="container mx-auto">
           <h2 className="text-lg md:text-xl lg:text-2xl xl:text-3xl font-bold text-center mb-8 fade-in">
             WHY CHOOSE US
           </h2>
           <div className="mt-6 md:mt-0 px-5 md:px-[47px] lg:px-24 ">
-            <div className="bg-color-custom rounded-xl shadow-md overflow-hidden">
+            <div className="bg-white/90 rounded-xl shadow-md overflow-hidden">
               <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 divide-y sm:divide-y-0 sm:divide-x px-2 md:px-2 lg:px-4">
                 {entities.map((f, i) => (
                   <div
@@ -388,13 +388,13 @@ premium hospitality space for work India,"
                         <Icon
                           name={f.iconName}
                           alt={f.label}
-                          className="w-12 h-12 md:w-14 md:h-14 text-teal-primary object-contain"
+                          className="w-12 h-12 md:w-14 md:h-14 text-[#0d9488] object-contain"
                         />
                       ) : (
                         <img
                           src={f.img}
                           alt={f.label}
-                          className="w-12 h-12 md:w-14 md:h-14 text-teal-primary object-contain"
+                          className="w-12 h-12 md:w-14 md:h-14 text-[#0d9488] object-contain"
                         />
                       )}
                     </div>
@@ -410,30 +410,30 @@ premium hospitality space for work India,"
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mt-8 text-center">
             <div className="fade-in transform transition-all duration-500 hover:scale-105">
               <p className="text-2xl font-medium xl:text-4xl xl:font-bold mb-2">100+</p>
-              <p className="text-teal-light">Happy Clients</p>
+              <p className="text-[#ccfbf1]">Happy Clients</p>
             </div>
             <div className="fade-in transform transition-all duration-500 hover:scale-105">
               <p className="text-2xl font-medium xl:text-4xl xl:font-bold mb-2">10+</p>
-              <p className="text-teal-light">Partner Venues</p>
+              <p className="text-[#ccfbf1]">Partner Venues</p>
             </div>
             <div className="fade-in transform transition-all duration-500 hover:scale-105">
               <p className="text-2xl font-medium xl:text-4xl xl:font-bold mb-2">100+</p>
-              <p className="text-teal-light">Work Hours</p>
+              <p className="text-[#ccfbf1]">Work Hours</p>
             </div>
             <div className="fade-in transform transition-all duration-500 hover:scale-105">
               <p className="text-2xl font-medium xl:text-4xl xl:font-bold mb-2">4.9/5</p>
-              <p className="text-teal-light">Client Rating</p>
+              <p className="text-[#ccfbf1]">Client Rating</p>
             </div>
           </div>
         </div>
       </section>
       {/* Why Choose Us Section */}
-      {/* <section className="py-10 px-4 white-bg">
+      {/* <section className="py-10 px-4 bg-white">
         <div className="container mx-auto">
           <h2 className="text-lg md:text-xl lg:text-2xl xl:text-3xl font-bold text-center mb-4 fade-in">
             WHY CHOOSE US
           </h2>
-          <div className="w-full max-w-3xl mx-auto h-px bg-teal-primary mb-12 fade-in"></div>
+          <div className="w-full max-w-3xl mx-auto h-px bg-[#0d9488] mb-12 fade-in"></div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             {features.map((feature, index) => (
@@ -460,12 +460,12 @@ premium hospitality space for work India,"
         <AboutUsSection />
       </div>
       {/* Our Process Section */}
-      <section className="py-10 px-4 bg-gray">
+      <section className="py-10 px-4 bg-gray-50">
         <div className="container mx-auto">
           <h2 className="text-lg md:text-xl lg:text-2xl xl:text-3xl font-bold text-center mb-4 fade-in">
             OUR PROCESS
           </h2>
-          <div className="w-full max-w-3xl mx-auto h-px bg-teal-primary mb-12 fade-in"></div>
+          <div className="w-full max-w-3xl mx-auto h-px bg-[#0d9488] mb-12 fade-in"></div>
           <Process />
         </div>
       </section>
@@ -485,12 +485,12 @@ premium hospitality space for work India,"
         <WhatWeDo />
       </div>
       {/* Additional Benefits Section */}
-      <section className="py-10 px-4 bg-white-to-teal-50">
+      <section className="py-10 px-4 bg-gradient-to-b from-white to-[#f0fdfa]">
         <div className="container mx-auto">
           <h2 className="text-lg md:text-xl lg:text-2xl xl:text-3xl font-bold text-center mb-4 fade-in">
             EXCLUSIVE BENEFITS
           </h2>
-          <div className="w-full max-w-3xl mx-auto h-px bg-teal-primary mb-12 fade-in"></div>
+          <div className="w-full max-w-3xl mx-auto h-px bg-[#0d9488] mb-12 fade-in"></div>
           <div className="grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
             {benefits.map((benefit, index) => (
               <div
@@ -513,7 +513,7 @@ premium hospitality space for work India,"
 
       {/* Workspace Offering Carousel */}
       {/* <section
-        className="py-10 px-4 bg-gray"
+        className="py-10 px-4 bg-gray-50"
         data-aos="fade-up"
         data-aos-duration="1000"
         data-aos-easing="ease-in-out"
@@ -522,7 +522,7 @@ premium hospitality space for work India,"
           <h2 className="text-lg md:text-xl lg:text-2xl xl:text-3xl font-bold text-center mb-4 fade-in">
             OUR WORKPLACE OFFERING
           </h2>
-          <div className="w-full max-w-3xl mx-auto h-px bg-teal-primary mb-12 fade-in"></div>
+          <div className="w-full max-w-3xl mx-auto h-px bg-[#0d9488] mb-12 fade-in"></div>
 
           <Carousel className="w-full max-w-5xl mx-auto fade-in">
             <CarouselContent>
@@ -544,9 +544,9 @@ premium hospitality space for work India,"
                               'w-full h-[300px] object-cover transition-transform duration-500 group-hover:scale-110',
                           })
                         )}
-                        <div className="absolute inset-0 bg-teal-900-fade-top flex flex-col justify-end p-6 white-text">
+                        <div className="absolute inset-0 bg-[linear-gradient(to_top,rgb(15_107_92/0.8),transparent)] flex flex-col justify-end p-6 text-white">
                           <h3 className="text-lg xl:text-2xl font-bold mb-2">{workspace.title}</h3>
-                          <p className="white-text text-sm lg:text-base">{workspace.description}</p>
+                          <p className="text-white text-sm lg:text-base">{workspace.description}</p>
                         </div>
                       </div>
                     </div>
@@ -555,8 +555,8 @@ premium hospitality space for work India,"
               ))}
             </CarouselContent>
             <div className="flex justify-center mt-6 gap-2">
-              <CarouselPrevious className="relative static transform-none mx-2 bg-primary cursor-pointer" />
-              <CarouselNext className="relative static transform-none mx-2 bg-primary cursor-pointer" />
+              <CarouselPrevious className="relative static transform-none mx-2 bg-[#0d9488] cursor-pointer" />
+              <CarouselNext className="relative static transform-none mx-2 bg-[#0d9488] cursor-pointer" />
             </div>
           </Carousel>
         </div>
@@ -570,7 +570,7 @@ premium hospitality space for work India,"
         data-aos-easing="ease-in-out"
       >
         <div className="container mx-auto">
-          <div className="bg-teal-primary rounded-xl overflow-hidden shadow-2xl fade-in">
+          <div className="bg-[#0d9488] rounded-xl overflow-hidden shadow-2xl fade-in">
             <div className="flex flex-col md:flex-row">
               <div className="md:w-1/2 relative overflow-hidden">
                 <img
@@ -579,22 +579,22 @@ premium hospitality space for work India,"
                   className="w-full h-full object-cover transition-transform duration-700 hover:scale-110"
                   loading="lazy"
                 />
-                <div className="absolute top-4 left-4 bg-teal-primary white-text px-4 py-2 rounded-full text-sm lg:text-base lg:font-bold">
+                <div className="absolute top-4 left-4 bg-[#0d9488] text-white px-4 py-2 rounded-full text-sm lg:text-base lg:font-bold">
                   FEATURED
                 </div>
               </div>
-              <div className="md:w-1/2 p-8 white-text flex flex-col justify-center">
+              <div className="md:w-1/2 p-8 text-white flex flex-col justify-center">
                 <h3 className="text-lg md:text-xl lg:text-2xl font-bold mb-4">
                   Premium Workspace Experience
                 </h3>
-                <p className="mb-6 text-teal-light">
+                <p className="mb-6 text-[#ccfbf1]">
                   Experience a new level of productivity in our premium workspaces designed for
                   focus and collaboration. Enjoy ergonomic furniture, high-speed internet, and a
                   vibrant community of professionals.
                 </p>
                 <div className="flex space-x-4">
                   <Link to="/signin">
-                    <div className="inline-flex items-center justify-center gap-2 whitespace-nowrap white-bg  text-teal-primary rounded-full px-6 py-2 flex ">
+                    <div className="inline-flex items-center justify-center gap-2 whitespace-nowrap bg-white  text-[#0d9488] rounded-full px-6 py-2 flex ">
                       Book Now
                       <IoArrowForwardSharp className="h-5 w-5 ml-2" />
                     </div>
@@ -612,7 +612,7 @@ premium hospitality space for work India,"
           <h2 className="text-lg md:text-xl lg:text-2xl xl:text-3xl font-bold text-center mb-4 fade-in">
             Our Venue Partner
           </h2>
-          <div className="w-full max-w-3xl mx-auto h-px bg-teal-primary mb-12 fade-in"></div>
+          <div className="w-full max-w-3xl mx-auto h-px bg-[#0d9488] mb-12 fade-in"></div>
 
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
             {testimonials.map((testimonial, index) => (
@@ -637,12 +637,12 @@ premium hospitality space for work India,"
         </div>
       </section> */}
       {/* Animated Testimonials Section */}
-      {/* <section className="py-16 px-4 bg-gray-50-to-white">
+      {/* <section className="py-16 px-4 bg-gradient-to-b from-gray-50 to-white">
         <div className="container mx-auto">
           <h2 className="text-lg md:text-xl lg:text-2xl xl:text-3xl font-bold text-center mb-4 fade-in">
             What Our Partners Say
           </h2>
-          <div className="w-full max-w-3xl mx-auto h-px bg-teal-primary mb-12 fade-in"></div>
+          <div className="w-full max-w-3xl mx-auto h-px bg-[#0d9488] mb-12 fade-in"></div>
           <AnimatedTestimonials testimonials={animatedTestimonials} autoplay={true} />
         </div>
       </section> */}
@@ -653,7 +653,7 @@ premium hospitality space for work India,"
       </div>
 
       {/* Call To Action */}
-      <section className="py-16 px-4 bg-teal-600-800-gradient white-text">
+      <section className="py-16 px-4 bg-gradient-to-r from-[#0d9488] to-[#134e4a] text-white">
         <CTA />
       </section>
       <div id="footer">
@@ -663,7 +663,7 @@ premium hospitality space for work India,"
         <button
           onClick={scrollToTop}
           className="fixed bottom-24 right-6 z-[9999]
-               bg-teal-primary hover:bg-teal-700
+               bg-[#0d9488] hover:bg-teal-700
                text-white w-12 h-12 rounded-full
                flex items-center justify-center
                shadow-lg transition-all duration-300"

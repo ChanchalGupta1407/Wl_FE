@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from './ui/button';
 import { Card } from './ui/card';
@@ -195,7 +195,7 @@ const BookingCard = React.memo(function BookingCard({
               href={`https://www.google.com/maps?q=${lat},${lng}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-xs text-primary underline whitespace-nowrap shrink-0"
+              className="text-xs text-[#0d9488] underline whitespace-nowrap shrink-0"
             >
               Get Directions
             </a>
@@ -251,7 +251,7 @@ const BookingCard = React.memo(function BookingCard({
                   type="button"
                   size="sm"
                   variant="default"
-                  className="flex-1 bg-primary text-white hover:bg-primary/90 text-xs"
+                  className="flex-1 bg-[#0d9488] text-white hover:bg-[#0d9488]/90 text-xs"
                   onClick={(e) => {
                     e.preventDefault();
                     e.stopPropagation();
@@ -295,7 +295,7 @@ const BookingCard = React.memo(function BookingCard({
             </div>
 
             {/* Primary CTA */}
-            <button size="card" className="shadow-sm bg-primary py-2 px-4 rounded-lg text-xs md:text-sm ml-auto" onClick={() => setSelectedBooking(b)}>
+            <button size="card" className="shadow-sm bg-[#0d9488] py-2 px-4 text-white rounded-lg text-xs md:text-sm ml-auto" onClick={() => setSelectedBooking(b)}>
               View Details
             </button>
           </div>

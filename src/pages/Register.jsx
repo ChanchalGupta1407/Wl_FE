@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from 'react';
+﻿import React, { useEffect, useState, useCallback } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { useRegisterMutation } from '@/store/services/authApi';
@@ -702,7 +702,7 @@ const Register = () => {
             >
               <div className="flex items-center justify-between w-full">
                 <div className="flex items-center gap-3 sm:gap-4 min-w-0">
-                  <div className="h-10 w-10 sm:h-12 sm:w-12 rounded-md bg-primary grid place-items-center flex-shrink-0">
+                  <div className="h-10 w-10 sm:h-12 sm:w-12 rounded-md bg-[#0d9488] grid place-items-center flex-shrink-0">
                     <Icon name="WorkingProfessional" className="w-6 h-6 sm:w-8 sm:h-8 object-contain" />
                   </div>
                   <p
@@ -735,7 +735,7 @@ const Register = () => {
             >
               <div className="flex items-center justify-between w-full">
                 <div className="flex items-center gap-3 sm:gap-4 min-w-0">
-                  <div className="h-10 w-10 sm:h-1fdsaf2 sm:w-12 rounded-md bg-primary grid place-items-center flex-shrink-0">
+                  <div className="h-10 w-10 sm:h-1fdsaf2 sm:w-12 rounded-md bg-[#0d9488] grid place-items-center flex-shrink-0">
                     <Icon name="EntityOwner" className="w-6 h-6 sm:w-8 sm:h-8 object-contain" />
                   </div>
                   <p
@@ -771,8 +771,8 @@ const Register = () => {
       }
       leftPanelContent={
         <div className="flex flex-col h-full justify-center">
-          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold white-text mb-2">Join Us</h1>
-          <p className="white-text mb-6 sm:mb-8 max-w-sm text-sm sm:text-base">
+          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-white mb-2">Join Us</h1>
+          <p className="text-white mb-6 sm:mb-8 max-w-sm text-sm sm:text-base">
             Create an account to start booking workspaces, managing your entity, or growing your
             network.
           </p>
@@ -826,7 +826,7 @@ const Register = () => {
           )}
           <Link
             to="/signin"
-            className="mt-6 inline-block button white-text bg-teal-600 hover:bg-teal-700 py-2 px-4 rounded-lg text-lg font-semibold transition duration-200"
+            className="mt-6 inline-block button text-white bg-teal-600 hover:bg-teal-700 py-2 px-4 rounded-lg text-lg font-semibold transition duration-200"
           >
             Go to Sign In
           </Link>

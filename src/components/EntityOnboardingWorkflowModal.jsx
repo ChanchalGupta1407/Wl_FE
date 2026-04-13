@@ -226,7 +226,7 @@ max-h-[90vh] flex flex-col
                             <Button
                               onClick={handlePayment}
                               disabled={isPaymentCheckLoading}
-                              className="bg-primary text-white text-xs px-3 py-1 rounded-full hover:opacity-90 transition"
+                              className="bg-[#0d9488] text-white text-xs px-3 py-1 rounded-full hover:opacity-90 transition"
                             >
                               {isPaymentCheckLoading ? 'Processing...' : 'Pay Now'}
                             </Button>

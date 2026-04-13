@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+﻿import React, { useState, useEffect, useRef } from 'react';
 import toastService from '@/utils/toastService';
 import { useDispatch } from 'react-redux';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -344,8 +344,8 @@ const ProfessionalProfile = () => {
           </div>
         </div>
       )}
-      <div className="max-w-4xl mx-auto p-4 md:p-6 lg:p-8 white-bg shadow-lg rounded-xl pt-8">
-        <div className="relative bg-teal-600-800-gradient px-6 py-8 white-text rounded-t-lg -mx-6 -mt-2 mb-6 ml-[0.5px] mr-[0.5px]">
+      <div className="max-w-4xl mx-auto p-4 md:p-6 lg:p-8 bg-white shadow-lg rounded-xl pt-8">
+        <div className="relative bg-gradient-to-r from-[#0d9488] to-[#134e4a] px-6 py-8 text-white rounded-t-lg -mx-6 -mt-2 mb-6 ml-[0.5px] mr-[0.5px]">
           <div className="text-center ">
             <div className="h-12 w-12 md:h-24 md:w-24 lg:w-32 lg:h-32 bg-white rounded-full flex items-center justify-center mx-auto mb-4 overflow-hidden relative group border-4 border-white shadow-lg">
               {profilePicture && typeof profilePicture === 'string' ? (
@@ -363,7 +363,7 @@ const ProfessionalProfile = () => {
               {isEditing && (
                 <label
                   htmlFor="profile-picture-upload"
-                  className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-50 white-text text-sm md:text-lg cursor-pointer opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-full"
+                  className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-50 text-white text-sm md:text-lg cursor-pointer opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-full"
                 >
                   <Icon name="Profile" className="w-8 h-8" />
                 </label>
@@ -379,9 +379,9 @@ const ProfessionalProfile = () => {
               )}
             </div>
             <h2 className="lg:text-3xl font-bold mb-1">Professional Profile</h2>
-            <p className="white-text text-sm">Manage your account information</p>
+            <p className="text-white text-sm">Manage your account information</p>
             {!isEditing && !profilePicture && (
-              <p className="text-sm white-text">Click edit to change profile picture</p>
+              <p className="text-sm text-white">Click edit to change profile picture</p>
             )}
             {!isEditing && (
               <button
@@ -398,8 +398,8 @@ const ProfessionalProfile = () => {
 
         <div className="space-y-4">
           <div>
-            <label htmlFor="name" className="flex items-center gap-1 text-sm font-medium text-gray">
-              <Icon name="Profile" className="w-10 h-10 text-teal-primary" />
+            <label htmlFor="name" className="flex items-center gap-1 text-sm font-medium text-gray-600">
+              <Icon name="Profile" className="w-10 h-10 text-[#0d9488]" />
               Name <RequiredLabel />
             </label>
             <input
@@ -415,9 +415,9 @@ const ProfessionalProfile = () => {
           <div>
             <label
               htmlFor="email"
-              className="flex items-center gap-2 text-sm font-medium text-gray"
+              className="flex items-center gap-2 text-sm font-medium text-gray-600"
             >
-              <Icon name="Email" className="w-10 h-10 text-teal-primary" />
+              <Icon name="Email" className="w-10 h-10 text-[#0d9488]" />
               Email <RequiredLabel />
             </label>
             <input
@@ -433,7 +433,7 @@ const ProfessionalProfile = () => {
           <div className="w-full">
             <label
               htmlFor="contactNo"
-              className="flex items-center gap-2 text-sm font-medium text-gray mb-1"
+              className="flex items-center gap-2 text-sm font-medium text-gray-600 mb-1"
             >
               <Icon name="Phone" className="w-10 h-10 text-teal-primary" />
               <span>Contact Number <RequiredLabel /></span>
@@ -461,7 +461,7 @@ const ProfessionalProfile = () => {
               <Button
                 type="button"
                 onClick={() => navigate('/change-profile-password')}
-                className="w-full sm:w-auto rounded-md bg-primary px-4 py-2 text-sm white-text"
+                className="w-full sm:w-auto rounded-md bg-[#0d9488] px-4 py-2 text-sm text-white"
               >
                 {hasPasswordSet ? 'Change Password' : 'Set Password'}
               </Button>
@@ -469,7 +469,7 @@ const ProfessionalProfile = () => {
           </div>
 
           <div>
-            <label htmlFor="bio" className="block text-sm font-medium text-gray">
+            <label htmlFor="bio" className="block text-sm font-medium text-gray-600">
               Bio
             </label>
             <textarea
@@ -484,7 +484,7 @@ const ProfessionalProfile = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label htmlFor="company" className="block text-sm font-medium text-gray">
+              <label htmlFor="company" className="block text-sm font-medium text-gray-600">
                 Company
               </label>
               <input
@@ -498,7 +498,7 @@ const ProfessionalProfile = () => {
               />
             </div>
             <div>
-              <label htmlFor="designation" className="block text-sm font-medium text-gray">
+              <label htmlFor="designation" className="block text-sm font-medium text-gray-600">
                 Designation
               </label>
               <input
@@ -515,7 +515,7 @@ const ProfessionalProfile = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label htmlFor="linkedin" className="block text-sm font-medium text-gray">
+              <label htmlFor="linkedin" className="block text-sm font-medium text-gray-600">
                 LinkedIn Profile URL
               </label>
               <input
@@ -529,7 +529,7 @@ const ProfessionalProfile = () => {
               />
             </div>
             <div>
-              <label htmlFor="website" className="block text-sm font-medium text-gray">
+              <label htmlFor="website" className="block text-sm font-medium text-gray-600">
                 Personal Website / Portfolio
               </label>
               <input
@@ -544,7 +544,7 @@ const ProfessionalProfile = () => {
             </div>
           </div>
 
-          <div className="bg-primary/5 rounded-xl p-6 border border-primary/10 mt-8">
+          <div className="bg-[#0d9488]/5 rounded-xl p-6 border border-primary/10 mt-8">
             <h3 className="md:text-lg text-base font-semibold text-gray-800 mb-4">
               Community & Privacy
             </h3>
@@ -617,7 +617,7 @@ const ProfessionalProfile = () => {
               </div>
               <div className="grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-6">
                 <div className="sm:col-span-3">
-                  <label htmlFor="address-street" className="block text-sm font-medium text-gray">
+                  <label htmlFor="address-street" className="block text-sm font-medium text-gray-600">
                     Street
                   </label>
                   <input
@@ -631,7 +631,7 @@ const ProfessionalProfile = () => {
                 </div>
 
                 <div className="sm:col-span-3">
-                  <label htmlFor="address-city" className="block text-sm font-medium text-gray">
+                  <label htmlFor="address-city" className="block text-sm font-medium text-gray-600">
                     City
                   </label>
                   <input
@@ -645,7 +645,7 @@ const ProfessionalProfile = () => {
                 </div>
 
                 <div className="sm:col-span-3">
-                  <label htmlFor="address-state" className="block text-sm font-medium text-gray">
+                  <label htmlFor="address-state" className="block text-sm font-medium text-gray-600">
                     State
                   </label>
                   <input
@@ -659,7 +659,7 @@ const ProfessionalProfile = () => {
                 </div>
 
                 <div className="sm:col-span-3">
-                  <label htmlFor="address-pincode" className="block text-sm font-medium text-gray">
+                  <label htmlFor="address-pincode" className="block text-sm font-medium text-gray-600">
                     Pincode
                   </label>
                   <input
@@ -678,7 +678,7 @@ const ProfessionalProfile = () => {
                 </div>
 
                 <div className="sm:col-span-3">
-                  <label htmlFor="address-country" className="block text-sm font-medium text-gray">
+                  <label htmlFor="address-country" className="block text-sm font-medium text-gray-600">
                     Country
                   </label>
                   <input
@@ -710,7 +710,7 @@ const ProfessionalProfile = () => {
                 <div>
                   <label
                     htmlFor="workAddressStreet"
-                    className="block text-sm font-medium text-gray"
+                    className="block text-sm font-medium text-gray-600"
                   >
                     Street
                   </label>
@@ -724,7 +724,7 @@ const ProfessionalProfile = () => {
                   />
                 </div>
                 <div>
-                  <label htmlFor="workAddressCity" className="block text-sm font-medium text-gray">
+                  <label htmlFor="workAddressCity" className="block text-sm font-medium text-gray-600">
                     City
                   </label>
                   <input
@@ -737,7 +737,7 @@ const ProfessionalProfile = () => {
                   />
                 </div>
                 <div>
-                  <label htmlFor="workAddressState" className="block text-sm font-medium text-gray">
+                  <label htmlFor="workAddressState" className="block text-sm font-medium text-gray-600">
                     State
                   </label>
                   <input
@@ -752,7 +752,7 @@ const ProfessionalProfile = () => {
                 <div>
                   <label
                     htmlFor="workAddressPincode"
-                    className="block text-sm font-medium text-gray"
+                    className="block text-sm font-medium text-gray-600"
                   >
                     Pincode
                   </label>
@@ -773,7 +773,7 @@ const ProfessionalProfile = () => {
                 <div>
                   <label
                     htmlFor="workAddressCountry"
-                    className="block text-sm font-medium text-gray"
+                    className="block text-sm font-medium text-gray-600"
                   >
                     Country
                   </label>
@@ -824,7 +824,7 @@ const ProfessionalProfile = () => {
                       }
                       setIsEditing(false);
                     }}
-                    className="flex justify-center py-2 px-4 border border-gray shadow-sm text-sm font-medium rounded-md text-gray white-bg hover:bg-[var(--bg-hover)] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[var(--focus-color)] w-full sm:w-auto"
+                    className="flex justify-center py-2 px-4 border border-gray-100 shadow-sm text-sm font-medium rounded-md text-gray-600 bg-white hover:bg-[var(--bg-hover)] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[var(--focus-color)] w-full sm:w-auto"
                   >
                     Cancel
                   </Button>
@@ -832,7 +832,7 @@ const ProfessionalProfile = () => {
                     type="submit"
                     onClick={handleSave}
                     disabled={isUpdating}
-                    className={`flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md white-text bg-primary focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[var(--focus-color)] w-full sm:w-auto ${
+                    className={`flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-[#0d9488] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[var(--focus-color)] disabled:opacity-50 disabled:cursor-not-allowed w-full sm:w-auto ${
                       isUpdating || !name?.trim() || !email?.trim() || !contactNo?.trim()
                         ? 'opacity-50 cursor-not-allowed'
                         : ''

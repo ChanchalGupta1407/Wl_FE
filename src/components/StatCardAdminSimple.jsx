@@ -1,4 +1,4 @@
-import { cn } from '@/lib/utils';
+﻿import { cn } from '@/lib/utils';
 import React from 'react';
 
 const StatCardAdminSimple = ({
@@ -11,7 +11,7 @@ const StatCardAdminSimple = ({
   return (
     <div
       className={cn(
-        'white-bg text-card-foreground shadow-sm hover:shadow-md transition-all duration-300 rounded-xl border border-border/40 relative overflow-hidden p-4 sm:p-6 flex flex-col justify-center',
+        'bg-white text-card-foreground shadow-sm hover:shadow-md transition-all duration-300 rounded-xl border border-border/40 relative overflow-hidden p-4 sm:p-6 flex flex-col justify-center',
         animation === 'pulse' && 'hover:animate-pulse-scale',
         animation === 'fade' && 'animate-fade-in-up',
         className,

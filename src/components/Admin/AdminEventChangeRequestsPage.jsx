@@ -185,7 +185,7 @@ const AdminEventChangeRequestsPage = () => {
           <Button
             type="button"
             onClick={() => navigate('/admin/all-events', { replace: true })}
-            className="rounded-lg border border-[#0d9488]/20 bg-white px-2a py-2 text-[#0d9488] shadow-sm hover:bg-[#f0fdfa]"
+            className="rounded-lg border border-[#0d9488]/20 bg-[#0d9488] px-2a py-2 text-white shadow-sm"
           >
             <Icon name="ArrrowLeftWhite" className="w-8 h-8 " /> Back To All Events
           </Button>

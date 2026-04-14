@@ -191,7 +191,15 @@ function AdminUserManagement() {
 
   const columns = [
     { label: 'User Name', field: 'name' },
-    { label: 'Email', field: 'email' },
+    {
+      label: 'Email',
+      field: 'email',
+      render: (value) => (
+        <span className="block max-w-[220px] truncate" title={value}>
+          {value}
+        </span>
+      ),
+    },
     {
       label: 'Referred By',
       field: 'referredBy',

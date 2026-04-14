@@ -37,7 +37,7 @@ const PastEventsPage = () => {
         <Button
           type="button"
           onClick={() => navigate('/events', { replace: true })}
-          className="rounded-lg border border-[#0d9488]/20 bg-white px-5 py-2 text-[#0d9488] shadow-sm hover:bg-[#f0fdfa]"
+          className="rounded-lg border border-[#0d9488]/20 bg-[#0d9488] px-5 py-2 text-white shadow-sm"
         >
           <Icon name="ArrrowLeftWhite" className="mr-2 h-6 w-6" />
           Back To Events

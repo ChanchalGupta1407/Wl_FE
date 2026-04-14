@@ -598,7 +598,7 @@ const AddEditMenuModal = ({ isOpen, onClose, item = null }) => {
           <button
             onClick={handleSubmit}
             disabled={isAdding || isEditing || isUploading}
-            className="px-6 py-2.5 text-sm font-medium text-white bg-gradient-to-r from-[#20B08E] to-[#128a6d] rounded-xl hover:from-[#1a9a7d] hover:to-[#0f7a5e] disabled:opacity-50 transition-all shadow-lg shadow-[#20B08E]/20"
+            className="px-6 py-2.5 text-sm font-medium text-white bg-[#0d9488] rounded-xl disabled:opacity-50 transition-all shadow-lg shadow-[#20B08E]/20"
           >
             {isAdding || isEditing || isUploading
               ? 'Saving...'

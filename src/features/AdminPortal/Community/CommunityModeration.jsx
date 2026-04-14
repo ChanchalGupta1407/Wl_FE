@@ -134,8 +134,8 @@ const CommunityModeration = () => {
                                                 <span className="text-lg font-black text-slate-700">{sender.requestCount}</span>
                                             </td>
                                             <td className="px-6 py-5 text-right">
-                                                <div className="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                                                    <Button className="bg-slate-100 text-slate-700 hover:bg-slate-200 text-[10px] px-3 py-1 font-black rounded-lg transition-all">
+                                                <div className="flex items-center justify-end gap-2 opacity-100 transition-opacity">
+                                                    <Button className="bg-[#0d9488] text-white text-[10px] px-3 py-1 font-black rounded-lg transition-all hover:bg-[#0b7a70]">
                                                         View Details
                                                     </Button>
                                                 </div>

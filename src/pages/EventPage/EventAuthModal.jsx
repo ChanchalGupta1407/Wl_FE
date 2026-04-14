@@ -359,7 +359,7 @@ const EventAuthModal = ({ open, action, eventTitle, onClose, onVerified }) => {
         role="dialog"
         aria-modal="true"
         tabIndex={-1}
-        className="relative w-full max-w-[min(95vw,28rem)] max-h-[calc(100vh-3rem)] overflow-y-auto rounded-[15px] border border-primary bg-white px-6 py-6 text-[#0d9488] sm:px-6"
+        className="relative w-full max-w-[min(95vw,28rem)] overflow-x-hidden max-h-[calc(100vh-3rem)] overflow-y-auto rounded-[15px] border border-primary bg-white px-6 py-6 text-[#0d9488] sm:px-6"
       >
         {/* Background Effects */}
         <div className="pointer-events-none bg-white absolute inset-0 z-0">

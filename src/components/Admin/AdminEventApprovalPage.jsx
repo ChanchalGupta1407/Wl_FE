@@ -257,7 +257,7 @@ const AdminEventApprovalPage = () => {
               <Button
                 type="button"
                 onClick={handleResetFilters}
-                className="rounded-lg border border-slate-200 bg-white px-4 py-1.5 text-slate-700 hover:bg-slate-50"
+                className="rounded-lg border border-slate-200 bg-[#0d9488] px-4 py-1.5 text-white"
               >
                 Reset Filters
               </Button>

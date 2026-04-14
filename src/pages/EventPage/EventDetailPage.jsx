@@ -1008,7 +1008,7 @@ const EventDetailPage = ({ role = 'professional' }) => {
             <Button
               type="button"
               onClick={handleBack}
-              className="rounded-2xl border border-[#0d9488]/20 bg-white px-5 py-2 text-[#0d9488] shadow-sm hover:bg-[#f0fdfa]"
+              className="rounded-2xl border border-[#0d9488]/20 bg-[#0d9488] px-5 py-2 text-white shadow-sm"
             >
               ← Back
             </Button>
@@ -1205,7 +1205,7 @@ const EventDetailPage = ({ role = 'professional' }) => {
                       <Button
                         type="button"
                         onClick={handleEdit}
-                        className="w-full rounded-2xl border border-[#0d9488] bg-white px-6 py-3 text-[#0d9488] hover:bg-[#f0fdfa]"
+                        className="w-full rounded-2xl border border-[#0d9488] bg-white px-6 py-3 !text-[#0d9488] hover:bg-[#f0fdfa]"
                       >
                         Edit Event
                       </Button>

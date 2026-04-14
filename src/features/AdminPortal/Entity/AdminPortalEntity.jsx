@@ -524,7 +524,7 @@ function AdminPortalEntity() {
               <button
                 type="button"
                 onClick={handleConfirmDelete}
-                className="rounded-md bg-[#0d9488] px-4 py-1 text-base"
+                className="rounded-md bg-[#0d9488] text-white px-4 py-1 text-base"
               >
                 Delete
               </button>

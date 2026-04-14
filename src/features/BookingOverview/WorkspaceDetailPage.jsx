@@ -22,7 +22,11 @@ import Loading from '../../components/Loading';
 import UpcomingEventsSection from '../../pages/EventPage/UpcomingEventsSection';
 import NetworkingTab from '../Community/NetworkingTab';
 import WorkspaceDetailSkeleton from '../../components/skeletons/WorkspaceDetailSkeleton';
-import { useCheckInMutation, useCheckOutMutation, useGetPeopleAtVenueQuery } from '@/store/services/communityApi';
+import {
+  useCheckInMutation,
+  useCheckOutMutation,
+  useGetPeopleAtVenueQuery,
+} from '@/store/services/communityApi';
 import { getSocket } from '../../utils/socketService';
 import { useGetSubscriptionStatusQuery } from '../../store/services/subscriptionApi';
 import { useGetEventsQuery } from '../../store/services/eventApi';
@@ -181,7 +185,8 @@ const WorkspaceDetailPage = () => {
   });
 
   const hasActiveBooking = confirmedBookingsData?.hasConfirmedBooking || false;
-  const hasActiveSubscription = subscriptionData?.data?.status === 'active' || subscriptionData?.data?.active;
+  const hasActiveSubscription =
+    subscriptionData?.data?.status === 'active' || subscriptionData?.data?.active;
   const canAccessNetworking = hasActiveBooking || hasActiveSubscription;
 
   const { data: response, isLoading, isError, error } = useGetEntityDataByIdQuery(id);
@@ -213,14 +218,14 @@ const WorkspaceDetailPage = () => {
 
   const workspaceAddress = workspace?.address
     ? [
-      workspace.address.street,
-      workspace.address.city,
-      workspace.address.state,
-      workspace.address.pincode,
-      workspace.address.country,
-    ]
-      .filter(Boolean)
-      .join(', ')
+        workspace.address.street,
+        workspace.address.city,
+        workspace.address.state,
+        workspace.address.pincode,
+        workspace.address.country,
+      ]
+        .filter(Boolean)
+        .join(', ')
     : 'Address not available';
 
   const isAddressAvailable = workspaceAddress !== 'Address not available';
@@ -295,7 +300,10 @@ const WorkspaceDetailPage = () => {
             {error?.data?.message || 'Failed to load workspace details'}
           </div>
           <div className="mt-4 space-x-3">
-            <Button onClick={() => navigate(0)} className="bg-[#0d9488] text-white border-0 transition-all duration-200 hover:bg-[#13c2b3]">
+            <Button
+              onClick={() => navigate(0)}
+              className="bg-[#0d9488] text-white border-0 transition-all duration-200 hover:bg-[#13c2b3]"
+            >
               Try Again
             </Button>
             <Button variant="outline" onClick={() => navigate('/')} className="ml-2">
@@ -315,8 +323,9 @@ const WorkspaceDetailPage = () => {
           <Icon
             key={star}
             name="StarFilled"
-            className={`w-7 h-7 ${star <= rounded ? 'fill-[var(--color-yellow)] text-yellow-500' : 'text-gray-600'
-              }`}
+            className={`w-7 h-7 ${
+              star <= rounded ? 'fill-[var(--color-yellow)] text-yellow-500' : 'text-gray-600'
+            }`}
           />
         ))}
       </div>
@@ -397,10 +406,10 @@ const WorkspaceDetailPage = () => {
       />
 
       <div className="">
-        <div className="max-w-7xl flex mx-auto px-4 py-4">
+        <div className="max-w-7xl flex mx-auto px-4 py-3">
           <Button
             onClick={() => navigate(-1)}
-            className="flex items-center gap-1 text-xs sm:text-base font-medium px-2 sm:px-3 md:px-4 py-0 md:py-2 rounded-lg bg-[#0d9488] shadow-sm transition border border-gray-100"
+            className="flex items-center gap-1 text-xs sm:text-base font-medium px-4 sm:px-3 md:px-33 py-1 md:py-0 rounded-lg bg-[#0d9488] shadow-sm transition border border-gray-100"
             variant="ghost"
           >
             <span className="flex items-center justify-center p-1">
@@ -411,7 +420,7 @@ const WorkspaceDetailPage = () => {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 py-2 space-y-6">
+      <div className="max-w-7xl mx-auto px-4 py-1 space-y-6">
         <Card>
           <CardContent className="p-0 relative">
             <div className="w-full h-[26rem] sm:h-96 rounded-[20px] flex items-center justify-center bg-gray-50 overflow-hidden">
@@ -427,14 +436,12 @@ const WorkspaceDetailPage = () => {
             </div>
 
             <div className="relative p-0">
-              <div
-                className="absolute left-4 right-4 sm:left-6 sm:right-auto w-full sm:w-auto max-w-[calc(100%-2rem)] sm:max-w-[24rem] px-4 md:px-8 py-4 rounded-tr-3xl rounded-bl-2xl rounded-br-2xl bottom-4 sm:bottom-6 shadow-2xl backdrop-blur-sm bg-black/80"
-              >
-                <h1 className="text-xl sm:text-2xl font-bold text-white mb-2">{workspace.name}</h1>
+              <div className="absolute left-0 right-4 sm:left-0 sm:right-auto w-full sm:w-auto max-w-[calc(100%-2rem)] sm:max-w-[24rem] px-4 md:px-8 py-2 rounded-tr-xl rounded-bl-2xl rounded-br-sm bottom-0 sm:bottom-0 shadow-2xl backdrop-blur-sm bg-white/70 border border-[#0d9488] ">
+                <h1 className="text-xl sm:text-2xl font-bold text-black mb-2">{workspace.name}</h1>
                 <div className="flex items-center gap-1 ">
                   <StarRating rating={averageRating} size={16} />
                   {totalReviews > 0 && (
-                    <span className="ml-1 text-white">({totalReviews} reviews)</span>
+                    <span className="ml-1 text-black font-semibold">({totalReviews} reviews)</span>
                   )}
                 </div>
               </div>
@@ -451,13 +458,27 @@ const WorkspaceDetailPage = () => {
           <div className="lg:col-span-2">
             <Tabs value={activeTab} onValueChange={setActiveTab}>
               <TabsList className="w-full flex flex-wrap justify-start items-center gap-2 px-2 py-2 bg-transparent border-b border-slate-100/80">
-                <TabsTrigger value="overview" className="min-w-max rounded-lg">Overview</TabsTrigger>
-                <TabsTrigger value="amenities" className="min-w-max rounded-lg">Amenities</TabsTrigger>
-                <TabsTrigger value="hours" className="min-w-max rounded-lg">Hours</TabsTrigger>
-                <TabsTrigger value="menu" className="min-w-max rounded-lg">Menu</TabsTrigger>
-                <TabsTrigger value="networking" className="min-w-max rounded-lg">Networking</TabsTrigger>
-                <TabsTrigger value="reviews" className="min-w-max rounded-lg">Reviews</TabsTrigger>
-                <TabsTrigger value="events" className="min-w-max rounded-lg">Events</TabsTrigger>
+                <TabsTrigger value="overview" className="min-w-max rounded-lg">
+                  Overview
+                </TabsTrigger>
+                <TabsTrigger value="amenities" className="min-w-max rounded-lg">
+                  Amenities
+                </TabsTrigger>
+                <TabsTrigger value="hours" className="min-w-max rounded-lg">
+                  Hours
+                </TabsTrigger>
+                <TabsTrigger value="menu" className="min-w-max rounded-lg">
+                  Menu
+                </TabsTrigger>
+                <TabsTrigger value="networking" className="min-w-max rounded-lg">
+                  Networking
+                </TabsTrigger>
+                <TabsTrigger value="reviews" className="min-w-max rounded-lg">
+                  Reviews
+                </TabsTrigger>
+                <TabsTrigger value="events" className="min-w-max rounded-lg">
+                  Events
+                </TabsTrigger>
               </TabsList>
 
               <TabsContent value="overview" className="mt-3">
@@ -526,8 +547,8 @@ const WorkspaceDetailPage = () => {
                                     alt={amenity?.value || amenity?.name || 'Amenity'}
                                     className="w-6 h-6 object-contain filter brightness-0 invert"
                                     onError={(e) =>
-                                    (e.currentTarget.src =
-                                      'https://cdn-icons-png.flaticon.com/512/565/565547.png')
+                                      (e.currentTarget.src =
+                                        'https://cdn-icons-png.flaticon.com/512/565/565547.png')
                                     }
                                   />
                                 )}
@@ -662,31 +683,36 @@ const WorkspaceDetailPage = () => {
           </div>
 
           <div className="space-y-6 sticky top-4 h-fit">
-
             {/* ─── Sidebar Check-In Card ─────────────────────────────── */}
             {isAuthenticated && userRole === 'professional' && (
-              <Card 
-                className="overflow-hidden border-0 shadow-2xl transition-all duration-300" 
-                style={{ 
-                  borderRadius: '24px', 
-                  background: sidebarCheckedIn 
-                    ? 'linear-gradient(145deg, #ffffff 0%, #f0fdfa 100%)' 
+              <Card
+                className="overflow-hidden border-0 shadow-2xl transition-all duration-300"
+                style={{
+                  borderRadius: '24px',
+                  background: sidebarCheckedIn
+                    ? 'linear-gradient(145deg, #ffffff 0%, #f0fdfa 100%)'
                     : 'linear-gradient(145deg, #ffffff 0%, #f8fafc 100%)',
                   border: '1px solid',
-                  borderColor: sidebarCheckedIn ? 'rgba(32, 176, 142, 0.2)' : 'rgba(226, 232, 240, 0.8)'
+                  borderColor: sidebarCheckedIn
+                    ? 'rgba(32, 176, 142, 0.2)'
+                    : 'rgba(226, 232, 240, 0.8)',
                 }}
               >
                 <CardContent className="p-6">
                   <div className="flex items-start gap-4 mt-6 mb-6">
-                    <div className={`p-3 rounded-2xl transition-all duration-500 flex-shrink-0 ${sidebarCheckedIn ? 'bg-[#20B08E] shadow-lg shadow-[#20B08E]/20' : 'bg-slate-100'}`}>
-                      <Icon 
-                        name={sidebarCheckedIn ? 'CheckmarkWhite' : 'UsersThemeColour'} 
-                        className={`w-6 h-6 ${sidebarCheckedIn ? 'text-white' : 'text-slate-400'}`} 
+                    <div
+                      className={`p-3 rounded-2xl transition-all duration-500 flex-shrink-0 ${sidebarCheckedIn ? 'bg-[#20B08E] shadow-lg shadow-[#20B08E]/20' : 'bg-slate-100'}`}
+                    >
+                      <Icon
+                        name={sidebarCheckedIn ? 'CheckmarkWhite' : 'UsersThemeColour'}
+                        className={`w-6 h-6 ${sidebarCheckedIn ? 'text-white' : 'text-slate-400'}`}
                       />
                     </div>
                     <div className="flex-1">
                       <div className="flex items-center justify-between mb-1">
-                        <h4 className={`text-sm font-black uppercase tracking-wider ${sidebarCheckedIn ? 'text-[#20B08E]' : 'text-slate-800'}`}>
+                        <h4
+                          className={`text-sm font-black uppercase tracking-wider ${sidebarCheckedIn ? 'text-[#20B08E]' : 'text-slate-800'}`}
+                        >
                           {sidebarCheckedIn ? 'Checked In' : 'Networking'}
                         </h4>
                         {sidebarCheckedIn && (
@@ -697,9 +723,9 @@ const WorkspaceDetailPage = () => {
                         )}
                       </div>
                       <p className="text-xs text-slate-500 font-medium leading-relaxed">
-                        {sidebarCheckedIn 
-                          ? 'Your profile is now visible to others in the hub. Happy networking!' 
-                          : 'Check in to let others know you\'re working here and join the community.'}
+                        {sidebarCheckedIn
+                          ? 'Your profile is now visible to others in the hub. Happy networking!'
+                          : "Check in to let others know you're working here and join the community."}
                       </p>
                     </div>
                   </div>
@@ -730,11 +756,11 @@ const WorkspaceDetailPage = () => {
                             : 'bg-slate-100 text-slate-300 cursor-not-allowed opacity-70'
                         }`}
                       >
-                        <Icon 
-                          name="CheckmarkWhite" 
-                          className={`w-5 h-5 transition-transform duration-500 ${canAccessNetworking ? 'text-white group-hover:scale-110' : 'text-slate-200'}`} 
+                        <Icon
+                          name="CheckmarkWhite"
+                          className={`w-5 h-5 transition-transform duration-500 ${canAccessNetworking ? 'text-white group-hover:scale-110' : 'text-slate-200'}`}
                         />
-                        {canAccessNetworking ? "Check In Now" : "Locked"}
+                        {canAccessNetworking ? 'Check In Now' : 'Locked'}
                       </Button>
                     )}
                     {canAccessNetworking && !sidebarCheckedIn && (
@@ -750,7 +776,9 @@ const WorkspaceDetailPage = () => {
               <CardHeader>
                 <CardTitle className="mb-1 text-xl">Book This Space</CardTitle>
                 <div className="">
-                  <div className="text-xl sm:text-2xl font-bold mb-2">₹{workspace.pricePerHour}/hour</div>
+                  <div className="text-xl sm:text-2xl font-bold mb-2">
+                    ₹{workspace.pricePerHour}/hour
+                  </div>
                 </div>
               </CardHeader>
 
@@ -760,9 +788,7 @@ const WorkspaceDetailPage = () => {
                     <span>Available Seats:</span>
                     <span
                       className={
-                        totalAvailableSeats
-                          ? 'text-[#0d9488] font-bold'
-                          : 'text-red-500 font-bold'
+                        totalAvailableSeats ? 'text-[#0d9488] font-bold' : 'text-red-500 font-bold'
                       }
                     >
                       {totalAvailableSeats} / {totalSeats}
@@ -820,7 +846,9 @@ const WorkspaceDetailPage = () => {
               <div className="rounded-[18px] bg-slate-50 md:px-2 md:py-4 px-4 py-2 sm:px-6 mb-4">
                 <div className="flex flex-col gap-3 mb-3 sm:flex-row sm:items-start">
                   <Icon name="MapPin" className="w-9 h-9 text-[#0d9488]" />
-                  <span className="text-sm sm:text-base text-gray-600 break-words min-w-0">{workspaceAddress}</span>
+                  <span className="text-sm sm:text-base text-gray-600 break-words min-w-0">
+                    {workspaceAddress}
+                  </span>
                 </div>
                 {hasCoords && isAddressAvailable && (
                   <button

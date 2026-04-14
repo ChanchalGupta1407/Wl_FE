@@ -237,7 +237,7 @@ const WorkspaceHeroSlider = ({
       <div className="text-center mt-5 flex justify-center">
         <Button
           onClick={handleNavigate}
-          className="group text-white border bg-[#0d9488] border-primary py-1 px-4 rounded-lg font-medium hover:text-emerald-400 transition-colors flex items-center gap-2"
+          className="group text-white border bg-[#0d9488] border-primary py-1 px-4 rounded-lg font-medium transition-colors flex items-center gap-2"
         >
           Explore more
           <span className="grid place-items-center rounded-full bg-white/90 text-[#0d9488] w-6 h-6 md:w-7 md:h-7 mt-[2px] md:mt-1">

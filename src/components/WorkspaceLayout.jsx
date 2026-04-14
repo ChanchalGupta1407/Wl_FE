@@ -75,7 +75,7 @@ const WorkspaceLayout = () => {
                     Sign In
                   </Button>
                   <Button
-                    className="text-xs sm:text-sm px-3 sm:px-4 py-1.5 bg-[#0d9488]"
+                    className="text-xs sm:text-sm px-3 !text-white sm:px-4 py-1.5 bg-[#0d9488]"
                     onClick={() => navigate('/register')}
                   >
                     Sign Up

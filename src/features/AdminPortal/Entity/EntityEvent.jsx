@@ -313,7 +313,7 @@ const EntityEvent = () => {
                                   state: { eventType: 'hosted', eventId: event._id },
                                 })
                               }
-                              className="w-full sm:w-auto rounded-2xl border border-[#0d9488] bg-white px-4 sm:px-5 py-2 text-xs sm:text-base text-[#0d9488] hover:bg-[#f0fdfa]"
+                              className="w-full sm:w-auto rounded-2xl border border-[#0d9488] bg-[#0d9488] px-4 sm:px-5 py-2 text-xs sm:text-base text-white"
                             >
                               View Details
                             </Button>

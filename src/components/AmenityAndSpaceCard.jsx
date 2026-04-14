@@ -47,7 +47,7 @@ const AmenityAndSpaceCard = ({
               className={`p-0 rounded-lg ${
                 isActive
                   ? 'bg-white border-2 border-primary  '
-                  : 'bg-[#0d9488]/10 border-2 border-primary  '
+                  : 'bg-[#0d9488]/20 border-2 border-primary  '
               } transition-colors duration-300`}
             >
               <Icon name={icon} className={`h-14 w-16 ${isActive ? 'text-white' : 'text-black'}`} />
@@ -71,7 +71,7 @@ const AmenityAndSpaceCard = ({
               disabled={showConfirm}
               size="medium"
               className={`ml-1 md:mr-1 transition-transform duration-200 ${
-                showConfirm ? 'opacity-50 cursor-not-allowed' : ''
+                showConfirm ? 'opacity-500 cursor-not-allowed' : ''
               }`}
             />
 

@@ -582,7 +582,7 @@ const AdminEntityDetail = () => {
         <div className="max-w-7xl mx-auto">
           <Button
             onClick={() => navigate(-1)}
-            className="mb-6 inline-flex items-center bg-[#0d9488] py-1.5 px-4 text-sm font-medium transition-colors duration-200"
+            className="mb-6 inline-flex items-center bg-[#0d9488] py-1.5 px-4 text-sm font-medium transition-colors duration-200 text-white"
             title="Back"
           >
             <FaArrowLeft className="mr-2" /> Back to Entities
@@ -594,7 +594,7 @@ const AdminEntityDetail = () => {
             <Button
               onClick={handleDownloadQRCode}
               disabled={isDownloadingQR}
-              className="mt-4 md:mt-0 inline-flex items-center bg-[#0d9488] py-1.5 px-4 text-sm font-medium transition-colors duration-200"
+              className="mt-4 md:mt-0 inline-flex items-center text-white bg-[#0d9488] py-1.5 px-4 text-sm font-medium transition-colors duration-200"
               title="Download QR Code"
             >
               <FaDownload className="mr-2" />

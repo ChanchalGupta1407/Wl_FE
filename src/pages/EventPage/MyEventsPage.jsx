@@ -156,7 +156,7 @@ const EventSummaryCard = ({ event, type, onView, onEdit }) => {
             <Button
               type="button"
               onClick={() => onEdit?.(event)}
-              className="rounded-2xl border border-[#0d9488] bg-white px-5 py-2 text-[#0d9488] hover:bg-[#f0fdfa]"
+              className="rounded-2xl border border-[#0d9488] bg-[#0d9488] px-5 py-2 text-white hover:bg-[#0f766e]"
             >
               Edit Event
             </Button>

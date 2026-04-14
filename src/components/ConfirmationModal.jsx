@@ -12,7 +12,7 @@ const ConfirmationModal = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black/50 bg-opacity-50 flex items-center justify-center z-50 px-6 md:px-0">
+    <div className="fixed inset-0 bg-black/50 bg-opacity-50 backdrop-blur-sm flex items-center justify-center z-50 px-6 md:px-0">
       <div className="bg-white p-6 rounded-md w-80 md:w-96">
         <h2 className="lg:text-lg text-gray-600 font-semibold mb-4 text-center">{text}</h2>
 

@@ -1758,7 +1758,7 @@ const CreateEvent = ({ role = 'professional' }) => {
               <Button
                 type="button"
                 onClick={handleBackNavigation}
-                className="w-full rounded-lg border border-slate-300 px-5 py-2.5 text-sm sm:text-base text-slate-700 shadow-none hover:bg-slate-50 sm:w-auto"
+                className="w-full rounded-lg border border-slate-300 px-5 py-2.5 text-sm sm:text-base text-slate-700 shadow-none sm:w-auto"
               >
                 Cancel
               </Button>

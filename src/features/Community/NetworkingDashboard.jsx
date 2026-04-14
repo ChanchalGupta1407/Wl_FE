@@ -327,7 +327,7 @@ const NetworkingDashboard = () => {
               <div className="flex-shrink-0 w-full sm:w-auto pt-4 sm:pt-0 border-t sm:border-t-0 border-slate-100 sm:ml-4">
                 <button 
                   onClick={() => setShowPrivacyModal(true)}
-                  className="w-full sm:w-auto px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold shadow-md hover:shadow-xl hover:shadow-emerald-600/20 active:scale-[0.98] transition-all flex items-center justify-center gap-2 text-sm"
+                  className="w-full sm:w-auto px-6 py-3 bg-[#0d9488] text-white rounded-xl font-bold shadow-md hover:shadow-xl hover:shadow-emerald-600/20 active:scale-[0.98] transition-all flex items-center justify-center gap-2 text-sm"
                 >
                   Privacy Portal
                   <span className="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center ml-1">

@@ -185,14 +185,14 @@ function MenuItemsDetails() {
               </p>
               <button
                 onClick={() => setIsEditModalOpen(true)}
-                className="w-full py-4 bg-white text-blue-600 font-black tracking-widest uppercase rounded-2xl border-2 border-blue-500/10 hover:border-blue-500 hover:bg-blue-500 hover:text-white transition-all shadow-sm hover:shadow-blue-500/20"
+                className="w-full py-4 bg-[#0d9488] text-white font-black tracking-widest uppercase rounded-2xl border-2 border-[#0d9488] hover:border-[#0f766e] hover:bg-[#0f766e] transition-all shadow-sm hover:shadow-[#0d9488]/20"
               >
                 Open Edit Modal
               </button>
             </div>
 
             {/* Quick Stats or Info could go here */}
-            <div className="bg-gradient-to-br from-[#20B08E] to-[#128a6d] p-8 rounded-[40px] shadow-2xl text-white relative overflow-hidden group">
+            <div className="bg-[#0d9488] p-8 rounded-[40px] shadow-2xl text-white relative overflow-hidden group">
               <div className="relative z-10">
                 <p className="text-[10px] font-black uppercase tracking-[0.2em] mb-2 opacity-80">
                   Management Insight

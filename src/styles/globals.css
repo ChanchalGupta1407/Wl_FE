@@ -1,0 +1,172 @@
+/* =============================================================================
+   globals.css — WorkLeisure Frontend
+   Only contains what cannot be expressed as Tailwind utility classes:
+     • CSS custom properties (consumed by tailwind.config.js via var())
+     • Global resets
+     • Keyframe animations referenced by class name in JSX
+     • Webkit scrollbar pseudo-elements
+     • Third-party overrides (datepicker, reCAPTCHA)
+   All other utility classes have been migrated to Tailwind arbitrary values.
+   ============================================================================= */
+
+/* ---------------------------------------------------------------------------
+   TAILWIND DIRECTIVES
+   --------------------------------------------------------------------------- */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ---------------------------------------------------------------------------
+   CSS CUSTOM PROPERTIES — consumed by tailwind.config.js via var()
+   --------------------------------------------------------------------------- */
+:root {
+  /* Primary palette */
+  --color-primary:     #0d9488;
+  --color-secondary:   #13c2b3;
+  --color-tertiary:    #2dd4bf;
+  --tertiary-color:    #2dd4bf;
+
+  /* Teal scale */
+  --teal-primary:      #0d9488;
+  --teal-secondary:    #13c2b3;
+  --teal-light:        #ccfbf1;
+  --teal-dark:         #134e4a;
+  --teal-hover:        #0d9488;
+
+  /* Borders */
+  --border-teal-primary: #0f766e;
+  --border-teal-light:   #d1fae5;
+  --border-color:        #0d9488;
+
+  /* Focus */
+  --focus-color: #14b8a6;
+
+  /* Misc text / bg tokens used by older JSX via var() */
+  --color-black:       #1b1b1b;
+  --color-body:        #121112;
+  --color-white:       #ffffff;
+  --color-gray:        #4b5563;
+  --color-light-gray:  #6b7280;
+  --color-dark-gray:   #374151;
+  --color-green:       #22c55e;
+  --color-red:         #ef4444;
+  --color-yellow:      #eab308;
+  --color-orange:      #f97316;
+  --bg-hover:          #f9fafb;
+}
+
+/* ---------------------------------------------------------------------------
+   GLOBAL RESETS & BASE
+   --------------------------------------------------------------------------- */
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: white;
+}
+
+.App {
+  min-height: 100vh;
+}
+
+/* ---------------------------------------------------------------------------
+   SCROLL UTILITIES — cannot be expressed as Tailwind utilities
+   --------------------------------------------------------------------------- */
+.no-scroll {
+  overflow: hidden !important;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* ---------------------------------------------------------------------------
+   WEBKIT SCROLLBAR THEMING
+   --------------------------------------------------------------------------- */
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--teal-primary);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--teal-secondary);
+}
+.custom-scrollbar::-webkit-scrollbar {
+  height: 3px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: var(--color-primary);
+  border-radius: 9999px;
+}
+
+/* ---------------------------------------------------------------------------
+   BACKGROUND PATTERNS — SVG data URI (not replaceable with Tailwind)
+   --------------------------------------------------------------------------- */
+.bg-auth {
+  background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* ---------------------------------------------------------------------------
+   KEYFRAME ANIMATIONS — referenced by name in JSX classNames
+   --------------------------------------------------------------------------- */
+
+/* .animate-float — used in JSX: className="animate-float" */
+.animate-float {
+  animation: float 6s ease-in-out infinite;
+}
+@keyframes float {
+  0%   { transform: translateY(0px); }
+  50%  { transform: translateY(-20px); }
+  100% { transform: translateY(0px); }
+}
+
+/* .fade-in — used in JSX: className="fade-in" */
+.fade-in {
+  animation: fadeInSlide 0.3s ease-in-out;
+}
+@keyframes fadeInSlide {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------------------------------------------------------------------------
+   RESPONSIVE OVERRIDES — third-party / browser
+   --------------------------------------------------------------------------- */
+@media (max-width: 640px) {
+  input::placeholder {
+    font-size: 0.85rem;
+  }
+}
+
+/* react-datepicker z-index fix */
+.react-datepicker-popper {
+  z-index: 9999 !important;
+}
+
+/* Hide reCAPTCHA v3 badge (allowed per Google T&C when branding shown in footer) */
+.grecaptcha-badge {
+  visibility: hidden !important;
+}

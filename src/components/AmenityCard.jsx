@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 // import { getIconUrl } from '@deotech-solutions/icon-library'; // Removed eager import
 import { validateImageForUpload } from '../utils/imageValidator';
 import toastService from '../utils/toastService';
@@ -110,7 +110,7 @@ const AmenityCard = ({
       className={`group relative transition-all duration-300 cursor-pointer border-2 rounded-lg hover:shadow-md ${getBorderClass()}`}
     >
       <div
-        className={`absolute top-2 right-2 px-2 py-1 rounded-full text-xs font-semibold white-text ${getStatusBadgeClass()}`}
+        className={`absolute top-2 right-2 px-2 py-1 rounded-full text-xs font-semibold text-white ${getStatusBadgeClass()}`}
       >
         {getStatusText()}
       </div>
@@ -129,12 +129,12 @@ const AmenityCard = ({
                   // }}
                 />
               ) : (
-                <div className="w-full h-full bg-gray flex items-center justify-center">
+                <div className="w-full h-full bg-gray-50 flex items-center justify-center">
                   {imagesOutlineIconUrl ? (
-                    <img src={imagesOutlineIconUrl} alt="Images" className="h-16 w-16 text-gray" />
+                    <img src={imagesOutlineIconUrl} alt="Images" className="h-16 w-16 text-gray-600" />
                   ) : (
                     <svg
-                      className="h-16 w-16 text-gray"
+                      className="h-16 w-16 text-gray-600"
                       fill="none"
                       viewBox="0 0 24 24"
                       stroke="currentColor"
@@ -149,7 +149,7 @@ const AmenityCard = ({
                   )}
                 </div>
               )}
-              <div className="absolute top-1 left-1 p-0 rounded-lg white-bg white-text">
+              <div className="absolute top-1 left-1 p-0 rounded-lg bg-white text-white">
                 {dynamicIconUrl ? (
                   <img src={dynamicIconUrl} alt={icon} className="md:h-14 md:w-16 h-12 w-12" />
                 ) : (
@@ -160,18 +160,18 @@ const AmenityCard = ({
             <div className="space-y-1">
               <h3 className="font-semibold  text-sm md:text-lg ">{title}</h3>
               {auditStatus?.toLowerCase() !== 'approved' && (
-                <p className="md:text-sm text-xs text-gray">Upload a valid image for verification</p>
+                <p className="md:text-sm text-xs text-gray-600">Upload a valid image for verification</p>
               )}
             </div>
           </div>
 
           {auditStatus?.toLowerCase() !== 'approved' && (
-            <div className="flex items-center justify-between pt-0 md:pt-4 border-t border-gray w-full">
+            <div className="flex items-center justify-between pt-0 md:pt-4 border-t border-gray-100 w-full">
               <label
-                className={`flex items-center gap-2 text-sm ${isUploading ? 'text-gray-400 cursor-not-allowed' : 'text-gray cursor-pointer'}`}
+                className={`flex items-center gap-2 text-sm ${isUploading ? 'text-gray-400 cursor-not-allowed' : 'text-gray-600 cursor-pointer'}`}
               >
                 {isUploading ? (
-                  <span className="h-5 w-5 border-2 border-gray border-t-transparent rounded-full animate-spin" />
+                  <span className="h-5 w-5 border-2 border-gray-100 border-t-transparent rounded-full animate-spin" />
                 ) : uploadIconUrl ? (
                   <img src={uploadIconUrl} alt="Upload" className="h-10 w-10" />
                 ) : (
@@ -198,7 +198,7 @@ const AmenityCard = ({
               <div className="flex flex-col items-end">
                 {auditStatus?.toLowerCase() === 'approved' && (
                   <div className="text-center">
-                    <div className="text-xs md:text-sm text-success font-semibold flex items-center gap-1">
+                    <div className="text-xs md:text-sm text-green-500 font-semibold flex items-center gap-1">
                       {checkIconUrl ? (
                         <img src={checkIconUrl} alt="Check" className="h-5 w-5" />
                       ) : (
@@ -223,11 +223,11 @@ const AmenityCard = ({
 
                 {auditStatus?.toLowerCase() === 'rejected' && (
                   <div className="text-left w-full">
-                    <div className="text-xs md:text-sm text-danger font-semibold flex items-center gap-1">
+                    <div className="text-xs md:text-sm text-red-500 font-semibold flex items-center gap-1">
                       {/* Removed Times Icon */}
                       <button
                         type="button"
-                        className="ml-1 text-danger hover:text-[var(--color-red)]"
+                        className="ml-1 text-red-500 hover:text-[var(--color-red)]"
                         onClick={() => setShowRejectionPopup(true)}
                         title="View rejection reason"
                       >
@@ -258,16 +258,16 @@ const AmenityCard = ({
                     </div>
                     {showRejectionPopup && (
                       <div className="fixed inset-0 z-50 flex items-center justify-center bg-blur-smoke">
-                        <div className="white-bg rounded-lg shadow-lg p-6 max-w-xs w-full relative">
+                        <div className="bg-white rounded-lg shadow-lg p-6 max-w-xs w-full relative">
                           <button
-                            className="absolute top-2 right-2 gray-button text-xl"
+                            className="absolute top-2 right-2 text-gray-600 hover:bg-gray-50 text-xl"
                             onClick={() => setShowRejectionPopup(false)}
                             aria-label="Close"
                           >
                             &times;
                           </button>
-                          <h3 className="text-lg font-bold mb-2 text-danger">Rejection Reason</h3>
-                          <p className="text-gray text-sm">
+                          <h3 className="text-lg font-bold mb-2 text-red-500">Rejection Reason</h3>
+                          <p className="text-gray-600 text-sm">
                             {rejectionReason || 'Rejected. Please upload a valid image.'}
                           </p>
                         </div>
@@ -278,27 +278,27 @@ const AmenityCard = ({
 
                 {auditStatus === 'pending' && isUploading && (
                   <div className="text-center">
-                    <div className="text-xs md:text-sm text-gray font-semibold">Uploading...</div>
+                    <div className="text-xs md:text-sm text-gray-600 font-semibold">Uploading...</div>
                   </div>
                 )}
 
                 {auditStatus === 'pending' && uploaded && fileName && !isUploading && (
                   <div className="text-center">
-                    <div className="text-xs md:text-sm font-semibold text-gray truncate max-w-32">
+                    <div className="text-xs md:text-sm font-semibold text-gray-600 truncate max-w-32">
                       {fileName}
                     </div>
-                    <div className="text-xs md:text-sm text-warning font-semibold">
+                    <div className="text-xs md:text-sm text-yellow-500 font-semibold">
                       Pending verification
                     </div>
                     {bedrockResponse && (
-                      <p className="text-xs text-gray mt-1">Analysis: {bedrockResponse}</p>
+                      <p className="text-xs text-gray-600 mt-1">Analysis: {bedrockResponse}</p>
                     )}
                   </div>
                 )}
 
                 {!uploaded && !isUploading && (
                   <div className="text-center">
-                    <div className="text-xs md:text-sm text-gray">No file uploaded</div>
+                    <div className="text-xs md:text-sm text-gray-600">No file uploaded</div>
                   </div>
                 )}
               </div>

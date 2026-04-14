@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import Subscription from '../components/Subscription';
 import {
   FiCheck,
@@ -94,7 +94,7 @@ function SubscriptionDashboard() {
 
               {/* CTA */}
               <Button
-                className="w-full bg-gradient-to-r from-green-600 to-teal-500 hover:from-green-700 hover:to-teal-600 white-text py-4 rounded-2xl font-bold text-lg flex items-center justify-center gap-2 shadow-xl hover:shadow-2xl transition-transform hover:scale-105"
+                className="w-full bg-gradient-to-r from-green-600 to-teal-500 hover:from-green-700 hover:to-teal-600 text-white py-4 rounded-2xl font-bold text-lg flex items-center justify-center gap-2 shadow-xl hover:shadow-2xl transition-transform hover:scale-105"
                 title="Confirm Upgrade"
               >
                 Confirm Upgrade

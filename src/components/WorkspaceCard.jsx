@@ -1,4 +1,4 @@
-import { Link, useNavigate } from 'react-router-dom';
+﻿import { Link, useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import Icon from './Icon/Icon';
 import { Button } from '../features/BookingOverview/ui/button';
@@ -161,7 +161,7 @@ const WorkspaceCard = ({
               href={`https://www.google.com/maps?q=${lat},${lng}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-xs text-primary underline whitespace-nowrap shrink-0"
+              className="text-xs text-[#0d9488] underline whitespace-nowrap shrink-0"
             >
               Get Directions
             </a>

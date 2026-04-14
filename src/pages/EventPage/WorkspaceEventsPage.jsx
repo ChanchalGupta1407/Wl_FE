@@ -1,4 +1,4 @@
-import { useLocation, useNavigate } from 'react-router-dom';
+﻿import { useLocation, useNavigate } from 'react-router-dom';
 import { Button } from '../../features/BookingOverview/ui/button';
 import { useGetEventsQuery } from '../../store/services/eventApi';
 import EventPreviewCard from './EventPreviewCard';
@@ -13,6 +13,8 @@ const WorkspaceEventsPage = () => {
   );
   const events = workspaceEventsResponse?.data || [];
   const canHostEvent = workspace?.allowEventHosting !== false;
+  const backTarget = workspace?._id ? `/workspace/${workspace._id}` : '/workspace';
+  const backState = workspace?._id ? { workspace } : undefined;
 
   const handleHostEventClick = () => {
     if (!canHostEvent) {
@@ -32,8 +34,13 @@ const WorkspaceEventsPage = () => {
         <div className="mb-4">
           <Button
             type="button"
-            onClick={() => navigate(-1)}
-            className="rounded-2xl border border-[#0d9488]/20 bg-white px-5 py-2 text-[#0d9488] shadow-sm hover:bg-[#f0fdfa]"
+            onClick={() =>
+              navigate(backTarget, {
+                replace: true,
+                ...(backState ? { state: backState } : {}),
+              })
+            }
+            className="rounded-2xl border border-[#0d9488]/20 bg-white px-5 py-2 !text-[#0d9488] shadow-sm hover:bg-[#f0fdfa]"
           >
             Back
           </Button>
@@ -58,7 +65,7 @@ const WorkspaceEventsPage = () => {
                 <Button
                   type="button"
                   onClick={handleHostEventClick}
-                  className="rounded-lg bg-white px-4 py-2 text-primary font-semibold text-sm hover:bg-slate-100"
+                  className="rounded-lg bg-white px-4 py-2 !text-[#0d9488] font-semibold text-sm hover:bg-slate-100"
                 >
                   + Host an Event
                 </Button>

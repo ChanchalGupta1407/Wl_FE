@@ -137,7 +137,7 @@ const Calendar = ({ mode = 'single', selected, onSelect, disabled, className = '
                 hover:bg-accent hover:text-accent-foreground
                 ${
                   isSelected
-                    ? 'bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground focus:bg-primary focus:text-primary-foreground'
+                    ? 'bg-[#0d9488] text-[#0d9488]-foreground hover:bg-[#0d9488] hover:text-[#0d9488]-foreground focus:bg-[#0d9488] focus:text-[#0d9488]-foreground'
                     : isToday
                       ? 'bg-accent text-accent-foreground'
                       : ''

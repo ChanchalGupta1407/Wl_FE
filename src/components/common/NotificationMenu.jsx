@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+﻿import React, { useState, useRef, useEffect } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { formatDistanceToNow } from 'date-fns';
@@ -50,11 +50,14 @@ const NotificationMenu = () => {
     if (isSuccess && historicalNotifications?.body?.notifications) {
       const normalized = historicalNotifications.body.notifications.map((n) => ({
         ...n,
+        ...(n.data || {}),
         read: n.opened,
       }));
       dispatch(setNotifications(normalized));
     }
   }, [isSuccess, historicalNotifications, dispatch]);
+
+  const getNotificationPayload = (notification) => notification?.data || notification || {};
 
   const toggleMenu = () => {
     setIsOpen(!isOpen);
@@ -62,7 +65,12 @@ const NotificationMenu = () => {
 
   // Helper to determine navigation path
   const getNotificationLink = (notification, role) => {
+    const payload = getNotificationPayload(notification);
     const { type, bookingId, conversationId } = notification;
+
+    if (payload?.path) {
+      return payload.path;
+    }
 
     if (type === NOTIFICATION_TYPES.MESSAGE && conversationId) {
       return 'CHAT_WIDGET';
@@ -97,11 +105,18 @@ const NotificationMenu = () => {
     return null;
   };
 
+  const isEventBroadcastNotification = (notification) => {
+    const payload = getNotificationPayload(notification);
+    return payload?.type === 'new_event_broadcast' && payload?.eventId;
+  };
+
   const handleNotificationClick = async (notification) => {
     try {
-      if (!notification.read) {
-        await markNotificationAsOpened(notification._id).unwrap();
-        dispatch(markAsRead(notification._id));
+      const notificationId = notification._id || notification.id || notification.notificationId;
+
+      if (!notification.read && notificationId) {
+        await markNotificationAsOpened(notificationId).unwrap();
+        dispatch(markAsRead(notificationId));
       }
 
       const link = getNotificationLink(notification, user?.role);
@@ -124,7 +139,12 @@ const NotificationMenu = () => {
   const handleMarkAllAsRead = async () => {
     try {
       const unread = notifications.filter((n) => !n.read);
-      await Promise.all(unread.map((n) => markNotificationAsOpened(n._id).unwrap()));
+      await Promise.all(
+        unread
+          .map((n) => n._id || n.id || n.notificationId)
+          .filter(Boolean)
+          .map((notificationId) => markNotificationAsOpened(notificationId).unwrap()),
+      );
       dispatch(markAllAsRead());
     } catch (err) {
       console.error('Failed to mark all as read', err);
@@ -182,13 +202,13 @@ const NotificationMenu = () => {
     <div className="relative" ref={menuRef}>
       <button
         onClick={toggleMenu}
-        className="relative text-gray transition-colors focus:outline-none p-2 rounded-full hover:bg-[var(--bg-hover)]"
+        className="relative text-gray-600 transition-colors focus:outline-none p-2 rounded-full hover:bg-[var(--bg-hover)]"
         aria-label="Notifications"
       >
         <div className="relative">
           <Icon name="BellGrey" className="w-8 h-8" />
           {unreadCount > 0 && (
-            <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-danger text-[10px] font-bold white-text shadow-sm ring-2 ring-white">
+            <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white shadow-sm ring-2 ring-white">
               {unreadCount > 99 ? '99+' : unreadCount}
             </span>
           )}
@@ -202,15 +222,15 @@ const NotificationMenu = () => {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 10, scale: 0.95 }}
             transition={{ duration: 0.2 }}
-            className="fixed left-4 right-4 top-20 md:absolute md:top-auto md:left-auto md:right-0 md:mt-3 md:w-96 origin-top md:origin-top-right rounded-2xl white-bg shadow-xl ring-1 ring-black ring-opacity-5 focus:outline-none z-50 overflow-hidden border border-gray max-w-sm mx-auto md:max-w-none md:mx-0"
+            className="fixed left-4 right-4 top-20 md:absolute md:top-auto md:left-auto md:right-0 md:mt-3 md:w-96 origin-top md:origin-top-right rounded-2xl bg-white shadow-xl ring-1 ring-black ring-opacity-5 focus:outline-none z-50 overflow-hidden border border-gray-100 max-w-sm mx-auto md:max-w-none md:mx-0"
           >
             {/* Header */}
-            <div className="flex items-center justify-between px-4 py-3 border-b border-gray bg-gray-50/50 backdrop-blur-sm">
-              <h2 className="text-base font-bold text-primary">Notifications</h2>
+            <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100 bg-gray-50/50 backdrop-blur-sm">
+              <h2 className="text-base font-bold text-[#0d9488]">Notifications</h2>
               <div className="flex items-center gap-1">
                 <button
                   onClick={handleMarkAllAsRead}
-                  className="p-2 text-gray hover:text-primary hover:bg-[var(--teal-light)] rounded-full transition-colors"
+                  className="p-2 text-gray-600 hover:text-[#0d9488] hover:bg-[var(--teal-light)] rounded-full transition-colors"
                   title="Mark all as read"
                 >
                   <Icon name="Checkmark" className="w-6 h-6 text-current" />
@@ -220,8 +240,8 @@ const NotificationMenu = () => {
                   onClick={() => setShowConfirmPopup(true)}
                   className={`p-2 rounded-full transition-colors ${
                     notifications.length === 0
-                      ? 'text-light-gray cursor-not-allowed'
-                      : 'text-gray hover:text-danger hover:bg-red-50'
+                      ? 'text-gray-500 cursor-not-allowed'
+                      : 'text-gray-600 hover:text-red-500 hover:bg-red-50'
                   }`}
                   title="Clear all"
                 >
@@ -229,7 +249,7 @@ const NotificationMenu = () => {
                 </button>
                 <button
                   onClick={() => setIsOpen(false)}
-                  className="p-2 text-gray hover:text-dark-gray hover:bg-[var(--bg-hover)] rounded-full transition-colors"
+                  className="p-2 text-gray-600 hover:text-gray-700 hover:bg-[var(--bg-hover)] rounded-full transition-colors"
                   title="Close"
                 >
                   <Icon name="Close" className="w-6 h-6 text-current" />
@@ -244,8 +264,8 @@ const NotificationMenu = () => {
                   <div className="bg-[var(--bg-hover)] p-4 rounded-full mb-3">
                     <Icon name="BellGrey" className="w-8 h-8 opacity-50" />
                   </div>
-                  <p className="text-gray text-sm font-medium">No new notifications</p>
-                  <p className="text-light-gray text-xs mt-1">
+                  <p className="text-gray-600 text-sm font-medium">No new notifications</p>
+                  <p className="text-gray-500 text-xs mt-1">
                     We'll let you know when something arrives.
                   </p>
                 </div>
@@ -253,15 +273,15 @@ const NotificationMenu = () => {
                 <ul className="divide-y divide-gray-50">
                   {notifications.map((notification) => (
                     <li
-                      key={notification._id}
+                      key={notification._id || notification.id || notification.notificationId}
                       onClick={() => handleNotificationClick(notification)}
                       className={`relative group flex gap-4 px-4 py-4 hover:bg-[var(--bg-hover)] transition-colors cursor-pointer ${
-                        !notification.read ? 'bg-teal-50' : 'white-bg'
+                        !notification.read ? 'bg-teal-50' : 'bg-white'
                       }`}
                     >
                       {/* Unread Indicator */}
                       {!notification.read && (
-                        <div className="absolute left-0 top-1/2 -translate-y-1/2 h-full w-1 bg-primary rounded-r-full" />
+                        <div className="absolute left-0 top-1/2 -translate-y-1/2 h-full w-1 bg-[#0d9488] rounded-r-full" />
                       )}
 
                       {/* Icon */}
@@ -269,8 +289,8 @@ const NotificationMenu = () => {
                         <div
                           className={`h-10 w-10 rounded-full flex items-center justify-center border ${
                             !notification.read
-                              ? 'bg-white border-teal-100 shadow-sm text-primary'
-                              : 'bg-[var(--bg-gray)] border-gray text-gray'
+                              ? 'bg-white border-teal-100 shadow-sm text-[#0d9488]'
+                              : 'bg-[var(--bg-gray-50)] border-gray-100 text-gray-600'
                           }`}
                         >
                           <Icon
@@ -282,24 +302,81 @@ const NotificationMenu = () => {
 
                       {/* Content */}
                       <div className="flex-1 min-w-0 space-y-1">
-                        <p
-                          className={`text-sm leading-snug ${
-                            !notification.read
-                              ? 'text-primary font-bold'
-                              : 'text-dark-gray font-medium'
-                          }`}
-                        >
-                          {/* We could try to extract a title, but message is usually the full text. Keeping it simple. */}
-                          {notification.type.replace(/_/g, ' ')}
-                        </p>
-                        <p
-                          className={`text-sm text-gray line-clamp-2 ${!notification.read ? 'font-medium' : ''}`}
-                        >
-                          {notification.message}
-                        </p>
-                        <p className="text-xs text-light-gray pt-1">
-                          {getTimeAgo(notification.createdAt)}
-                        </p>
+                        {isEventBroadcastNotification(notification) ? (
+                          (() => {
+                            const payload = getNotificationPayload(notification);
+                            return (
+                              <>
+                                <p
+                                  className={`text-sm leading-snug ${
+                                    !notification.read
+                                      ? 'text-[#0d9488] font-bold'
+                                      : 'text-dark-gray font-medium'
+                                  }`}
+                                >
+                                  {payload.eventTitle || 'New Event'}
+                                </p>
+                                <div className="rounded-2xl border border-teal-100 bg-white p-3 shadow-sm">
+                                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-teal-600">
+                                    Event Created
+                                  </p>
+                                  <p className="mt-2 text-sm text-gray">
+                                    A new event is live now. You can join it directly.
+                                  </p>
+                                  <div className="mt-3 space-y-1 text-xs text-gray">
+                                    <p>
+                                      <span className="font-semibold text-dark-gray">Date:</span>{' '}
+                                      {payload.dateLine || '-'}
+                                    </p>
+                                    <p>
+                                      <span className="font-semibold text-dark-gray">Time:</span>{' '}
+                                      {payload.timeLine || '-'}
+                                    </p>
+                                    <p>
+                                      <span className="font-semibold text-dark-gray">Venue:</span>{' '}
+                                      {payload.venueName || '-'}
+                                    </p>
+                                  </div>
+                                  <button
+                                    type="button"
+                                    onClick={(event) => {
+                                      event.stopPropagation();
+                                      handleNotificationClick(notification);
+                                    }}
+                                    className="mt-3 inline-flex rounded-xl bg-[#0d9488] px-3 py-2 text-xs font-semibold text-white transition hover:opacity-90"
+                                  >
+                                    Join Event
+                                  </button>
+                                </div>
+                                <p className="text-xs text-light-gray pt-1">
+                                  {getTimeAgo(notification.createdAt)}
+                                </p>
+                              </>
+                            );
+                          })()
+                        ) : (
+                          <>
+                            <p
+                              className={`text-sm leading-snug ${
+                                !notification.read
+                                  ? 'text-[#0d9488] font-bold'
+                                  : 'text-dark-gray font-medium'
+                              }`}
+                            >
+                              {notification.type.replace(/_/g, ' ')}
+                            </p>
+                            <p
+                              className={`text-sm text-gray line-clamp-2 ${
+                                !notification.read ? 'font-medium' : ''
+                              }`}
+                            >
+                              {notification.message}
+                            </p>
+                            <p className="text-xs text-light-gray pt-1">
+                              {getTimeAgo(notification.createdAt)}
+                            </p>
+                          </>
+                        )}
                       </div>
                     </li>
                   ))}
@@ -308,7 +385,7 @@ const NotificationMenu = () => {
             </div>
 
             {/* Footer decoration */}
-            <div className="bg-[var(--bg-hover)] px-4 py-2 border-t border-gray text-center">
+            <div className="bg-[var(--bg-hover)] px-4 py-2 border-t border-gray-100 text-center">
               {/* Optional: View All link */}
             </div>
           </motion.div>
@@ -325,20 +402,20 @@ const NotificationMenu = () => {
           />
 
           {/* Modal */}
-          <div className="relative white-bg rounded-2xl shadow-2xl p-6 w-full max-w-sm scale-100 opacity-100 transition-all border border-gray">
+          <div className="relative bg-white rounded-2xl shadow-2xl p-6 w-full max-w-sm scale-100 opacity-100 transition-all border border-gray-100">
             <div className="flex flex-col items-center text-center space-y-3">
               <div className="bg-red-50 p-3 rounded-full">
-                <Icon name="Delete" className="w-8 h-8 text-danger" />
+                <Icon name="Delete" className="w-8 h-8 text-red-500" />
               </div>
-              <h3 className="text-lg font-bold text-dark-gray">Clear all notifications?</h3>
-              <p className="text-sm text-gray">
+              <h3 className="text-lg font-bold text-gray-700">Clear all notifications?</h3>
+              <p className="text-sm text-gray-600">
                 This action cannot be undone. Are you sure you want to remove all notifications?
               </p>
             </div>
             <div className="grid grid-cols-2 gap-3 mt-6">
               <button
                 onClick={() => setShowConfirmPopup(false)}
-                className="px-4 py-2.5 rounded-xl border border-gray text-gray font-medium hover:bg-[var(--bg-hover)] transition-all text-sm"
+                className="px-4 py-2.5 rounded-xl border border-gray-100 text-gray-600 font-medium hover:bg-[var(--bg-hover)] transition-all text-sm"
               >
                 Cancel
               </button>
@@ -353,7 +430,7 @@ const NotificationMenu = () => {
                     console.error('Failed to clear notifications', err);
                   }
                 }}
-                className="px-4 py-2.5 rounded-xl bg-danger white-text font-medium hover:opacity-90 shadow-sm transition-all text-sm"
+                className="px-4 py-2.5 rounded-xl bg-red-500 text-white font-medium hover:opacity-90 shadow-sm transition-all text-sm"
               >
                 Yes, Clear
               </button>

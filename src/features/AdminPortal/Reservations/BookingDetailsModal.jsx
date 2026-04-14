@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import Icon from '../../../components/Icon/Icon';
 
 const BookingDetailsModal = ({ booking, onClose }) => {
@@ -10,7 +10,7 @@ const BookingDetailsModal = ({ booking, onClose }) => {
         {/* Header */}
         <div className="flex justify-between items-center p-6 border-b">
           <h2 className="text-xl font-bold text-gray-800">Booking Details</h2>
-          <button onClick={onClose} className="text-primary hover:text-gray-700 transition-colors">
+          <button onClick={onClose} className="text-[#0d9488] hover:text-gray-700 transition-colors">
             <Icon name="Close" className="w-12 h-12" />
           </button>
         </div>
@@ -37,13 +37,13 @@ const BookingDetailsModal = ({ booking, onClose }) => {
           {/* User Info */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <h3 className="text-sm font-medium text-primary">User</h3>
+              <h3 className="text-sm font-medium text-[#0d9488]">User</h3>
               <p className="text-gray-900">{booking.user_id?.name || 'N/A'}</p>
               <p className="text-sm text-gray-600">{booking.user_id?.email || 'N/A'}</p>
               <p className="text-sm text-gray-600">{booking.user_id?.contact_no || 'N/A'}</p>
             </div>
             <div>
-              <h3 className="text-sm font-medium text-primary">Entity</h3>
+              <h3 className="text-sm font-medium text-[#0d9488]">Entity</h3>
               <p className="text-gray-900">{booking.entity_id?.name || 'N/A'}</p>
               <p className="text-sm text-gray-600">
                 {booking.entity_id?.address?.formattedAddress || 'N/A'}
@@ -56,15 +56,15 @@ const BookingDetailsModal = ({ booking, onClose }) => {
           {/* Booking Info */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <h3 className="text-sm font-medium text-primary">Booking Type</h3>
+              <h3 className="text-sm font-medium text-[#0d9488]">Booking Type</h3>
               <p className="text-gray-900">{booking.booking_type}</p>
             </div>
             <div>
-              <h3 className="text-sm font-medium text-primary">Duration Type</h3>
+              <h3 className="text-sm font-medium text-[#0d9488]">Duration Type</h3>
               <p className="text-gray-900">{booking.durationType}</p>
             </div>
             <div>
-              <h3 className="text-sm font-medium text-primary">Start Date & Time</h3>
+              <h3 className="text-sm font-medium text-[#0d9488]">Start Date & Time</h3>
               <p className="text-gray-900">
                 {new Date(booking.starts_at).toLocaleDateString()} at{' '}
                 {new Date(booking.starts_at).toLocaleTimeString('en-IN', {
@@ -75,7 +75,7 @@ const BookingDetailsModal = ({ booking, onClose }) => {
               </p>
             </div>
             <div>
-              <h3 className="text-sm font-medium text-primary">End Date & Time</h3>
+              <h3 className="text-sm font-medium text-[#0d9488]">End Date & Time</h3>
               <p className="text-gray-900">
                 {new Date(booking.ends_at).toLocaleDateString()} at{' '}
                 {new Date(booking.ends_at).toLocaleTimeString('en-IN', {
@@ -86,11 +86,11 @@ const BookingDetailsModal = ({ booking, onClose }) => {
               </p>
             </div>
             <div>
-              <h3 className="text-sm font-medium text-primary">Guests</h3>
+              <h3 className="text-sm font-medium text-[#0d9488]">Guests</h3>
               <p className="text-gray-900">{booking.no_of_guests}</p>
             </div>
             <div>
-              <h3 className="text-sm font-medium text-primary">Purpose</h3>
+              <h3 className="text-sm font-medium text-[#0d9488]">Purpose</h3>
               <p className="text-gray-900">{booking.booking_purpose || 'N/A'}</p>
             </div>
           </div>
@@ -100,17 +100,17 @@ const BookingDetailsModal = ({ booking, onClose }) => {
           {/* Payment Info */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <h3 className="text-sm font-medium text-primary">Total Price</h3>
+              <h3 className="text-sm font-medium text-[#0d9488]">Total Price</h3>
               <p className="text-lg font-bold text-gray-900">
                 ₹{Number(booking.total_price).toLocaleString('en-IN')}
               </p>
             </div>
             <div>
-              <h3 className="text-sm font-medium text-primary">Payment Status</h3>
+              <h3 className="text-sm font-medium text-[#0d9488]">Payment Status</h3>
               <p className="text-gray-900">{booking.payment_status || 'N/A'}</p>
             </div>
             <div>
-              <h3 className="text-sm font-medium text-primary">Payment ID</h3>
+              <h3 className="text-sm font-medium text-[#0d9488]">Payment ID</h3>
               <p className="text-gray-900">{booking.payment_id || 'N/A'}</p>
             </div>
           </div>
@@ -121,11 +121,11 @@ const BookingDetailsModal = ({ booking, onClose }) => {
               <hr />
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <h3 className="text-sm font-medium text-primary">Extended Hours</h3>
+                  <h3 className="text-sm font-medium text-[#0d9488]">Extended Hours</h3>
                   <p className="text-gray-900">{booking.extended_hours || 0}</p>
                 </div>
                 <div>
-                  <h3 className="text-sm font-medium text-primary">Extra Price</h3>
+                  <h3 className="text-sm font-medium text-[#0d9488]">Extra Price</h3>
                   <p className="text-gray-900">₹{booking.extra_price || 0}</p>
                 </div>
               </div>
@@ -137,7 +137,7 @@ const BookingDetailsModal = ({ booking, onClose }) => {
         <div className="p-6 border-t bg-gray-50 flex justify-end">
           <button
             onClick={onClose}
-            className="px-6 py-1 bg-primary text-gray-800 rounded-lg hover:bg-gray-300 transition-colors"
+            className="px-6 py-1 bg-[#0d9488] text-white rounded-lg hover:bg-gray-300 transition-colors"
           >
             Close
           </button>

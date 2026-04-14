@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useUpdatePasswordOfUserMutation } from '@/store/services/userApi';
 import ExpiredToken from '../components/ExpiredToken';
@@ -89,7 +89,7 @@ const ResetPassword = () => {
         <Button
           type="button"
           onClick={() => navigate(-1)}
-          className="absolute top-6 left-6 z-50 text-base bg-primary px-4 py-1.5 rounded-lg flex items-center gap-2 white-text hover:bg-teal-700 transition-colors"
+          className="absolute top-6 left-6 z-50 text-base bg-[#0d9488] px-4 py-1.5 rounded-lg flex items-center gap-2 text-white hover:bg-teal-700 transition-colors"
         >
           <Icon name="LeftArrowWhite" className="w-6 h-6" />
           Back
@@ -142,7 +142,7 @@ const ResetPassword = () => {
             <button
               type="submit"
               disabled={isUpdating}
-              className={`w-full white-text py-2 rounded-lg text-lg font-semibold transition duration-200 ${
+              className={`w-full text-white py-2 rounded-lg text-lg font-semibold transition duration-200 ${
                 isUpdating ? 'bg-gray-400 cursor-not-allowed' : 'bg-teal-600 hover:bg-teal-700'
               }`}
             >

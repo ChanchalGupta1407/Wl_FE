@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+﻿import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import Slider from 'react-slick';
@@ -227,7 +227,7 @@ export default function PreLoginOffersPopup() {
                         <Button
                           type="button"
                           onClick={() => handleCopyCode(voucher.title || voucher.code)}
-                          className="inline-flex items-center gap-2 rounded-lg bg-primary px-2 py-0.5 text-xs font-bold uppercase tracking-[0.12em] text-white transition "
+                          className="inline-flex items-center gap-2 rounded-lg bg-[#0d9488] px-2 py-0.5 text-xs font-bold uppercase tracking-[0.12em] text-white transition "
                         >
                           {copiedCode === (voucher.title || voucher.code) ? (
                             <>
@@ -256,7 +256,7 @@ export default function PreLoginOffersPopup() {
 
                     <div className="mt-3 flex flex-wrap justify-center gap-2">
                       {voucher.apply_to_bookings && (
-                        <span className="rounded-lg bg-blue-50 px-3 py-2 text-[11.5px] font-semibold text-primary">
+                        <span className="rounded-lg bg-blue-50 px-3 py-2 text-[11.5px] font-semibold text-[#0d9488]">
                           Bookings
                         </span>
                       )}
@@ -271,7 +271,7 @@ export default function PreLoginOffersPopup() {
                       <Link
                         to="/register"
                         onClick={handleClose}
-                        className="flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-1.5 text-sm font-bold text-white transition"
+                        className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#0d9488] px-4 py-1.5 text-sm font-bold text-white transition"
                       >
                         Claim Offer
                         <FiArrowRight className="text-sm" />

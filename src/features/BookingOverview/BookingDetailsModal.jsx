@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { Button } from '@/features/BookingOverview/ui/button';
 import Icon from '@/components/Icon/Icon';
 import WL_Logo from 'src/assets/WL_Logo.webp';
@@ -8,9 +8,9 @@ const BookingDetailsModal = ({ booking, onClose }) => {
 
   return (
     <div className="fixed inset-0 bg-black/50 flex justify-center items-end sm:items-center z-50 sm:py-6 md:py-10 p-4">
-      <div className="white-bg w-full sm:w-[500px] max-w-lg h-auto max-h-[90vh] shadow-2xl overflow-y-auto relative rounded-t-2xl sm:rounded-2xl">
+      <div className="bg-white w-full sm:w-[500px] max-w-lg h-auto max-h-[90vh] shadow-2xl overflow-y-auto relative rounded-t-2xl sm:rounded-2xl">
         {/* Header */}
-        <div className="sticky top-0 white-bg z-10 border-b px-4 sm:px-6 py-3 sm:py-4 flex items-center justify-between">
+        <div className="sticky top-0 bg-white z-10 border-b px-4 sm:px-6 py-3 sm:py-4 flex items-center justify-between">
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <img
               src={WL_Logo}
@@ -80,7 +80,7 @@ const BookingDetailsModal = ({ booking, onClose }) => {
         </div>
 
         <div className="p-4 border-t flex justify-end">
-          <Button className="bg-primary text-white" onClick={onClose}>
+          <Button className="bg-[#0d9488] text-white" onClick={onClose}>
             Close
           </Button>
         </div>

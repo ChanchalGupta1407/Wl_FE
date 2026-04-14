@@ -69,6 +69,7 @@ const CommonDatePicker = ({
   value,
   onChange,
   minDate,
+  maxDate,
   disabled = false,
   placeholder = 'dd/mm/yyyy',
   className = '',
@@ -89,6 +90,13 @@ const CommonDatePicker = ({
     m.setHours(0, 0, 0, 0);
     return m;
   }, [minDate, today]);
+
+  const maxAllowed = useMemo(() => {
+    if (!maxDate) return null;
+    const m = new Date(maxDate);
+    m.setHours(0, 0, 0, 0);
+    return m;
+  }, [maxDate]);
 
   const selectedDateObj = useMemo(() => parseInputDate(value), [value]);
 
@@ -122,6 +130,13 @@ const CommonDatePicker = ({
     );
   }, [calendarYear, calendarMonthIndex, minAllowed]);
 
+  const isAtMaxMonth = useMemo(() => {
+    if (!maxAllowed) return false;
+    return (
+      calendarYear === maxAllowed.getFullYear() && calendarMonthIndex === maxAllowed.getMonth()
+    );
+  }, [calendarMonthIndex, calendarYear, maxAllowed]);
+
   const handlePrevCalendarMonth = () => {
     if (isAtCurrentMonth) return;
     setCalendarMonthIndex((m) => {
@@ -134,6 +149,7 @@ const CommonDatePicker = ({
   };
 
   const handleNextCalendarMonth = () => {
+    if (isAtMaxMonth) return;
     setCalendarMonthIndex((m) => {
       if (m === 11) {
         setCalendarYear((y) => y + 1);
@@ -148,6 +164,7 @@ const CommonDatePicker = ({
     dt.setHours(0, 0, 0, 0);
 
     if (dt < minAllowed) return;
+    if (maxAllowed && dt > maxAllowed) return;
 
     onChange?.(toInputDateValue(dt));
     setPopupDate(formatDisplayDate(dt));
@@ -171,6 +188,7 @@ const CommonDatePicker = ({
     if (dt.getFullYear() !== yyyy || dt.getMonth() !== mm - 1 || dt.getDate() !== dd) return;
 
     if (dt < minAllowed) return;
+    if (maxAllowed && dt > maxAllowed) return;
 
     onChange?.(toInputDateValue(dt));
   };
@@ -320,7 +338,12 @@ const CommonDatePicker = ({
               <button
                 type="button"
                 onClick={handleNextCalendarMonth}
-                className="text-sm font-bold text-emerald-600"
+                disabled={isAtMaxMonth}
+                className={`text-sm font-bold ${
+                  isAtMaxMonth
+                    ? 'text-gray-400 cursor-not-allowed'
+                    : 'text-emerald-600 cursor-pointer'
+                }`}
               >
                 →
               </button>
@@ -342,16 +365,17 @@ const CommonDatePicker = ({
                 cellDate.setHours(0, 0, 0, 0);
 
                 const isPast = cellDate < minAllowed;
+                const isAfterMax = maxAllowed && cellDate > maxAllowed;
                 const isSelected = isSameDay(cellDate, selectedDateObj);
 
                 return (
                   <button
                     key={idx}
                     type="button"
-                    disabled={isPast}
+                    disabled={isPast || isAfterMax}
                     onClick={() => handleCalendarDateSelect(day)}
                     className={`py-1 rounded transition ${
-                      isPast
+                      isPast || isAfterMax
                         ? 'bg-gray-200 text-gray-400 cursor-not-allowed'
                         : isSelected
                           ? 'bg-emerald-600 text-white'

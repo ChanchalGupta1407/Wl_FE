@@ -28,9 +28,16 @@ const NetworkingDashboard = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [showPrivacyModal, setShowPrivacyModal] = useState(false);
 
+  // All three queries return counts for the badge indicators
   const { data: acceptedData, isLoading: loadingAccepted } = useGetConnectionsQuery('accepted');
   const { data: receivedData, isLoading: loadingReceived } = useGetConnectionsQuery('received');
   const { data: sentData, isLoading: loadingSent } = useGetConnectionsQuery('sent');
+
+  // Use the counts metadata returned by the API (works regardless of current filter)
+  const counts = acceptedData?.counts || receivedData?.counts || sentData?.counts || {};
+  const acceptedCount = counts.accepted ?? 0;
+  const pendingCount = counts.pending ?? 0;
+  const sentCount = counts.sent ?? 0;
 
   const [respond] = useRespondToConnectionMutation();
   const [blockUser] = useBlockConnectionMutation();
@@ -95,7 +102,7 @@ const NetworkingDashboard = () => {
 
       <div className="flex-1 overflow-y-auto w-full">
         {/* Luminous Hero Section */}
-        <div className="bg-primary text-white pt-12 pb-24 px-6 overflow-hidden relative shadow-[inset_0_-20px_40px_rgba(0,0,0,0.1)]">
+        <div className="bg-[#0d9488] text-white pt-12 pb-24 px-6 overflow-hidden relative shadow-[inset_0_-20px_40px_rgba(0,0,0,0.1)]">
           <div className="max-w-6xl mx-auto relative z-10">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-8">
               <div className="max-w-2xl transform transition-all hover:scale-[1.01] duration-500">
@@ -114,11 +121,11 @@ const NetworkingDashboard = () => {
 
               <div className="flex gap-4">
                 <div className="bg-white/10 backdrop-blur-xl border border-white/20 p-6 sm:p-7 rounded-xl w-32 sm:w-36 text-center transform transition-all hover:translate-y-[-4px] hover:shadow-2xl duration-300">
-                  <div className="text-3xl sm:text-4xl font-black text-white">{connections.length}</div>
+                  <div className="text-3xl sm:text-4xl font-black text-white">{acceptedCount}</div>
                   <div className="text-[9px] sm:text-[10px] text-emerald-100 uppercase tracking-widest mt-2 font-black">Connections</div>
                 </div>
                 <div className="bg-white/10 backdrop-blur-xl border border-white/20 p-6 sm:p-7 rounded-xl w-32 sm:w-36 text-center transform transition-all hover:translate-y-[-4px] hover:shadow-2xl duration-300">
-                  <div className="text-3xl sm:text-4xl font-black text-emerald-100">{receivedRequests.length}</div>
+                  <div className="text-3xl sm:text-4xl font-black text-emerald-100">{pendingCount}</div>
                   <div className="text-[9px] sm:text-[10px] text-emerald-100 uppercase tracking-widest mt-2 font-black">Interests</div>
                 </div>
               </div>
@@ -133,32 +140,51 @@ const NetworkingDashboard = () => {
         {/* Search & Tabs Container */}
         <div className="max-w-6xl mx-auto px-4 sm:px-6 -mt-10 mb-20 relative z-20">
           <div className="bg-white rounded-xl shadow-xl shadow-slate-200/50 p-4 sm:p-6 md:p-8 border border-slate-100">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 md:gap-6 mb-6">
-              <div className="relative flex-1 max-w-full md:max-w-md">
-                <Icon name="Search" className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
+            {/* Search Bar — full width, prominent */}
+            <div className="mb-6">
+              <div className="relative w-full">
+                <Icon name="Search" className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400 pointer-events-none" />
                 <input
                   type="text"
-                  placeholder="Search by name or designation..."
+                  placeholder="Search connections by name, designation or company..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-12 pr-4 py-2.5 md:py-3.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all"
+                  className="w-full pl-14 pr-6 py-3.5 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary/50 transition-all shadow-sm hover:border-slate-300"
                 />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery('')}
+                    className="absolute right-4 top-1/2 -translate-y-1/2 w-6 h-6 flex items-center justify-center rounded-full bg-slate-100 hover:bg-slate-200 transition-colors text-slate-500"
+                  >
+                    <Icon name="Close" className="w-3 h-3" />
+                  </button>
+                )}
               </div>
             </div>
 
             <Tabs defaultValue="connections" className="w-full">
-              <div className="sticky top-[83px] md:top-[88px] z-30 bg-white py-2 sm:py-3 mb-4 border-b border-slate-100">
-                <TabsList className="flex flex-wrap justify-center gap-2 p-1 bg-slate-100 rounded-2xl overflow-x-auto no-scrollbar whitespace-nowrap">
-                  <TabsTrigger value="connections" className="flex-shrink-0 rounded-xl px-4 sm:px-6 py-2 font-bold data-[state=active]:bg-white data-[state=active]:shadow-sm transition-all md:text-sm text-xs">
-                    Active Connections
+              <div className="sticky top-[83px] md:top-[88px] z-30 bg-white pt-2 pb-4 mb-4 md:mb-6">
+                <TabsList className="w-full flex flex-wrap justify-start sm:justify-start items-center gap-2 sm:gap-3 px-1 sm:px-2 py-2 bg-transparent border-b border-slate-200/80">
+                  <TabsTrigger value="connections" className="group min-w-max rounded-lg px-4 sm:px-5 py-2 font-bold transition-all md:text-sm text-xs flex items-center gap-1.5">
+                    Connections
+                    <span className="px-1.5 py-0.5 rounded-md text-[10px] font-black bg-slate-100 text-slate-600 group-data-[state=active]:bg-white/20 group-data-[state=active]:text-white">
+                      {acceptedCount}
+                    </span>
                   </TabsTrigger>
-                  <TabsTrigger value="received" className="flex-shrink-0 rounded-xl px-4 sm:px-6 py-2 font-bold data-[state=active]:bg-white data-[state=active]:shadow-sm transition-all md:text-sm text-xs">
-                    Interest Received {receivedRequests.length > 0 && <span className="ml-2 bg-teal-500 text-white px-1.5 rounded-md text-[10px]">{receivedRequests.length}</span>}
+                  <TabsTrigger value="received" className="group min-w-max rounded-lg px-4 sm:px-5 py-2 font-bold transition-all md:text-sm text-xs flex items-center gap-1.5">
+                    Connection Interests
+                    <span className={`px-1.5 py-0.5 rounded-md text-[10px] font-black bg-teal-50 text-teal-600 group-data-[state=active]:bg-white/30 group-data-[state=active]:text-white ${pendingCount > 0 ? 'animate-pulse' : ''}`}>
+                      {pendingCount}
+                    </span>
                   </TabsTrigger>
-                  <TabsTrigger value="sent" className="flex-shrink-0 rounded-xl px-4 sm:px-6 py-2 font-bold data-[state=active]:bg-white data-[state=active]:shadow-sm transition-all md:text-sm text-xs">
+                  <TabsTrigger value="sent" className="group min-w-max rounded-lg px-4 sm:px-5 py-2 font-bold transition-all md:text-sm text-xs flex items-center gap-1.5">
                     Interests Sent
+                    <span className="px-1.5 py-0.5 rounded-md text-[10px] font-black bg-slate-100 text-slate-500 group-data-[state=active]:bg-white/20 group-data-[state=active]:text-white">
+                      {sentCount}
+                    </span>
                   </TabsTrigger>
-                  <TabsTrigger value="feed" className="flex-shrink-0 rounded-xl px-4 sm:px-6 py-2 font-bold data-[state=active]:bg-white data-[state=active]:shadow-sm transition-all md:text-sm  text-xs">
+                  <TabsTrigger value="feed" className="min-w-max rounded-lg px-4 sm:px-5 py-2 font-bold transition-all md:text-sm text-xs">
                     Community Feed
                   </TabsTrigger>
                 </TabsList>
@@ -186,7 +212,7 @@ const NetworkingDashboard = () => {
                       </div>
                       <h3 className="md:text-xl text-lg font-semibold text-slate-800">Start Building Your Network</h3>
                       <p className="text-slate-400 mt-2 max-w-xs mx-auto">Visit venues and check-in to discover other professionals working there.</p>
-                      <Button className="mt-6 bg-primary pb-2 text-white px-6 rounded-xl font-semibold transition-all">Explore Venues</Button>
+                      <Button className="mt-6 bg-[#0d9488] pb-2 text-white px-6 rounded-xl font-semibold transition-all">Explore Venues</Button>
                     </div>
                   )}
                 </div>
@@ -224,7 +250,7 @@ const NetworkingDashboard = () => {
                       <div className="w-16 h-16 bg-white rounded-2xl shadow-sm flex items-center justify-center mx-auto mb-4 border border-slate-100">
                         <Icon name="Bell" className="w-8 h-8 text-teal-400" />
                       </div>
-                      <h3 className="text-xl font-bold text-slate-800">No New Interests</h3>
+                      <h3 className="text-xl font-bold text-slate-800">No Connection Interests Yet</h3>
                       <p className="text-slate-400 mt-2 max-w-xs mx-auto">When other professionals want to connect with you, they'll appear here.</p>
                     </div>
                   )}
@@ -271,39 +297,47 @@ const NetworkingDashboard = () => {
             </Tabs>
           </div>
 
-          {/* Luminous Bottom Banner */}
-          <div className="mt-8 p-6 sm:p-10 bg-gradient-to-r from-slate-50 to-white rounded-xl border border-slate-200 shadow-xl shadow-slate-200/40 flex flex-col md:flex-row items-center md:items-center justify-between gap-6 md:gap-8 overflow-hidden relative group text-center md:text-left">
-
-            <div className="absolute top-0 right-0 w-64 h-64 bg-teal-500/5 rounded-full blur-[80px] -mr-32 -mt-32 transition-all group-hover:bg-teal-500/10"></div>
-
-            {/* Content */}
-            <div className="flex flex-col items-center md:items-start gap-4 relative z-10 w-full">
-
-              {/* Icon */}
-              <div className="w-14 h-14 sm:w-16 sm:h-16 bg-[#20B08E]/10 rounded-xl flex items-center justify-center border border-[#20B08E]/20 shadow-inner">
-                <Icon name="SecuredPayment" className="w-6 h-6 sm:w-8 sm:h-8 text-[#20B08E]" />
+          {/* Privacy Security Banner */}
+          <div className="mt-8 relative overflow-hidden bg-white rounded-3xl border border-slate-200 shadow-sm transition-all duration-300 hover:shadow-lg hover:border-emerald-200 group">
+            {/* Background Effects */}
+            <div className="absolute top-0 right-0 h-full w-1/2 bg-gradient-to-l from-emerald-50/50 to-transparent pointer-events-none" />
+            <div className="absolute -top-24 -right-12 w-48 h-48 bg-emerald-400/10 rounded-full blur-3xl transition-transform duration-700 group-hover:scale-150 pointer-events-none" />
+            
+            <div className="relative z-10 flex flex-col sm:flex-row items-center gap-5 sm:gap-6 p-6 sm:p-8">
+              {/* Icon Container */}
+              <div className="flex-shrink-0 w-14 h-14 sm:w-16 sm:h-16 bg-gradient-to-br from-emerald-50 to-teal-50 rounded-2xl flex items-center justify-center border border-emerald-100/50 shadow-inner group-hover:scale-105 transition-transform duration-500">
+                <Icon name="SecuredPayment" className="w-7 h-7 sm:w-8 sm:h-8 text-emerald-600" />
               </div>
 
-              {/* Text */}
-              <div>
-                <h4 className="text-slate-800 font-semibold text-lg sm:text-xl tracking-tight">
+              {/* Text Content */}
+              <div className="flex-1 text-center sm:text-left">
+                <h4 className="text-lg font-bold text-slate-800 tracking-tight flex items-center justify-center sm:justify-start gap-2">
                   Your Privacy is Protected
+                  <span className="flex h-2 w-2 relative">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                    <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                  </span>
                 </h4>
-                <p className="text-slate-500 mt-1 text-sm sm:text-base font-medium leading-relaxed">
+                <p className="text-slate-500 text-sm mt-1 sm:mt-1.5 leading-relaxed max-w-2xl">
                   Your professional details are only shared with connections you've explicitly approved. WorkLeisure ensures secure encrypted networking.
                 </p>
               </div>
 
+              {/* Action Button */}
+              <div className="flex-shrink-0 w-full sm:w-auto pt-4 sm:pt-0 border-t sm:border-t-0 border-slate-100 sm:ml-4">
+                <button 
+                  onClick={() => setShowPrivacyModal(true)}
+                  className="w-full sm:w-auto px-6 py-3 bg-[#0d9488] text-white rounded-xl font-bold shadow-md hover:shadow-xl hover:shadow-emerald-600/20 active:scale-[0.98] transition-all flex items-center justify-center gap-2 text-sm"
+                >
+                  Privacy Portal
+                  <span className="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center ml-1">
+                    <svg className="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M9 5l7 7-7 7" />
+                    </svg>
+                  </span>
+                </button>
+              </div>
             </div>
-
-            {/* Button */}
-            <button 
-              onClick={() => setShowPrivacyModal(true)}
-              className="w-full md:w-auto relative z-10 px-4 md:px-8 py-2 md:py-3.5 bg-primary text-white rounded-lg font-bold hover:shadow-xl hover:shadow-slate-900/20 active:scale-95 transition-all text-sm"
-            >
-              Privacy Portal
-            </button>
-
           </div>
         </div>
       </div>

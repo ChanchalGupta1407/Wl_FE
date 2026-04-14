@@ -1,4 +1,4 @@
-import useCanGoBack from '../hooks/useCanGoBack';
+﻿import useCanGoBack from '../hooks/useCanGoBack';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import ConfirmationModal from './ConfirmationModal';
@@ -35,7 +35,7 @@ const Header = ({ title, sticky = true, zIndex = 20, className = 'font-extrabold
     <div
       className={`${
         sticky ? 'fixed top-0 left-0 right-0 lg:sticky lg:left-auto lg:right-auto' : ''
-      } z-${zIndex} white-bg pb-4 ${className} shadow-xl mb-3`}
+      } z-${zIndex} bg-white pb-4 ${className} shadow-xl mb-3`}
     >
       <div className="flex items-center justify-between">
         {/* Mobile Back Button - visible only on mobile */}
@@ -56,16 +56,16 @@ const Header = ({ title, sticky = true, zIndex = 20, className = 'font-extrabold
             <Icon name="Setting" className="w-7 h-7" />
           </div>
           {dropdownOpen && (
-            <div className="absolute right-2 z-30 mt-2 w-48 white-bg border border-gray rounded shadow-lg">
+            <div className="absolute right-2 z-30 mt-2 w-48 bg-white border border-gray-100 rounded shadow-lg">
               <ul>
                 <li
-                  className="px-4 py-2 hover:bg-gray cursor-pointer"
+                  className="px-4 py-2 hover:bg-gray-50 cursor-pointer"
                   onClick={handleChangePassword}
                 >
                   Change Password
                 </li>
                 <li
-                  className="px-4 py-2 hover:bg-gray cursor-pointer"
+                  className="px-4 py-2 hover:bg-gray-50 cursor-pointer"
                   onClick={() => logoutClick()}
                 >
                   Logout

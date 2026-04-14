@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { Button } from '../../features/BookingOverview/ui/button';
@@ -25,6 +25,7 @@ import {
   useUpdateEventMutation,
 } from '../../store/services/eventApi';
 import { EVENT_FORM_CATEGORY_OPTIONS } from './eventConstants';
+import { parseParticipantFaq } from './eventPageUtils';
 import CouponManager from './components/CouponManager';
 import EventScheduleFields from './components/EventScheduleFields';
 import OfferTierManager from './components/OfferTierManager';
@@ -38,6 +39,7 @@ const categoryOptions = EVENT_FORM_CATEGORY_OPTIONS.map((item) => ({
 
 const CATEGORY_OTHER_OPTION = 'Other';
 const STANDARD_CATEGORY_VALUES = new Set(EVENT_FORM_CATEGORY_OPTIONS);
+const INITIAL_FAQ_VISIBLE_COUNT = 4;
 
 const getCategoryDisplayLabel = (category, customCategory) => {
   if (category === CATEGORY_OTHER_OPTION) {
@@ -82,6 +84,9 @@ const MAX_EVENT_IMAGE_SIZE_BYTES = 1 * 1024 * 1024;
 
 const formatLocalDate = (date) =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+
+const formatLocalTime = (date) =>
+  `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
 
 const parseDateTimeInIST = (date, time) => {
   if (!date || !time) return null;
@@ -210,9 +215,9 @@ const buildEventFormState = ({
   startTime: buildEventSchedule(editEvent || {}).startTime || '',
   endTime: buildEventSchedule(editEvent || {}).endTime || '',
   capacity:
-    editEvent?.capacity ||
-    (isEntityRole && !isEditMode ? String(entityPrefill?.capacity || '') : '') ||
-    '',
+    typeof editEvent?.capacity !== 'undefined' && editEvent?.capacity !== null
+      ? String(editEvent.capacity)
+      : '',
   category: (() => {
     const categories = Array.isArray(editEvent?.category)
       ? editEvent.category
@@ -379,6 +384,7 @@ const CreateEvent = ({ role = 'professional' }) => {
   }, [adminEditEventResponse, editEventResponse, routeEditEvent]);
 
   const today = useMemo(() => formatLocalDate(new Date()), []);
+  const currentTime = useMemo(() => formatLocalTime(new Date()), []);
   const [venueSelection, setVenueSelection] = useState(
     shouldShowWorkspaceVenueSelector ? 'selected-workspace' : 'direct-entry',
   );
@@ -431,8 +437,84 @@ const CreateEvent = ({ role = 'professional' }) => {
       currentUser,
     }),
   );
+  const participantFaq = useMemo(
+    () => parseParticipantFaq(formData.questionnaire),
+    [formData.questionnaire],
+  );
+  const [visibleFaqCount, setVisibleFaqCount] = useState(INITIAL_FAQ_VISIBLE_COUNT);
   const [customCategory, setCustomCategory] = useState(() => getCustomCategoryFromEvent(editEvent));
   const [hasManualEdits, setHasManualEdits] = useState(false);
+  const isEventToday = formData.date === today;
+  const fallbackBackPath = useMemo(() => {
+    if (isEditMode && routeEditEventId) {
+      return `${rolePaths.detail}?eventId=${routeEditEventId}`;
+    }
+
+    if (shouldShowWorkspaceVenueSelector && selectedWorkspace?._id) {
+      return '/workspace-events';
+    }
+
+    return rolePaths.myEvents;
+  }, [
+    isEditMode,
+    routeEditEventId,
+    rolePaths.detail,
+    rolePaths.myEvents,
+    selectedWorkspace?._id,
+    shouldShowWorkspaceVenueSelector,
+  ]);
+  const fallbackBackState = useMemo(() => {
+    if (isEditMode && routeEditEventId) {
+      return {
+        eventId: routeEditEventId,
+        selectedEvent: editEvent || routeEditEvent || null,
+        ...(isAdminRole ? {} : { eventType: 'hosted', activeTab: 'hosted' }),
+      };
+    }
+
+    if (shouldShowWorkspaceVenueSelector && selectedWorkspace) {
+      return { workspace: selectedWorkspace };
+    }
+
+    if (isAdminRole) {
+      return undefined;
+    }
+
+    return {
+      activeTab: 'hosted',
+    };
+  }, [
+    editEvent,
+    isAdminRole,
+    isEditMode,
+    routeEditEvent,
+    routeEditEventId,
+    selectedWorkspace,
+    shouldShowWorkspaceVenueSelector,
+  ]);
+  const handleBackNavigation = useCallback(() => {
+    navigate(fallbackBackPath, {
+      replace: true,
+      ...(fallbackBackState ? { state: fallbackBackState } : {}),
+    });
+  }, [fallbackBackPath, fallbackBackState, navigate]);
+  const disabledPastHours = useMemo(() => {
+    if (!isEventToday) return new Set();
+
+    const now = new Date();
+    return new Set(Array.from({ length: now.getHours() }, (_, index) => index));
+  }, [isEventToday]);
+  const disabledPastMinutes = useMemo(
+    () => (hour24) => {
+      if (!isEventToday) return new Set();
+
+      const now = new Date();
+      if (hour24 !== now.getHours()) return new Set();
+
+      return new Set(Array.from({ length: now.getMinutes() }, (_, index) => index));
+    },
+    [isEventToday],
+  );
 
   useEffect(() => {
     if (hasManualEdits) {
@@ -461,6 +543,10 @@ const CreateEvent = ({ role = 'professional' }) => {
   ]);
 
   useEffect(() => {
+    setVisibleFaqCount(INITIAL_FAQ_VISIBLE_COUNT);
+  }, [formData.questionnaire]);
+
+  useEffect(() => {
     if (!shouldShowWorkspaceVenueSelector || !selectedWorkspacePrefill || isEditMode) {
       return;
     }
@@ -478,7 +564,6 @@ const CreateEvent = ({ role = 'professional' }) => {
       city: selectedWorkspacePrefill.city,
       state: selectedWorkspacePrefill.state,
       postalCode: selectedWorkspacePrefill.postalCode,
-      capacity: selectedWorkspacePrefill.capacity || prev.capacity,
     }));
   }, [shouldShowWorkspaceVenueSelector, selectedWorkspacePrefill, venueSelection, isEditMode]);
 
@@ -549,7 +634,7 @@ const CreateEvent = ({ role = 'professional' }) => {
     const schedule = buildEventSchedule(editEvent);
     if (schedule.endDateTime && schedule.endDateTime.getTime() < Date.now()) {
       toastService.error('Past events are not editable.');
-      navigate(-1);
+      handleBackNavigation();
       return;
     }
 
@@ -562,9 +647,9 @@ const CreateEvent = ({ role = 'professional' }) => {
           ? 'Only pending or approved upcoming events are editable for admin.'
           : 'Only pending events are editable.',
       );
-      navigate(-1);
+      handleBackNavigation();
     }
-  }, [editEvent, isEditMode, navigate, isAdminRole]);
+  }, [editEvent, isEditMode, isAdminRole, handleBackNavigation]);
 
   if (isEditMode && !editEvent && (isEditEventLoading || isAdminEditEventLoading)) {
     return (
@@ -838,7 +923,6 @@ const CreateEvent = ({ role = 'professional' }) => {
         city: selectedWorkspacePrefill.city,
         state: selectedWorkspacePrefill.state,
         postalCode: selectedWorkspacePrefill.postalCode,
-        capacity: selectedWorkspacePrefill.capacity,
       }));
       return;
     }
@@ -1032,9 +1116,17 @@ const CreateEvent = ({ role = 'professional' }) => {
       const hasInvalidCouponValue = formData.coupons.some(
         (coupon) => Number(coupon.discountValue || 0) > Number(formData.price),
       );
+      const hasCouponExpiryAfterEventDate = formData.coupons.some(
+        (coupon) => coupon.expiryDate && formData.date && coupon.expiryDate > formData.date,
+      );
 
       if (hasInvalidCouponValue) {
         toastService.error('Discount value cannot be more than base price');
+        return;
+      }
+
+      if (hasCouponExpiryAfterEventDate) {
+        toastService.error('Coupon expiry date cannot be later than the event date');
         return;
       }
     }
@@ -1047,6 +1139,11 @@ const CreateEvent = ({ role = 'professional' }) => {
 
     if (normalizedSchedule.endDateTime.getTime() === normalizedSchedule.startDateTime.getTime()) {
       toastService.error('End time must be later than start time');
+      return;
+    }
+
+    if (formData.date === today && formData.startTime < currentTime) {
+      toastService.error('Start time cannot be earlier than the current time');
       return;
     }
 
@@ -1151,6 +1248,14 @@ const CreateEvent = ({ role = 'professional' }) => {
         );
         if (isAdminRole) {
           navigate(rolePaths.detail, { replace: true });
+        } else if (isEntityRole && location.state?.activeMode === 'approvals') {
+          navigate(rolePaths.myEvents, {
+            replace: true,
+            state: {
+              activeMode: 'approvals',
+              approvalFilter: location.state?.approvalFilter || 'pending',
+            },
+          });
         } else {
           const updatedEventId = updatedEvent?._id || editEvent?._id;
           navigate(`${rolePaths.detail}?eventId=${updatedEventId}`, {
@@ -1218,7 +1323,7 @@ const CreateEvent = ({ role = 'professional' }) => {
         <div className="mb-4">
           <button
             type="button"
-            onClick={() => navigate(-1)}
+            onClick={handleBackNavigation}
             className="rounded-lg border border-[#0d9488]/20 bg-white px-4 py-2 md:py-2.5 text-sm sm:px-5 sm:py-2.5 sm:text-sm text-[#0d9488] shadow-sm hover:bg-[#f0fdfa]"
           >
             ← Back
@@ -1392,6 +1497,8 @@ const CreateEvent = ({ role = 'professional' }) => {
                 startTime={formData.startTime}
                 endTime={formData.endTime}
                 minDate={today}
+                disabledHours={disabledPastHours}
+                disabledMinutes={disabledPastMinutes}
                 onDateChange={(value) =>
                   setFormData((prev) => ({
                     ...prev,
@@ -1575,9 +1682,54 @@ const CreateEvent = ({ role = 'professional' }) => {
                       rows="6"
                       value={formData.questionnaire}
                       onChange={handleChange}
-                      placeholder={'Question 1?\nAnswer 1\nQuestion 2?\nAnswer 2'}
+                      placeholder={
+                        'Question: 1. Do I need to bring anything?\nAnswer: Just yourself, your creativity, and maybe a phone for content creation.\n\nQuestion: 2. Is food included?\nAnswer: Yes, light refreshments will be available.'
+                      }
                       className={inputClass}
                     />
+                    <p className="text-xs text-slate-500">
+                      Add each FAQ with <span className="font-semibold">Question:</span> and{' '}
+                      <span className="font-semibold">Answer:</span>. Questions will display with
+                      numbering automatically.
+                    </p>
+                    {participantFaq.length > 0 && (
+                      <>
+                        <div className="grid gap-3 md:grid-cols-2">
+                          {participantFaq.slice(0, visibleFaqCount).map((item, index) => (
+                            <div
+                              key={`faq-preview-${index + 1}`}
+                              className="h-full rounded-2xl border border-slate-200 bg-[#f8fffe] p-4"
+                            >
+                              <p className="text-sm font-semibold text-slate-900">Question</p>
+                              <p className="mt-1 text-sm leading-7 text-slate-700">
+                                {index + 1}. {item.question}
+                              </p>
+                              <p className="mt-4 text-sm font-semibold text-slate-900">Answer</p>
+                              <p className="mt-1 whitespace-pre-line text-sm leading-7 text-slate-600">
+                                {item.answer}
+                              </p>
+                            </div>
+                          ))}
+                        </div>
+                        {participantFaq.length > INITIAL_FAQ_VISIBLE_COUNT && (
+                          <div className="flex justify-center">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setVisibleFaqCount((prev) =>
+                                  prev >= participantFaq.length
+                                    ? INITIAL_FAQ_VISIBLE_COUNT
+                                    : participantFaq.length,
+                                )
+                              }
+                              className="rounded-full border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+                            >
+                              {visibleFaqCount >= participantFaq.length ? 'Show less' : 'Load more'}
+                            </button>
+                          </div>
+                        )}
+                      </>
+                    )}
                   </div>
                 )}
               </div>
@@ -1592,6 +1744,7 @@ const CreateEvent = ({ role = 'professional' }) => {
                 }
                 coupons={formData.coupons}
                 price={formData.price}
+                eventDate={formData.date}
                 onUpdateCoupon={updateCoupon}
                 onAddCoupon={addCoupon}
                 onRemoveCoupon={removeCoupon}
@@ -1604,8 +1757,8 @@ const CreateEvent = ({ role = 'professional' }) => {
             <div className="mt-3 flex flex-col gap-3 pt-2 sm:flex-row sm:justify-end">
               <Button
                 type="button"
-                onClick={() => navigate(-1)}
-                className="w-full rounded-lg border border-slate-300 px-5 py-2.5 text-sm sm:text-base text-slate-700 shadow-none hover:bg-slate-50 sm:w-auto"
+                onClick={handleBackNavigation}
+                className="w-full rounded-lg border border-slate-300 px-5 py-2.5 text-sm sm:text-base text-slate-700 shadow-none sm:w-auto"
               >
                 Cancel
               </Button>

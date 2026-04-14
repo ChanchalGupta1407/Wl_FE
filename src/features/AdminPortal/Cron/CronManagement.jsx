@@ -25,7 +25,7 @@ function CronManagement() {
       title: 'Run Cron Job',
       message: `Are you sure you want to run the "${cron.name}" job manually?`,
       confirmButtonText: 'Run Now',
-      confirmButtonClass: 'bg-primary',
+      confirmButtonClass: 'bg-[#0d9488]',
       action: async () => {
         try {
           const result = await triggerCron(cron.id).unwrap();
@@ -55,7 +55,7 @@ function CronManagement() {
         <button
           onClick={() => handleTriggerCron(row)}
           disabled={isTriggering}
-          className="bg-primary hover:bg-primary-dark text-white px-3 py-1 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          className="bg-[#0d9488] hover:bg-[#0d9488]-dark text-white px-3 py-1 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {isTriggering ? 'Running...' : 'Run Now'}
         </button>

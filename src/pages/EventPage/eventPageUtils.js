@@ -142,6 +142,96 @@ export const formatPrice = (event = {}) =>
 export const formatCategoryLabel = (category) =>
   Array.isArray(category) ? category.join(', ') : category || '-';
 
+export const parseParticipantFaq = (rawFaq = '') => {
+  const content = String(rawFaq || '').trim();
+  if (!content) return [];
+
+  const blocks = content
+    .split(/\n\s*\n/)
+    .map((block) => block.trim())
+    .filter(Boolean);
+
+  const parsedBlocks = blocks
+    .map((block) => {
+      const lines = block
+        .split('\n')
+        .map((line) => line.trim())
+        .filter(Boolean);
+
+      if (!lines.length) return null;
+
+      const questionLine = lines.find((line) => /^q(uestion)?\s*:/i.test(line));
+      const answerLines = lines.filter((line) => /^a(nswer)?\s*:/i.test(line));
+
+      if (questionLine || answerLines.length) {
+        const question = (questionLine || lines[0])
+          .replace(/^q(uestion)?\s*:/i, '')
+          .replace(/^\d+\.\s*/, '')
+          .trim();
+        const answer = answerLines
+          .map((line) => line.replace(/^a(nswer)?\s*:/i, '').trim())
+          .join('\n')
+          .trim();
+
+        return question && answer ? { question, answer } : null;
+      }
+
+      if (lines.length >= 2) {
+        return {
+          question: lines[0].replace(/^\d+\.\s*/, '').trim(),
+          answer: lines.slice(1).join('\n'),
+        };
+      }
+
+      return null;
+    })
+    .filter(Boolean);
+
+  if (parsedBlocks.length) {
+    return parsedBlocks;
+  }
+
+  const lines = content
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean);
+
+  const alternatingPairs = [];
+  for (let index = 0; index < lines.length; index += 2) {
+    const question = lines[index];
+    const answer = lines[index + 1];
+
+    if (question && answer) {
+      alternatingPairs.push({
+        question: question.replace(/^\d+\.\s*/, '').trim(),
+        answer,
+      });
+    }
+  }
+
+  if (alternatingPairs.length) {
+    return alternatingPairs;
+  }
+
+  const inlinePairs = content
+    .split(/\?\s+/)
+    .map((item) => item.trim())
+    .filter(Boolean);
+
+  if (inlinePairs.length >= 2) {
+    return inlinePairs
+      .map((item, index, source) => {
+        if (index % 2 !== 0) return null;
+        const question = `${item.replace(/^\d+\.\s*/, '').trim()}?`;
+        const answer = source[index + 1];
+        return answer ? { question, answer } : null;
+      })
+      .filter(Boolean);
+  }
+
+  return [];
+};
+
 export const formatAttendees = (count) => `${count}+ joined`;
 
 export const getEventStatusLabel = (event = {}) => {

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { useSelector } from 'react-redux';
 import Icon from './Icon/Icon';
 import Button from './common/Button';
@@ -108,7 +108,7 @@ const ParticipantManagement = ({ conversation, onBack, onParticipantsUpdated }) 
       <div className="chat-header flex items-center p-3 bg-white border-b border-gray-100 shadow-sm z-10">
         <Button 
           onClick={onBack} 
-          className="mr-3 p-1.5 rounded-full hover:bg-gray-100 text-teal-primary transition-colors"
+          className="mr-3 p-1.5 rounded-full hover:bg-gray-100 text-[#0d9488] transition-colors"
         >
           <Icon name="LeftArrow" className="w-5 h-5" />
         </Button>
@@ -138,7 +138,7 @@ const ParticipantManagement = ({ conversation, onBack, onParticipantsUpdated }) 
              />
              <Button
                onClick={handleRenameGroup}
-               className="px-4 py-2 rounded-lg text-xs font-bold bg-teal-primary white-text shadow-sm hover:shadow-md transition-all active:scale-95 disabled:opacity-50"
+               className="px-4 py-2 rounded-lg text-xs font-bold bg-[#0d9488] text-white shadow-sm hover:shadow-md transition-all active:scale-95 disabled:opacity-50"
                disabled={!newGroupName.trim() || newGroupName.trim() === conversation.name}
              >
                Rename
@@ -185,12 +185,12 @@ const ParticipantManagement = ({ conversation, onBack, onParticipantsUpdated }) 
             {selectedUsersToAdd.map((p) => (
               <span
                 key={p._id}
-                className="bg-teal-light text-teal-primary text-[10px] font-bold px-2 py-1 rounded-full flex items-center border border-teal-primary/10"
+                className="bg-[#ccfbf1] text-[#0d9488] text-[10px] font-bold px-2 py-1 rounded-full flex items-center border border-[#0f766e]/10"
               >
                 {p.name}
                 <Button
                   onClick={() => handleSelectUserToAdd(p)}
-                  className="ml-1.5 text-teal-primary hover:text-teal-dark"
+                  className="ml-1.5 text-[#0d9488] hover:text-teal-dark"
                 >
                   <Icon name="Close" className="w-2.5 h-2.5" />
                 </Button>
@@ -200,7 +200,7 @@ const ParticipantManagement = ({ conversation, onBack, onParticipantsUpdated }) 
           {selectedUsersToAdd.length > 0 && (
             <Button
               onClick={handleAddParticipants}
-              className="px-4 py-1.5 rounded-lg text-xs font-bold bg-gradient-to-r from-teal-secondary to-teal-primary white-text shadow-sm hover:shadow-md transition-all active:scale-95"
+              className="px-4 py-1.5 rounded-lg text-xs font-bold bg-gradient-to-r from-teal-secondary to-teal-primary text-white shadow-sm hover:shadow-md transition-all active:scale-95"
             >
               Add {selectedUsersToAdd.length}
             </Button>
@@ -211,7 +211,7 @@ const ParticipantManagement = ({ conversation, onBack, onParticipantsUpdated }) 
       <div className="flex-1 overflow-y-auto p-2">
         {isSearchingUsers ? (
           <div className="flex items-center justify-center p-4">
-             <Icon name="RefreshIcon" className="w-5 h-5 text-teal-primary animate-spin" />
+             <Icon name="RefreshIcon" className="w-5 h-5 text-[#0d9488] animate-spin" />
           </div>
         ) : searchResults?.body?.length > 0 ? (
           <ul className="space-y-1">
@@ -228,7 +228,7 @@ const ParticipantManagement = ({ conversation, onBack, onParticipantsUpdated }) 
                   onClick={() => handleSelectUserToAdd(foundUser)}
                 >
                   <div className="mr-3">
-                    <div className="w-10 h-10 rounded-full overflow-hidden flex-shrink-0 flex items-center justify-center bg-teal-primary text-white font-bold shadow-sm border-2 border-white">
+                    <div className="w-10 h-10 rounded-full overflow-hidden flex-shrink-0 flex items-center justify-center bg-[#0d9488] text-white font-bold shadow-sm border-2 border-white">
                       {foundUser.profile_img ? (
                         <img src={foundUser.profile_img} alt={foundUser.name} className="w-full h-full object-cover" />
                       ) : (
@@ -241,7 +241,7 @@ const ParticipantManagement = ({ conversation, onBack, onParticipantsUpdated }) 
                     <p className="text-[10px] text-gray-500 truncate">{foundUser.email}</p>
                   </div>
                   {isSelectedForAdding ? (
-                    <Icon name="CheckCircle" className="ml-auto text-teal-primary w-5 h-5" />
+                    <Icon name="CheckCircle" className="ml-auto text-[#0d9488] w-5 h-5" />
                   ) : (
                     <Icon name="PlusThemeColour" className="ml-auto text-gray-300 w-5 h-5" />
                   )}

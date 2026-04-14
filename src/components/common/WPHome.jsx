@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import Navbar from '../../components/Navbar';
 import { Link } from 'react-router-dom';
 import ReferralCard from '../../components/ref partner/ReferralCard';
@@ -36,7 +36,7 @@ const WPHome = () => {
   }, []);
 
   return (
-    <div className="white-bg">
+    <div className="bg-white">
       <SEO
         title="Remote Professionals | Book Premium Hospitality Venues as Workspaces in India & UAE"
         description="Remote professionals & entrepreneurs in India: discover how WorkLeisure offers premium cafés, lounges & hotel spaces as productive work-friendly venues during off-peak hours. Boost your focus, change your scenery, maximise productivity."
@@ -79,10 +79,10 @@ work leisure venues"
 
         <div className="relative z-10 w-full">
           <div className="px-4 md:px-0 lg:px-0">
-            <div className="w-full md:bg-black/40 rounded md:rounded-[10px] px-2 py-2 md:px-2 md:py-4 lg:p-8 black-bg mt-44 md:mt-60 lg:mt-0">
+            <div className="w-full md:bg-black/40 rounded md:rounded-[10px] px-2 py-2 md:px-2 md:py-4 lg:p-8 bg-black/50 mt-44 md:mt-60 lg:mt-0">
               <h1
                 className={`
-                  white-text font-semibold md:font-bold leading-tight
+                  text-white font-semibold md:font-bold leading-tight
                   text-2xl md:text-3xl lg:text-[40px]
                   text-center lg:text-left
                   ml-0 mr-0 md:mr-[10px] lg:ml-12  xl:ml-28
@@ -93,7 +93,7 @@ work leisure venues"
 
               <p
                 className={`
-                  white-text mt-3 md:mt-4 leading-relaxed
+                  text-white mt-3 md:mt-4 leading-relaxed
                   text-sm md:text-base lg:text-lg
                   text-center md:text-left lg:text-left
                   ml-0 md:ml-[72px] lg:ml-[54px] xl:ml-28
@@ -114,7 +114,7 @@ work leisure venues"
                 <Link to="/register" onClick={() => dispatch(addRole('professional'))}>
                   <button
                     className={`
-                      bg-primary white-text font-semibold
+                      bg-[#0d9488] text-white font-semibold
                       px-6 md:px-8 py-1 md:py-2 rounded-[20px]
                       focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)] tracking-wider lg:text-lg
                       mt-4
@@ -166,7 +166,7 @@ work leisure venues"
                     onClick={() => dispatch(addRole('professional'))}
                     className="pointer-events-auto"
                   >
-                    <button className="bg-primary white-text font-semibold px-6 py-1 rounded-[20px] focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)] tracking-wider lg:text-lg">
+                    <button className="bg-[#0d9488] text-white font-semibold px-6 py-1 rounded-[20px] focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)] tracking-wider lg:text-lg">
                       Register Now
                     </button>
                   </Link>

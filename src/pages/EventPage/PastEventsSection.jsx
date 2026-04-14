@@ -1,4 +1,4 @@
-import {
+﻿import {
   formatCategoryLabel,
   formatDate,
   formatPrice,
@@ -28,13 +28,13 @@ const PastEventsSection = ({ events, compact }) => {
 
         <div className="flex flex-wrap gap-3">
           <div className="rounded-lg border border-[#0d9488]/15 bg-white px-3 py-2 sm:px-4 sm:py-3">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#0d9488]">
               Past Events
             </p>
             <p className="mt-1 text-xl font-bold text-slate-900 sm:text-2xl">{events.length}</p>
           </div>
           <div className="rounded-lg border border-[#0d9488]/15 bg-white px-3 py-2 sm:px-4 sm:py-3">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#0d9488]">
               Total Registrations
             </p>
             <p className="mt-1 text-xl font-bold text-slate-900 sm:text-2xl">
@@ -81,7 +81,7 @@ const PastEventsSection = ({ events, compact }) => {
                 <div className="p-4 md:p-6">
                   <div className="grid gap-3 sm:grid-cols-2">
                     <div className="rounded-lg bg-slate-50 p-3 sm:p-4">
-                      <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">
+                      <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#0d9488]">
                         Date
                       </p>
                       <p className="mt-2 text-base font-semibold text-slate-900">
@@ -92,7 +92,7 @@ const PastEventsSection = ({ events, compact }) => {
                       </p>
                     </div>
                     <div className="rounded-lg bg-slate-50 p-3 sm:p-4">
-                      <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">
+                      <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#0d9488]">
                         Host
                       </p>
                       <p className="mt-2 text-base font-semibold text-slate-900">
@@ -103,7 +103,7 @@ const PastEventsSection = ({ events, compact }) => {
                   </div>
 
                   <div className="mt-3 rounded-lg border border-slate-200 bg-[#f8fffe] p-3 sm:p-4">
-                    <p className="text-xs font-medium uppercase tracking-[0.18em] text-primary">
+                    <p className="text-xs font-medium uppercase tracking-[0.18em] text-[#0d9488]">
                       Venue
                     </p>
                     <p className="mt-2 font-semibold text-slate-900">{event.venueName || '-'}</p>
@@ -113,7 +113,7 @@ const PastEventsSection = ({ events, compact }) => {
                   </div>
 
                   <div className="mt-3 rounded-lg border border-slate-200 bg-white p-3 sm:p-4">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#0d9488]">
                       Event Summary
                     </p>
                     <p className="mt-2 text-sm leading-6 text-slate-600">
@@ -122,7 +122,7 @@ const PastEventsSection = ({ events, compact }) => {
                   </div>
 
                   <div className="mt-3 rounded-lg border border-slate-200 bg-white p-3 sm:p-4">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#0d9488]">
                       Attendance
                     </p>
                     <p className="mt-2 text-sm text-slate-700">

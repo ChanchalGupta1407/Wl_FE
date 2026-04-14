@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+﻿import React, { useMemo } from 'react';
 import { useSelector } from 'react-redux';
 import StatCardAdmin from '../../components/StatCardAdmin';
 import { useGetProfessionalDashboardQuery } from '../../store/services/bookingApi';
@@ -116,7 +116,7 @@ const BookingDashboardForUser = () => {
   return (
     <>
       <DashboardHeader title="Dashboard" />
-      <div className="p-2 sm:p-3 md:px-4 md:py-4 bg-gray min-h-screen md:mt-0 mt-5">
+      <div className="p-2 sm:p-3 md:px-4 md:py-4 bg-gray-50 min-h-screen md:mt-0 mt-5">
         <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 md:gap-6">
           {stats.map((stat, index) => (
             <StatCardAdmin

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import Navbar from '../../components/Navbar';
 import { Link } from 'react-router-dom';
 import ReferralCard from '../../components/ref partner/ReferralCard';
@@ -83,10 +83,10 @@ venue booking India"
 
         <div className="relative z-10 w-full">
           <div className="px-0 md:px-0 lg:px-0">
-            <div className="w-full md:bg-black/40 rounded md:rounded-[10px] px-2 py-2 md:px-2 md:py-4 lg:p-8 black-bg mt-44 md:mt-60 lg:mt-0">
+            <div className="w-full md:bg-black/40 rounded md:rounded-[10px] px-2 py-2 md:px-2 md:py-4 lg:p-8 bg-black/50 mt-44 md:mt-60 lg:mt-0">
               <h1
                 className={`
-                  white-text font-semibold md:font-bold leading-tight
+                  text-white font-semibold md:font-bold leading-tight
                   text-2xl md:text-3xl lg:text-[40px]
                   text-center lg:text-left
                   ml-0 mr-0 md:mr-[67px] lg:ml-9  xl:ml-28
@@ -97,7 +97,7 @@ venue booking India"
 
               <p
                 className={`
-                  white-text mt-3 md:mt-4 leading-relaxed
+                  text-white mt-3 md:mt-4 leading-relaxed
                   text-sm md:text-base lg:text-lg
                   text-center md:text-left lg:text-left
                   ml-0 md:ml-16 lg:ml-9 xl:ml-28
@@ -114,7 +114,7 @@ venue booking India"
                 <Link to="/register" onClick={() => dispatch(addRole('entity_manager'))}>
                   <button
                     className={`
-                      bg-primary white-text font-semibold
+                      bg-[#0d9488] text-white font-semibold
                       px-6 md:px-8 py-1 md:py-2 rounded-[20px]
                       focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)] tracking-wider text-lg
                       mt-4

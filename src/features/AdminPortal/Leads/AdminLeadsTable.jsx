@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import DataTable from '../../../components/DataTable';
 import Icon from '../../../components/Icon/Icon';
@@ -110,7 +110,7 @@ const AdminLeadsTable = ({
   };
 
   const STATUS_COLORS = {
-    New: 'bg-blue-100 text-primary',
+    New: 'bg-blue-100 text-[#0d9488]',
     Contacted: 'bg-yellow-100 text-yellow-700',
     'Meeting/Demo': 'bg-purple-100 text-purple-700',
     Negotiation: 'bg-orange-100 text-orange-700',

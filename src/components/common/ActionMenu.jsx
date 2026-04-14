@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+﻿import React, { useState, useRef, useEffect } from 'react';
 import Icon from '../Icon/Icon';
 
 const ActionMenu = ({ row, actions }) => {
@@ -62,7 +62,7 @@ const ActionMenu = ({ row, actions }) => {
 
       {open && (
         <div
-          className="fixed z-[70] w-40 rounded-md border border-gray white-bg shadow-lg"
+          className="fixed z-[70] w-40 rounded-md border border-gray-100 bg-white shadow-lg"
           style={{
             top: menuPosition.top,
             left: menuPosition.left,
@@ -83,7 +83,7 @@ const ActionMenu = ({ row, actions }) => {
                 action.disabled
                   ? 'cursor-not-allowed opacity-50'
                   : action.danger
-                    ? 'text-danger hover:bg-[var(--bg-hover)]'
+                    ? 'text-red-500 hover:bg-[var(--bg-hover)]'
                     : 'hover:bg-[var(--bg-hover)]'
               }`}
             >

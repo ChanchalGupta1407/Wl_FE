@@ -306,14 +306,14 @@ const PublicEventsPage = () => {
       <div className="mb-4">
         <button
           type="button"
-          onClick={() => navigate(-1)}
-          className=" inline-flex bg-primary sm:w-auto rounded-lg text-xs md:text-sm border border-[#0d9488]/20 bg-white px-5 md:py-2 py-2 text-[#0d9488] shadow-sm hover:bg-[#f0fdfa]"
+          onClick={() => navigate('/', { replace: true })}
+          className=" inline-flex bg-[#0d9488] sm:w-auto rounded-lg text-xs md:text-sm border border-[#0d9488]/20  px-5 md:py-2 py-2 text-white shadow-sm"
         >
           ← Back
         </button>
       </div>
 
-      <section className="relative overflow-hidden rounded-xl bg-primary">
+      <section className="relative overflow-hidden rounded-xl bg-[#0d9488]">
         <div className="absolute inset-0">
           <img
             src="https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?auto=format&fit=crop&w=1600&q=80"
@@ -334,7 +334,7 @@ const PublicEventsPage = () => {
               <Button
                 type="button"
                 onClick={openCreateFlow}
-                className="w-full sm:w-auto text-xs md:text-sm rounded-2xl border border-slate-200 !bg-white px-5 md:py-2 py-1 !text-primary !hover:bg-white"
+                className="w-full sm:w-auto text-xs md:text-sm rounded-2xl border border-slate-200 !bg-white px-5 md:py-2 py-1 !text-[#0d9488] !hover:bg-white"
               >
                 + Host An Event
               </Button>
@@ -347,7 +347,7 @@ const PublicEventsPage = () => {
                 <Button
                   type="white"
                   onClick={resetFilters}
-                  className="rounded-2xl !bg-white !hover:bg-white border border-slate-200 px-5 md:py-2 py-1 !text-primary hover:border-[#0d9488]/35"
+                  className="rounded-2xl !bg-white !hover:bg-white border border-slate-200 px-5 md:py-2 py-1 !text-[#0d9488] hover:border-[#0d9488]/35"
                 >
                   Reset Filters
                 </Button>
@@ -565,7 +565,7 @@ const PublicEventsPage = () => {
             <Button
               type="button"
               onClick={() => navigate('/events/past')}
-              className="w-full sm:w-auto rounded-2xl border border-slate-200 bg-white px-5 md:py-2 py-1 text-slate-700 hover:border-[#0d9488]/35"
+              className="w-full sm:w-auto rounded-2xl border border-slate-200 bg-[#0d9488] px-5 md:py-2 py-1 text-white hover:border-[#0d9488]/35"
             >
               View Past Events
             </Button>
@@ -664,7 +664,7 @@ const PublicEventsPage = () => {
                               },
                             })
                           }
-                          className="w-full sm:flex-1 rounded-2xl border border-[#0d9488] bg-white px-5 md:py-2 py-1 text-[#0d9488] hover:bg-[#f0fdfa]"
+                          className="w-full sm:flex-1 rounded-2xl border border-[#0d9488] bg-white px-5 md:py-2 py-1 !text-[#0d9488] hover:bg-[#f0fdfa]"
                         >
                           View Details
                         </Button>

@@ -1,9 +1,10 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from './ui/button';
 import { Card } from './ui/card';
 import Icon from '../../components/Icon/Icon';
 import toastService from '../../utils/toastService';
+import { useShare } from '../../hooks/useShare';
 
 const BookingCard = React.memo(function BookingCard({
   b,
@@ -23,6 +24,47 @@ const BookingCard = React.memo(function BookingCard({
   const [canShowExtendBooking, setCanShowExtendBooking] = useState(false);
   const [remainingTime, setRemainingTime] = useState(null);
   const [showWarning, setShowWarning] = useState(false);
+
+  const { handleShare } = useShare();
+
+  const handleShareClick = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    const start = new Date(b.starts_at);
+    const end = b.ends_at ? new Date(b.ends_at) : null;
+    const dateStr = start.toLocaleDateString('en-IN', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    });
+    const startTime = start.toLocaleTimeString('en-IN', {
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: true,
+    });
+    let timeStr = startTime;
+    if (end) {
+      const endTime = end.toLocaleTimeString('en-IN', {
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: true,
+      });
+      timeStr = `${startTime} – ${endTime}`;
+    }
+
+    const workspaceName = b.entity_id?.name || 'Workspace';
+    const workspaceId = b.entity_id?._id || b.entity_id;
+    const address = b.entity_id?.address?.formattedAddress || 'Location not specified';
+
+    const shareText = `Check out this workspace "${workspaceName}" 👇\n📅 Date: ${dateStr}\n⏰ Time: ${timeStr}\n📍 Location: ${address}\n🪑 Guests: ${b.no_of_guests || 1} guest(s)\n🏨 Booking Type: ${b.booking_type || 'Workspace'}\n💰 Total Paid: ₹${b.total_price || 0}\n\nBook your spot here:`;
+
+    handleShare({
+      title: `Workspace Booking at ${workspaceName}`,
+      text: shareText,
+      url: `${window.location.origin}/workspace/${workspaceId}`,
+    });
+  };
 
   useEffect(() => {
     if (!b?.ends_at || !b?.starts_at) return;
@@ -195,7 +237,7 @@ const BookingCard = React.memo(function BookingCard({
               href={`https://www.google.com/maps?q=${lat},${lng}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-xs text-primary underline whitespace-nowrap shrink-0"
+              className="text-xs text-[#0d9488] underline whitespace-nowrap shrink-0"
             >
               Get Directions
             </a>
@@ -251,7 +293,7 @@ const BookingCard = React.memo(function BookingCard({
                   type="button"
                   size="sm"
                   variant="default"
-                  className="flex-1 bg-primary text-white hover:bg-primary/90 text-xs"
+                  className="flex-1 bg-[#0d9488] text-white hover:bg-[#0d9488]/90 text-xs"
                   onClick={(e) => {
                     e.preventDefault();
                     e.stopPropagation();
@@ -295,9 +337,37 @@ const BookingCard = React.memo(function BookingCard({
             </div>
 
             {/* Primary CTA */}
-            <button size="card" className="shadow-sm bg-primary py-2 px-4 rounded-lg text-xs md:text-sm ml-auto" onClick={() => setSelectedBooking(b)}>
-              View Details
-            </button>
+            <div className="flex items-center gap-2 ml-auto">
+              <button
+                type="button"
+                className="flex items-center justify-center p-2 bg-gray-50 text-gray-600 rounded-lg border border-gray-200 hover:bg-gray-100 transition shadow-sm"
+                onClick={handleShareClick}
+                title="Share Booking"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path>
+                  <polyline points="16 6 12 2 8 6"></polyline>
+                  <line x1="12" y1="2" x2="12" y2="15"></line>
+                </svg>
+              </button>
+              <button
+                size="card"
+                className="shadow-sm bg-primary py-2 px-4 rounded-lg text-xs md:text-sm text-white"
+                onClick={() => setSelectedBooking(b)}
+              >
+                View Details
+              </button>
+            </div>
           </div>
 
           {/* ─── Secondary Actions ─── */}

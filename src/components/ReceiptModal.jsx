@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+﻿import React, { useRef } from 'react';
 import html2canvas from 'html2canvas';
 import { Button } from '../features/BookingOverview/ui/button';
 import Icon from './Icon/Icon';
@@ -51,9 +51,9 @@ const ReceiptModal = ({ booking, onClose }) => {
 
   return (
     <div className="fixed inset-0 bg-black/50 flex justify-center items-end sm:items-start z-50 sm:py-6 md:py-10">
-      <div className="white-bg w-full sm:w-[420px] max-w-lg h-auto max-h-[90vh] sm:max-h-[calc(100vh-3rem)] shadow-2xl overflow-y-auto relative rounded-t-2xl sm:rounded-2xl">
+      <div className="bg-white w-full sm:w-[420px] max-w-lg h-auto max-h-[90vh] sm:max-h-[calc(100vh-3rem)] shadow-2xl overflow-y-auto relative rounded-t-2xl sm:rounded-2xl">
         {/* Header */}
-        <div className="sticky top-0 white-bg z-10 border-b px-4 sm:px-6 py-3 sm:py-4 flex items-center justify-between print:hidden">
+        <div className="sticky top-0 bg-white z-10 border-b px-4 sm:px-6 py-3 sm:py-4 flex items-center justify-between print:hidden">
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <img
               src={WL_Logo}
@@ -65,7 +65,7 @@ const ReceiptModal = ({ booking, onClose }) => {
 
           <div className="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
             <Button
-              className="bg-primary gap-1 sm:gap-2 text-xs sm:text-sm px-2.5 sm:px-3"
+              className="bg-[#0d9488] gap-1 sm:gap-2 text-xs sm:text-sm px-2.5 sm:px-3"
               size="sm"
               onClick={handleDownload}
             >

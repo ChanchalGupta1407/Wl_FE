@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import AdminPortalHeader from '../../../components/AdminPortalHeader';
 import Icon from '../../../components/Icon/Icon';
 import {
@@ -6,6 +6,7 @@ import {
   useBlockUserMutation,
   useChangeUserRoleMutation,
   useDeleteUserMutation,
+  useRestoreUserMutation,
 } from '@services/adminApi';
 import DataTable from '../../../components/DataTable';
 import Loading from '../../../components/Loading';
@@ -38,6 +39,8 @@ function AdminUserManagement() {
   const [status, setStatus] = useState(null);
   const [search, setSearchValue] = useState('');
   const [role, setRole] = useState(null);
+  const [includeDeleted, setIncludeDeleted] = useState(false);
+  const [onlyDeleted, setOnlyDeleted] = useState(false);
   const [page, setPage] = useState(1);
   const itemsPerPage = 10;
   const navigate = useNavigate();
@@ -85,12 +88,15 @@ function AdminUserManagement() {
     role,
     search,
     status, // Added status filter
+    includeDeleted: includeDeleted ? 'true' : 'false',
+    onlyDeleted: onlyDeleted ? 'true' : 'false',
   });
 
   const userManagementData = userManagement && userManagement.data ? userManagement.data : [];
   const [blockUser] = useBlockUserMutation();
   const [changeUserRole] = useChangeUserRoleMutation();
   const [deleteUser] = useDeleteUserMutation();
+  const [restoreUser] = useRestoreUserMutation();
 
   if (isLoading) return <Loading />;
 
@@ -142,7 +148,7 @@ function AdminUserManagement() {
       title: 'Change User Role',
       message: `Select a new role for the user (current role: ${currentRole}):`,
       confirmButtonText: 'Change Role',
-      confirmButtonClass: 'bg-primary',
+      confirmButtonClass: 'bg-[#0d9488]',
       type: 'changeRole', // Add a type to identify the action
       action: () => {}, // Placeholder, actual action will be in handleConfirmAction
       customContent: (
@@ -169,9 +175,31 @@ function AdminUserManagement() {
     setShowConfirmationModal(true);
   };
 
+  const handleRestoreUser = (userId) => {
+    setActionUserId(userId);
+    setModalContent({
+      title: 'Restore User',
+      message: 'Are you sure you want to restore this user?',
+      confirmButtonText: 'Restore',
+      confirmButtonClass: 'bg-green-600 hover:bg-green-700',
+      action: async () => {
+        await restoreUser(userId).unwrap();
+      },
+    });
+    setShowConfirmationModal(true);
+  };
+
   const columns = [
     { label: 'User Name', field: 'name' },
-    { label: 'Email', field: 'email' },
+    {
+      label: 'Email',
+      field: 'email',
+      render: (value) => (
+        <span className="block max-w-[220px] truncate" title={value}>
+          {value}
+        </span>
+      ),
+    },
     {
       label: 'Referred By',
       field: 'referredBy',
@@ -202,36 +230,40 @@ function AdminUserManagement() {
     {
       label: 'Status',
       field: 'isBlocked',
-      render: (value, row) => (
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            handleBlockUser(row.id, value);
-          }}
-          className={`px-2 py-0.5 rounded-full text-sm font-semibold underline-offset-4 ${
-            value ? 'text-danger hover:underline' : 'text-success hover:underline'
-          }`}
-          title={value ? 'Click to Unblock' : 'Click to Block'}
-          aria-label={value ? 'Unblock user' : 'Block user'}
-        >
-          {value ? 'Blocked' : 'Active'}
-        </button>
-      ),
+      render: (value, row) => {
+        if (row.isDeleted) {
+          return <span className="font-bold px-3 text-red-600">Deleted</span>;
+        }
+        return (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              handleBlockUser(row.id, value);
+            }}
+            className={`px-2 py-0.5 rounded-full text-sm font-semibold underline-offset-4 ${
+              value ? 'text-red-500 hover:underline' : 'text-green-500 hover:underline'
+            }`}
+            title={value ? 'Click to Unblock' : 'Click to Block'}
+            aria-label={value ? 'Unblock user' : 'Block user'}
+          >
+            {value ? 'Blocked' : 'Active'}
+          </button>
+        );
+      },
     },
     {
       label: 'Actions',
       field: 'action',
-      render: (_, row) => (
-        <ActionMenu
-          row={row}
-          actions={[
+      render: (_, row) => {
+        const actions = [];
+        if (!row.isDeleted) {
+          actions.push(
             {
               label: 'View Details',
               icon: <Icon name="EyeVisible" className="w-10 h-10" />,
               onClick: () => handleViewUser(row),
             },
-
             {
               label: 'Edit',
               icon: <Icon name="Edit" className="w-10 h-10" />,
@@ -256,9 +288,16 @@ function AdminUserManagement() {
               icon: <Icon name="Delete" className="w-10 h-10" />,
               onClick: () => handleDeleteUser(row.id),
             },
-          ]}
-        />
-      ),
+          );
+        } else {
+          actions.push({
+            label: 'Restore',
+            icon: <Icon name="Refresh" className="w-10 h-10" />,
+            onClick: () => handleRestoreUser(row.id),
+          });
+        }
+        return <ActionMenu row={row} actions={actions} />;
+      },
     },
   ];
 
@@ -312,6 +351,24 @@ function AdminUserManagement() {
       placeholder: 'Filter By Status',
       options: statusOptions,
     },
+    {
+      type: 'checkbox',
+      label: 'Include Deleted',
+      value: includeDeleted,
+      onChange: (val) => {
+        setIncludeDeleted(val);
+        if (!val) setOnlyDeleted(false);
+      },
+    },
+    {
+      type: 'checkbox',
+      label: 'Only Deleted',
+      value: onlyDeleted,
+      onChange: (val) => {
+        setOnlyDeleted(val);
+        if (val) setIncludeDeleted(true);
+      },
+    },
   ];
 
   /**
@@ -323,6 +380,8 @@ function AdminUserManagement() {
     setStatus(null);
     setFromDate(null); // Also clear unused date filters for completeness
     setToDate(null); // Also clear unused date filters for completeness
+    setIncludeDeleted(false);
+    setOnlyDeleted(false);
     setPage(1); // Reset to first page after clearing filters
     refetch();
   };

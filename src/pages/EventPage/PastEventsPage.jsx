@@ -40,15 +40,15 @@ const PastEventsPage = () => {
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <Button
           type="button"
-          onClick={() => navigate(-1)}
-          className="rounded-lg border border-[#0d9488]/20 bg-white px-5 py-2 text-[#0d9488] shadow-sm hover:bg-[#f0fdfa]"
+          onClick={() => navigate('/events', { replace: true })}
+          className="rounded-lg border border-[#0d9488]/20 bg-[#0d9488] px-5 py-2 text-white shadow-sm"
         >
           <Icon name="ArrrowLeftWhite" className="mr-2 h-6 w-6" />
           Back To Events
         </Button>
       </div>
 
-      <section className="relative overflow-hidden rounded-[10px] bg-primary">
+      <section className="relative overflow-hidden rounded-[10px] bg-[#0d9488]">
         <div className="absolute inset-0">
           <img
             src="https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=1600&q=80"

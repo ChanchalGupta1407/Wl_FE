@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import SaveAndNextButton from '../components/SaveAndNextButton';
@@ -9,6 +9,7 @@ import {
 import { addCurrentUser } from '@/store/slices/currentUserSlice';
 import Loading from '../components/Loading';
 import Icon from '../components/Icon/Icon';
+import CountryPhoneInput from '@/components/common/CountryPhoneInput';
 
 const CurrentUserProfile = () => {
   const userStoreData = useSelector((store) => store?.currentUserData?.currentUser);
@@ -48,21 +49,26 @@ const CurrentUserProfile = () => {
     });
   };
 
-  const handleContactChange = (e) => {
+  const handleContactChange = (value) => {
     setUserData({
       ...userData,
-      contact_no: e.target.value,
+      contact_no: value,
       contactError: '',
     });
   };
 
   const validatePhoneNumber = () => {
     setErrorVibrate(false);
-    const contactPattern = /^\d{10}$/;
-    if (!contactPattern.test(userData.contact_no)) {
+    const formattedContact = userData.contact_no ? String(userData.contact_no).trim() : '';
+    if (!/^(\+\d{7,15}|\d{10})$/.test(formattedContact)) {
       setUserData((prevData) => ({
         ...prevData,
-        contactError: 'Please enter a valid mobile number',
+        contactError: 'Please enter a valid 10-digit contact number or with country code.',
+      }));
+    } else {
+      setUserData((prevData) => ({
+        ...prevData,
+        contactError: '',
       }));
     }
   };
@@ -91,10 +97,15 @@ const CurrentUserProfile = () => {
     if (!userData.emailError && !userData.contactError) {
       setErrorVibrate(false);
 
+      let finalContactNo = userData.contact_no;
+      if (userData.contact_no && /^\d{10}$/.test(String(userData.contact_no).trim())) {
+        finalContactNo = '+91' + String(userData.contact_no).trim();
+      }
+
       const body = {
-        name: userStoreData.name,
-        email: userStoreData.email,
-        contact_no: userStoreData.contact_no,
+        name: userData.name,
+        email: userData.email,
+        contact_no: finalContactNo,
       };
 
       const response = await updateUserDetails(body);
@@ -117,7 +128,7 @@ const CurrentUserProfile = () => {
       <div className="w-full flex md:flex-row">
         {/* Right Side: Form */}
         <div className="relative w-full bg-white rounded-lg shadow-2xl animate-scale-in overflow-hidden mt-4">
-          <div className="relative bg-gradient-to-r from-emerald-500 to-teal-600 px-6 py-2 white-text">
+          <div className="relative bg-gradient-to-r from-emerald-500 to-teal-600 px-6 py-2 text-white">
             <div className="text-center ">
               <div className="h-14 w-14 lg:w-16 lg:h-16 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-4 backdrop-blur-sm">
                 <Icon name="Profile" className="text-lg lg:text-2xl w-10 h-10" />
@@ -173,15 +184,11 @@ const CurrentUserProfile = () => {
                 <Icon name="Phone" className="w-4 h-4 text-emerald-600" />
                 Contact No.
               </label>
-              <input
-                type="number"
-                name="contact"
+              <CountryPhoneInput
                 value={userData?.contact_no}
                 onChange={handleContactChange}
                 onBlur={validatePhoneNumber}
                 required
-                placeholder="Enter 10 digit mobile number"
-                className="w-full px-4 py-3 bg-[#f9fafb] border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all duration-200 disabled:bg-gray-50 disabled:text-gray-600 text-gray-800 placeholder-gray-400"
               />
               {userData.contactError && (
                 <p
@@ -199,7 +206,7 @@ const CurrentUserProfile = () => {
           </form>
 
           {showAlert && (
-            <div className="fixed bottom-8 left-1/2 transform -translate-x-1/2 bg-teal-600 white-text font-bold px-4 py-2 rounded-lg shadow-lg">
+            <div className="fixed bottom-8 left-1/2 transform -translate-x-1/2 bg-teal-600 text-white font-bold px-4 py-2 rounded-lg shadow-lg">
               Your changes have been updated!
             </div>
           )}

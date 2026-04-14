@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import { useGetCurrentUserDetailsQuery } from '@services/userApi';
 import CurrentUserProfile from '../../pages/CurrentUserProfile';
 import { FaPlus } from 'react-icons/fa6';
@@ -80,7 +80,7 @@ function ReferralHeader({ title, onHandleClick, showButton }) {
 
   return (
     <>
-      <div className="fixed top-0 left-0 right-0 lg:sticky lg:left-auto lg:right-auto z-30 white-bg py-4 px-4 flex flex-col sm:flex-row items-center sm:justify-between gap-4">
+      <div className="fixed top-0 left-0 right-0 lg:sticky lg:left-auto lg:right-auto z-30 bg-white py-4 px-4 flex flex-col sm:flex-row items-center sm:justify-between gap-4">
         {/* Mobile Back Button */}
         <button
           onClick={() => navigate(-1)}
@@ -93,7 +93,7 @@ function ReferralHeader({ title, onHandleClick, showButton }) {
           {showButton && (
             <Button
               onClick={onHandleClick}
-              className="border-2 button white-text px-3 py-1.5 lg:py-2 rounded-xl bg-primary flex items-center gap-2"
+              className="border-2 button text-white px-3 py-1.5 lg:py-2 rounded-xl bg-[#0d9488] flex items-center gap-2"
             >
               <FaPlus /> {/* TODO: Replace with Deotech Solutions Icon. */} Add Entity
             </Button>
@@ -108,12 +108,12 @@ function ReferralHeader({ title, onHandleClick, showButton }) {
           {currentuser?.role === 'referral_partner' && (
             <div className="flex items-center gap-2">
               <span className="font-semibold">Referral Code:</span>
-              <span className="bg-gray px-2 py-1 rounded-md">
+              <span className="bg-gray-50 px-2 py-1 rounded-md">
                 {referralCode || 'Generating...'}
               </span>
               <Button
                 onClick={() => setShowPayoutModal(true)}
-                className="border-2 button white-text px-3 py-1.5 lg:py-2 rounded-xl bg-primary flex items-center gap-2"
+                className="border-2 button text-white px-3 py-1.5 lg:py-2 rounded-xl bg-[#0d9488] flex items-center gap-2"
                 disabled={requestingPayout}
               >
                 {requestingPayout ? 'Requesting...' : 'Request Payout'}
@@ -123,14 +123,14 @@ function ReferralHeader({ title, onHandleClick, showButton }) {
           <div className="relative">
             <div className="relative flex shrink-0 overflow-hidden rounded-full h-10 w-10 border-2 border-primary">
               <div
-                className="flex h-full w-full items-center justify-center rounded-full bg-gray text-teal-primary cursor-pointer"
+                className="flex h-full w-full items-center justify-center rounded-full bg-gray-50 text-[#0d9488] cursor-pointer"
                 onClick={handleSettingsClick}
               >
                 <FaRegUser size={20} /> {/* TODO: Replace with Deotech Solutions Icon. */}
               </div>
             </div>
             {dropdownOpen && (
-              <div className="absolute -left-16 md:-left-28 z-30 mt-2 w-48 white-bg border border-gray rounded shadow-lg">
+              <div className="absolute -left-16 md:-left-28 z-30 mt-2 w-48 bg-white border border-gray-100 rounded shadow-lg">
                 <ul>
                   <li
                     className="px-4 py-2 hover:bg-[var(--bg-hover)] cursor-pointer flex items-center gap-2"
@@ -156,7 +156,7 @@ function ReferralHeader({ title, onHandleClick, showButton }) {
               className="flex items-center justify-center rounded-full focus:outline-none"
               aria-label="Notifications"
             >
-              <Icon name="Notification" className="w-10 h-10 text-teal-primary" />
+              <Icon name="Notification" className="w-10 h-10 text-[#0d9488]" />
             </button>
           </div>
 
@@ -167,7 +167,7 @@ function ReferralHeader({ title, onHandleClick, showButton }) {
           )}
         </div>
       </div>
-      <div className="h-px w-full bg-gray" />
+      <div className="h-px w-full bg-gray-50" />
       <ConfirmationModal
         text={'Are you sure you want to log out?'}
         isOpen={isModalOpen}

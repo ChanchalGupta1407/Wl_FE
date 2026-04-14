@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import Icon from '../../../components/Icon/Icon';
 
 const Checkbox = React.forwardRef(
@@ -40,7 +40,7 @@ const Checkbox = React.forwardRef(
             peer-hover:bg-teal-50
             peer-active:scale-95
 
-            ${checked ? 'bg-teal-primary border-teal-primary' : 'hover:border-teal-primary'}
+            ${checked ? 'bg-[#0d9488] border-[#0f766e]' : 'hover:border-[#0f766e]'}
 
             ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}
             ${className}

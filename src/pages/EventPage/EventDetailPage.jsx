@@ -2,11 +2,22 @@ import { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { Button } from '../../features/BookingOverview/ui/button';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '../../features/BookingOverview/ui/select';
 import Icon from '../../components/Icon/Icon';
+import CommonDatePicker from '../../components/CommonDatePicker';
+import CommonTimePicker from '../../components/CommonTimePicker';
 import DashboardHeader from '../../components/DashboardHeader';
 import toastService from '../../utils/toastService';
 import { useUploadFileMutation } from '../../store/services/api';
+import { useGetAllEntityDataMutation } from '../../store/services/bookingApi';
 import EventAuthModal from './EventAuthModal';
+import { EVENT_FORM_CATEGORY_OPTIONS } from './eventConstants';
 import {
   formatCategoryLabel,
   formatCurrency,
@@ -14,6 +25,7 @@ import {
   formatTimeRange,
   getEventDateStatus,
   getEventSchedule,
+  parseParticipantFaq,
 } from './eventPageUtils';
 import {
   useGetAdminEventByIdQuery,
@@ -45,97 +57,36 @@ const isAdminEventEditable = (event = {}) => {
   );
 };
 
-const parseParticipantFaq = (rawFaq = '') => {
-  const content = String(rawFaq || '').trim();
-  if (!content) return [];
-
-  const blocks = content
-    .split(/\n\s*\n/)
-    .map((block) => block.trim())
-    .filter(Boolean);
-
-  const parsedBlocks = blocks
-    .map((block) => {
-      const lines = block
-        .split('\n')
-        .map((line) => line.trim())
-        .filter(Boolean);
-
-      if (!lines.length) return null;
-
-      const questionLine = lines.find((line) => /^q(uestion)?\s*:/i.test(line));
-      const answerLines = lines.filter((line) => /^a(nswer)?\s*:/i.test(line));
-
-      if (questionLine || answerLines.length) {
-        const question = (questionLine || lines[0]).replace(/^q(uestion)?\s*:/i, '').trim();
-        const answer = answerLines
-          .map((line) => line.replace(/^a(nswer)?\s*:/i, '').trim())
-          .join('\n')
-          .trim();
-
-        return question && answer ? { question, answer } : null;
-      }
-
-      if (lines.length >= 2) {
-        return {
-          question: lines[0],
-          answer: lines.slice(1).join('\n'),
-        };
-      }
-
-      return null;
-    })
-    .filter(Boolean);
-
-  if (parsedBlocks.length) {
-    return parsedBlocks;
-  }
-
-  const lines = content
-    .split('\n')
-    .map((line) => line.trim())
-    .filter(Boolean);
-
-  const alternatingPairs = [];
-  for (let index = 0; index < lines.length; index += 2) {
-    const question = lines[index];
-    const answer = lines[index + 1];
-
-    if (question && answer) {
-      alternatingPairs.push({ question, answer });
-    }
-  }
-
-  if (alternatingPairs.length) {
-    return alternatingPairs;
-  }
-
-  const inlinePairs = content
-    .split(/\?\s+/)
-    .map((item) => item.trim())
-    .filter(Boolean);
-
-  if (inlinePairs.length >= 2) {
-    return inlinePairs
-      .map((item, index, source) => {
-        if (index % 2 !== 0) return null;
-        const question = `${item}?`;
-        const answer = source[index + 1];
-        return answer ? { question, answer } : null;
-      })
-      .filter(Boolean);
-  }
-
-  return [];
-};
-
 const formatCouponExpiryDate = (value) => {
   if (!value) return '-';
   return formatDate(value);
 };
+const categoryOptions = EVENT_FORM_CATEGORY_OPTIONS.map((item) => ({
+  label: item,
+  value: item,
+}));
+const CATEGORY_OTHER_OPTION = 'Other';
+const pickerWrapperClass =
+  'w-full rounded-2xl border border-slate-200 bg-white px-3 py-3 outline-none transition focus-within:border-[#0d9488] focus-within:ring-4 focus-within:ring-[#0d9488]/15';
+const inputClass =
+  'w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-[#0d9488] focus:ring-4 focus:ring-[#0d9488]/10';
+const cardClass = 'rounded-2xl border border-slate-200 bg-slate-50/70 p-4';
+const DEFAULT_REQUEST_OFFER_TIERS = [{ people: '2', price: '' }];
+const DEFAULT_REQUEST_COUPONS = [
+  {
+    code: '',
+    discountType: 'Percentage',
+    discountValue: '',
+    maxTotalUses: '',
+    maxUsesPerUser: '',
+    expiryDate: '',
+    isActive: true,
+  },
+];
 
 const CHANGE_REQUEST_SECTION_OPTIONS = [
   'Title',
+  'Category',
   'Tagline',
   'Description',
   'Date & Time',
@@ -146,7 +97,365 @@ const CHANGE_REQUEST_SECTION_OPTIONS = [
   'FAQ',
   'Images',
 ];
+const CHANGE_REQUEST_SECTION_FIELDS = {
+  Title: [
+    {
+      key: 'title',
+      label: 'Title',
+      type: 'text',
+      placeholder: 'Enter the updated event title',
+    },
+  ],
+  Category: [
+    {
+      key: 'categorySelection',
+      label: 'Category',
+      type: 'category-select',
+    },
+    {
+      key: 'customCategory',
+      label: 'Other Category',
+      type: 'text',
+      placeholder: 'Enter your category',
+    },
+  ],
+  Tagline: [
+    {
+      key: 'tagline',
+      label: 'Tagline',
+      type: 'text',
+      placeholder: 'Enter the updated tagline',
+    },
+  ],
+  Description: [
+    {
+      key: 'description',
+      label: 'Description',
+      type: 'textarea',
+      placeholder: 'Enter the updated event description',
+      rows: 4,
+    },
+  ],
+  'Date & Time': [
+    {
+      key: 'date',
+      label: 'Date',
+      type: 'date-picker',
+    },
+    {
+      key: 'startTime',
+      label: 'Start Time',
+      type: 'time-picker',
+    },
+    {
+      key: 'endTime',
+      label: 'End Time',
+      type: 'time-picker',
+    },
+  ],
+  Venue: [
+    {
+      key: 'venueName',
+      label: 'Venue Name',
+      type: 'text',
+      placeholder: 'Enter the updated venue name',
+    },
+    {
+      key: 'locationSearch',
+      label: 'Location',
+      type: 'text',
+      placeholder: 'Enter the updated location',
+    },
+    {
+      key: 'fullAddress',
+      label: 'Full Address',
+      type: 'textarea',
+      placeholder: 'Enter the updated full address',
+      rows: 3,
+    },
+    {
+      key: 'city',
+      label: 'City',
+      type: 'text',
+      placeholder: 'Enter the updated city',
+    },
+    {
+      key: 'state',
+      label: 'State',
+      type: 'text',
+      placeholder: 'Enter the updated state',
+    },
+    {
+      key: 'postalCode',
+      label: 'Postal Code',
+      type: 'text',
+      placeholder: 'Enter the updated postal code',
+    },
+  ],
+  'Available Seats': [
+    {
+      key: 'capacity',
+      label: 'Available Seats',
+      type: 'number',
+      placeholder: 'Enter the updated seat count',
+    },
+  ],
+  'Price / Offers': [
+    {
+      key: 'pricingType',
+      label: 'Pricing Type',
+      type: 'select',
+      options: ['Free', 'Paid'],
+    },
+    {
+      key: 'price',
+      label: 'Ticket Price',
+      type: 'number',
+      placeholder: 'Enter the updated ticket price',
+    },
+    {
+      key: 'enableGroupingOffers',
+      label: 'Grouping Offers',
+      type: 'select',
+      options: ['Yes', 'No'],
+    },
+    {
+      key: 'groupingOffers',
+      label: 'Grouping Offer Details',
+      type: 'grouping-offers',
+      placeholder: 'Describe the updated grouping offers',
+      rows: 3,
+    },
+    {
+      key: 'enableCoupons',
+      label: 'Coupons',
+      type: 'select',
+      options: ['Yes', 'No'],
+    },
+    {
+      key: 'coupons',
+      label: 'Coupon Details',
+      type: 'coupon-manager',
+      placeholder: 'Describe the updated coupons',
+      rows: 3,
+    },
+  ],
+  Rules: [
+    {
+      key: 'rules',
+      label: 'Rules',
+      type: 'textarea',
+      placeholder: 'Enter the updated event rules',
+      rows: 3,
+    },
+  ],
+  FAQ: [
+    {
+      key: 'questionnaire',
+      label: 'Participant FAQ',
+      type: 'textarea',
+      placeholder: 'Enter the updated participant FAQ',
+      rows: 4,
+    },
+  ],
+  Images: [],
+};
+const INITIAL_FAQ_VISIBLE_COUNT = 4;
 const MAX_EVENT_IMAGE_SIZE_BYTES = 1 * 1024 * 1024;
+
+const createEmptyChangeRequestForm = () => ({
+  sections: [],
+  requestedFields: {
+    categorySelection: [],
+    offerTiers: DEFAULT_REQUEST_OFFER_TIERS,
+    coupons: DEFAULT_REQUEST_COUPONS,
+  },
+  images: [],
+});
+
+const normalizeRequestedFieldRows = (requestedFields = []) =>
+  Array.isArray(requestedFields)
+    ? requestedFields
+        .map((field) => ({
+          key: String(field?.key || '').trim(),
+          label: String(field?.label || '').trim(),
+          value: String(field?.value || '').trim(),
+        }))
+        .filter((field) => field.key && field.label && field.value)
+    : [];
+
+const buildRequestedChangeDisplayRows = (changeRequest = {}) => {
+  const normalizedFields = normalizeRequestedFieldRows(changeRequest?.requestedFields);
+  if (normalizedFields.length) {
+    return normalizedFields;
+  }
+
+  const detailLines = String(changeRequest?.details || '')
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean);
+
+  const detailRows = detailLines
+    .map((line, index) => {
+      const separatorIndex = line.indexOf(':');
+      if (separatorIndex === -1) return null;
+
+      const label = line.slice(0, separatorIndex).trim();
+      const value = line.slice(separatorIndex + 1).trim();
+
+      return label && value
+        ? {
+            key: `${label}-${index + 1}`,
+            label,
+            value,
+          }
+        : null;
+    })
+    .filter(Boolean);
+
+  if (detailRows.length) {
+    return detailRows;
+  }
+
+  const sectionRows = String(changeRequest?.sections || '')
+    .split(',')
+    .map((section, index) => section.trim())
+    .filter(Boolean)
+    .map((section, index) => ({
+      key: `section-${index + 1}`,
+      label: 'Requested Section',
+      value: section,
+    }));
+
+  return sectionRows;
+};
+
+const getRequestedCategoryLabels = (requestedFields = {}) => {
+  const selectedCategories = Array.isArray(requestedFields?.categorySelection)
+    ? requestedFields.categorySelection
+    : [];
+  const customCategory = String(requestedFields?.customCategory || '').trim();
+
+  return selectedCategories.map((item) =>
+    item === CATEGORY_OTHER_OPTION ? customCategory || CATEGORY_OTHER_OPTION : item,
+  );
+};
+
+const buildRequestedFieldPayload = (sections = [], requestedFields = {}) =>
+  sections
+    .flatMap((section) => CHANGE_REQUEST_SECTION_FIELDS[section] || [])
+    .map((field) => {
+      if (field.key === 'customCategory') {
+        return null;
+      }
+
+      if (field.type === 'category-select') {
+        const value = getRequestedCategoryLabels(requestedFields).join(', ').trim();
+        return value
+          ? {
+              key: 'category',
+              label: 'Category',
+              value,
+            }
+          : null;
+      }
+
+      if (field.key === 'price' && requestedFields?.pricingType !== 'Paid') {
+        return null;
+      }
+
+      if (field.key === 'groupingOffers') {
+        if (requestedFields?.pricingType !== 'Paid') return null;
+        if (String(requestedFields?.enableGroupingOffers || 'No') !== 'Yes') return null;
+        const tiers = Array.isArray(requestedFields?.offerTiers) ? requestedFields.offerTiers : [];
+        const value = tiers
+          .map((tier) => {
+            const people = String(tier?.people || '').trim();
+            const price = String(tier?.price || '').trim();
+            return people && price ? `${people} people - Rs. ${price} per person` : '';
+          })
+          .filter(Boolean)
+          .join('\n')
+          .trim();
+        return value ? { key: field.key, label: field.label, value } : null;
+      }
+
+      if (field.key === 'coupons') {
+        if (requestedFields?.pricingType !== 'Paid') return null;
+        if (String(requestedFields?.enableCoupons || 'No') !== 'Yes') return null;
+        const coupons = Array.isArray(requestedFields?.coupons) ? requestedFields.coupons : [];
+        const value = coupons
+          .map((coupon, index) => {
+            const code = String(coupon?.code || '').trim();
+            const discountType = String(coupon?.discountType || '').trim();
+            const discountValue = String(coupon?.discountValue || '').trim();
+            const maxTotalUses = String(coupon?.maxTotalUses || '').trim();
+            const maxUsesPerUser = String(coupon?.maxUsesPerUser || '').trim();
+            const expiryDate = String(coupon?.expiryDate || '').trim();
+            const isActive = coupon?.isActive === false ? 'No' : 'Yes';
+            if (!code && !discountValue) return '';
+            return [
+              `Coupon ${index + 1}`,
+              code ? `Code: ${code}` : '',
+              discountType ? `Discount Type: ${discountType}` : '',
+              discountValue ? `Discount Value: ${discountValue}` : '',
+              maxTotalUses ? `Max Total Uses: ${maxTotalUses}` : '',
+              maxUsesPerUser ? `Max Uses Per User: ${maxUsesPerUser}` : '',
+              expiryDate ? `Expiry Date: ${expiryDate}` : '',
+              `Active: ${isActive}`,
+            ]
+              .filter(Boolean)
+              .join('\n');
+          })
+          .filter(Boolean)
+          .join('\n\n')
+          .trim();
+        return value ? { key: field.key, label: field.label, value } : null;
+      }
+
+      const rawValue = requestedFields?.[field.key];
+      const value = Array.isArray(rawValue)
+        ? rawValue.filter(Boolean).join(', ').trim()
+        : String(rawValue || '').trim();
+
+      return value
+        ? {
+            key: field.key,
+            label: field.label,
+            value,
+          }
+        : null;
+    })
+    .filter(Boolean);
+
+const getAddressDetails = (source = {}) => {
+  const address = source?.address || source || {};
+  const fullAddress =
+    address.formattedAddress ||
+    [
+      address.street,
+      address.area,
+      address.locality,
+      address.city,
+      address.state,
+      address.pincode || address.postalCode || address.zipCode || address.postcode,
+      address.country,
+    ]
+      .filter(Boolean)
+      .join(', ');
+
+  return {
+    fullAddress,
+    city: address.city || '',
+    state: address.state || '',
+    postalCode:
+      address.pincode ||
+      address.postalCode ||
+      address.zipCode ||
+      address.postcode ||
+      '',
+  };
+};
 
 const buildEventDetailFallback = ({ role, eventType, locationState, isAdminView }) => {
   if (typeof locationState?.from === 'string' && locationState.from.trim()) {
@@ -210,6 +519,7 @@ const EventDetailPage = ({ role = 'professional' }) => {
   const { data: professionalProfileResponse } = useGetCurrentUserDetailsQuery(undefined, {
     skip: !isAuthenticated || currentUserRole !== 'professional',
   });
+  const [getAllEntities, { data: allEntitiesResponse }] = useGetAllEntityDataMutation();
 
   const rolePaths = {
     create:
@@ -222,16 +532,17 @@ const EventDetailPage = ({ role = 'professional' }) => {
   };
   const [authModal, setAuthModal] = useState({ open: false, action: '', eventTitle: '' });
   const [showChangeRequestForm, setShowChangeRequestForm] = useState(false);
-  const [changeRequestForm, setChangeRequestForm] = useState({
-    sections: '',
-    details: '',
-    images: [],
-  });
+  const [changeRequestForm, setChangeRequestForm] = useState(() => createEmptyChangeRequestForm());
   const [requestEventChange, { isLoading: isRequestingChange }] = useRequestEventChangeMutation();
   const [uploadFile, { isLoading: isUploadingChangeImages }] = useUploadFileMutation();
-  const isImageChangeSelected = String(changeRequestForm.sections || '')
-    .toLowerCase()
-    .includes('image');
+  const selectedChangeSections = Array.isArray(changeRequestForm.sections)
+    ? changeRequestForm.sections
+    : [];
+  const isImageChangeSelected = selectedChangeSections.includes('Images');
+  const today = useMemo(() => {
+    const date = new Date();
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+  }, []);
 
   const event = useMemo(() => {
     if (fetchedAdminEventResponse?.data) return fetchedAdminEventResponse.data;
@@ -244,6 +555,51 @@ const EventDetailPage = ({ role = 'professional' }) => {
     () => parseParticipantFaq(event?.questionnaire),
     [event?.questionnaire],
   );
+  const requestedChangeFields = useMemo(
+    () => buildRequestedChangeDisplayRows(event?.changeRequest),
+    [event?.changeRequest],
+  );
+  const partnerVenues = useMemo(() => {
+    const venues = Array.isArray(allEntitiesResponse?.data) ? allEntitiesResponse.data : [];
+
+    return venues
+      .filter((venue) => venue?._id && venue?.name)
+      .map((venue) => {
+        const addressDetails = getAddressDetails(venue);
+
+        return {
+          value: venue._id,
+          label: venue.name,
+          venueId: venue._id,
+          venueName: venue.name,
+          locationSearch: addressDetails.city || venue.name,
+          fullAddress: addressDetails.fullAddress,
+          city: addressDetails.city,
+          state: addressDetails.state,
+          postalCode: addressDetails.postalCode,
+        };
+      });
+  }, [allEntitiesResponse?.data]);
+  const selectedRequestedCategoryLabels = useMemo(
+    () => getRequestedCategoryLabels(changeRequestForm.requestedFields),
+    [changeRequestForm.requestedFields],
+  );
+  const [visibleFaqCount, setVisibleFaqCount] = useState(INITIAL_FAQ_VISIBLE_COUNT);
+  const isRequestDateToday = changeRequestForm.requestedFields?.date === today;
+  const disabledPastHours = useMemo(() => {
+    if (!isRequestDateToday) return new Set();
+    const now = new Date();
+    return new Set(Array.from({ length: now.getHours() }, (_, index) => index));
+  }, [isRequestDateToday]);
+  const disabledPastMinutes = useMemo(
+    () => (hour24) => {
+      if (!isRequestDateToday) return new Set();
+      const now = new Date();
+      if (hour24 !== now.getHours()) return new Set();
+      return new Set(Array.from({ length: now.getMinutes() }, (_, index) => index));
+    },
+    [isRequestDateToday],
+  );
 
   const eventImages = useMemo(() => {
     if (!event) return [];
@@ -255,6 +611,18 @@ const EventDetailPage = ({ role = 'professional' }) => {
   useEffect(() => {
     setSelectedImage(eventImages[0] || '');
   }, [eventImages]);
+
+  useEffect(() => {
+    setVisibleFaqCount(INITIAL_FAQ_VISIBLE_COUNT);
+  }, [event?.questionnaire]);
+
+  useEffect(() => {
+    getAllEntities({
+      page: 1,
+      limit: 100,
+      search: '',
+    }).catch(() => {});
+  }, [getAllEntities]);
 
   if (!event && (isFetchedEventLoading || isFetchedAdminEventLoading)) {
     return (
@@ -301,6 +669,7 @@ const EventDetailPage = ({ role = 'professional' }) => {
   const isProfessionalUser = currentUserRole === 'professional';
   const canAccessRegistrationFlow = !isAuthenticated || isProfessionalUser;
   const shouldShowRegistrationCta = !isAdminView && !isHostedView && canAccessRegistrationFlow;
+  const shouldBlockCreatorJoin = isAuthenticated && isEventCreator && !isAdminView;
   const isPastEvent = getEventDateStatus(event) === 'past';
   const isFull = Number(event.remainingSeats || 0) <= 0;
   const eventStatus = isJoinedView
@@ -310,11 +679,152 @@ const EventDetailPage = ({ role = 'professional' }) => {
     ? isAdminEventEditable(event)
     : isEditableHostedEvent(event) && isHostedView;
   const canViewFullCouponDetails = isAdminView || isHostedView || isEventCreator;
+  const visibleCoupons = (event.coupons || []).filter((coupon) => {
+    if (canViewFullCouponDetails) return true;
+    const isExpired = Boolean(coupon.expiryDate && coupon.expiryDate < today);
+    return coupon.isActive && !isExpired;
+  });
   const canRequestChange =
     isHostedView && String(event.status || '').trim().toLowerCase() === 'approved' && !isPastEvent;
   const hasPendingChangeRequest = event.changeRequest?.status === 'pending';
   const hasVisibleChangeRequest =
     event.changeRequest?.status === 'pending' || event.changeRequest?.status === 'completed';
+  const updateRequestedFieldValue = (key, value) =>
+    setChangeRequestForm((prev) => ({
+      ...prev,
+      requestedFields: {
+        ...(prev.requestedFields || {}),
+        [key]: value,
+      },
+    }));
+  const updateRequestedOfferTier = (index, key, value) =>
+    setChangeRequestForm((prev) => ({
+      ...prev,
+      requestedFields: {
+        ...(prev.requestedFields || {}),
+        offerTiers: (Array.isArray(prev.requestedFields?.offerTiers)
+          ? prev.requestedFields.offerTiers
+          : DEFAULT_REQUEST_OFFER_TIERS
+        ).map((tier, tierIndex) => (tierIndex === index ? { ...tier, [key]: value } : tier)),
+      },
+    }));
+  const addRequestedOfferTier = () =>
+    setChangeRequestForm((prev) => ({
+      ...prev,
+      requestedFields: {
+        ...(prev.requestedFields || {}),
+        offerTiers: [
+          ...(Array.isArray(prev.requestedFields?.offerTiers)
+            ? prev.requestedFields.offerTiers
+            : DEFAULT_REQUEST_OFFER_TIERS),
+          { people: '2', price: '' },
+        ],
+      },
+    }));
+  const removeRequestedOfferTier = (index) =>
+    setChangeRequestForm((prev) => ({
+      ...prev,
+      requestedFields: {
+        ...(prev.requestedFields || {}),
+        offerTiers: (Array.isArray(prev.requestedFields?.offerTiers)
+          ? prev.requestedFields.offerTiers
+          : DEFAULT_REQUEST_OFFER_TIERS
+        ).filter((_, tierIndex) => tierIndex !== index),
+      },
+    }));
+  const updateRequestedCoupon = (index, key, value) =>
+    setChangeRequestForm((prev) => ({
+      ...prev,
+      requestedFields: {
+        ...(prev.requestedFields || {}),
+        coupons: (Array.isArray(prev.requestedFields?.coupons)
+          ? prev.requestedFields.coupons
+          : DEFAULT_REQUEST_COUPONS
+        ).map((coupon, couponIndex) =>
+          couponIndex === index ? { ...coupon, [key]: value } : coupon,
+        ),
+      },
+    }));
+  const addRequestedCoupon = () =>
+    setChangeRequestForm((prev) => ({
+      ...prev,
+      requestedFields: {
+        ...(prev.requestedFields || {}),
+        coupons: [
+          ...(Array.isArray(prev.requestedFields?.coupons)
+            ? prev.requestedFields.coupons
+            : DEFAULT_REQUEST_COUPONS),
+          { ...DEFAULT_REQUEST_COUPONS[0] },
+        ],
+      },
+    }));
+  const removeRequestedCoupon = (index) =>
+    setChangeRequestForm((prev) => ({
+      ...prev,
+      requestedFields: {
+        ...(prev.requestedFields || {}),
+        coupons: (Array.isArray(prev.requestedFields?.coupons)
+          ? prev.requestedFields.coupons
+          : DEFAULT_REQUEST_COUPONS
+        ).filter((_, couponIndex) => couponIndex !== index),
+      },
+    }));
+
+  const toggleRequestedCategory = (value) => {
+    const currentCategories = Array.isArray(changeRequestForm.requestedFields?.categorySelection)
+      ? changeRequestForm.requestedFields.categorySelection
+      : [];
+
+    const nextCategories = currentCategories.includes(value)
+      ? currentCategories.filter((item) => item !== value)
+      : [...currentCategories, value];
+
+    setChangeRequestForm((prev) => ({
+      ...prev,
+      requestedFields: {
+        ...(prev.requestedFields || {}),
+        categorySelection: nextCategories,
+        ...(value === CATEGORY_OTHER_OPTION || nextCategories.includes(CATEGORY_OTHER_OPTION)
+          ? {}
+          : { customCategory: '' }),
+      },
+    }));
+  };
+  const handleRequestVenueSelectionChange = (value) => {
+    setChangeRequestForm((prev) => ({
+      ...prev,
+      requestedFields: {
+        ...(prev.requestedFields || {}),
+        venueSelection: value,
+        venueId: '',
+        venueName: value === 'direct-entry' ? prev.requestedFields?.venueName || '' : '',
+        locationSearch: value === 'direct-entry' ? prev.requestedFields?.locationSearch || '' : '',
+        fullAddress: value === 'direct-entry' ? prev.requestedFields?.fullAddress || '' : '',
+        city: value === 'direct-entry' ? prev.requestedFields?.city || '' : '',
+        state: value === 'direct-entry' ? prev.requestedFields?.state || '' : '',
+        postalCode: value === 'direct-entry' ? prev.requestedFields?.postalCode || '' : '',
+      },
+    }));
+  };
+  const handleRequestPartnerVenuePick = (value) => {
+    const selectedVenue = partnerVenues.find((venue) => venue.value === value);
+    if (!selectedVenue) return;
+
+    setChangeRequestForm((prev) => ({
+      ...prev,
+      requestedFields: {
+        ...(prev.requestedFields || {}),
+        venueSelection: 'partner-venue',
+        venueId: selectedVenue.venueId,
+        venueName: selectedVenue.venueName,
+        locationSearch: selectedVenue.locationSearch,
+        fullAddress: selectedVenue.fullAddress,
+        city: selectedVenue.city,
+        state: selectedVenue.state,
+        postalCode: selectedVenue.postalCode,
+      },
+    }));
+  };
   const professionalProfile = professionalProfileResponse?.data?.user;
   const isProfessionalProfileComplete =
     currentUserRole !== 'professional' ||
@@ -335,6 +845,13 @@ const EventDetailPage = ({ role = 'professional' }) => {
 
     if (!isProfessionalUser) {
       toastService.error('Only working professionals can join events.');
+      return;
+    }
+
+    if (isEventCreator) {
+      toastService.error(
+        'You cannot join your own event with the same account. Please use a different account.',
+      );
       return;
     }
 
@@ -381,13 +898,6 @@ const EventDetailPage = ({ role = 'professional' }) => {
   };
 
   const handleBack = () => {
-    const historyIndex = window.history?.state?.idx;
-
-    if (typeof historyIndex === 'number' && historyIndex > 0) {
-      navigate(-1);
-      return;
-    }
-
     if (role === 'professional') {
       navigate(fallbackBackPath, {
         replace: true,
@@ -405,27 +915,32 @@ const EventDetailPage = ({ role = 'professional' }) => {
   };
 
   const handleSubmitChangeRequest = async () => {
-    if (!String(changeRequestForm.sections || '').trim()) {
-      toastService.error('Please select or enter which section you want to change.');
+    if (!selectedChangeSections.length) {
+      toastService.error('Please select at least one section you want to change.');
       return;
     }
 
-    if (!String(changeRequestForm.details || '').trim()) {
-      toastService.error('Please describe what you want to change.');
+    const requestedFieldsPayload = buildRequestedFieldPayload(
+      selectedChangeSections,
+      changeRequestForm.requestedFields,
+    );
+
+    if (!requestedFieldsPayload.length && !changeRequestForm.images.length) {
+      toastService.error('Please fill at least one requested field or upload images.');
       return;
     }
 
     try {
       await requestEventChange({
         eventId: event._id,
-        sections: changeRequestForm.sections,
-        details: changeRequestForm.details,
+        sections: selectedChangeSections,
+        requestedFields: requestedFieldsPayload,
         images: changeRequestForm.images,
       }).unwrap();
 
       toastService.success('Change request sent to admin successfully.');
       setShowChangeRequestForm(false);
-      setChangeRequestForm({ sections: '', details: '', images: [] });
+      setChangeRequestForm(createEmptyChangeRequestForm());
     } catch (error) {
       toastService.error(error?.data?.message || 'Failed to send change request.');
     }
@@ -493,7 +1008,7 @@ const EventDetailPage = ({ role = 'professional' }) => {
             <Button
               type="button"
               onClick={handleBack}
-              className="rounded-2xl border border-[#0d9488]/20 bg-white px-5 py-2 text-[#0d9488] shadow-sm hover:bg-[#f0fdfa]"
+              className="rounded-2xl border border-[#0d9488]/20 bg-[#0d9488] px-5 py-2 text-white shadow-sm"
             >
               ← Back
             </Button>
@@ -608,7 +1123,12 @@ const EventDetailPage = ({ role = 'professional' }) => {
                       {hasVisibleChangeRequest && (
                         <div className="mt-4 rounded-2xl border border-amber-200 bg-white p-4">
                           <div className="flex items-center justify-between gap-3">
-                            <p className="font-semibold text-slate-900">Requested change</p>
+                            <div>
+                              <p className="font-semibold text-slate-900">Requested Change Details</p>
+                              <p className="mt-1 text-xs uppercase tracking-[0.16em] text-slate-400">
+                                User Updated Details
+                              </p>
+                            </div>
                             <span
                               className={`rounded-full px-3 py-1 text-xs font-semibold ${
                                 hasPendingChangeRequest
@@ -619,18 +1139,35 @@ const EventDetailPage = ({ role = 'professional' }) => {
                               {hasPendingChangeRequest ? 'Pending Admin Review' : 'Updated'}
                             </span>
                           </div>
-                          <p className="mt-3 text-xs font-medium uppercase tracking-[0.14em] text-slate-400">
-                            Section
-                          </p>
-                          <p className="mt-1 text-sm font-medium text-slate-700">
-                            {event.changeRequest?.sections?.trim() || 'Not specified'}
-                          </p>
-                          <p className="mt-3 text-xs font-medium uppercase tracking-[0.14em] text-slate-400">
-                            Details
-                          </p>
-                          <p className="mt-1 whitespace-pre-line text-sm text-slate-700">
-                            {event.changeRequest?.details?.trim() || 'No details shared yet.'}
-                          </p>
+                          {/* <p className="mt-4 text-xs font-medium uppercase tracking-[0.14em] text-slate-400">
+                            Requested Fields
+                          </p> */}
+                          {requestedChangeFields.length ? (
+                            <div className="mt-3 grid gap-3">
+                              {requestedChangeFields.map((field) => (
+                                <div
+                                  key={`${event._id}-requested-field-${field.key}`}
+                                  className="rounded-[22px] border border-[#d7e7e4] bg-[#f6fbfb] px-4 py-3 shadow-[0_8px_22px_rgba(15,23,42,0.04)]"
+                                >
+                                  <p className="text-xs font-medium uppercase tracking-[0.2em] text-[#8aa3ad]">
+                                    {field.label}
+                                  </p>
+                                  <p className="mt-1.5 whitespace-pre-line text-sm font-medium text-slate-800">
+                                    {field.value}
+                                  </p>
+                                </div>
+                              ))}
+                            </div>
+                          ) : (
+                            <>
+                              <p className="mt-1 text-sm font-medium text-slate-700">
+                                {event.changeRequest?.sections?.trim() || 'Not specified'}
+                              </p>
+                              <p className="mt-3 whitespace-pre-line text-sm text-slate-700">
+                                {event.changeRequest?.details?.trim() || 'No details shared yet.'}
+                              </p>
+                            </>
+                          )}
                           {Array.isArray(event.changeRequest?.images) &&
                             event.changeRequest.images.length > 0 && (
                               <>
@@ -668,7 +1205,7 @@ const EventDetailPage = ({ role = 'professional' }) => {
                       <Button
                         type="button"
                         onClick={handleEdit}
-                        className="w-full rounded-2xl border border-[#0d9488] bg-white px-6 py-3 text-[#0d9488] hover:bg-[#f0fdfa]"
+                        className="w-full rounded-2xl border border-[#0d9488] bg-white px-6 py-3 !text-[#0d9488] hover:bg-[#f0fdfa]"
                       >
                         Edit Event
                       </Button>
@@ -684,7 +1221,7 @@ const EventDetailPage = ({ role = 'professional' }) => {
                       </Button>
                     )}
 
-                    {shouldShowRegistrationCta && (
+                    {shouldShowRegistrationCta && !shouldBlockCreatorJoin && (
                       <Button
                         type="button"
                         onClick={handleRegister}
@@ -705,6 +1242,13 @@ const EventDetailPage = ({ role = 'professional' }) => {
                       </p>
                     )}
 
+                    {shouldBlockCreatorJoin && (
+                      <p className="text-center text-xs font-medium text-black">
+                        You cannot join your own event with the same account. Use a different
+                        account if you want to join it.
+                      </p>
+                    )}
+
                     {isAuthenticated && !isProfessionalUser && !isAdminView && !isHostedView && (
                       <p className="text-center text-xs font-medium text-black">
                         Only working professionals can join events from this page.
@@ -715,39 +1259,38 @@ const EventDetailPage = ({ role = 'professional' }) => {
                       <div className="rounded-3xl border border-[#0d9488]/15 bg-gradient-to-br from-[#f8fffe] to-white p-5 shadow-sm">
                         <p className="text-sm font-semibold text-slate-900">Request Event Change</p>
                         <p className="mt-1 text-xs leading-6 text-slate-500">
-                          Choose the part you want to update, including images, then tell admin
-                          exactly what should be changed.
+                          Choose the part you want to update, then fill only those fields. Admin
+                          will receive only the requested fields you entered here.
                         </p>
                         <div className="mt-4 flex flex-wrap gap-2">
                           {CHANGE_REQUEST_SECTION_OPTIONS.map((section) => {
-                            const isSelected = String(changeRequestForm.sections || '')
-                              .split(',')
-                              .map((s) => s.trim())
-                              .filter(Boolean)
-                              .includes(section);
+                            const isSelected = selectedChangeSections.includes(section);
                             return (
                               <button
                                 key={section}
                                 type="button"
                                 onClick={() =>
                                   setChangeRequestForm((prev) => {
-                                    const currentSections = String(prev.sections || '')
-                                      .split(',')
-                                      .map((s) => s.trim())
-                                      .filter(Boolean);
+                                    const currentSections = Array.isArray(prev.sections)
+                                      ? prev.sections
+                                      : [];
                                     if (currentSections.includes(section)) {
-                                      // Toggle off
+                                      const nextRequestedFields = { ...(prev.requestedFields || {}) };
+                                      (CHANGE_REQUEST_SECTION_FIELDS[section] || []).forEach((field) => {
+                                        delete nextRequestedFields[field.key];
+                                      });
                                       return {
                                         ...prev,
-                                        sections: currentSections.filter((s) => s !== section).join(', '),
-                                      };
-                                    } else {
-                                      // Toggle on
-                                      return {
-                                        ...prev,
-                                        sections: [...currentSections, section].join(', '),
+                                        sections: currentSections.filter((s) => s !== section),
+                                        requestedFields: nextRequestedFields,
+                                        images: section === 'Images' ? [] : prev.images,
                                       };
                                     }
+
+                                    return {
+                                      ...prev,
+                                      sections: [...currentSections, section],
+                                    };
                                   })
                                 }
                                 className={`rounded-full border px-3 py-2 text-xs font-semibold transition ${
@@ -761,30 +1304,693 @@ const EventDetailPage = ({ role = 'professional' }) => {
                             );
                           })}
                         </div>
-                        <input
-                          type="text"
-                          value={changeRequestForm.sections}
-                          onChange={(e) =>
-                            setChangeRequestForm((prev) => ({
-                              ...prev,
-                              sections: e.target.value,
-                            }))
-                          }
-                          placeholder="Or type another section / part to update"
-                          className="mt-4 w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-[#0d9488] focus:ring-4 focus:ring-[#0d9488]/10"
-                        />
-                        <textarea
-                          value={changeRequestForm.details}
-                          onChange={(e) =>
-                            setChangeRequestForm((prev) => ({
-                              ...prev,
-                              details: e.target.value,
-                            }))
-                          }
-                          placeholder="Example: Please replace the cover image and update the date from 18 April to 20 April."
-                          rows={4}
-                          className="mt-3 w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-[#0d9488] focus:ring-4 focus:ring-[#0d9488]/10"
-                        />
+                        {selectedChangeSections
+                          .filter((section) => section !== 'Images')
+                          .map((section) => (
+                            <div
+                              key={`change-section-fields-${section}`}
+                              className="mt-4 rounded-2xl border border-slate-200 bg-white p-4"
+                            >
+                              <p className="text-sm font-semibold text-slate-900">{section}</p>
+                              {section === 'Venue' && (
+                                <div className="mt-3 grid gap-4 md:grid-cols-2">
+                                  <div className="md:col-span-1">
+                                    <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">
+                                      Venue
+                                    </label>
+                                    <Select
+                                      value={
+                                        changeRequestForm.requestedFields?.venueSelection ||
+                                        'direct-entry'
+                                      }
+                                      onValueChange={handleRequestVenueSelectionChange}
+                                      variant="modern"
+                                    >
+                                      <SelectTrigger className={inputClass}>
+                                        <SelectValue placeholder="Select venue flow" />
+                                      </SelectTrigger>
+                                      <SelectContent>
+                                        <SelectItem value="partner-venue">
+                                          Choose Partner Venue
+                                        </SelectItem>
+                                        <SelectItem value="direct-entry">Enter Manually</SelectItem>
+                                      </SelectContent>
+                                    </Select>
+                                  </div>
+
+                                  {(changeRequestForm.requestedFields?.venueSelection ||
+                                    'direct-entry') === 'partner-venue' ? (
+                                    <div className="md:col-span-1">
+                                      <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">
+                                        Partner Venue
+                                      </label>
+                                      <Select
+                                        value={changeRequestForm.requestedFields?.venueId || undefined}
+                                        onValueChange={handleRequestPartnerVenuePick}
+                                        variant="modern"
+                                      >
+                                        <SelectTrigger className={inputClass}>
+                                          <SelectValue placeholder="Search and select a venue" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                          {partnerVenues.map((venue) => (
+                                            <SelectItem key={venue.value} value={venue.value}>
+                                              {venue.label}
+                                            </SelectItem>
+                                          ))}
+                                        </SelectContent>
+                                      </Select>
+                                    </div>
+                                  ) : null}
+                                </div>
+                              )}
+                              <div className="mt-3 grid gap-3">
+                                {(CHANGE_REQUEST_SECTION_FIELDS[section] || []).map((field) => {
+                                  const fieldValue =
+                                    changeRequestForm.requestedFields?.[field.key] || '';
+                                  const pricingType =
+                                    changeRequestForm.requestedFields?.pricingType || '';
+                                  const enableGroupingOffers =
+                                    changeRequestForm.requestedFields?.enableGroupingOffers || 'No';
+                                  const enableCoupons =
+                                    changeRequestForm.requestedFields?.enableCoupons || 'No';
+                                  if (
+                                    field.key === 'customCategory' &&
+                                    !(Array.isArray(changeRequestForm.requestedFields?.categorySelection)
+                                      ? changeRequestForm.requestedFields.categorySelection.includes(
+                                          CATEGORY_OTHER_OPTION,
+                                        )
+                                      : false)
+                                  ) {
+                                    return null;
+                                  }
+
+                                  if (section === 'Price / Offers' && field.key === 'price' && pricingType !== 'Paid') {
+                                    return null;
+                                  }
+                                  if (
+                                    section === 'Price / Offers' &&
+                                    field.key === 'groupingOffers'
+                                  ) {
+                                    return null;
+                                  }
+                                  if (
+                                    section === 'Price / Offers' &&
+                                    field.key === 'coupons'
+                                  ) {
+                                    return null;
+                                  }
+
+                                  if (field.type === 'category-select') {
+                                    return (
+                                      <div key={field.key}>
+                                        <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">
+                                          {field.label}
+                                        </label>
+                                        <Select
+                                          onValueChange={toggleRequestedCategory}
+                                          closeOnSelect={false}
+                                          variant="modern"
+                                        >
+                                          <SelectTrigger className="w-full rounded-2xl border !border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition hover:border-[#0d9488] focus:border-[#0d9488] focus:ring-4 focus:ring-[#0d9488]/15">
+                                            <SelectValue
+                                              placeholder={
+                                                selectedRequestedCategoryLabels.length
+                                                  ? selectedRequestedCategoryLabels.join(', ')
+                                                  : 'Select categories'
+                                              }
+                                            />
+                                          </SelectTrigger>
+                                          <SelectContent className="rounded-2xl border border-slate-200 bg-white p-1 shadow-[0_12px_30px_rgba(15,23,42,0.12)]">
+                                            {[
+                                              ...categoryOptions,
+                                              {
+                                                label: CATEGORY_OTHER_OPTION,
+                                                value: CATEGORY_OTHER_OPTION,
+                                              },
+                                            ].map((category) => {
+                                              const isSelected = (
+                                                Array.isArray(
+                                                  changeRequestForm.requestedFields?.categorySelection,
+                                                )
+                                                  ? changeRequestForm.requestedFields
+                                                      .categorySelection
+                                                  : []
+                                              ).includes(category.value);
+
+                                              return (
+                                                <SelectItem
+                                                  key={category.value}
+                                                  value={category.value}
+                                                >
+                                                  <div className="flex items-center gap-2">
+                                                    <input
+                                                      type="checkbox"
+                                                      checked={isSelected}
+                                                      readOnly
+                                                      className="h-4 w-4 accent-[#0d9488] pointer-events-none"
+                                                    />
+                                                    <span>{category.label}</span>
+                                                  </div>
+                                                </SelectItem>
+                                              );
+                                            })}
+                                          </SelectContent>
+                                        </Select>
+                                        {selectedRequestedCategoryLabels.length > 0 && (
+                                          <div className="mt-3 flex flex-wrap gap-2">
+                                            {selectedRequestedCategoryLabels.map((item) => (
+                                              <div
+                                                key={item}
+                                                className="flex items-center gap-2 rounded-full bg-[#e6fffb] px-3 py-1 text-[10px] font-medium text-[#0d9488]"
+                                              >
+                                                <span>{item}</span>
+                                              </div>
+                                            ))}
+                                          </div>
+                                        )}
+                                      </div>
+                                    );
+                                  }
+
+                                  if (field.type === 'textarea') {
+                                    return (
+                                      <div key={field.key}>
+                                        <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">
+                                          {field.label}
+                                        </label>
+                                        <textarea
+                                          value={fieldValue}
+                                          onChange={(e) =>
+                                            updateRequestedFieldValue(field.key, e.target.value)
+                                          }
+                                          placeholder={field.placeholder}
+                                          rows={field.rows || 3}
+                                          className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-[#0d9488] focus:ring-4 focus:ring-[#0d9488]/10"
+                                        />
+                                      </div>
+                                    );
+                                  }
+
+                                  if (field.type === 'date-picker') {
+                                    return (
+                                      <div key={field.key}>
+                                        <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">
+                                          {field.label}
+                                        </label>
+                                        <div className="w-full rounded-2xl border border-slate-200 bg-white px-2 py-1 outline-none transition focus-within:border-[#0d9488] focus-within:ring-4 focus-within:ring-[#0d9488]/15">
+                                          <CommonDatePicker
+                                            value={fieldValue}
+                                            minDate={today}
+                                            theme="light"
+                                            onChange={(value) =>
+                                              updateRequestedFieldValue(field.key, value)
+                                            }
+                                          />
+                                        </div>
+                                      </div>
+                                    );
+                                  }
+
+                                  if (field.type === 'time-picker') {
+                                    return (
+                                      <div key={field.key}>
+                                        <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">
+                                          {field.label}
+                                        </label>
+                                        <div className={pickerWrapperClass}>
+                                          <CommonTimePicker
+                                            value={fieldValue}
+                                            theme="light"
+                                            placeholder="hh:mm"
+                                            disabledHours={disabledPastHours}
+                                            disabledMinutes={disabledPastMinutes}
+                                            onChange={(value) =>
+                                              updateRequestedFieldValue(field.key, value)
+                                            }
+                                          />
+                                        </div>
+                                      </div>
+                                    );
+                                  }
+
+                                  if (field.type === 'select') {
+                                    return (
+                                      <div key={field.key}>
+                                        <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">
+                                          {field.label}
+                                        </label>
+                                        <Select
+                                          value={fieldValue}
+                                          onValueChange={(value) =>
+                                            updateRequestedFieldValue(field.key, value)
+                                          }
+                                          variant="modern"
+                                        >
+                                          <SelectTrigger className="w-full rounded-2xl border !border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition hover:border-[#0d9488] focus:border-[#0d9488] focus:ring-4 focus:ring-[#0d9488]/15">
+                                            <SelectValue
+                                              placeholder={`Select ${field.label.toLowerCase()}`}
+                                            />
+                                          </SelectTrigger>
+                                          <SelectContent className="rounded-2xl border border-slate-200 bg-white p-1 shadow-[0_12px_30px_rgba(15,23,42,0.12)]">
+                                            {field.options.map((option) => (
+                                              <SelectItem key={option} value={option}>
+                                                {option}
+                                              </SelectItem>
+                                            ))}
+                                          </SelectContent>
+                                        </Select>
+                                      </div>
+                                    );
+                                  }
+
+                                  if (field.type === 'grouping-offers') {
+                                    const offerTiers = Array.isArray(
+                                      changeRequestForm.requestedFields?.offerTiers,
+                                    )
+                                      ? changeRequestForm.requestedFields.offerTiers
+                                      : DEFAULT_REQUEST_OFFER_TIERS;
+
+                                    return (
+                                      <div key={field.key} className={cardClass}>
+                                        <div className="space-y-4">
+                                          {offerTiers.map((tier, index) => (
+                                            <div
+                                              key={`request-offer-tier-${index + 1}`}
+                                              className="grid gap-3 md:grid-cols-[1fr_1fr_auto]"
+                                            >
+                                              <div>
+                                                <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">
+                                                  Number of People
+                                                </label>
+                                                <input
+                                                  type="number"
+                                                  min="2"
+                                                  step="1"
+                                                  placeholder="Minimum 2"
+                                                  value={tier.people}
+                                                  onChange={(e) =>
+                                                    updateRequestedOfferTier(
+                                                      index,
+                                                      'people',
+                                                      e.target.value,
+                                                    )
+                                                  }
+                                                  className={inputClass}
+                                                />
+                                              </div>
+                                              <div>
+                                                <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">
+                                                  Price Per Person
+                                                </label>
+                                                <input
+                                                  type="number"
+                                                  min="0"
+                                                  placeholder="Enter price"
+                                                  value={tier.price}
+                                                  onChange={(e) =>
+                                                    updateRequestedOfferTier(
+                                                      index,
+                                                      'price',
+                                                      e.target.value,
+                                                    )
+                                                  }
+                                                  className={inputClass}
+                                                />
+                                              </div>
+                                              {index > 0 ? (
+                                                <button
+                                                  type="button"
+                                                  onClick={() => removeRequestedOfferTier(index)}
+                                                  className="rounded-2xl border border-red-200 bg-white px-4 py-3 text-sm text-red-500 hover:bg-red-50"
+                                                >
+                                                  Remove
+                                                </button>
+                                              ) : (
+                                                <div />
+                                              )}
+                                            </div>
+                                          ))}
+                                        </div>
+                                        <button
+                                          type="button"
+                                          onClick={addRequestedOfferTier}
+                                          className="mt-4 rounded-2xl border border-[#0d9488]/20 bg-white px-4 py-2 text-sm text-[#0d9488] hover:bg-[#f0fdfa]"
+                                        >
+                                          + Add More
+                                        </button>
+                                      </div>
+                                    );
+                                  }
+
+                                  if (field.type === 'coupon-manager') {
+                                    const coupons = Array.isArray(
+                                      changeRequestForm.requestedFields?.coupons,
+                                    )
+                                      ? changeRequestForm.requestedFields.coupons
+                                      : DEFAULT_REQUEST_COUPONS;
+
+                                    return (
+                                      <div key={field.key} className="space-y-4">
+                                        {coupons.map((coupon, index) => (
+                                          <div key={`request-coupon-${index + 1}`} className={cardClass}>
+                                            <div className="mb-4 flex items-center justify-between">
+                                              <h3 className="text-sm font-semibold text-slate-800">
+                                                Coupon {index + 1}
+                                              </h3>
+                                              {index > 0 && (
+                                                <button
+                                                  type="button"
+                                                  onClick={() => removeRequestedCoupon(index)}
+                                                  className="text-sm font-medium text-red-500"
+                                                >
+                                                  Remove
+                                                </button>
+                                              )}
+                                            </div>
+                                            <div className="grid gap-4 md:grid-cols-2">
+                                              <div className="md:col-span-2">
+                                                <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">
+                                                  Coupon Code
+                                                </label>
+                                                <input
+                                                  type="text"
+                                                  value={coupon.code}
+                                                  onChange={(e) =>
+                                                    updateRequestedCoupon(index, 'code', e.target.value)
+                                                  }
+                                                  placeholder="E.g. INDULGE100"
+                                                  className={inputClass}
+                                                />
+                                              </div>
+                                              <div>
+                                                <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">
+                                                  Discount Type
+                                                </label>
+                                                <Select
+                                                  value={coupon.discountType}
+                                                  onValueChange={(value) =>
+                                                    updateRequestedCoupon(index, 'discountType', value)
+                                                  }
+                                                  variant="modern"
+                                                >
+                                                  <SelectTrigger className={inputClass}>
+                                                    <SelectValue placeholder="Select type" />
+                                                  </SelectTrigger>
+                                                  <SelectContent>
+                                                    <SelectItem value="Percentage">Percentage</SelectItem>
+                                                    <SelectItem value="Flat">Flat</SelectItem>
+                                                  </SelectContent>
+                                                </Select>
+                                              </div>
+                                              <div>
+                                                <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">
+                                                  Discount Value
+                                                </label>
+                                                <input
+                                                  type="number"
+                                                  min="0"
+                                                  value={coupon.discountValue}
+                                                  onChange={(e) =>
+                                                    updateRequestedCoupon(
+                                                      index,
+                                                      'discountValue',
+                                                      e.target.value,
+                                                    )
+                                                  }
+                                                  className={inputClass}
+                                                />
+                                              </div>
+                                              <div>
+                                                <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">
+                                                  Max Total Uses
+                                                </label>
+                                                <input
+                                                  type="number"
+                                                  min="1"
+                                                  value={coupon.maxTotalUses}
+                                                  onChange={(e) =>
+                                                    updateRequestedCoupon(
+                                                      index,
+                                                      'maxTotalUses',
+                                                      e.target.value,
+                                                    )
+                                                  }
+                                                  className={inputClass}
+                                                />
+                                              </div>
+                                              <div>
+                                                <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">
+                                                  Max Uses Per User
+                                                </label>
+                                                <input
+                                                  type="number"
+                                                  min="1"
+                                                  value={coupon.maxUsesPerUser}
+                                                  onChange={(e) =>
+                                                    updateRequestedCoupon(
+                                                      index,
+                                                      'maxUsesPerUser',
+                                                      e.target.value,
+                                                    )
+                                                  }
+                                                  className={inputClass}
+                                                />
+                                              </div>
+                                              <div className="md:col-span-2">
+                                                <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">
+                                                  Expiry Date
+                                                </label>
+                                                <div className="rounded-2xl border border-slate-200 bg-white px-2 py-1 outline-none transition focus-within:border-[#0d9488] focus-within:ring-4 focus-within:ring-[#0d9488]/15">
+                                                  <CommonDatePicker
+                                                    value={coupon.expiryDate || null}
+                                                    minDate={today}
+                                                    maxDate={
+                                                      changeRequestForm.requestedFields?.date || null
+                                                    }
+                                                    theme="light"
+                                                    onChange={(value) =>
+                                                      updateRequestedCoupon(
+                                                        index,
+                                                        'expiryDate',
+                                                        value,
+                                                      )
+                                                    }
+                                                  />
+                                                </div>
+                                              </div>
+                                              <div className="md:col-span-2">
+                                                <label className="flex items-center gap-3 text-sm font-medium text-slate-700">
+                                                  <input
+                                                    type="checkbox"
+                                                    checked={coupon.isActive}
+                                                    onChange={(e) =>
+                                                      updateRequestedCoupon(
+                                                        index,
+                                                        'isActive',
+                                                        e.target.checked,
+                                                      )
+                                                    }
+                                                    className="h-4 w-4 accent-[#0d9488]"
+                                                  />
+                                                  Coupon is active
+                                                </label>
+                                              </div>
+                                            </div>
+                                          </div>
+                                        ))}
+                                        <button
+                                          type="button"
+                                          onClick={addRequestedCoupon}
+                                          className="rounded-2xl border border-[#0d9488]/20 bg-white px-4 py-2 text-sm text-[#0d9488] hover:bg-[#f0fdfa]"
+                                        >
+                                          + Add Coupon Code
+                                        </button>
+                                      </div>
+                                    );
+                                  }
+
+                                  return (
+                                    <div key={field.key}>
+                                      <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">
+                                        {field.label}
+                                      </label>
+                                      <input
+                                        type={field.type}
+                                        value={fieldValue}
+                                        onChange={(e) =>
+                                          updateRequestedFieldValue(field.key, e.target.value)
+                                        }
+                                        placeholder={field.placeholder}
+                                        className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-[#0d9488] focus:ring-4 focus:ring-[#0d9488]/10"
+                                      />
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                              {section === 'Price / Offers' &&
+                                changeRequestForm.requestedFields?.pricingType === 'Paid' &&
+                                changeRequestForm.requestedFields?.enableGroupingOffers === 'Yes' && (
+                                  <div className="mt-4">
+                                    <p className="mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">
+                                      Grouping Offer Details
+                                    </p>
+                                    <div className={cardClass}>
+                                      <div className="space-y-4">
+                                        {(Array.isArray(changeRequestForm.requestedFields?.offerTiers)
+                                          ? changeRequestForm.requestedFields.offerTiers
+                                          : DEFAULT_REQUEST_OFFER_TIERS
+                                        ).map((tier, index) => (
+                                          <div
+                                            key={`request-offer-tier-extra-${index + 1}`}
+                                            className="grid gap-3 md:grid-cols-[1fr_1fr_auto]"
+                                          >
+                                            <div>
+                                              <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">
+                                                Number of People
+                                              </label>
+                                              <input
+                                                type="number"
+                                                min="2"
+                                                step="1"
+                                                placeholder="Minimum 2"
+                                                value={tier.people}
+                                                onChange={(e) =>
+                                                  updateRequestedOfferTier(index, 'people', e.target.value)
+                                                }
+                                                className={inputClass}
+                                              />
+                                            </div>
+                                            <div>
+                                              <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">
+                                                Price Per Person
+                                              </label>
+                                              <input
+                                                type="number"
+                                                min="0"
+                                                placeholder="Enter price"
+                                                value={tier.price}
+                                                onChange={(e) =>
+                                                  updateRequestedOfferTier(index, 'price', e.target.value)
+                                                }
+                                                className={inputClass}
+                                              />
+                                            </div>
+                                            {index > 0 ? (
+                                              <button
+                                                type="button"
+                                                onClick={() => removeRequestedOfferTier(index)}
+                                                className="rounded-2xl border border-red-200 bg-white px-4 py-3 text-sm text-red-500 hover:bg-red-50"
+                                              >
+                                                Remove
+                                              </button>
+                                            ) : (
+                                              <div />
+                                            )}
+                                          </div>
+                                        ))}
+                                      </div>
+                                      <button
+                                        type="button"
+                                        onClick={addRequestedOfferTier}
+                                        className="mt-4 rounded-2xl border border-[#0d9488]/20 bg-white px-4 py-2 text-sm text-[#0d9488] hover:bg-[#f0fdfa]"
+                                      >
+                                        + Add More
+                                      </button>
+                                    </div>
+                                  </div>
+                                )}
+                              {section === 'Price / Offers' &&
+                                changeRequestForm.requestedFields?.pricingType === 'Paid' &&
+                                changeRequestForm.requestedFields?.enableCoupons === 'Yes' && (
+                                  <div className="mt-4">
+                                    <p className="mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">
+                                      Coupon Details
+                                    </p>
+                                    <div className="space-y-4">
+                                      {(Array.isArray(changeRequestForm.requestedFields?.coupons)
+                                        ? changeRequestForm.requestedFields.coupons
+                                        : DEFAULT_REQUEST_COUPONS
+                                      ).map((coupon, index) => (
+                                        <div key={`request-coupon-extra-${index + 1}`} className={cardClass}>
+                                          <div className="mb-4 flex items-center justify-between">
+                                            <h3 className="text-sm font-semibold text-slate-800">
+                                              Coupon {index + 1}
+                                            </h3>
+                                            {index > 0 && (
+                                              <button
+                                                type="button"
+                                                onClick={() => removeRequestedCoupon(index)}
+                                                className="text-sm font-medium text-red-500"
+                                              >
+                                                Remove
+                                              </button>
+                                            )}
+                                          </div>
+                                          <div className="grid gap-4 md:grid-cols-2">
+                                            <div className="md:col-span-2">
+                                              <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">
+                                                Coupon Code
+                                              </label>
+                                              <input
+                                                type="text"
+                                                value={coupon.code}
+                                                onChange={(e) =>
+                                                  updateRequestedCoupon(index, 'code', e.target.value)
+                                                }
+                                                placeholder="E.g. INDULGE100"
+                                                className={inputClass}
+                                              />
+                                            </div>
+                                            <div>
+                                              <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">
+                                                Discount Type
+                                              </label>
+                                              <Select
+                                                value={coupon.discountType}
+                                                onValueChange={(value) =>
+                                                  updateRequestedCoupon(index, 'discountType', value)
+                                                }
+                                                variant="modern"
+                                              >
+                                                <SelectTrigger className={inputClass}>
+                                                  <SelectValue placeholder="Select type" />
+                                                </SelectTrigger>
+                                                <SelectContent>
+                                                  <SelectItem value="Percentage">Percentage</SelectItem>
+                                                  <SelectItem value="Flat">Flat</SelectItem>
+                                                </SelectContent>
+                                              </Select>
+                                            </div>
+                                            <div>
+                                              <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">
+                                                Discount Value
+                                              </label>
+                                              <input
+                                                type="number"
+                                                min="0"
+                                                value={coupon.discountValue}
+                                                onChange={(e) =>
+                                                  updateRequestedCoupon(index, 'discountValue', e.target.value)
+                                                }
+                                                className={inputClass}
+                                              />
+                                            </div>
+                                          </div>
+                                        </div>
+                                      ))}
+                                      <button
+                                        type="button"
+                                        onClick={addRequestedCoupon}
+                                        className="rounded-2xl border border-[#0d9488]/20 bg-white px-4 py-2 text-sm text-[#0d9488] hover:bg-[#f0fdfa]"
+                                      >
+                                        + Add Coupon Code
+                                      </button>
+                                    </div>
+                                  </div>
+                                )}
+                            </div>
+                          ))}
                         {isImageChangeSelected ? (
                           <div className="mt-3 rounded-2xl border border-dashed border-slate-300 bg-white p-4">
                             <div className="flex items-center justify-between gap-3">
@@ -876,6 +2082,133 @@ const EventDetailPage = ({ role = 'professional' }) => {
                   </p>
                 </section>
 
+                {event.pricingType === 'Paid' && (
+                  <section className="rounded-lg border border-slate-200 bg-white p-6">
+                    <h2 className="text-xl font-bold text-slate-900">Ticketing And Offers</h2>
+                    <div className="mt-5 space-y-4">
+                      {event.groupingOffers?.length ? (
+                        <div>
+                          <p className="text-sm font-medium text-slate-500">Grouping offers</p>
+                          <div className="mt-3 grid gap-3">
+                            {event.groupingOffers.map((offer) => (
+                              <div
+                                key={offer.id || `${offer.people}-${offer.price}`}
+                                className="rounded-2xl border border-slate-200 bg-[#f8fffe] p-4 text-sm"
+                              >
+                                <span className="font-semibold text-slate-900">
+                                  {offer.people} seats
+                                </span>
+                                <span className="ml-2 text-slate-600">
+                                  at {formatCurrency(offer.price)} per person
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      ) : (
+                        <p className="text-sm text-slate-600">No grouping offers added.</p>
+                      )}
+
+                      {visibleCoupons.length ? (
+                        <div>
+                          <p className="text-sm font-medium text-slate-500">Available coupons</p>
+                          <div className="mt-3 grid gap-3">
+                            {visibleCoupons.map((coupon) => {
+                              const isExpired = Boolean(coupon.expiryDate && coupon.expiryDate < today);
+                              
+                              return (
+                              <div
+                                key={coupon.id || coupon.code}
+                                className={`rounded-2xl border ${!coupon.isActive || isExpired ? 'opacity-70 border-slate-200 bg-slate-50' : 'border-slate-200 bg-white'} px-4 py-4 text-sm`}
+                              >
+                                <div className="flex items-center gap-2 mb-1">
+                                  <p className="font-semibold text-slate-900">{coupon.code}</p>
+                                  {isExpired && (
+                                    <span className="rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-semibold text-red-600">
+                                      Expired
+                                    </span>
+                                  )}
+                                  {!coupon.isActive && (
+                                    <span className="rounded-full bg-slate-200 px-2 py-0.5 text-[10px] font-semibold text-slate-700">
+                                      Inactive
+                                    </span>
+                                  )}
+                                </div>
+                                <p className="text-slate-600">
+                                  {coupon.discountType === 'Percentage'
+                                    ? `${coupon.discountValue}% off`
+                                    : `${formatCurrency(coupon.discountValue)} off`}
+                                </p>
+                                {canViewFullCouponDetails ? (
+                                  <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                                    <div>
+                                      <p className="text-xs font-medium uppercase tracking-[0.12em] text-slate-400">
+                                        Discount Type
+                                      </p>
+                                      <p className="mt-1 text-slate-700">
+                                        {coupon.discountType || '-'}
+                                      </p>
+                                    </div>
+                                    <div>
+                                      <p className="text-xs font-medium uppercase tracking-[0.12em] text-slate-400">
+                                        Expiry Date
+                                      </p>
+                                      <p className="mt-1 text-slate-700">
+                                        {formatCouponExpiryDate(coupon.expiryDate)}
+                                      </p>
+                                    </div>
+                                    <div>
+                                      <p className="text-xs font-medium uppercase tracking-[0.12em] text-slate-400">
+                                        Max Total Uses
+                                      </p>
+                                      <p className="mt-1 text-slate-700">
+                                        {coupon.maxTotalUses ?? '-'}
+                                      </p>
+                                    </div>
+                                    <div>
+                                      <p className="text-xs font-medium uppercase tracking-[0.12em] text-slate-400">
+                                        Max Uses Per User
+                                      </p>
+                                      <p className="mt-1 text-slate-700">
+                                        {coupon.maxUsesPerUser ?? '-'}
+                                      </p>
+                                    </div>
+                                    <div>
+                                      <p className="text-xs font-medium uppercase tracking-[0.12em] text-slate-400">
+                                        Active
+                                      </p>
+                                      <p className="mt-1 text-slate-700">
+                                        {coupon.isActive ? 'Yes' : 'No'}
+                                      </p>
+                                    </div>
+                                  </div>
+                                ) : (
+                                  <div className="mt-3 space-y-2 text-xs text-slate-500">
+                                    <div>
+                                      <p className="font-medium uppercase tracking-[0.12em] text-slate-400">
+                                        Expiry Date
+                                      </p>
+                                      <p className="mt-1 text-slate-700">
+                                        {coupon.expiryDate
+                                          ? formatCouponExpiryDate(coupon.expiryDate)
+                                          : 'NA'}
+                                      </p>
+                                    </div>
+                                    <p>Apply this coupon during booking to check availability.</p>
+                                  </div>
+                                )}
+                              </div>
+                            );
+                            })}
+                          </div>
+                        </div>
+                      ) : (
+                        <p className="text-sm text-slate-600">No active coupon codes available.</p>
+                      )}
+                    </div>
+                  </section>
+                )}
+
                 {eventImages.length > 1 && (
                   <section className="rounded-lg border border-slate-200 bg-white p-6">
                     <h2 className="text-xl font-bold text-slate-900">Event Gallery</h2>
@@ -910,21 +2243,42 @@ const EventDetailPage = ({ role = 'professional' }) => {
                 <section className="rounded-lg border border-slate-200 bg-white p-6">
                   <h2 className="text-xl font-bold text-slate-900">Participant FAQ</h2>
                   {participantFaq.length ? (
-                    <div className="mt-4 space-y-4">
-                      {participantFaq.map((item, index) => (
-                        <div
-                          key={`${event._id || 'faq'}-${index + 1}`}
-                          className="rounded-2xl border border-slate-200 bg-[#f8fffe] p-4"
-                        >
-                          <p className="text-sm font-semibold text-slate-900">Question</p>
-                          <p className="mt-1 text-sm leading-7 text-slate-700">{item.question}</p>
-                          <p className="mt-4 text-sm font-semibold text-slate-900">Answer</p>
-                          <p className="mt-1 whitespace-pre-line text-sm leading-7 text-slate-600">
-                            {item.answer}
-                          </p>
+                    <>
+                      <div className="mt-4 grid gap-4 md:grid-cols-2">
+                        {participantFaq.slice(0, visibleFaqCount).map((item, index) => (
+                          <div
+                            key={`${event._id || 'faq'}-${index + 1}`}
+                            className="h-full rounded-2xl border border-slate-200 bg-[#f8fffe] p-4"
+                          >
+                            <p className="text-sm font-semibold text-slate-900">Question</p>
+                            <p className="mt-1 text-sm leading-7 text-slate-700">
+                              {index + 1}. {item.question}
+                            </p>
+                            <p className="mt-4 text-sm font-semibold text-slate-900">Answer</p>
+                            <p className="mt-1 whitespace-pre-line text-sm leading-7 text-slate-600">
+                              {item.answer}
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+                      {participantFaq.length > INITIAL_FAQ_VISIBLE_COUNT && (
+                        <div className="mt-4 flex justify-center">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setVisibleFaqCount((prev) =>
+                                prev >= participantFaq.length
+                                  ? INITIAL_FAQ_VISIBLE_COUNT
+                                  : participantFaq.length,
+                              )
+                            }
+                            className="rounded-full border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+                          >
+                            {visibleFaqCount >= participantFaq.length ? 'Show less' : 'Load more'}
+                          </button>
                         </div>
-                      ))}
-                    </div>
+                      )}
+                    </>
                   ) : (
                     <p className="mt-3 whitespace-pre-line text-sm leading-7 text-slate-600">
                       {event.questionnaire || 'No participant FAQ added yet.'}
@@ -983,106 +2337,6 @@ const EventDetailPage = ({ role = 'professional' }) => {
                   </div>
                 </section>
 
-                {event.pricingType === 'Paid' && (
-                  <section className="rounded-lg border border-slate-200 bg-white p-6">
-                    <h2 className="text-xl font-bold text-slate-900">Ticketing And Offers</h2>
-                    <div className="mt-5 space-y-4">
-                      {event.groupingOffers?.length ? (
-                        <div>
-                          <p className="text-sm font-medium text-slate-500">Grouping offers</p>
-                          <div className="mt-3 grid gap-3">
-                            {event.groupingOffers.map((offer) => (
-                              <div
-                                key={offer.id || `${offer.people}-${offer.price}`}
-                                className="rounded-2xl border border-slate-200 bg-[#f8fffe] p-4 text-sm"
-                              >
-                                <span className="font-semibold text-slate-900">
-                                  {offer.people} seats
-                                </span>
-                                <span className="ml-2 text-slate-600">
-                                  at {formatCurrency(offer.price)} per person
-                                </span>
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      ) : (
-                        <p className="text-sm text-slate-600">No grouping offers added.</p>
-                      )}
-
-                      {event.coupons?.length ? (
-                        <div>
-                          <p className="text-sm font-medium text-slate-500">Available coupons</p>
-                          <div className="mt-3 grid gap-3">
-                            {event.coupons.map((coupon) => (
-                              <div
-                                key={coupon.id || coupon.code}
-                                className="rounded-2xl border border-slate-200 bg-white px-4 py-4 text-sm"
-                              >
-                                <p className="font-semibold text-slate-900">{coupon.code}</p>
-                                <p className="mt-1 text-slate-600">
-                                  {coupon.discountType === 'Percentage'
-                                    ? `${coupon.discountValue}% off`
-                                    : `${formatCurrency(coupon.discountValue)} off`}
-                                </p>
-                                {canViewFullCouponDetails ? (
-                                  <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                                    <div>
-                                      <p className="text-xs font-medium uppercase tracking-[0.12em] text-slate-400">
-                                        Discount Type
-                                      </p>
-                                      <p className="mt-1 text-slate-700">
-                                        {coupon.discountType || '-'}
-                                      </p>
-                                    </div>
-                                    <div>
-                                      <p className="text-xs font-medium uppercase tracking-[0.12em] text-slate-400">
-                                        Expiry Date
-                                      </p>
-                                      <p className="mt-1 text-slate-700">
-                                        {formatCouponExpiryDate(coupon.expiryDate)}
-                                      </p>
-                                    </div>
-                                    <div>
-                                      <p className="text-xs font-medium uppercase tracking-[0.12em] text-slate-400">
-                                        Max Total Uses
-                                      </p>
-                                      <p className="mt-1 text-slate-700">
-                                        {coupon.maxTotalUses ?? '-'}
-                                      </p>
-                                    </div>
-                                    <div>
-                                      <p className="text-xs font-medium uppercase tracking-[0.12em] text-slate-400">
-                                        Max Uses Per User
-                                      </p>
-                                      <p className="mt-1 text-slate-700">
-                                        {coupon.maxUsesPerUser ?? '-'}
-                                      </p>
-                                    </div>
-                                    <div>
-                                      <p className="text-xs font-medium uppercase tracking-[0.12em] text-slate-400">
-                                        Active
-                                      </p>
-                                      <p className="mt-1 text-slate-700">
-                                        {coupon.isActive ? 'Yes' : 'No'}
-                                      </p>
-                                    </div>
-                                  </div>
-                                ) : (
-                                  <p className="mt-3 text-xs text-slate-500">
-                                    Apply this coupon during booking to check availability.
-                                  </p>
-                                )}
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      ) : (
-                        <p className="text-sm text-slate-600">No coupon codes added.</p>
-                      )}
-                    </div>
-                  </section>
-                )}
               </div>
             </div>
           </section>

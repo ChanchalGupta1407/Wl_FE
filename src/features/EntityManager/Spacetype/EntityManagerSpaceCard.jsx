@@ -1,4 +1,4 @@
-import Icon from '../../../components/Icon/Icon'; // Import the correct Icon component
+﻿import Icon from '../../../components/Icon/Icon'; // Import the correct Icon component
 
 const EntityManagerSpaceCard = ({
   id,
@@ -26,13 +26,13 @@ const EntityManagerSpaceCard = ({
               >
                 <Icon
                   name={icon}
-                  className={`h-14 w-16 md:w-16 md:h-16 ${selected ? 'text-teal-primary' : 'black-text'}`}
+                  className={`h-14 w-16 md:w-16 md:h-16 ${selected ? 'text-[#0d9488]' : 'text-black'}`}
                 />
               </div>
               <div>
-                <h3 className="font-semibold text-sm md:text-base mb-1 flex items-center gap-2 text-gray">{title}</h3>
+                <h3 className="font-semibold text-sm md:text-base mb-1 flex items-center gap-2 text-gray-600">{title}</h3>
                 {masterDataDescription && (
-                  <p className="text-xs md:text-sm text-gray">{masterDataDescription}</p>
+                  <p className="text-xs md:text-sm text-gray-600">{masterDataDescription}</p>
                 )}
               </div>
             </div>

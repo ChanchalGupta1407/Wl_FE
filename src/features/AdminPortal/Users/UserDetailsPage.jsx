@@ -1,4 +1,4 @@
-import { useParams, useNavigate } from 'react-router-dom';
+﻿import { useParams, useNavigate } from 'react-router-dom';
 import Loading from '../../../components/Loading';
 import { useGetUserByIdQuery } from '../../../store/services/userApi';
 
@@ -36,7 +36,7 @@ const UserDetailsPage = () => {
 
     return (
       <div>
-        <p className="text-primary text-base font-medium mb-1">{label}</p>
+        <p className="text-[#0d9488] text-base font-medium mb-1">{label}</p>
         <p className="text-sm">{displayValue}</p>
       </div>
     );
@@ -44,12 +44,12 @@ const UserDetailsPage = () => {
 
   return (
     <>
-      <div className="min-h-screen bg-gray p-4 sm:p-6 lg:px-4 lg:py-4">
+      <div className="min-h-screen bg-gray-50 p-4 sm:p-6 lg:px-4 lg:py-4">
         <div className="max-w-7xl mx-auto">
           {/* Back Button */}
           <button
             onClick={() => navigate(-1)}
-            className="mb-6 inline-flex items-center bg-primary text-white px-4 py-1.5 rounded"
+            className="mb-6 inline-flex items-center bg-[#0d9488] text-white px-4 py-1.5 rounded"
           >
             ← Back
           </button>
@@ -58,7 +58,7 @@ const UserDetailsPage = () => {
           <h1 className="text-3xl font-extrabold mb-6">User Details</h1>
 
           {/* PROFILE CARD */}
-          <div className="white-bg rounded-xl shadow-md p-6 mb-6 flex items-center gap-6">
+          <div className="bg-white rounded-xl shadow-md p-6 mb-6 flex items-center gap-6">
             <div className="h-24 w-24 rounded-full overflow-hidden border shadow">
               {user.profile_img ? (
                 <img src={user.profile_img} alt="profile" className="w-full h-full object-cover" />
@@ -76,7 +76,7 @@ const UserDetailsPage = () => {
           </div>
 
           {/* PERSONAL INFO CARD */}
-          <div className="white-bg rounded-xl shadow-md p-6 mb-6">
+          <div className="bg-white rounded-xl shadow-md p-6 mb-6">
             <h2 className="text-2xl font-bold mb-6 border-b pb-3">Personal Information</h2>
 
             <div className="grid md:grid-cols-2 gap-6">
@@ -115,7 +115,7 @@ const UserDetailsPage = () => {
           </div>
 
           {/* ADDRESS CARD */}
-          <div className="white-bg rounded-xl shadow-md p-6 mb-6">
+          <div className="bg-white rounded-xl shadow-md p-6 mb-6">
             <h2 className="text-2xl font-bold mb-6 border-b pb-3">Residential Address</h2>
 
             <div className="grid md:grid-cols-2 gap-6">
@@ -128,7 +128,7 @@ const UserDetailsPage = () => {
           </div>
 
           {/* WORK LOCATION CARD */}
-          <div className="white-bg rounded-xl shadow-md p-6">
+          <div className="bg-white rounded-xl shadow-md p-6">
             <h2 className="text-2xl font-bold mb-6 border-b pb-3">Work Location</h2>
 
             <div className="grid md:grid-cols-2 gap-6">

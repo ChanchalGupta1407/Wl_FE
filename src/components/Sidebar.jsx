@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
 import { LiaChevronCircleLeftSolid, LiaChevronCircleRightSolid } from 'react-icons/lia';
@@ -298,8 +298,11 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
     {
       title: 'Event Management',
       icon: <Icon name="UsersWhite" className="w-10 h-10 " />,
-      path: '/admin/event-approvals',
-      activePaths: ['/admin/event-approvals', '/admin/all-events', '/admin/events'],
+      subMenus: [
+        { title: 'Event Approvals', path: '/admin/event-approvals' },
+        { title: 'All Events', path: '/admin/all-events' },
+        { title: 'Change Requests', path: '/admin/change-requests' },
+      ],
     },
     {
       title: 'CRM Management',
@@ -472,7 +475,7 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
 
   return (
     <div
-      className={`z-20 bg-teal-primary white-text h-screen flex flex-col justify-between transition-all duration-300 relative ${
+      className={`z-20 bg-[#0d9488] text-white h-screen flex flex-col justify-between transition-all duration-300 relative ${
         collapsed ? 'w-16' : 'w-56 md:w-64'
       }`}
     >
@@ -481,7 +484,7 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
           {!collapsed && <p className="text-xl font-bold whitespace-nowrap mx-2">WorkLeisure</p>}
           <button
             onClick={toggleSidebar}
-            className="w-8 h-8 rounded-full bg-primary border flex items-center justify-center ml-auto"
+            className="w-8 h-8 rounded-full bg-[#0d9488] border flex items-center justify-center ml-auto"
             aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
           >
             {collapsed ? (

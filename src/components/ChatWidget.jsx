@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+﻿import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { getSocket } from '../utils/socketService';
 import {
@@ -10,7 +10,7 @@ import {
   setWidgetOpen,
 } from '../store/slices/chatSlice';
 
-import './ChatWidget.scss'; // Assuming a SCSS file for styling
+import './ChatWidget.css';
 import NewChatInterface from './NewChatInterface'; // Import NewChatInterface
 import ParticipantManagement from './ParticipantManagement'; // Import ParticipantManagement
 import { useGetConversationMessagesQuery } from '../store/services/api';
@@ -282,7 +282,7 @@ const ChatWidget = () => {
   const renderAvatar = (userObj, size = 'w-10 h-10', textClassName = 'text-sm') => {
     if (!userObj) return null;
     return (
-      <div className={`${size} rounded-full overflow-hidden flex-shrink-0 flex items-center justify-center bg-teal-primary text-white font-bold shadow-sm border-2 border-white`}>
+      <div className={`${size} rounded-full overflow-hidden flex-shrink-0 flex items-center justify-center bg-[#0d9488] text-white font-bold shadow-sm border-2 border-white`}>
         {userObj.profile_img || userObj.photoURL ? (
           <img src={userObj.profile_img || userObj.photoURL} alt={userObj.name} className="w-full h-full object-cover" />
         ) : (
@@ -329,7 +329,7 @@ const ChatWidget = () => {
             <div className="conversation-list">
               <div className="flex justify-between items-center p-4 border-b border-slate-100 bg-white shadow-sm">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-teal-primary flex items-center justify-center text-white shadow-lg">
+                  <div className="w-10 h-10 rounded-xl bg-[#0d9488] flex items-center justify-center text-white shadow-lg">
                     <Icon name="Comment" className="w-8 h-8" />
                   </div>
                   <h3 className="text-sm font-black text-slate-800 uppercase tracking-widest">Conversations</h3>
@@ -379,7 +379,7 @@ const ChatWidget = () => {
                          </span>
                        )}
                       {conv.unreadCount > 0 && (
-                        <span className="bg-teal-primary white-text text-[10px] font-bold px-1.5 py-0.5 rounded-full min-w-[18px] text-center">
+                        <span className="bg-[#0d9488] text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full min-w-[18px] text-center">
                           {conv.unreadCount}
                         </span>
                       )}
@@ -483,12 +483,12 @@ const ChatWidget = () => {
                         }`}
                       >
                         {activeConversation?.type === 'group' && !isOwn && (
-                          <span className="block text-[10px] font-bold text-teal-primary mb-1">
+                          <span className="block text-[10px] font-bold text-[#0d9488] mb-1">
                             {msg.sender.name}
                           </span>
                         )}
                         <p className="text-sm leading-relaxed">{msg.content}</p>
-                        <div className={`flex items-center justify-end mt-1 gap-1 opacity-70 ${isOwn ? 'white-text' : 'text-gray-400'}`}>
+                        <div className={`flex items-center justify-end mt-1 gap-1 opacity-70 ${isOwn ? 'text-white' : 'text-gray-400'}`}>
                           <span className="text-[10px] timestamp">
                             {formatTimestamp(msg.timestamp)}
                           </span>
@@ -533,7 +533,7 @@ const ChatWidget = () => {
                   disabled={!messageInput.trim()}
                   className={`rounded-full w-10 h-10 flex items-center justify-center transition-all shadow-md ${
                     messageInput.trim() 
-                      ? 'bg-gradient-to-r from-teal-secondary to-teal-primary white-text hover:shadow-lg hover:scale-105 active:scale-95' 
+                      ? 'bg-gradient-to-r from-teal-secondary to-teal-primary text-white hover:shadow-lg hover:scale-105 active:scale-95' 
                       : 'bg-gray-200 text-gray-400 cursor-not-allowed'
                   }`}
                 >

@@ -33,9 +33,31 @@ const EventBookingConfirmPage = () => {
     useGetCurrentUserDetailsQuery(undefined, {
       skip: currentUserRole !== 'professional',
     });
+  const profileUser = professionalProfileResponse?.data?.user || null;
 
   const event = useMemo(() => eventResponse?.data || null, [eventResponse]);
   const schedule = useMemo(() => getEventSchedule(event || {}), [event]);
+  const backTarget = event?._id ? `/events/${event._id}` : '/events';
+  const backState = event?._id
+    ? {
+        eventType: 'public',
+        action: 'join',
+        eventId: event._id,
+      }
+    : undefined;
+  const paymentUser = useMemo(
+    () => ({
+      ...(currentUser || {}),
+      ...(profileUser || {}),
+      contact_no:
+        profileUser?.contact_no ||
+        currentUser?.contact_no ||
+        profileUser?.phone ||
+        currentUser?.phone ||
+        '',
+    }),
+    [currentUser, profileUser],
+  );
 
   const [selectedSeats, setSelectedSeats] = useState(1);
   const [couponCode, setCouponCode] = useState('');
@@ -49,11 +71,35 @@ const EventBookingConfirmPage = () => {
   });
 
   useEffect(() => {
+    if (!currentUserRole) {
+      return;
+    }
+
+    if (currentUserRole !== 'professional') {
+      toastService.error('Only working professionals can join events.');
+      navigate(backTarget, {
+        replace: true,
+        ...(backState ? { state: backState } : {}),
+      });
+    }
+  }, [backState, backTarget, currentUserRole, navigate]);
+
+  useEffect(() => {
     if (currentUserRole !== 'professional' || isProfessionalProfileLoading || !event?._id) {
       return;
     }
 
-    const profileUser = professionalProfileResponse?.data?.user;
+    if (String(event.hostId || '') === String(currentUser?.id || currentUser?._id || '')) {
+      toastService.error(
+        'You cannot join your own event with the same account. Please use a different account.',
+      );
+      navigate(backTarget, {
+        replace: true,
+        ...(backState ? { state: backState } : {}),
+      });
+      return;
+    }
+
     const isProfileComplete =
       profileUser?.profileComplete === true ||
       currentUser?.profileComplete === true ||
@@ -66,7 +112,16 @@ const EventBookingConfirmPage = () => {
         state: { from: `/events/${event._id}` },
       });
     }
-  }, [currentUserRole, event, isProfessionalProfileLoading, professionalProfileResponse, navigate]);
+  }, [
+    backState,
+    backTarget,
+    currentUser,
+    currentUserRole,
+    event,
+    isProfessionalProfileLoading,
+    professionalProfileResponse,
+    navigate,
+  ]);
 
   const isFreeEvent = (event?.pricingType || 'Free') === 'Free';
   const isFull = Number(event?.remainingSeats || 0) <= 0;
@@ -319,7 +374,12 @@ const EventBookingConfirmPage = () => {
         <div className="mb-4">
           <Button
             type="button"
-            onClick={() => navigate(-1)}
+            onClick={() =>
+              navigate(backTarget, {
+                replace: true,
+                ...(backState ? { state: backState } : {}),
+              })
+            }
             className="rounded-2xl border border-[#0d9488]/20 bg-white px-5 py-2 text-[#0d9488] shadow-sm hover:bg-[#f0fdfa]"
           >
             ← Back
@@ -364,12 +424,6 @@ const EventBookingConfirmPage = () => {
                     <p className="text-sm text-slate-500">Address</p>
                     <p className="mt-1 font-semibold text-slate-900">
                       {event.location?.fullAddress || event.venueAddress}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-sm text-slate-500">Rules</p>
-                    <p className="mt-1 font-semibold text-slate-900">
-                      {event.rules || 'No special rules'}
                     </p>
                   </div>
                 </div>
@@ -532,7 +586,7 @@ const EventBookingConfirmPage = () => {
         couponDiscount={couponDiscount}
         couponCode={appliedCoupon?.code || ''}
         selectedPaymentMethod={paymentMethod}
-        user={currentUser}
+        user={paymentUser}
         onSuccess={handlePaymentSuccess}
         onCancel={handlePaymentCancel}
         onRemoveCoupon={handleRemoveCoupon}

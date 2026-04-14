@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useLayoutEffect, useCallback } from 'react';
+﻿import React, { useState, useRef, useEffect, useLayoutEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 
 const SelectContext = React.createContext();
@@ -129,7 +129,7 @@ const SelectTrigger = React.forwardRef(({ className = '', disabled, children, ..
 
   const legacyStyle = `
     flex h-10 w-full md:w-56 items-center justify-between
-    border border-primary rounded-lg white-bg px-6 text-xs md:text-sm
+    border border-primary rounded-lg bg-white px-6 text-xs md:text-sm
   `;
 
   const modernStyle = `

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import AdminPortalHeader from '../../../components/AdminPortalHeader';
 import DataTable from '../../../components/DataTable';
 import {
@@ -248,7 +248,7 @@ function AdminReferralManageData() {
           <div className="px-4 py-1">
             <h2 className="text-xl font-bold mb-4">Update Referral Status</h2>
             <div className="mb-4">
-              <label className="block text-gray text-sm font-bold mb-2">Status:</label>
+              <label className="block text-gray-600 text-sm font-bold mb-2">Status:</label>
               <Select
                 variant="modern"
                 value={newStatus || ''}
@@ -268,16 +268,16 @@ function AdminReferralManageData() {
               </Select>
             </div>
             <div className="mb-4">
-              <label className="block text-gray text-sm font-bold mb-2">Earnings:</label>
+              <label className="block text-gray-600 text-sm font-bold mb-2">Earnings:</label>
               <input
                 type="number"
                 value={newEarnings}
                 onChange={(e) => setNewEarnings(parseFloat(e.target.value))}
-                className="shadow appearance-none border rounded w-full py-2 px-3 text-gray leading-tight focus:outline-none focus:shadow-outline"
+                className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-600 leading-tight focus:outline-none focus:shadow-outline"
               />
             </div>
             <div className="mb-4">
-              <label className="block text-gray text-sm font-bold mb-2">Payout Status:</label>
+              <label className="block text-gray-600 text-sm font-bold mb-2">Payout Status:</label>
               <Select
                 variant="modern"
                 value={newPayoutStatus || ''}
@@ -300,13 +300,13 @@ function AdminReferralManageData() {
             <div className="flex justify-end gap-3 mt-6">
               <button
                 onClick={() => setShowUpdateStatusModal(false)}
-                className="bg-gray hover:bg-[var(--bg-hover)] text-gray border font-semibold px-4 py-1 rounded-lg transition"
+                className="bg-gray-50 hover:bg-[var(--bg-hover)] text-gray-600 border font-semibold px-4 py-1 rounded-lg transition"
               >
                 Cancel
               </button>
               <button
                 onClick={handleSaveUpdateStatus}
-                className="bg-primary white-text font-semibold px-6 py-1 rounded-lg transition"
+                className="bg-[#0d9488] text-white font-semibold px-6 py-1 rounded-lg transition"
                 disabled={isUpdating}
               >
                 {isUpdating ? 'Updating...' : 'Save Changes'}

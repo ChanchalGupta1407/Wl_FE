@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+﻿import { Link } from 'react-router-dom';
 import { useState } from 'react';
 import { FiArrowLeft } from 'react-icons/fi';
 import AdminPortalHeader from '../../../components/AdminPortalHeader';
@@ -197,7 +197,7 @@ const ReferralEntityDetail = () => {
                 <div className="flex justify-end">
                   <button
                     type="submit"
-                    className="bg-teal-600 white-text px-6 py-2 rounded-lg hover:bg-teal-700 font-semibold"
+                    className="bg-teal-600 text-white px-6 py-2 rounded-lg hover:bg-teal-700 font-semibold"
                   >
                     Submit
                   </button>

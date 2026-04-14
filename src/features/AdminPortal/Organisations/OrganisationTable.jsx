@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import DataTable from '../../../components/DataTable';
 import Icon from '../../../components/Icon/Icon';
@@ -9,6 +9,7 @@ const OrganisationTable = ({
   organisations,
   onVerify,
   onDelete,
+  onRestore,
   page,
   itemsPerPage,
   totalCount,
@@ -46,6 +47,9 @@ const OrganisationTable = ({
       case 'delete':
         onDelete(selectedRow._id);
         break;
+      case 'restore':
+        onRestore(selectedRow._id);
+        break;
       default:
         break;
     }
@@ -55,7 +59,14 @@ const OrganisationTable = ({
     setActionType(null);
   };
 
-  const renderStatusBadge = (status) => {
+  const renderStatusBadge = (status, row) => {
+    if (row.isDeleted) {
+      return (
+        <span className="px-3 py-1 rounded-full text-xs font-semibold bg-gray-200 text-gray-700">
+          Deleted
+        </span>
+      );
+    }
     const map = {
       Pending: 'bg-yellow-100 text-yellow-700',
       Verified: 'bg-green-100 text-green-700',
@@ -66,7 +77,7 @@ const OrganisationTable = ({
     return (
       <span
         className={`px-3 py-1 rounded-full text-xs font-semibold ${
-          map[status] || 'bg-gray text-gray'
+          map[status] || 'bg-gray-50 text-gray-600'
         }`}
       >
         {status}
@@ -74,41 +85,51 @@ const OrganisationTable = ({
     );
   };
 
-  const actionItems = [
-    {
-      label: 'View',
-      icon: <Icon name="EyeVisible" className="w-10 h-10" />,
-      onClick: (row) => handleView(row._id),
-    },
-    {
-      label: 'Verify',
-      icon: <Icon name="Checkmark" className="w-10 h-10" />,
-      onClick: (row) => openPopup(row, 'verify'),
-    },
-    {
-      label: 'Reject',
-      icon: <Icon name="Close" className="w-10 h-10" />,
-      onClick: (row) => openPopup(row, 'reject'),
-    },
-    {
-      label: 'Delete',
-      icon: <Icon name="Delete" className="w-10 h-10" />,
-      onClick: (row) => openPopup(row, 'delete'),
-    },
-  ];
-
   const columns = [
     { label: 'Name', key: 'companyName' },
     { label: 'Email', key: 'email' },
     {
       label: 'Status',
       key: 'status',
-      render: (value) => renderStatusBadge(value),
+      render: (value, row) => renderStatusBadge(value, row),
     },
     {
       label: 'Actions',
       key: 'actions',
-      render: (_, row) => <ActionMenu row={row} actions={actionItems} />,
+      render: (_, row) => {
+        const actions = [];
+        if (!row.isDeleted) {
+          actions.push(
+            {
+              label: 'View',
+              icon: <Icon name="EyeVisible" className="w-10 h-10" />,
+              onClick: (row) => handleView(row._id),
+            },
+            {
+              label: 'Verify',
+              icon: <Icon name="Checkmark" className="w-10 h-10" />,
+              onClick: (row) => openPopup(row, 'verify'),
+            },
+            {
+              label: 'Reject',
+              icon: <Icon name="Close" className="w-10 h-10" />,
+              onClick: (row) => openPopup(row, 'reject'),
+            },
+            {
+              label: 'Delete',
+              icon: <Icon name="Delete" className="w-10 h-10" />,
+              onClick: (row) => openPopup(row, 'delete'),
+            },
+          );
+        } else {
+          actions.push({
+            label: 'Restore',
+            icon: <Icon name="Refresh" className="w-10 h-10" />,
+            onClick: (row) => openPopup(row, 'restore'),
+          });
+        }
+        return <ActionMenu row={row} actions={actions} />;
+      },
     },
   ];
 
@@ -126,7 +147,7 @@ const OrganisationTable = ({
 
       {openDialog && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-6 md:px-0">
-          <div className="w-full max-w-[420px] rounded-lg border border-primary white-bg p-6 shadow-xl">
+          <div className="w-full max-w-[420px] rounded-lg border border-primary bg-white p-6 shadow-xl">
             <h3 className="mb-2 text-center text-lg font-semibold capitalize">
               {actionType} Organisation
             </h3>
@@ -137,12 +158,12 @@ const OrganisationTable = ({
 
             <div className="flex justify-center gap-3">
               <Button
-                className="border px-4 py-1 text-danger border-[var(--color-red)]"
+                className="border px-4 py-1 text-red-500 border-[var(--color-red)]"
                 onClick={() => setOpenDialog(false)}
               >
                 Cancel
               </Button>
-              <Button className="bg-primary px-4 py-1" onClick={handleConfirm}>
+              <Button className="bg-[#0d9488] px-4 py-1" onClick={handleConfirm}>
                 Confirm
               </Button>
             </div>

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import Icon from './Icon/Icon';
@@ -34,6 +34,10 @@ const MobileNav = () => {
               : null);
 
   if (!role) return null;
+
+  const isPathActive = (path) => location.pathname === path || location.pathname.startsWith(path + '/');
+  const isMenuItemActive = (item) =>
+    item.activePaths?.some((path) => isPathActive(path)) || isPathActive(item.path);
 
   const getMenuItems = () => {
     switch (role) {
@@ -209,7 +213,12 @@ const MobileNav = () => {
             title: 'Event Management',
             icon: <Icon name="UsersWhite" className="w-10 h-10 " />,
             path: '/admin/event-approvals',
-            activePaths: ['/admin/event-approvals', '/admin/all-events', '/admin/events'],
+            activePaths: [
+              '/admin/event-approvals',
+              '/admin/all-events',
+              '/admin/change-requests',
+              '/admin/events',
+            ],
           },
           {
             title: 'Entities',
@@ -311,7 +320,7 @@ const MobileNav = () => {
           />
 
           {/* Menu Content - Teal background matching sidebar */}
-          <div className="absolute bottom-[70px] right-4 left-4 bg-teal-primary rounded-xl shadow-xl overflow-hidden animate-slide-up max-h-[70vh] overflow-y-auto">
+          <div className="absolute bottom-[70px] right-4 left-4 bg-[#0d9488] rounded-xl shadow-xl overflow-hidden animate-slide-up max-h-[70vh] overflow-y-auto">
             <div className="flex justify-between items-center p-4 border-b border-white/20">
               <h3 className="font-semibold text-white">More Options</h3>
               <button
@@ -327,14 +336,18 @@ const MobileNav = () => {
                   key={index}
                   to={item.path}
                   onClick={() => setShowMoreMenu(false)}
-                  className={({ isActive }) =>
+                  className={() =>
                     `flex flex-col items-center justify-center p-3 rounded-lg transition-colors ${
-                      isActive ? 'bg-white/20 text-white' : 'hover:bg-white/10 text-white/80'
+                      isMenuItemActive(item)
+                        ? 'bg-white/20 text-white'
+                        : 'hover:bg-white/10 text-white/80'
                     }`
                   }
                 >
                   <div
-                    className={`w-12 h-12 flex items-center justify-center rounded-full mb-2 ${item.path === location.pathname ? 'bg-white/30' : 'bg-white/10'}`}
+                    className={`w-12 h-12 flex items-center justify-center rounded-full mb-2 ${
+                      isMenuItemActive(item) ? 'bg-white/30' : 'bg-white/10'
+                    }`}
                   >
                     {React.cloneElement(item.icon, { className: 'w-6 h-6' })}
                   </div>
@@ -347,16 +360,16 @@ const MobileNav = () => {
       )}
 
       {/* Bottom Navigation Bar - Teal background matching sidebar */}
-      <nav className="fixed bottom-0 left-0 right-0 bg-teal-primary py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] z-50 lg:hidden shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.1)]">
+      <nav className="fixed bottom-0 left-0 right-0 bg-[#0d9488] py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] z-50 lg:hidden shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.1)]">
         <ul className="flex justify-around items-center px-2">
           {visibleItems.map((item, index) => (
             <li key={index} className="flex-1">
               <NavLink
                 to={item.path}
                 end={item.path.endsWith('dashboard') || item.path === '/entity-manager'}
-                className={({ isActive }) =>
+                className={() =>
                   `flex flex-col items-center justify-center py-1 min-h-[44px] w-full transition-colors ${
-                    isActive ? 'text-white' : 'text-white/70 hover:text-white'
+                    isMenuItemActive(item) ? 'text-white' : 'text-white/70 hover:text-white'
                   }`
                 }
               >

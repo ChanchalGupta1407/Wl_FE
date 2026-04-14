@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { useGetAmenityMasterDataQuery } from '@/store/services/entityManagerApi';
 import { useGetSpaceMasterDataQuery } from '@/store/services/entityManagerApi';
 import { FaEdit } from 'react-icons/fa';
@@ -174,7 +174,7 @@ const ReferralDetails = ({ entity, onClose, onEdit }) => {
           <div>
             <Button
               onClick={handleEditClick}
-              className="absolute top-2  border-color mx-3 text-color text-2xl "
+              className="absolute top-2  border-[#0d9488] mx-3 text-color text-2xl "
             >
               <FaEdit />
             </Button>
@@ -316,7 +316,7 @@ const ReferralDetails = ({ entity, onClose, onEdit }) => {
                             filePreviews: updatedPreviews,
                           });
                         }}
-                        className="absolute top-0 right-0 background white-text "
+                        className="absolute top-0 right-0 background text-white "
                       >
                         &times;
                       </Button>

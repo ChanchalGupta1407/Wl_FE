@@ -112,8 +112,42 @@ export const communityApi = api.injectEndpoints({
       query: ({ venueId, formData }) => ({
         url: `/community/venue/${venueId}/posts`,
         method: 'POST',
-        body: formData, // Assuming we might pass images, though for now it's just JSON { content, tags }
+        body: formData,
       }),
+      // Optimistically prepend the new post into the relevant cache so images
+      // and polls appear instantly without waiting for a full refetch.
+      async onQueryStarted({ venueId, formData }, { dispatch, queryFulfilled, getState }) {
+        try {
+          const { data: result } = await queryFulfilled;
+          const newPost = result?.data;
+          if (!newPost) return;
+
+          const isGlobal = formData.isGlobal || venueId === 'global';
+
+          // Helper: prepend into a cached query result
+          const prepend = (endpointName, args) => {
+            dispatch(
+              communityApi.util.updateQueryData(endpointName, args, (draft) => {
+                if (draft?.data) {
+                  draft.data.unshift(newPost);
+                }
+              }),
+            );
+          };
+
+          if (isGlobal) {
+            // Update global feed cache (page 1)
+            prepend('getGlobalPosts', { page: 1 });
+          } else {
+            // Update venue feed cache
+            prepend('getCommunityPosts', { venueId, page: 1 });
+          }
+          // Always update myPosts feed
+          prepend('getMyPosts', { page: 1 });
+        } catch {
+          // If mutation failed, invalidating tags will handle clean-up
+        }
+      },
       invalidatesTags: ['CommunityPosts'],
     }),
 
@@ -151,6 +185,7 @@ export const {
   useGetConnectionsQuery,
   useBlockConnectionMutation,
   useReportConnectionMutation,
+  useUpdateCommunitySettingsMutation,
   useGetAbuseMetricsQuery,
   useGetCommunityPostsQuery,
   useGetGlobalPostsQuery,

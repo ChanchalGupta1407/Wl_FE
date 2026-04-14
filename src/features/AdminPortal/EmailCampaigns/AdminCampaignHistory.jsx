@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import AdminCampaignsTable from './AdminCampaignsTable';
 import { mockCampaignsData } from './mockCampaigns';
@@ -104,7 +104,7 @@ const AdminCampaignHistory = () => {
                             </SelectContent>
                         </Select>
                         <button
-                            className="bg-primary white-text py-2 px-4 rounded hover:bg-opacity-90 transition-colors"
+                            className="bg-[#0d9488] text-white py-2 px-4 rounded hover:bg-opacity-90 transition-colors"
                             onClick={() => {
                                 setSearchTerm('');
                                 setFilterStatus('all');
@@ -115,7 +115,7 @@ const AdminCampaignHistory = () => {
                         </button>
 
                         <button
-                            className="bg-primary flex gap-2 white-text py-2 px-6 rounded items-center justify-center text-nowrap hover:bg-opacity-90 transition-colors"
+                            className="bg-[#0d9488] flex gap-2 text-white py-2 px-6 rounded items-center justify-center text-nowrap hover:bg-opacity-90 transition-colors"
                             onClick={handleCreate}
                         >
                             <Icon name="PlusWhite" className="w-5 h-5" />

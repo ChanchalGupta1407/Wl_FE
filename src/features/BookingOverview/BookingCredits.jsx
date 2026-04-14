@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 
 import { useSelector } from 'react-redux';
 import {
@@ -64,13 +64,13 @@ const BookingCredits = () => {
   if (error && !isNotFoundError) {
     return (
       <div className="text-center p-8">
-        <div className="bg-red-50 border-l-4 border-red p-4 mb-4">
+        <div className="bg-red-50 border-l-4 border-red-500 p-4 mb-4">
           <div className="flex">
             <div className="flex-shrink-0">
-              <Icon name="Warning" className="h-5 w-5 text-danger" />
+              <Icon name="Warning" className="h-5 w-5 text-red-500" />
             </div>
             <div className="ml-3">
-              <p className="text-sm text-danger">
+              <p className="text-sm text-red-500">
                 Error loading credits: {error.message || 'Please try again'}
               </p>
             </div>
@@ -79,7 +79,7 @@ const BookingCredits = () => {
         <button
           onClick={refetch}
           disabled={isLoading}
-          className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm white-text bg-primary focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[var(--focus-color)]"
+          className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-[#0d9488] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[var(--focus-color)]"
         >
           {isLoading ? (
             <>
@@ -111,25 +111,25 @@ const BookingCredits = () => {
   return (
     <>
       <DashboardHeader title="My Credits" />
-      <div className="min-h-screen bg-gray overflow-x-hidden overflow-y-auto md:pb-20 pb-0">
+      <div className="min-h-screen bg-gray-50 overflow-x-hidden overflow-y-auto md:pb-20 pb-0">
         {/* Top Banner */}
-        <div className="bg-teal-light  px-3 sm:px-4 py-4 text-sm sm:text-base text-center shadow-sm">
+        <div className="bg-[#ccfbf1]  px-3 sm:px-4 py-4 text-sm sm:text-base text-center shadow-sm">
           <p className="max-w-4xl mx-auto md:mt-0 mt-5">
             Earn <b>1 point for every ₹1 spent</b> — redeemable as wallet money for future bookings.
           </p>
         </div>
 
         <main className="p-3 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 max-w-7xl mx-auto">
-          <section className="white-bg rounded-xl shadow p-4 sm:p-6 lg:col-span-8">
+          <section className="bg-white rounded-xl shadow p-4 sm:p-6 lg:col-span-8">
             <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mb-4 text-center sm:text-left">
               <h2 className="font-semibold text-lg sm:text-xl flex items-center justify-center sm:justify-start gap-2">
                 Credit History
-                <Icon name="DoubleDownArrow" className="w-5 h-5 text-teal-primary" />
+                <Icon name="DoubleDownArrow" className="w-5 h-5 text-[#0d9488]" />
               </h2>
 
               <button
                 onClick={() => setShowAll(!showAll)}
-                className="text-white text-sm font-medium bg-primary rounded-md 
+                className="text-white text-sm font-medium bg-[#0d9488] rounded-md 
             px-4 py-2 shadow  transition w-full sm:w-auto"
               >
                 {showAll ? 'Show Less' : 'View All'}
@@ -140,7 +140,7 @@ const BookingCredits = () => {
               {isLoading || isHistoryFetching ? (
                 <div className="space-y-4">
                   {[1, 2, 3].map((i) => (
-                    <div key={i} className="animate-pulse bg-gray rounded-lg p-4 h-24"></div>
+                    <div key={i} className="animate-pulse bg-gray-50 rounded-lg p-4 h-24"></div>
                   ))}
                 </div>
               ) : displayedHistory.length > 0 ? (
@@ -153,18 +153,18 @@ const BookingCredits = () => {
                       <p className="font-medium text-sm sm:text-base break-words">
                         {item.bookingId?.booking_name || item.remarks || 'Credit Reward'}
                       </p>
-                      <p className="text-teal-primary text-xs sm:text-sm">
+                      <p className="text-[#0d9488] text-xs sm:text-sm">
                         {new Date(item.createdAt).toLocaleDateString()}
                       </p>
                       {(item.bookingId || (item.sourceId && item.sourceId.booking_type)) && (
                         <div className="flex flex-col sm:flex-row gap-1 sm:gap-3 mt-1">
-                          <p className="text-gray text-xs">
+                          <p className="text-gray-600 text-xs">
                             {(item.bookingId || item.sourceId).booking_type} | ₹
                             {(item.bookingId || item.sourceId).total_price}
                           </p>
                           <button
                             onClick={() => setSelectedBooking(item.bookingId || item.sourceId)}
-                            className="text-primary text-xs font-medium hover:underline text-left sm:text-center"
+                            className="text-[#0d9488] text-xs font-medium hover:underline text-left sm:text-center"
                           >
                             View Details
                           </button>
@@ -174,48 +174,48 @@ const BookingCredits = () => {
 
                     <div className="text-center sm:text-right text-xs sm:text-sm min-w-[100px]">
                       <p
-                        className={`font-semibold ${item.points > 0 ? 'text-teal-primary' : 'text-danger'
+                        className={`font-semibold ${item.points > 0 ? 'text-[#0d9488]' : 'text-red-500'
                           }`}
                       >
                         {item.points > 0 ? '+' : ''}
                         {item.points} Points
                       </p>
-                      <p className="text-gray text-xs capitalize">
+                      <p className="text-gray-600 text-xs capitalize">
                         {item.status?.toLowerCase() || ''}
                       </p>
                     </div>
                   </div>
                 ))
               ) : (
-                <div className="text-center p-6 sm:p-8 bg-gray-50-to-white rounded-xl border-2 border-dashed border-gray">
-                  <div className="white-bg p-5 rounded-full inline-flex items-center justify-center shadow border">
-                    <Icon name="Coins" className="w-10 h-10 text-teal-primary" />
+                <div className="text-center p-6 sm:p-8 bg-gradient-to-b from-gray-50 to-white rounded-xl border-2 border-dashed border-gray-100">
+                  <div className="bg-white p-5 rounded-full inline-flex items-center justify-center shadow border">
+                    <Icon name="Coins" className="w-10 h-10 text-[#0d9488]" />
                   </div>
 
-                  <h4 className="text-sm md:text-xl font-semibold text-gray mt-4">
+                  <h4 className="text-sm md:text-xl font-semibold text-gray-600 mt-4">
                     No Credit History Yet
                   </h4>
 
-                  <p className="text-gray mt-2 text-sm sm:text-base max-w-md mx-auto">
+                  <p className="text-gray-600 mt-2 text-sm sm:text-base max-w-md mx-auto">
                     Start earning points with your first booking!
                   </p>
 
-                  <div className="mt-6 white-bg p-4 rounded-lg border max-w-sm mx-auto">
+                  <div className="mt-6 bg-white p-4 rounded-lg border max-w-sm mx-auto">
                     <div className="flex items-center justify-between mb-2">
                       <span className="text-sm font-medium">Your Progress</span>
-                      <span className="text-xs bg-teal-light text-teal-primary px-2 py-1 rounded-full">
+                      <span className="text-xs bg-[#ccfbf1] text-[#0d9488] px-2 py-1 rounded-full">
                         {totalAvailablePoints} / 100
                       </span>
                     </div>
 
-                    <div className="w-full bg-gray rounded-full h-2.5">
+                    <div className="w-full bg-gray-50 rounded-full h-2.5">
                       <div
-                        className="bg-primary h-2.5 rounded-full transition-all"
+                        className="bg-[#0d9488] h-2.5 rounded-full transition-all"
                         style={{ width: `${progressPercentage}%` }}
                       />
                     </div>
 
-                    <p className="text-xs text-gray mt-2 text-center">
+                    <p className="text-xs text-gray-600 mt-2 text-center">
                       {pointsToNextReward > 0
                         ? `${pointsToNextReward} more points to earn reward`
                         : 'You can redeem now!'}
@@ -224,7 +224,7 @@ const BookingCredits = () => {
 
                   <button
                     onClick={() => navigate('/workspace')}
-                    className="mt-6 px-6 py-1.5 bg-primary  rounded-lg  text-sm font-medium shadow transition flex items-center justify-center gap-2 mx-auto"
+                    className="mt-6 px-6 py-1.5 bg-[#0d9488]  rounded-lg  text-sm font-medium shadow transition flex items-center justify-center gap-2 mx-auto"
                   >
                     Start Earning Points
                     <div>
@@ -238,25 +238,25 @@ const BookingCredits = () => {
 
           <section className="lg:col-span-4 space-y-4">
             {/* Available Points */}
-            <div className="bg-teal-600-800-gradient white-text rounded-xl p-4 sm:p-6 shadow-lg text-center">
-              <h2 className="text-sm sm:text-base white-text">Available Points</h2>
+            <div className="bg-gradient-to-r from-[#0d9488] to-[#134e4a] text-white rounded-xl p-4 sm:p-6 shadow-lg text-center">
+              <h2 className="text-sm sm:text-base text-white">Available Points</h2>
 
               <div className="flex items-center justify-center gap-3 mt-3">
-                <div className="white-bg p-1 rounded-full">
+                <div className="bg-white p-1 rounded-full">
                   <Icon name="Coins" className="h-10 w-10 lg:w-12 lg:h-12" />
                 </div>
 
                 <p className="text-2xl md:text-4xl lg:text-3xl font-bold">{totalAvailablePoints}</p>
               </div>
 
-              <p className="white-text text-sm sm:text-lg mt-2">
+              <p className="text-white text-sm sm:text-lg mt-2">
                 ₹{totalAvailablePoints} Wallet Money
               </p>
-              <p className="white-text text-xs mt-1">(1 point = ₹1)</p>
+              <p className="text-white text-xs mt-1">(1 point = ₹1)</p>
             </div>
 
             {/* Rewards Info */}
-            <div className="white-bg rounded-xl p-4 sm:p-6 shadow">
+            <div className="bg-white rounded-xl p-4 sm:p-6 shadow">
               <h2 className="font-semibold text-lg sm:text-xl mb-2">How Credits Work</h2>
 
               <ul className="list-disc list-inside space-y-1 text-sm sm:text-base">

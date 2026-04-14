@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from 'react';
+﻿import React, { useEffect, useState, useCallback } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { useRegisterMutation } from '@/store/services/authApi';
@@ -15,6 +15,8 @@ import AuthLayout from '../components/AuthLayout';
 import Icon from '../components/Icon/Icon';
 import { RequiredLabel } from '../utils/helperFunctions';
 import { reverseGeocode } from '../utils/geocoding';
+import CountryPhoneInput from '../components/common/CountryPhoneInput';
+import CountrySelect from '../components/common/CountrySelect';
 
 import toastService from '../utils/toastService';
 import debounce from 'lodash/debounce';
@@ -226,8 +228,8 @@ const Register = () => {
 
     if (!formData.contact_no?.trim()) {
       errors.contact_no = 'Contact number is required';
-    } else if (!/^[0-9]{10}$/.test(formData.contact_no)) {
-      errors.contact_no = 'Please enter a valid 10-digit contact number';
+    } else if (formData.contact_no.length < 7) {
+      errors.contact_no = 'Please enter a valid contact number';
     }
 
     if (formData.role === 'entity_manager' && !formData.entity_name?.trim()) {
@@ -324,12 +326,17 @@ const Register = () => {
       userLocation.lat !== 0 &&
       userLocation.lng !== 0;
 
+    let finalContactNo = formData.contact_no;
+    if (formData.contact_no && /^\d{10}$/.test(formData.contact_no.trim())) {
+      finalContactNo = '+91' + formData.contact_no.trim();
+    }
+
     // Base payload
     let formReqBody = {
       name: formData.name || formData.companyName || '',
       email: formData.email,
       password: formData.password,
-      contact_no: formData.contact_no,
+      contact_no: finalContactNo,
       role: (formData.role || 'professional').toLowerCase(), // Default to 'professional' if role not set
       recaptchaToken: currentRecaptchaToken, // Add reCAPTCHA token
       recaptchaAction: 'signup', // Pass the action for backend verification
@@ -454,11 +461,11 @@ const Register = () => {
     validatePhoneNumber(contact_no);
   };
   function validatePhoneNumber(contact_no) {
-    const contactPattern = /^\d{10}$/;
+    const contactPattern = /^(\+\d{7,15}|\d{10})$/;
     if (!contactPattern.test(contact_no)) {
       setFormData((prevData) => ({
         ...prevData,
-        contactError: 'Please enter a valid mobile number',
+        contactError: 'Please enter a valid 10-digit contact number or with country code.',
       }));
       setIsFormValid(false);
     } else {
@@ -695,7 +702,7 @@ const Register = () => {
             >
               <div className="flex items-center justify-between w-full">
                 <div className="flex items-center gap-3 sm:gap-4 min-w-0">
-                  <div className="h-10 w-10 sm:h-12 sm:w-12 rounded-md bg-primary grid place-items-center flex-shrink-0">
+                  <div className="h-10 w-10 sm:h-12 sm:w-12 rounded-md bg-[#0d9488] grid place-items-center flex-shrink-0">
                     <Icon name="WorkingProfessional" className="w-6 h-6 sm:w-8 sm:h-8 object-contain" />
                   </div>
                   <p
@@ -728,7 +735,7 @@ const Register = () => {
             >
               <div className="flex items-center justify-between w-full">
                 <div className="flex items-center gap-3 sm:gap-4 min-w-0">
-                  <div className="h-10 w-10 sm:h-1fdsaf2 sm:w-12 rounded-md bg-primary grid place-items-center flex-shrink-0">
+                  <div className="h-10 w-10 sm:h-1fdsaf2 sm:w-12 rounded-md bg-[#0d9488] grid place-items-center flex-shrink-0">
                     <Icon name="EntityOwner" className="w-6 h-6 sm:w-8 sm:h-8 object-contain" />
                   </div>
                   <p
@@ -764,8 +771,8 @@ const Register = () => {
       }
       leftPanelContent={
         <div className="flex flex-col h-full justify-center">
-          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold white-text mb-2">Join Us</h1>
-          <p className="white-text mb-6 sm:mb-8 max-w-sm text-sm sm:text-base">
+          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-white mb-2">Join Us</h1>
+          <p className="text-white mb-6 sm:mb-8 max-w-sm text-sm sm:text-base">
             Create an account to start booking workspaces, managing your entity, or growing your
             network.
           </p>
@@ -819,7 +826,7 @@ const Register = () => {
           )}
           <Link
             to="/signin"
-            className="mt-6 inline-block button white-text bg-teal-600 hover:bg-teal-700 py-2 px-4 rounded-lg text-lg font-semibold transition duration-200"
+            className="mt-6 inline-block button text-white bg-teal-600 hover:bg-teal-700 py-2 px-4 rounded-lg text-lg font-semibold transition duration-200"
           >
             Go to Sign In
           </Link>
@@ -944,16 +951,10 @@ const Register = () => {
                     Contact No. <RequiredLabel />
                   </span>
                 </label>
-                <input
-                  type="number"
-                  placeholder="Contact No"
-                  name="contact_no"
+                <CountryPhoneInput
                   value={formData.contact_no}
-                  onChange={handleContactChange}
-                  onBlur={() => validatePhoneNumber(formData.contact_no)}
-                  className="mt-1 border border-gray-300 rounded-md w-full px-3 sm:px-3 py-2 sm:py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
-                  required
-                  autoComplete="off"
+                  onChange={(value) => setFormData({ ...formData, contact_no: value, contactError: '' })}
+                  error={formData.contactError}
                 />
                 {formData.contactError && (
                   <p className="text-red-500 text-xs sm:text-sm mt-1">{formData.contactError}</p>

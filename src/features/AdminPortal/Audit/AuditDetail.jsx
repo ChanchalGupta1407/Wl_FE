@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { FiArrowLeft } from 'react-icons/fi';
 import Icon from '../../../components/Icon/Icon';
@@ -222,7 +222,7 @@ export function AuditDetail() {
                             {amenity.icon && (
                               <Icon
                                 name={amenity.icon}
-                                className={`w-5 h-5 ${isSelected ? 'white-text' : 'text-gray-600'}`}
+                                className={`w-5 h-5 ${isSelected ? 'text-white' : 'text-gray-600'}`}
                               />
                             )}
                           </div>
@@ -274,7 +274,7 @@ export function AuditDetail() {
                             {space.icon && (
                               <Icon
                                 name={space.icon}
-                                className={`w-5 h-5 ${isSelected ? 'white-text' : 'text-gray-600'}`}
+                                className={`w-5 h-5 ${isSelected ? 'text-white' : 'text-gray-600'}`}
                               />
                             )}
                           </div>
@@ -344,7 +344,7 @@ export function AuditDetail() {
                 <div className="flex justify-end">
                   <button
                     type="submit"
-                    className="bg-green-600 white-text px-6 py-2 rounded-lg hover:bg-green-700 font-semibold"
+                    className="bg-green-600 text-white px-6 py-2 rounded-lg hover:bg-green-700 font-semibold"
                     disabled={isUpdating}
                   >
                     {isUpdating ? 'Submitting...' : 'Submit'}
@@ -377,7 +377,7 @@ export function AuditDetail() {
               {/* Close button */}
               <button
                 onClick={() => setEnlargedImage(null)}
-                className="absolute top-2 right-2 bg-green-500 white-text rounded-full p-2 shadow-md transition transform hover:scale-110 hover:bg-green-600 hover:white-text"
+                className="absolute top-2 right-2 bg-green-500 text-white rounded-full p-2 shadow-md transition transform hover:scale-110 hover:bg-green-600 hover:text-white"
               >
                 ✕
               </button>

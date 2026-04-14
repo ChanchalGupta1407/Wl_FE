@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { useGetAllPlansQuery, useDeletePlanMutation } from '../../../store/services/planApi';
 import Button from '../../../components/common/Button';
 import DataTable from '../../../components/DataTable';
@@ -141,7 +141,7 @@ const PlanManagementPage = () => {
   if (isLoading) return <Loading />;
   if (error)
     return (
-      <div className="m-4 rounded-md bg-red-50 border border-red-200 p-3 text-sm text-danger">
+      <div className="m-4 rounded-md bg-red-50 border border-red-200 p-3 text-sm text-red-500">
         Error loading plans: {error.message}
       </div>
     );
@@ -188,14 +188,14 @@ const PlanManagementPage = () => {
           {(search || userTypeFilter) && (
             <button
               onClick={() => { setSearch(''); setUserTypeFilter(''); setPage(1); }}
-              className="flex items-center gap-1.5 px-3 py-2 text-sm text-primary bg-gray-100 hover:bg-gray-200 rounded-lg border border-gray-300 transition whitespace-nowrap"
+              className="flex items-center gap-1.5 px-3 py-2 text-sm text-[#0d9488] bg-gray-100 hover:bg-gray-200 rounded-lg border border-gray-300 transition whitespace-nowrap"
             >
               Reset Filters
             </button>
           )}
           <Button
-            textColor="white-text"
-            className="flex items-center bg-teal-primary whitespace-nowrap px-4"
+            textColor="text-white"
+            className="flex items-center bg-[#0d9488] whitespace-nowrap px-4"
             onClick={() => handleOpenModal()}
           >
             <Icon name="PlusWhite" className="w-6 h-6 mr-2" />

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import Icon from '../Icon/Icon';
 import TablePagination from '../Pagination';
 
@@ -30,7 +30,7 @@ const ReferralTable = () => {
   }, [search]);
 
   return (
-    <div className="white-bg rounded-md shadow">
+    <div className="bg-white rounded-md shadow">
       <div className="p-4">
         <div className="relative w-full">
           <Icon name="Search" className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
@@ -39,14 +39,14 @@ const ReferralTable = () => {
             placeholder="Search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full border border-gray rounded-md pl-10 pr-3 py-2 focus:outline-none focus:ring-1 focus:ring-primary"
+            className="w-full border border-gray-100 rounded-md pl-10 pr-3 py-2 focus:outline-none focus:ring-1 focus:ring-primary"
           />
         </div>
       </div>
 
       <div className="overflow-x-auto">
         <table className="min-w-full border-collapse">
-          <thead className="bg-gray">
+          <thead className="bg-gray-50">
             <tr>
               <th className="py-3 px-4 text-left font-semibold">Name</th>
               <th className="py-3 px-4 text-left font-semibold">Description</th>
@@ -59,7 +59,7 @@ const ReferralTable = () => {
           <tbody>
             {paginatedData.length === 0 ? (
               <tr>
-                <td colSpan={5} className="py-6 text-center text-gray">
+                <td colSpan={5} className="py-6 text-center text-gray-600">
                   No records found
                 </td>
               </tr>

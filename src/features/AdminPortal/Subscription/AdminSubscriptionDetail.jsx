@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import AdminPortalHeader from '../../../components/AdminPortalHeader';
 import Loading from '../../../components/Loading';
@@ -54,9 +54,9 @@ function AdminSubscriptionDetail() {
         <div className="mb-6">
           <button
             onClick={() => navigate(-1)}
-            className="flex items-center gap-2 text-slate-500 hover:text-primary font-semibold transition-colors group"
+            className="flex items-center gap-2 text-slate-500 hover:text-[#0d9488] font-semibold transition-colors group"
           >
-            <span className="p-2 rounded-lg bg-white shadow-sm group-hover:bg-primary/5 transition-colors">
+            <span className="p-2 rounded-lg bg-white shadow-sm group-hover:bg-[#0d9488]/5 transition-colors">
               <FiArrowLeft className="w-5 h-5" />
             </span>
             Back to Subscriptions
@@ -128,7 +128,7 @@ function AdminSubscriptionDetail() {
                   <Text className="font-medium text-slate-500 uppercase text-[10px] tracking-wider">
                     Plan Price
                   </Text>
-                  <p className="text-lg font-bold text-primary mt-1">
+                  <p className="text-lg font-bold text-[#0d9488] mt-1">
                     ₹{data.plan?.planPrice || '—'}
                   </p>
                 </div>

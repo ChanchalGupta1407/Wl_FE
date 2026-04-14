@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { format } from 'date-fns';
 import { FaUserCircle } from 'react-icons/fa';
 import { Button } from '@/features/BookingOverview/ui/button';
@@ -99,7 +99,7 @@ const BookingCard = ({ booking }) => {
         {/* LEFT SECTION - Date & Status */}
         <div className="flex flex-col items-center flex-shrink-0 w-16">
           <div className="text-center bg-gray-50 rounded-lg p-2 w-full">
-            <div className="text-2xl font-bold text-primary leading-none">
+            <div className="text-2xl font-bold text-[#0d9488] leading-none">
               {hasValidDates ? format(safeStartDate, 'dd') : '--'}
             </div>
             <div className="text-xs font-semibold uppercase text-gray-500 mt-1">
@@ -188,7 +188,7 @@ const BookingCard = ({ booking }) => {
       {booking_status === 'PENDING' && (
         <div className="flex gap-2 mt-4 pt-3 border-t border-gray-100">
           <Button
-            className="flex-1 bg-primary hover:bg-primary-dark text-white text-sm"
+            className="flex-1 bg-[#0d9488] hover:bg-[#0d9488]-dark text-white text-sm"
             size="sm"
             onClick={() => handleUpdateStatus('CONFIRMED')}
           >

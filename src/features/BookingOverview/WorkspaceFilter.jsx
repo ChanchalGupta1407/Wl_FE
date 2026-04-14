@@ -1,4 +1,4 @@
-import useCanGoBack from '../../hooks/useCanGoBack';
+﻿import useCanGoBack from '../../hooks/useCanGoBack';
 import React, { useState, useCallback } from 'react';
 import { Input } from '../../features/BookingOverview/ui/input';
 import Button from '../../components/common/Button';
@@ -105,7 +105,7 @@ const WorkspaceFilter = ({
               <Icon name="LeftArrow" className="w-5 h-5 text-gray-600" />
             </Button>
           )}
-          <h2 className="text-sm font-semibold text-teal-primary">Find Your Perfect Workspace</h2>
+          <h2 className="text-sm font-semibold text-[#0d9488]">Find Your Perfect Workspace</h2>
           {(filters.amenities.length > 0 ||
             filters.spaceType ||
             filters.selectedDate ||
@@ -122,7 +122,7 @@ const WorkspaceFilter = ({
         <div className="relative -right-7 md:-right-5 xl:right-6">
           <Button
             onClick={onToggleCollapse}
-            className="flex items-center gap-1 text-sm text-teal-primary font-medium hover:bg-teal-50 px-3 py-1.5 rounded-md transition-colors"
+            className="flex items-center gap-1 text-sm text-[#0d9488] font-medium hover:bg-teal-50 px-3 py-1.5 rounded-md transition-colors"
           >
             <span>Show Filters</span>
             <Icon name="ChevronDown" className="w-4 h-4" />
@@ -154,7 +154,7 @@ const WorkspaceFilter = ({
             )}
           </div>
 
-          <h1 className="text-sm sm:text-base md:text-2xl lg:text-3xl font-bold text-teal-primary text-center">
+          <h1 className="text-sm sm:text-base md:text-2xl lg:text-3xl font-bold text-[#0d9488] text-center">
             Find Your Perfect Workspace
           </h1>
         </div>
@@ -164,13 +164,13 @@ const WorkspaceFilter = ({
           <div className="relative w-full lg:flex-1">
             <Icon
               name="Search"
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-teal-primary w-5 h-5"
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-[#0d9488] w-5 h-5"
             />
             <Input
               placeholder="Search by name or location"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-10 pr-4 py-2.5 w-full xl:max-w-3xl border border-teal-primary rounded-lg shadow-sm focus:ring-1 focus:ring-teal-primary placeholder:text-gray-400"
+              className="pl-10 pr-4 py-2.5 w-full xl:max-w-3xl border border-[#0f766e] rounded-lg shadow-sm focus:ring-1 focus:ring-teal-primary placeholder:text-gray-400"
             />
           </div>
 
@@ -178,7 +178,7 @@ const WorkspaceFilter = ({
           <div className="flex items-center justify-center md:justify-end lg:justify-start gap-6">
             <Button
               onClick={onToggleCollapse}
-              className="flex items-center gap-1 text-xs md:text-base underline text-primary hover:text-teal-primary transition-colors font-bold"
+              className="flex items-center gap-1 text-xs md:text-base underline text-[#0d9488] hover:text-[#0d9488] transition-colors font-bold"
               title="Hide Filters"
             >
               <span className="">Hide</span>
@@ -189,7 +189,7 @@ const WorkspaceFilter = ({
                 id="openNow"
                 checked={filters.openNow}
                 onCheckedChange={(checked) => dispatch(setOpenNow(checked))}
-                className="shrink-0 border-teal-primary data-[state=checked]:bg-teal-primary data-[state=checked]:border-teal-primary cursor-pointer w-5 h-5 rounded"
+                className="shrink-0 border-[#0f766e] data-[state=checked]:bg-[#0d9488] data-[state=checked]:border-[#0f766e] cursor-pointer w-5 h-5 rounded"
               />
               <label
                 htmlFor="openNow"
@@ -203,7 +203,7 @@ const WorkspaceFilter = ({
                 id="nearby"
                 checked={filters.nearby}
                 onCheckedChange={(checked) => dispatch(setNearby(checked))}
-                className="shrink-0 border-teal-primary data-[state=checked]:bg-teal-primary data-[state=checked]:border-teal-primary cursor-pointer w-5 h-5 rounded"
+                className="shrink-0 border-[#0f766e] data-[state=checked]:bg-[#0d9488] data-[state=checked]:border-[#0f766e] cursor-pointer w-5 h-5 rounded"
               />
               <label
                 htmlFor="nearby"
@@ -226,10 +226,10 @@ const WorkspaceFilter = ({
               <SheetTrigger asChild>
                 <Button
                   variant="outline"
-                  className="flex items-center text-xs justify-center gap-2 px-4 md:py-2.5 py-1 border-teal-primary rounded-lg shadow-sm bg-white hover:bg-teal-50 transition w-full md:max-w-xl lg:w-auto text-teal-primary font-medium h-10 border"
+                  className="flex items-center text-xs justify-center gap-2 px-4 md:py-2.5 py-1 border-[#0f766e] rounded-lg shadow-sm bg-white hover:bg-teal-50 transition w-full md:max-w-xl lg:w-auto text-[#0d9488] font-medium h-10 border"
                   title="Filters"
                 >
-                  <Icon name="Filter" className="w-6 h-6 text-teal-primary fill-teal-primary" />
+                  <Icon name="Filter" className="w-6 h-6 text-[#0d9488] fill-teal-primary" />
                   <span>Filters</span>
 
                   {(filters.amenities.length > 0 ||
@@ -255,7 +255,7 @@ const WorkspaceFilter = ({
                   <Button
                     onClick={handleClearLocal}
                     variant="outline"
-                    className="w-full mb-5 border-teal-primary text-teal-primary bg-primary hover:bg-teal-50 rounded-lg"
+                    className="w-full mb-5 border-[#0f766e] text-[#0d9488] bg-[#0d9488] hover:bg-teal-50 rounded-lg"
                     title="Clear All Filters"
                   >
                     Clear All Filters
@@ -271,7 +271,7 @@ const WorkspaceFilter = ({
                         value={localSpaceType}
                         onValueChange={(value) => setLocalSpaceType(value)}
                       >
-                        <SelectTrigger className="w-full border-teal-primary text-gray-700 bg-white h-10 px-3 text-sm">
+                        <SelectTrigger className="w-full border-[#0f766e] text-gray-700 bg-white h-10 px-3 text-sm">
                           <SelectValue placeholder="Select Space Type" />
                         </SelectTrigger>
                         <SelectContent>
@@ -290,7 +290,7 @@ const WorkspaceFilter = ({
                       <h3 className="font-semibold mb-1 text-gray-900">Date & Time</h3>
                       <div className="grid grid-cols-2 gap-3">
                         <div className="col-span-2 mb-2">
-                          <div className="border border-teal-primary rounded-lg shadow-sm h-[42px] flex items-center">
+                          <div className="border border-[#0f766e] rounded-lg shadow-sm h-[42px] flex items-center">
                             <CommonDatePicker
                               value={localSelectedDate}
                               onChange={(val) => setLocalSelectedDate(val)}
@@ -302,7 +302,7 @@ const WorkspaceFilter = ({
 
                         <div className="flex flex-col gap-1">
                           <Label className="text-sm font-medium text-gray-700">From</Label>
-                          <div className="border border-teal-primary rounded-lg shadow-sm h-[42px] flex items-center px-2">
+                          <div className="border border-[#0f766e] rounded-lg shadow-sm h-[42px] flex items-center px-2">
                             <CommonTimePicker
                               value={localSelectedFrom}
                               onChange={(val) => setLocalSelectedFrom(val)}
@@ -314,7 +314,7 @@ const WorkspaceFilter = ({
 
                         <div className="flex flex-col gap-1">
                           <Label className="text-sm font-medium text-gray-700">To</Label>
-                          <div className="border border-teal-primary rounded-lg shadow-sm h-[42px] flex items-center px-2">
+                          <div className="border border-[#0f766e] rounded-lg shadow-sm h-[42px] flex items-center px-2">
                             <CommonTimePicker
                               value={localSelectedTo}
                               onChange={(val) => setLocalSelectedTo(val)}
@@ -333,7 +333,7 @@ const WorkspaceFilter = ({
                         {allAmenities.map((amenity) => (
                           <div
                             key={amenity}
-                            className="flex items-center space-x-3 rounded-lg hover:border-teal-primary transition py-1"
+                            className="flex items-center space-x-3 rounded-lg hover:border-[#0f766e] transition py-1"
                           >
                             <Checkbox
                               id={amenity}
@@ -341,7 +341,7 @@ const WorkspaceFilter = ({
                               onCheckedChange={(checked) =>
                                 handleLocalAmenityToggle(amenity, checked)
                               }
-                              className="data-[state=checked]:bg-teal-primary data-[state=checked]:border-teal-primary"
+                              className="data-[state=checked]:bg-[#0d9488] data-[state=checked]:border-[#0f766e]"
                             />
                             <label
                               htmlFor={amenity}
@@ -359,7 +359,7 @@ const WorkspaceFilter = ({
                   <div className="pt-4 pb-2">
                     <Button
                       onClick={handleApplyFilters}
-                      className="w-full bg-teal-primary text-white font-semibold py-2.5 rounded-lg hover:bg-teal-700 transition-colors"
+                      className="w-full bg-[#0d9488] text-white font-semibold py-2.5 rounded-lg hover:bg-teal-700 transition-colors"
                       title="Apply Filters"
                     >
                       Apply Filters

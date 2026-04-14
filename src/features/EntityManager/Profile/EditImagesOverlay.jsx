@@ -1,4 +1,4 @@
-import { useDispatch } from 'react-redux';
+﻿import { useDispatch } from 'react-redux';
 import React, { useState, useEffect } from 'react';
 import ImageCard from '../../../components/ImageCard';
 import AddImageCard from '../../../components/AddImageCard';
@@ -80,7 +80,7 @@ const EditImagesOverlay = ({
 
   return (
     <>
-      {isOpen && <div className="fixed inset-0 black-bg bg-opacity-50 z-40"></div>}
+      {isOpen && <div className="fixed inset-0 bg-black/50 bg-opacity-50 z-40"></div>}
       <dialog
         id="custom-backdrop"
         open={isOpen}
@@ -104,7 +104,7 @@ const EditImagesOverlay = ({
             <button
               onClick={handleSave}
               disabled={isSaveDisabled}
-              className={`button bg-primary white-text font-bold py-2 px-4 rounded 
+              className={`button bg-[#0d9488] text-white font-bold py-2 px-4 rounded 
     ${isSaveDisabled ? 'opacity-50 cursor-not-allowed' : ''}
   `}
             >

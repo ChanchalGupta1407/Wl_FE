@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+﻿import React, { useEffect } from 'react';
 import { Line, Bar } from 'react-chartjs-2';
 import {
   Chart as ChartJS,
@@ -140,7 +140,7 @@ function Dashboard_UI() {
 
       {/* Customer Insights */}
       <div className="px-4 md:px-4 lg:px-4 mb-4">
-        <h2 className="text-gray text-lg md:text-xl font-semibold mb-4">Customer Insights & Retention</h2>
+        <h2 className="text-gray-600 text-lg md:text-xl font-semibold mb-4">Customer Insights & Retention</h2>
         <TooltipProvider>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <Card decoration="top" decorationColor="indigo" className="shadow-md rounded-lg">
@@ -201,8 +201,8 @@ function Dashboard_UI() {
       {/* Charts */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 items-start p-4 md:px-4 md:py-4">
         {/* Monthly Revenue */}
-        <div className="white-bg p-4 rounded-lg shadow-md">
-          <h2 className="text-gray text-lg md:text-xl font-semibold mb-4">Monthly Revenue</h2>
+        <div className="bg-white p-4 rounded-lg shadow-md">
+          <h2 className="text-gray-600 text-lg md:text-xl font-semibold mb-4">Monthly Revenue</h2>
           <div className="relative w-full h-72 min-h-[300px]">
             <Line
               data={monthlyRevenueData}
@@ -212,8 +212,8 @@ function Dashboard_UI() {
         </div>
 
         {/* Sales by Category */}
-        <div className="white-bg p-4 rounded-lg shadow-md">
-          <h2 className="text-gray text-lg md:text-xl font-semibold mb-4">Sales by Category</h2>
+        <div className="bg-white p-4 rounded-lg shadow-md">
+          <h2 className="text-gray-600 text-lg md:text-xl font-semibold mb-4">Sales by Category</h2>
           <div className="relative w-full h-72 min-h-[300px]">
             <Bar data={barChartData} options={{ responsive: true, maintainAspectRatio: false }} />
           </div>
@@ -221,8 +221,8 @@ function Dashboard_UI() {
       </div>
 
       {/* Sales Over Time */}
-      <div className="white-bg p-4 rounded-lg shadow-md md:my-6 my-0  mx-2 md:mx-4">
-        <h2 className="text-gray text-lg md:text-xl font-semibold mb-4">Sales Over Time</h2>
+      <div className="bg-white p-4 rounded-lg shadow-md md:my-6 my-0  mx-2 md:mx-4">
+        <h2 className="text-gray-600 text-lg md:text-xl font-semibold mb-4">Sales Over Time</h2>
         <div className="relative w-full h-72 min-h-[300px]">
           <Line data={lineChartData} options={{ responsive: true, maintainAspectRatio: false }} />
         </div>

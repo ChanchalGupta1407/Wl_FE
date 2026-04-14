@@ -14,6 +14,7 @@ const CouponManager = ({
   onToggle,
   coupons,
   price,
+  eventDate,
   onUpdateCoupon,
   onAddCoupon,
   onRemoveCoupon,
@@ -39,10 +40,15 @@ const CouponManager = ({
 
       {enableCoupons && (
         <div className="space-y-4">
-          {coupons.map((coupon, index) => (
-            <div key={`coupon-${index + 1}`} className={cardClass}>
+          {coupons.map((coupon, index) => {
+            const isExpired = Boolean(coupon.expiryDate && coupon.expiryDate < today);
+
+            return (
+            <div key={`coupon-${index + 1}`} className={`${cardClass} ${isExpired ? 'opacity-70' : ''}`}>
               <div className="mb-4 flex items-center justify-between">
-                <h3 className="text-sm font-semibold text-slate-800">Coupon {index + 1}</h3>
+                <h3 className="text-sm font-semibold text-slate-800">
+                  Coupon {index + 1} {isExpired && <span className="text-red-500 text-xs ml-2">(Expired)</span>}
+                </h3>
                 {index > 0 && (
                   <button
                     type="button"
@@ -66,9 +72,10 @@ const CouponManager = ({
                     id={`coupon-code-${index}`}
                     type="text"
                     value={coupon.code}
+                    disabled={isExpired}
                     onChange={(e) => onUpdateCoupon(index, 'code', e.target.value)}
                     placeholder="E.g. INDULGE100"
-                    className={inputClass}
+                    className={`${inputClass} ${isExpired ? 'bg-slate-100 cursor-not-allowed opacity-70' : ''}`}
                   />
                 </div>
 
@@ -78,10 +85,11 @@ const CouponManager = ({
                   </span>
                   <Select
                     value={coupon.discountType}
+                    disabled={isExpired}
                     onValueChange={(value) => onUpdateCoupon(index, 'discountType', value)}
                     variant="modern"
                   >
-                    <SelectTrigger className={inputClass}>
+                    <SelectTrigger className={`${inputClass} ${isExpired ? 'bg-slate-100 cursor-not-allowed opacity-70' : ''}`}>
                       <SelectValue placeholder="Select type" />
                     </SelectTrigger>
                     <SelectContent>
@@ -104,6 +112,7 @@ const CouponManager = ({
                     min="0"
                     max={price || undefined}
                     value={coupon.discountValue}
+                    disabled={isExpired}
                     onChange={(e) => {
                       const basePrice = Number(price);
                       let val = e.target.value;
@@ -117,7 +126,7 @@ const CouponManager = ({
                     onKeyDown={(e) => {
                       if (e.key === '-' || e.key === 'e') e.preventDefault();
                     }}
-                    className={inputClass}
+                    className={`${inputClass} ${isExpired ? 'bg-slate-100 cursor-not-allowed opacity-70' : ''}`}
                   />
                   {Number(coupon.discountValue) > Number(price) && (
                     <p className="mt-1 text-xs text-red-500">Cannot exceed ₹{price}</p>
@@ -136,9 +145,10 @@ const CouponManager = ({
                     type="number"
                     min="1"
                     value={coupon.maxTotalUses}
+                    disabled={isExpired}
                     onChange={(e) => onUpdateCoupon(index, 'maxTotalUses', e.target.value)}
                     placeholder="Leave empty for unlimited"
-                    className={inputClass}
+                    className={`${inputClass} ${isExpired ? 'bg-slate-100 cursor-not-allowed opacity-70' : ''}`}
                   />
                 </div>
 
@@ -154,9 +164,10 @@ const CouponManager = ({
                     type="number"
                     min="1"
                     value={coupon.maxUsesPerUser}
+                    disabled={isExpired}
                     onChange={(e) => onUpdateCoupon(index, 'maxUsesPerUser', e.target.value)}
                     placeholder="1"
-                    className={inputClass}
+                    className={`${inputClass} ${isExpired ? 'bg-slate-100 cursor-not-allowed opacity-70' : ''}`}
                   />
                 </div>
 
@@ -170,6 +181,7 @@ const CouponManager = ({
                         key={coupon.expiryDate || `empty-${index}`}
                         value={coupon.expiryDate || null}
                         minDate={today}
+                        maxDate={eventDate || null}
                         theme="light"
                         onChange={(value) => onUpdateCoupon(index, 'expiryDate', value)}
                       />
@@ -188,19 +200,21 @@ const CouponManager = ({
                 </div>
 
                 <div className="md:col-span-2">
-                  <label className="flex items-center gap-3 text-sm font-medium text-slate-700">
+                  <label className={`flex items-center gap-3 text-sm font-medium ${isExpired ? 'text-slate-400' : 'text-slate-700'}`}>
                     <input
                       type="checkbox"
                       checked={coupon.isActive}
+                      disabled={isExpired}
                       onChange={(e) => onUpdateCoupon(index, 'isActive', e.target.checked)}
-                      className="h-4 w-4 accent-[#0d9488]"
+                      className={`h-4 w-4 accent-[#0d9488] ${isExpired ? 'cursor-not-allowed opacity-50' : ''}`}
                     />
                     Coupon is active
                   </label>
                 </div>
               </div>
             </div>
-          ))}
+            );
+          })}
 
           <Button
             type="button"

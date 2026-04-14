@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+﻿import React, { useState, useEffect, useRef } from 'react';
 import { HiDotsVertical } from 'react-icons/hi';
 import Icon from './Icon/Icon';
 import Button from './common/Button';
@@ -52,7 +52,7 @@ const DataTableRow = ({
       ref={rowRef}
       key={rowId}
       className={`hover:bg-[var(--bg-hover)] transition duration-300 ${
-        rowIndex % 2 === 0 ? 'bg-gray' : 'white-bg'
+        rowIndex % 2 === 0 ? 'bg-gray-50' : 'bg-white'
       } ${openRowId === rowId ? 'z-30' : ''}`}
       onClick={
         actions && actions.length > 0 ? undefined : () => onRowClick && onRowClick(row[keyField])
@@ -82,7 +82,7 @@ const DataTableRow = ({
 
               {openRowId === rowId && (
                 <div
-                  className={`absolute left-4 top-4 w-28 rounded-md white-bg shadow-lg border z-20 ${
+                  className={`absolute left-4 top-4 w-28 rounded-md bg-white shadow-lg border z-20 ${
                     openUpwards ? 'bottom-full mb-2' : 'top-full mt-2'
                   }`}
                   onClick={(e) => e.stopPropagation()}
@@ -95,7 +95,7 @@ const DataTableRow = ({
                         action.onClick?.(row, e);
                         setOpenRowId(null);
                       }}
-                      className="flex items-center w-full gray-button justify-center gap-2 text-center py-3 text-sm "
+                      className="flex items-center w-full text-gray-600 hover:bg-gray-50 justify-center gap-2 text-center py-3 text-sm "
                     >
                       <span className="flex items-center justify-center h-10 w-10">
                         {renderIcon(action.icon)}

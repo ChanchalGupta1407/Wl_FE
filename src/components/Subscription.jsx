@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 
 import { useSelector } from 'react-redux';
 import Icon from './Icon/Icon';
@@ -93,7 +93,7 @@ export const PlanCard = ({
           <div className="absolute -top-4 left-1/2 transform -translate-x-1/2 z-20">
             <div
               style={{ backgroundColor: plan.displayColor }}
-              className={`white-text px-6 py-2 rounded-full text-xs font-bold shadow-lg`}
+              className={`text-white px-6 py-2 rounded-full text-xs font-bold shadow-lg`}
             >
               {plan.badge}
             </div>
@@ -104,7 +104,7 @@ export const PlanCard = ({
         {plan.popular && (
           <div className="flex items-center gap-2 mb-6 relative z-10">
             <div className="flex-1 h-px bg-gradient-to-r from-transparent via-emerald-300 to-transparent"></div>
-            <span className="text-teal-primary font-bold text-xs uppercase tracking-widest flex items-center gap-1.5 bg-emerald-50 px-3 py-1 rounded-full shadow-sm border border-emerald-100">
+            <span className="text-[#0d9488] font-bold text-xs uppercase tracking-widest flex items-center gap-1.5 bg-emerald-50 px-3 py-1 rounded-full shadow-sm border border-emerald-100">
               <Icon name="Users" className="w-4 h-4 md:w-5 md:h-5" />
               Most Popular
             </span>
@@ -164,7 +164,7 @@ export const PlanCard = ({
           {plan.features?.length > 3 && (
             <Button
               onClick={toggleFeatures}
-              className="text-xs font-bold text-teal-primary hover:text-teal-700 transition-colors w-full flex items-center justify-center gap-1 mt-2"
+              className="text-xs font-bold text-[#0d9488] hover:text-teal-700 transition-colors w-full flex items-center justify-center gap-1 mt-2"
             >
               {isFeaturesExpanded ? 'Show less ↑' : `+${plan.features.length - 3} more features ↓`}
             </Button>
@@ -186,8 +186,8 @@ export const PlanCard = ({
           className={`w-full py-3 md:py-3.5 rounded-2xl font-bold text-xs md:text-sm lg:text-base uppercase tracking-wider transition-all duration-300 transform ${!isPreview && !isCurrentPlan && 'hover:scale-[1.02] active:scale-95'} focus:outline-none focus:ring-4 ${isCurrentPlan
             ? 'bg-slate-200 text-slate-400 cursor-not-allowed shadow-none border-transparent'
             : plan.recommended
-              ? `white-text shadow-xl ${!isPreview && 'hover:shadow-2xl hover:brightness-110'} focus:ring-teal-200`
-              : `border-2 border-teal-600 text-teal-primary ${!isPreview && 'hover:border-teal-700'} bg-emerald-50/50 ${!isPreview && 'hover:bg-emerald-100'} focus:ring-teal-100`
+              ? `text-white shadow-xl ${!isPreview && 'hover:shadow-2xl hover:brightness-110'} focus:ring-teal-200`
+              : `border-2 border-teal-600 text-[#0d9488] ${!isPreview && 'hover:border-teal-700'} bg-emerald-50/50 ${!isPreview && 'hover:bg-emerald-100'} focus:ring-teal-100`
             }`}
           style={plan.recommended && !isCurrentPlan ? { backgroundColor: plan.displayColor } : {}}
         >
@@ -458,14 +458,14 @@ export default function Subscription({ userType }) {
     <div className="min-h-screen overflow-y-hidden bg-gradient-to-br from-slate-50 to-blue-50 p-4 md:p-8">
       {/* Hero Section */}
       <div className="text-center md:mb-6 mb-2">
-        <div className="inline-flex items-center gap-2 bg-teal-50-to-emerbeld px-4 py-1 rounded-full text-xs md:text-sm font-medium text-gray mb-4 mt-2 md:mt-4">
-          <Icon name="StarFilled" className="w-4 h-4 md:w-5 md:h-5 text-warning" />
+        <div className="inline-flex items-center gap-2 bg-teal-50-to-emerbeld px-4 py-1 rounded-full text-xs md:text-sm font-medium text-gray-600 mb-4 mt-2 md:mt-4">
+          <Icon name="StarFilled" className="w-4 h-4 md:w-5 md:h-5 text-yellow-500" />
           Your trust is our first milestone
         </div>
-        <h2 className="text-xl md:text-2xl lg:text-3xl font-bold gradient-primary bg-clip-text text-transparent mb-4">
+        <h2 className="text-xl md:text-2xl lg:text-3xl font-bold bg-gradient-to-r from-gray-600 via-[#14b8a6] to-[#0d9488] bg-clip-text text-transparent mb-4">
           {currentSubscription?.cancelled ? 'Subscription Cancelled' : 'Choose Your Perfect Plan'}
         </h2>
-        <p className="text-xs md:text-sm lg:text-base text-gray max-w-2xl mx-auto">
+        <p className="text-xs md:text-sm lg:text-base text-gray-600 max-w-2xl mx-auto">
           {currentSubscription?.cancelled
             ? `Your plan will remain active until ${new Date(
               currentSubscription?.endDate,
@@ -473,7 +473,7 @@ export default function Subscription({ userType }) {
             : 'Scale your business with our powerful tools and dedicated support'}
         </p>
       </div>
-      <div className="text-center text-gray text-xs md:text-sm">
+      <div className="text-center text-gray-600 text-xs md:text-sm">
         <div className="flex justify-center items-center md:gap-8 gap-0 flex-wrap">
           <div className="flex items-center gap-2">
             <Icon name="Lock" className="w-8 h-8 md:w-10 md:h-10" />
@@ -496,9 +496,9 @@ export default function Subscription({ userType }) {
             {!currentSubscription?.cancelled && (
               <div
                 style={{ backgroundColor: currentSubscription?.plan.displayColor || '#10b981' }}
-                className="white-text px-4 py-1.5 rounded-full text-xs font-bold shadow-md flex items-center gap-2"
+                className="text-white px-4 py-1.5 rounded-full text-xs font-bold shadow-md flex items-center gap-2"
               >
-                <div className="w-2 h-2 white-bg rounded-full animate-pulse"></div>
+                <div className="w-2 h-2 bg-white rounded-full animate-pulse"></div>
                 ACTIVE PLAN
               </div>
             )}
@@ -621,7 +621,7 @@ export default function Subscription({ userType }) {
                               !prev[currentSubscription?.plan.planId],
                           }))
                         }
-                        className="text-xs font-bold text-teal-primary hover:text-teal-700 mt-2 flex items-center gap-2 transition-all w-max px-4 py-2 bg-teal-50 rounded-xl border border-teal-100 hover:-translate-y-0.5 active:translate-y-0"
+                        className="text-xs font-bold text-[#0d9488] hover:text-teal-700 mt-2 flex items-center gap-2 transition-all w-max px-4 py-2 bg-teal-50 rounded-xl border border-teal-100 hover:-translate-y-0.5 active:translate-y-0"
                       >
                         {showAllFeatures[currentSubscription?.plan.planId]
                           ? 'Collapse Benefits ↑'
@@ -686,8 +686,8 @@ export default function Subscription({ userType }) {
                             setShowUpgradeModal(true);
                           }}
                           className={`w-full py-4 rounded-2xl font-bold text-xs md:text-sm lg:text-base transition-all duration-300 shadow-xl hover:shadow-2xl hover:-translate-y-1 active:translate-y-0 ${isExpiryNear()
-                            ? 'bg-gradient-to-br from-amber-400 to-orange-500 white-text border-b-4 border-orange-700'
-                            : 'bg-gradient-to-br from-teal-400 to-teal-600 white-text border-b-4 border-teal-800'
+                            ? 'bg-gradient-to-br from-amber-400 to-orange-500 text-white border-b-4 border-orange-700'
+                            : 'bg-gradient-to-br from-teal-400 to-teal-600 text-white border-b-4 border-teal-800'
                             }`}
                         >
                           {isExpiryNear() ? 'RENEW MEMBERSHIP' : 'MANAGE PLAN'}
@@ -869,7 +869,7 @@ export default function Subscription({ userType }) {
                   <h3 className="text-lg md:text-xl font-bold text-gray-800 tracking-tight">Review Plan</h3>
                   <button
                     onClick={resetModal}
-                    className="p-2 bg-gray-100 hover:bg-gray-200 rounded-full transition-colors text-gray-600"
+                    className="w-10 h-10 inline-flex items-center justify-center rounded-full bg-gray-100 hover:bg-gray-200 transition-colors text-gray-600"
                   >
                     <Icon name="Close" className="w-4 h-4 md:w-5 md:h-5" />
                   </button>
@@ -979,7 +979,7 @@ export default function Subscription({ userType }) {
                     <button
                       type="button"
                       onClick={() => setShowAllReviewFeatures((prev) => !prev)}
-                      className="text-xs font-bold text-teal-primary hover:text-teal-700 transition-colors w-full flex items-center justify-center gap-1 mt-2"
+                      className="text-xs font-bold text-[#0d9488] hover:text-teal-700 transition-colors w-full flex items-center justify-center gap-1 mt-2"
                     >
                       {showAllReviewFeatures
                         ? 'Show less ↑'
@@ -1022,11 +1022,11 @@ export default function Subscription({ userType }) {
 
       {showCancelModal && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-fadeIn">
-          <div className="white-bg rounded-3xl max-w-lg w-full shadow-2xl animate-slideUp">
+          <div className="bg-white rounded-3xl max-w-lg w-full shadow-2xl animate-slideUp">
             <div className="p-8">
               <div className="text-center mb-2 md:mb-6">
                 <h2 className="text-lg md:text-xl font-bold mb-2">Cancel Subscription</h2>
-                <p className="text-gray text-xs md:text-sm">
+                <p className="text-gray-600 text-xs md:text-sm">
                   Are you sure you want to cancel your subscription? You will still have access to
                   all the benefits until your current plan expires on{' '}
                   {new Date(currentSubscription?.endDate).toLocaleDateString()}.

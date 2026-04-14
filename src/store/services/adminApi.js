@@ -44,6 +44,8 @@ export const adminApi = api.injectEndpoints({
         status,
         activity_status,
         audit_status,
+        includeDeleted,
+        onlyDeleted,
       } = {}) => {
         const params = new URLSearchParams({
           page,
@@ -56,6 +58,8 @@ export const adminApi = api.injectEndpoints({
         if (status) params.append('status', status);
         if (activity_status) params.append('activity_status', activity_status);
         if (audit_status) params.append('audit_status', audit_status);
+        if (includeDeleted) params.append('includeDeleted', includeDeleted);
+        if (onlyDeleted) params.append('onlyDeleted', onlyDeleted);
 
         return `/admin/entities?${params.toString()}`;
       },
@@ -129,21 +133,20 @@ export const adminApi = api.injectEndpoints({
       invalidatesTags: ['KeyHighlights'],
     }),
     getAllUsers: builder.query({
-      query: ({ page = 1, limit = 10, role, search, status } = {}) => {
+      query: ({ page = 1, limit = 10, role, search, status, includeDeleted, onlyDeleted } = {}) => {
         const params = new URLSearchParams({ page, limit });
 
         if (role) params.append('role', role);
         if (search) params.append('search', search);
         if (status) params.append('status', status);
+        if (includeDeleted) params.append('includeDeleted', includeDeleted);
+        if (onlyDeleted) params.append('onlyDeleted', onlyDeleted);
 
         return `/admin/users?${params.toString()}`;
       },
       providesTags: (result) =>
         result
-          ? [
-              ...(result?.data?.map((user) => ({ type: 'User', id: user.id })) || []),
-              { type: 'Users', id: 'LIST' },
-            ]
+          ? [...result.data.map(({ id }) => ({ type: 'User', id })), { type: 'Users', id: 'LIST' }]
           : [{ type: 'Users', id: 'LIST' }],
     }),
     getAdminLeads: builder.query({
@@ -223,6 +226,13 @@ export const adminApi = api.injectEndpoints({
       }),
       invalidatesTags: (result, error, userId) => ['Users', { type: 'User', id: userId }],
     }),
+    restoreUser: builder.mutation({
+      query: (userId) => ({
+        url: `/admin/users/${userId}/restore`,
+        method: 'PATCH',
+      }),
+      invalidatesTags: (result, error, userId) => ['Users', { type: 'User', id: userId }],
+    }),
 
     approveRejectEntity: builder.mutation({
       query: ({ entityId, status }) => ({
@@ -236,6 +246,13 @@ export const adminApi = api.injectEndpoints({
       query: (entityId) => ({
         url: `/admin/entity/${entityId}`,
         method: 'DELETE',
+      }),
+      invalidatesTags: ['Entities'],
+    }),
+    restoreEntity: builder.mutation({
+      query: (entityId) => ({
+        url: `/admin/entity/${entityId}/restore`,
+        method: 'PATCH',
       }),
       invalidatesTags: ['Entities'],
     }),
@@ -600,6 +617,7 @@ export const {
   useDeleteAdminLeadMutation,
   useApproveRejectEntityMutation,
   useDeleteEntityMutation,
+  useRestoreEntityMutation,
   useGetAllBookingsQuery,
   useUpdateBookingStatusMutation,
   useDeleteBookingMutation,
@@ -624,6 +642,7 @@ export const {
   useBlockUserMutation,
   useChangeUserRoleMutation,
   useDeleteUserMutation,
+  useRestoreUserMutation,
   useGetAllAdminSubscriptionsQuery,
   useGetAdminSubscriptionByIdQuery,
   useGetAdminSupportTicketsQuery,

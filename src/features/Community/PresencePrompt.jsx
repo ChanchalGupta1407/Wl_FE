@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '../BookingOverview/ui/dialog';
 import Button from '../../components/common/Button';
 import Icon from '../../components/Icon/Icon';
@@ -29,7 +29,7 @@ const PresencePrompt = ({ isOpen, onClose, onCheckIn, venueName }) => {
           <div className="mt-10 flex flex-col gap-3">
             <Button 
               onClick={onCheckIn}
-              className="w-full bg-[#20B08E] white-text py-4 text-sm font-black uppercase tracking-widest rounded-xl shadow-xl shadow-[#20B08E]/20 transform hover:scale-[1.02] hover:translate-y-[-2px] transition-all active:scale-95"
+              className="w-full bg-[#20B08E] text-white py-4 text-sm font-black uppercase tracking-widest rounded-xl shadow-xl shadow-[#20B08E]/20 transform hover:scale-[1.02] hover:translate-y-[-2px] transition-all active:scale-95"
             >
               Check In Now
             </Button>

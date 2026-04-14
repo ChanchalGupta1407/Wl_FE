@@ -1,11 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { FaCheck, FaClock, FaXmark } from 'react-icons/fa6';
 import AdminPortalHeader from '../AdminPortalHeader';
 import TablePagination from '../Pagination';
 import { Button } from '../../features/BookingOverview/ui/button';
-import ActionMenu from '../common/ActionMenu';
-import Icon from '../Icon/Icon';
 import toastService from '../../utils/toastService';
 import {
   formatCategoryLabel,
@@ -16,6 +14,7 @@ import {
   getEventSchedule,
 } from '../../pages/EventPage/eventPageUtils';
 import {
+  useAdminUpdateEventMutation,
   useApproveEventMutation,
   useGetAdminEventsQuery,
   useRejectEventMutation,
@@ -32,19 +31,23 @@ const getPendingEditLabel = (event = {}) => {
 
 const AdminEventApprovalPage = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [dateFilter, setDateFilter] = useState('active');
+  const [searchTerm, setSearchTerm] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
+  const currentPath = `${location.pathname}${location.search}`;
   const [notesById, setNotesById] = useState({});
   const adminQueryParams = useMemo(
     () => ({
       status: 'Pending Approval',
       ...(selectedCategory !== 'All' ? { category: selectedCategory } : {}),
       dateFilter,
+      ...(searchTerm.trim() ? { search: searchTerm.trim() } : {}),
       page: currentPage,
       limit: EVENTS_PER_PAGE,
     }),
-    [currentPage, dateFilter, selectedCategory],
+    [currentPage, dateFilter, searchTerm, selectedCategory],
   );
   const {
     data: adminEventsResponse,
@@ -59,6 +62,7 @@ const AdminEventApprovalPage = () => {
   const { data: activeCountsResponse } = useGetAdminEventsQuery({
     status: 'Pending Approval',
     ...(selectedCategory !== 'All' ? { category: selectedCategory } : {}),
+    ...(searchTerm.trim() ? { search: searchTerm.trim() } : {}),
     dateFilter: 'active',
     page: 1,
     limit: 1,
@@ -66,6 +70,7 @@ const AdminEventApprovalPage = () => {
   const { data: pastCountsResponse } = useGetAdminEventsQuery({
     status: 'Pending Approval',
     ...(selectedCategory !== 'All' ? { category: selectedCategory } : {}),
+    ...(searchTerm.trim() ? { search: searchTerm.trim() } : {}),
     dateFilter: 'past',
     page: 1,
     limit: 1,
@@ -76,6 +81,7 @@ const AdminEventApprovalPage = () => {
 
   const [approveEvent, { isLoading: isApproving }] = useApproveEventMutation();
   const [rejectEvent, { isLoading: isRejecting }] = useRejectEventMutation();
+  const [adminUpdateEvent, { isLoading: isSavingNotes }] = useAdminUpdateEventMutation();
 
   useEffect(() => {
     setNotesById(Object.fromEntries(events.map((event) => [event._id, event.adminNotes || ''])));
@@ -121,6 +127,16 @@ const AdminEventApprovalPage = () => {
     }
   };
 
+  const handleSaveNotes = async (eventId) => {
+    try {
+      const adminNotes = notesById[eventId] || '';
+      await adminUpdateEvent({ eventId, adminNotes }).unwrap();
+      toastService.success('Admin notes saved successfully.');
+    } catch (err) {
+      toastService.error(err?.data?.message || 'Failed to save admin notes');
+    }
+  };
+
   if (isEventsLoading) {
     return (
       <div>
@@ -151,10 +167,12 @@ const AdminEventApprovalPage = () => {
   const handleResetFilters = () => {
     setSelectedCategory('All');
     setDateFilter('active');
+    setSearchTerm('');
     setCurrentPage(1);
   };
 
-  const hasActiveFilters = selectedCategory !== 'All' || dateFilter !== 'active';
+  const hasActiveFilters =
+    selectedCategory !== 'All' || dateFilter !== 'active' || Boolean(searchTerm.trim());
 
   return (
     <div>
@@ -167,7 +185,7 @@ const AdminEventApprovalPage = () => {
               <p className="mt-1 text-sm text-white/85">
                 Review host submissions, update notes, and control when events become public.
               </p>
-              <div className="rounded-lg bg-primary border border-white text-white px-3 py-1 text-center flex gap-3 items-center w-28 mt-3">
+              <div className="rounded-lg bg-[#0d9488] border border-white text-white px-3 py-1 text-center flex gap-3 items-center w-28 mt-3">
                 <p className="text-xs font-medium tracking-[0.16em] ">
                   {dateFilter === 'past' ? 'Past' : 'Active'}
                 </p>
@@ -185,7 +203,11 @@ const AdminEventApprovalPage = () => {
               </Button>
               <Button
                 type="button"
-                onClick={() => navigate('/admin/all-events')}
+                onClick={() =>
+                  navigate('/admin/all-events', {
+                    state: { from: currentPath },
+                  })
+                }
                 className="rounded-2xl !bg-white px-5 py-3 font-semibold !text-[#0d9488] hover:bg-slate-100"
               >
                 View All Events
@@ -196,6 +218,18 @@ const AdminEventApprovalPage = () => {
 
         <div className="mt-4 rounded-[28px] border border-slate-200 bg-white p-4 shadow-sm">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+            <div className="min-w-[280px] flex-1">
+              <input
+                type="text"
+                value={searchTerm}
+                onChange={(e) => {
+                  setSearchTerm(e.target.value);
+                  setCurrentPage(1);
+                }}
+                placeholder="Search by title, host, venue, city"
+                className="w-full rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm text-slate-900 outline-none transition focus:border-[#0d9488] focus:ring-4 focus:ring-[#0d9488]/15"
+              />
+            </div>
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-sm font-semibold text-slate-700">Filter by date</span>
               {[
@@ -211,7 +245,7 @@ const AdminEventApprovalPage = () => {
                   }}
                   className={`rounded-lg px-4 py-1.5 text-sm font-medium ${
                     dateFilter === key
-                      ? 'bg-primary text-white'
+                      ? 'bg-[#0d9488] text-white'
                       : 'border border-slate-200 bg-white text-slate-700 hover:border-slate-400'
                   }`}
                 >
@@ -223,7 +257,7 @@ const AdminEventApprovalPage = () => {
               <Button
                 type="button"
                 onClick={handleResetFilters}
-                className="rounded-lg border border-slate-200 bg-white px-4 py-1.5 text-slate-700 hover:bg-slate-50"
+                className="rounded-lg border border-slate-200 bg-[#0d9488] px-4 py-1.5 text-white"
               >
                 Reset Filters
               </Button>
@@ -260,7 +294,7 @@ const AdminEventApprovalPage = () => {
               return (
                 <article
                   key={event._id}
-                  className="rounded-[28px] border border-slate-200 bg-white p-5 shadow-sm"
+                  className="flex h-full flex-col rounded-[28px] border border-slate-200 bg-white p-5 shadow-sm"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
@@ -280,49 +314,6 @@ const AdminEventApprovalPage = () => {
                       >
                         {isPastEvent ? 'Past Pending Event' : 'Pending Approval'}
                       </span>
-                      <ActionMenu
-                        row={event}
-                        actions={[
-                          {
-                            label: 'View Details',
-                            icon: <Icon name="EyeVisible" className="w-10 h-10" />,
-                            onClick: () =>
-                              navigate(`/admin/events/detail?eventId=${event._id}`, {
-                                state: {
-                                  eventType: 'admin',
-                                  isAdminView: true,
-                                  eventId: event._id,
-                                },
-                              }),
-                          },
-                          {
-                            label: getPendingEditLabel(event),
-                            icon: isPastEvent ? (
-                              <FaClock className="h-5 w-5" />
-                            ) : (
-                              <Icon name="Edit" className="w-10 h-10" />
-                            ),
-                            onClick: () =>
-                              navigate(`/admin/events/edit?eventId=${event._id}`, {
-                                state: { editEvent: event, isEditMode: true, eventId: event._id },
-                              }),
-                            disabled: !isAdminEditableEvent(event),
-                          },
-                          {
-                            label: 'Approve',
-                            icon: <FaCheck className="h-5 w-5" />,
-                            onClick: () => handleReview(event._id, 'Approved'),
-                            disabled: isPastEvent || isApproving || isRejecting,
-                          },
-                          {
-                            label: 'Reject',
-                            icon: <FaXmark className="h-5 w-5" />,
-                            onClick: () => handleReview(event._id, 'Rejected'),
-                            disabled: isPastEvent || isApproving || isRejecting,
-                            danger: true,
-                          },
-                        ]}
-                      />
                     </div>
                   </div>
 
@@ -369,11 +360,13 @@ const AdminEventApprovalPage = () => {
                     </div>
                     <div className="sm:col-span-2">
                       <p className="text-sm text-slate-500">Description</p>
-                      <p className="mt-1 text-slate-700">{event.description}</p>
+                      <p className="mt-1 min-h-[84px] text-slate-700 line-clamp-3">
+                        {event.description}
+                      </p>
                     </div>
                   </div>
 
-                  <div className="mt-5">
+                  <div className="mt-5 flex-1">
                     <label
                       htmlFor={`admin-event-notes-${event._id}`}
                       className="mb-2 block text-sm font-semibold text-slate-700"
@@ -398,13 +391,62 @@ const AdminEventApprovalPage = () => {
                           : 'Add moderator notes for approval or rejection'
                       }
                     />
+                    <div className="mt-3 flex flex-wrap gap-3">
+                      <Button
+                        type="button"
+                        onClick={() => handleSaveNotes(event._id)}
+                        disabled={isPastEvent || isSavingNotes}
+                        className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        {isSavingNotes ? 'Saving...' : 'Save Notes'}
+                      </Button>
+                      <Button
+                        type="button"
+                        onClick={() =>
+                          navigate(`/admin/events/detail?eventId=${event._id}`, {
+                            state: {
+                              from: currentPath,
+                              eventType: 'admin',
+                              isAdminView: true,
+                              eventId: event._id,
+                            },
+                          })
+                        }
+                        className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-slate-700 hover:bg-slate-50"
+                      >
+                        View Details
+                      </Button>
+
+                      <Button
+                        type="button"
+                        onClick={() => handleReview(event._id, 'Approved')}
+                        disabled={isPastEvent || isApproving || isRejecting}
+                        className="rounded-lg bg-emerald-600 px-4 py-2 text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        <span className="inline-flex items-center gap-2">
+                          <FaCheck className="h-4 w-4" />
+                          Approve
+                        </span>
+                      </Button>
+                      <Button
+                        type="button"
+                        onClick={() => handleReview(event._id, 'Rejected')}
+                        disabled={isPastEvent || isApproving || isRejecting}
+                        className="rounded-lg bg-red-600 px-4 py-2 text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        <span className="inline-flex items-center gap-2">
+                          <FaXmark className="h-4 w-4" />
+                          Reject
+                        </span>
+                      </Button>
+                    </div>
                   </div>
 
-                  <div className="mt-5 flex items-start justify-between gap-3">
+                  <div className="mt-auto pt-5 flex items-start justify-between gap-3">
                     <div className="text-sm text-slate-600">
                       {isPastEvent
                         ? 'This event date has passed, so approval review is closed.'
-                        : 'Use the actions menu to review this event.'}
+                        : 'Use the buttons below to review this event directly.'}
                     </div>
                   </div>
                 </article>

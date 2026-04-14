@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
+﻿import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import WorkspaceCard from './WorkspaceCard';
 import Button from './common/Button';
 import { useNavigate } from 'react-router-dom';
@@ -237,10 +237,10 @@ const WorkspaceHeroSlider = ({
       <div className="text-center mt-5 flex justify-center">
         <Button
           onClick={handleNavigate}
-          className="group text-white border bg-primary border-primary py-1 px-4 rounded-lg font-medium hover:text-emerald-400 transition-colors flex items-center gap-2"
+          className="group text-white border bg-[#0d9488] border-primary py-1 px-4 rounded-lg font-medium transition-colors flex items-center gap-2"
         >
           Explore more
-          <span className="grid place-items-center rounded-full bg-color-custom text-teal-primary w-6 h-6 md:w-7 md:h-7 mt-[2px] md:mt-1">
+          <span className="grid place-items-center rounded-full bg-white/90 text-[#0d9488] w-6 h-6 md:w-7 md:h-7 mt-[2px] md:mt-1">
             <RiArrowRightDoubleFill className="group-hover:translate-y-0.5 transition-transform" />
           </span>
         </Button>

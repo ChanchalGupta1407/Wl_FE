@@ -2,8 +2,7 @@ import React, { Suspense, lazy, useEffect } from 'react';
 import { createBrowserRouter, RouterProvider, Navigate } from 'react-router-dom';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
-import './styles/_main.scss';
-import './styles/_theme.scss';
+// Styles loaded via src/index.css → src/styles/globals.css
 import Loading from './components/Loading';
 const WorkspaceListingPage = lazy(
   () => import('./features/BookingOverview/WorkspaceListingPage.jsx'),
@@ -198,6 +197,7 @@ import EventDetailPage from './pages/EventPage/EventDetailPage.jsx';
 import MyEventsPage from './pages/EventPage/MyEventsPage.jsx';
 import AdminEventApprovalPage from './components/Admin/AdminEventApprovalPage.jsx';
 import AdminAllEventsPage from './components/Admin/AdminAllEventsPage.jsx';
+import AdminEventChangeRequestsPage from './components/Admin/AdminEventChangeRequestsPage.jsx';
 import EventBookingConfirmPage from './pages/EventPage/EventBookingConfirmPage.jsx';
 import EventPaymentPage from './pages/EventPage/EventPaymentPage.jsx';
 import WorkspaceEventsPage from './pages/EventPage/WorkspaceEventsPage';
@@ -483,6 +483,7 @@ const router = createBrowserRouter([
               { path: 'users-management/:id', element: <UserDetailsPage /> },
               { path: 'event-approvals', element: <AdminEventApprovalPage /> },
               { path: 'all-events', element: <AdminAllEventsPage /> },
+              { path: 'change-requests', element: <AdminEventChangeRequestsPage /> },
               { path: 'events/detail', element: <EventDetailPage role="admin" /> },
               { path: 'events/create', element: <CreateEvent role="admin" /> },
               { path: 'events/edit', element: <CreateEvent role="admin" /> },
@@ -672,7 +673,15 @@ export default function App() {
         socket.on('notification', (data) => {
           const { type, message, data: notificationData } = data; // Destructure data and rename inner data to notificationData
           if (type === NOTIFICATION_TYPES.INVITATION) {
-            dispatch(addNotification({ type, message, ...notificationData }));
+            dispatch(
+              addNotification({
+                _id: notificationData?.notificationId,
+                id: notificationData?.notificationId,
+                type,
+                message,
+                ...notificationData,
+              }),
+            );
           } else {
             switch (type) {
               case 'success':
@@ -688,6 +697,15 @@ export default function App() {
                 toastService.warn(message);
                 break;
               default:
+                dispatch(
+                  addNotification({
+                    _id: notificationData?.notificationId,
+                    id: notificationData?.notificationId,
+                    type,
+                    message,
+                    ...notificationData,
+                  }),
+                );
                 toastService.info(message);
             }
           }

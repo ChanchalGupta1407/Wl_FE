@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import OrganisationTable from './OrganisationTable';
 import AddOrganisationModal from './AddOrganisationModal';
 import {
@@ -6,6 +6,7 @@ import {
   useAdminCreateOrganisationMutation,
   useGetAllOrganisationsQuery,
   useVerifyOrganisationMutation,
+  useRestoreOrganisationMutation,
 } from '@/store/services/organisationApi';
 import AdminPortalHeader from '@/components/AdminPortalHeader';
 import Icon from '../../../components/Icon/Icon';
@@ -21,6 +22,8 @@ const OrganisationManagement = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [filterStatus, setFilterStatus] = useState('all'); // all | Pending | Verified | Rejected | Deleted
+  const [includeDeleted, setIncludeDeleted] = useState(false);
+  const [onlyDeleted, setOnlyDeleted] = useState(false);
   const [page, setPage] = useState(1);
   const [itemsPerPage] = useState(10); // Assuming a fixed number of items per page for now
 
@@ -29,10 +32,13 @@ const OrganisationManagement = () => {
     status: filterStatus === 'all' ? '' : filterStatus,
     page,
     limit: itemsPerPage,
+    includeDeleted: includeDeleted ? 'true' : 'false',
+    onlyDeleted: onlyDeleted ? 'true' : 'false',
   });
 
   const [verifyOrganisation] = useVerifyOrganisationMutation();
   const [deleteOrganisation] = useDeleteOrganisationMutation();
+  const [restoreOrganisation] = useRestoreOrganisationMutation();
   const [adminCreateOrganisation] = useAdminCreateOrganisationMutation();
 
   const handleVerify = (organisationId, status) => {
@@ -41,6 +47,10 @@ const OrganisationManagement = () => {
 
   const handleDelete = (organisationId) => {
     deleteOrganisation(organisationId);
+  };
+
+  const handleRestore = (organisationId) => {
+    restoreOrganisation(organisationId);
   };
 
   const handleAddOrganisation = (formData) => {
@@ -92,18 +102,47 @@ const OrganisationManagement = () => {
               </SelectContent>
             </Select>
 
+            <div className="flex items-center gap-4 px-2">
+              <label className="flex items-center gap-2 text-sm cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={includeDeleted}
+                  onChange={(e) => {
+                    setIncludeDeleted(e.target.checked);
+                    if (!e.target.checked) setOnlyDeleted(false);
+                  }}
+                  className="rounded text-[#0d9488] focus:ring-primary"
+                />
+                Include Deleted
+              </label>
+              <label className="flex items-center gap-2 text-sm cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={onlyDeleted}
+                  onChange={(e) => {
+                    setOnlyDeleted(e.target.checked);
+                    if (e.target.checked) setIncludeDeleted(true);
+                  }}
+                  className="rounded text-[#0d9488] focus:ring-primary"
+                />
+                Only Deleted
+              </label>
+            </div>
+
             <button
-              className="bg-primary white-text  py-2 px-4 rounded w-full sm:w-auto"
+              className="bg-[#0d9488] text-white  py-2 px-4 rounded w-full sm:w-auto"
               onClick={() => {
                 setSearchTerm('');
                 setFilterStatus('all');
+                setIncludeDeleted(false);
+                setOnlyDeleted(false);
               }}
             >
               Reset
             </button>
 
             <button
-              className="bg-primary flex gap-2 white-text py-1 px-6 rounded w-full sm:w-auto items-center justify-center text-nowrap"
+              className="bg-[#0d9488] flex gap-2 text-white py-1 px-6 rounded w-full sm:w-auto items-center justify-center text-nowrap"
               onClick={() => setIsModalOpen(true)}
             >
               <Icon name="PlusWhite" className="w-8 h-8" /> Add Organisation
@@ -116,6 +155,7 @@ const OrganisationManagement = () => {
             organisations={organisationsToDisplay}
             onDelete={handleDelete}
             onVerify={handleVerify}
+            onRestore={handleRestore}
             page={page}
             itemsPerPage={itemsPerPage}
             totalCount={totalCount}

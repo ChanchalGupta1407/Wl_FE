@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 // import { useDispatch, useSelector } from 'react-redux';
 import Icon from './Icon/Icon';
 
@@ -56,7 +56,7 @@ const NewChatInterface = ({ onBack, onChatCreated }) => {
       <div className="chat-header flex items-center p-3 bg-white border-b border-gray-100 shadow-sm z-10">
         <Button 
           onClick={onBack} 
-          className="mr-3 p-1.5 rounded-full hover:bg-gray-100 text-teal-primary transition-colors" 
+          className="mr-3 p-1.5 rounded-full hover:bg-gray-100 text-[#0d9488] transition-colors" 
           title="Back"
         >
           <Icon name="LeftArrow" className="w-5 h-5" />
@@ -64,7 +64,7 @@ const NewChatInterface = ({ onBack, onChatCreated }) => {
         <h3 className="text-sm font-bold text-gray-800 flex-1">New Chat</h3>
         <Button
           onClick={handleCreateChat}
-          className="px-4 py-1.5 rounded-lg text-xs font-bold bg-gradient-to-r from-teal-secondary to-teal-primary white-text shadow-sm hover:shadow-md transition-all active:scale-95"
+          className="px-4 py-1.5 rounded-lg text-xs font-bold bg-gradient-to-r from-teal-secondary to-teal-primary text-white shadow-sm hover:shadow-md transition-all active:scale-95"
           title="Create"
         >
           Create
@@ -89,12 +89,12 @@ const NewChatInterface = ({ onBack, onChatCreated }) => {
           {selectedParticipants.map((p) => (
             <span
               key={p._id}
-              className="bg-teal-light text-teal-primary text-[10px] font-bold px-2 py-1 rounded-full flex items-center shadow-sm border border-teal-primary/10"
+              className="bg-[#ccfbf1] text-[#0d9488] text-[10px] font-bold px-2 py-1 rounded-full flex items-center shadow-sm border border-[#0f766e]/10"
             >
               {p.name}
               <Button
                 onClick={() => handleSelectParticipant(p)}
-                className="ml-1.5 text-teal-primary hover:text-teal-dark p-0"
+                className="ml-1.5 text-[#0d9488] hover:text-teal-dark p-0"
                 title="Remove"
               >
                 <Icon name="Close" size="sm" className="w-3 h-3" />
@@ -107,7 +107,7 @@ const NewChatInterface = ({ onBack, onChatCreated }) => {
       <div className="flex-1 overflow-y-auto p-2">
         {isSearchingUsers ? (
           <div className="flex items-center justify-center p-4">
-            <Icon name="RefreshIcon" className="w-5 h-5 text-teal-primary animate-spin" />
+            <Icon name="RefreshIcon" className="w-5 h-5 text-[#0d9488] animate-spin" />
           </div>
         ) : searchResults?.body?.length > 0 ? (
           <ul className="space-y-1">
@@ -118,7 +118,7 @@ const NewChatInterface = ({ onBack, onChatCreated }) => {
                 onClick={() => handleSelectParticipant(user)}
               >
                 <div className="mr-3">
-                  <div className="w-10 h-10 rounded-full overflow-hidden flex-shrink-0 flex items-center justify-center bg-teal-primary text-white font-bold shadow-sm border-2 border-white">
+                  <div className="w-10 h-10 rounded-full overflow-hidden flex-shrink-0 flex items-center justify-center bg-[#0d9488] text-white font-bold shadow-sm border-2 border-white">
                     {user.profile_img ? (
                       <img src={user.profile_img} alt={user.name} className="w-full h-full object-cover" />
                     ) : (
@@ -131,7 +131,7 @@ const NewChatInterface = ({ onBack, onChatCreated }) => {
                   <p className="text-[10px] text-gray-500 truncate">{user.email}</p>
                 </div>
                 {selectedParticipants.some((p) => p._id === user._id) ? (
-                  <Icon name="CheckCircle" className="ml-auto text-teal-primary w-5 h-5" />
+                  <Icon name="CheckCircle" className="ml-auto text-[#0d9488] w-5 h-5" />
                 ) : (
                   <Icon name="PlusThemeColour" className="ml-auto text-gray-300 w-5 h-5" />
                 )}

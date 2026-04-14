@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+﻿import React, { useState, useEffect, useMemo } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
@@ -22,7 +22,13 @@ import Loading from '../../components/Loading';
 import UpcomingEventsSection from '../../pages/EventPage/UpcomingEventsSection';
 import NetworkingTab from '../Community/NetworkingTab';
 import WorkspaceDetailSkeleton from '../../components/skeletons/WorkspaceDetailSkeleton';
-import { useCheckInMutation } from '@/store/services/communityApi';
+import {
+  useCheckInMutation,
+  useCheckOutMutation,
+  useGetPeopleAtVenueQuery,
+} from '@/store/services/communityApi';
+import { getSocket } from '../../utils/socketService';
+import { useGetSubscriptionStatusQuery } from '../../store/services/subscriptionApi';
 import { useGetEventsQuery } from '../../store/services/eventApi';
 
 const FOOD_TYPE_COLORS = {
@@ -71,7 +77,7 @@ const MenuTabContent = ({ entityId, entityName }) => {
           {isAuthenticated && hasConfirmedBooking ? (
             <Button
               onClick={() => dispatch(openFoodModal({ entityId, entityName }))}
-              className="bg-primary white-text px-4 py-1.5 text-sm font-medium rounded-lg"
+              className="bg-[#0d9488] text-white px-4 py-1.5 text-sm font-medium rounded-lg"
             >
               🛒 Order Food
             </Button>
@@ -150,10 +156,38 @@ const WorkspaceDetailPage = () => {
 
   const [prefilledData, setPrefilledData] = useState(null);
   const [previewImage, setPreviewImage] = useState(null);
+  const [activeTab, setActiveTab] = useState('overview');
 
   const isAuthenticated = useSelector((s) => s?.auth?.isAuthenticated);
   const userRole = useSelector((s) => s?.auth?.user?.role?.toLowerCase()?.trim());
   const postLoginBooking = useSelector((s) => s?.booking?.postLoginBooking);
+
+  // ─── Sidebar check-in state ──────────────────────────────────────────────────
+  const [checkIn] = useCheckInMutation();
+  const [checkOut] = useCheckOutMutation();
+  const [sidebarCheckedIn, setSidebarCheckedIn] = useState(false);
+
+  const { data: peopleData } = useGetPeopleAtVenueQuery(id, {
+    skip: !id || !isAuthenticated,
+  });
+
+  useEffect(() => {
+    if (peopleData?.data?.isCurrentUserActive !== undefined) {
+      setSidebarCheckedIn(peopleData.data.isCurrentUserActive);
+    }
+  }, [peopleData]);
+
+  const { data: confirmedBookingsData } = useGetConfirmedBookingsForEntityQuery(id, {
+    skip: !id || !isAuthenticated,
+  });
+  const { data: subscriptionData } = useGetSubscriptionStatusQuery(undefined, {
+    skip: !isAuthenticated,
+  });
+
+  const hasActiveBooking = confirmedBookingsData?.hasConfirmedBooking || false;
+  const hasActiveSubscription =
+    subscriptionData?.data?.status === 'active' || subscriptionData?.data?.active;
+  const canAccessNetworking = hasActiveBooking || hasActiveSubscription;
 
   const { data: response, isLoading, isError, error } = useGetEntityDataByIdQuery(id);
   const workspace = response?.data;
@@ -223,23 +257,36 @@ const WorkspaceDetailPage = () => {
     }
   }, [isAuthenticated, userRole, workspace?._id, postLoginBooking, dispatch]);
 
-  // Check for active booking to prompt check-in
-  const { data: confirmedBookingsData } = useGetConfirmedBookingsForEntityQuery(id, {
-    skip: !id || !isAuthenticated,
-  });
-
+  // Sidebar check-in: confirmedBookingsData is declared in the state block above
   useEffect(() => {
     if (confirmedBookingsData?.hasConfirmedBooking && isAuthenticated) {
-      // Visibility is now handled during booking
+      // Visibility is now managed via sidebar check-in button
     }
   }, [confirmedBookingsData, id, isAuthenticated]);
 
-  const handlePromptCheckIn = async () => {
+  const handleSidebarCheckIn = async () => {
     try {
       await checkIn({ entityId: id }).unwrap();
-      toastService.success("You're checked in! Visit the Community tab to see others.");
+      setSidebarCheckedIn(true);
+      setActiveTab('networking');
+      toastService.success("You're now visible in the Networking Hub!");
+      // Emit presence event via socket
+      const socket = getSocket();
+      if (socket) socket.emit('presenceUpdate', { entityId: id, action: 'checkedIn' });
     } catch (err) {
       toastService.error(err?.data?.message || 'Failed to check in');
+    }
+  };
+
+  const handleSidebarCheckOut = async () => {
+    try {
+      await checkOut({ entityId: id }).unwrap();
+      setSidebarCheckedIn(false);
+      toastService.success('Your visibility is now hidden');
+      const socket = getSocket();
+      if (socket) socket.emit('presenceUpdate', { entityId: id, action: 'checkedOut' });
+    } catch (err) {
+      toastService.error(err?.data?.message || 'Failed to check out');
     }
   };
 
@@ -247,13 +294,16 @@ const WorkspaceDetailPage = () => {
 
   if (isError || !workspace) {
     return (
-      <div className="min-h-screen bg-gray flex items-center justify-center">
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
-          <div className="text-xl text-gray">
+          <div className="text-xl text-gray-600">
             {error?.data?.message || 'Failed to load workspace details'}
           </div>
           <div className="mt-4 space-x-3">
-            <Button onClick={() => navigate(0)} className="btn-teal">
+            <Button
+              onClick={() => navigate(0)}
+              className="bg-[#0d9488] text-white border-0 transition-all duration-200 hover:bg-[#13c2b3]"
+            >
               Try Again
             </Button>
             <Button variant="outline" onClick={() => navigate('/')} className="ml-2">
@@ -274,7 +324,7 @@ const WorkspaceDetailPage = () => {
             key={star}
             name="StarFilled"
             className={`w-7 h-7 ${
-              star <= rounded ? 'fill-[var(--color-yellow)] text-warning' : 'text-gray'
+              star <= rounded ? 'fill-[var(--color-yellow)] text-yellow-500' : 'text-gray-600'
             }`}
           />
         ))}
@@ -356,24 +406,24 @@ const WorkspaceDetailPage = () => {
       />
 
       <div className="">
-        <div className="max-w-7xl flex mx-auto px-4 py-4">
+        <div className="max-w-7xl flex mx-auto px-4 py-3">
           <Button
             onClick={() => navigate(-1)}
-            className="flex items-center gap-2 text-sm sm:text-base font-medium px-3 sm:px-4 py-2 rounded-lg bg-white shadow-sm hover:bg-gray-50 transition border border-gray-100"
+            className="flex items-center gap-1 text-xs sm:text-base font-medium px-4 sm:px-3 md:px-33 py-1 md:py-0 rounded-lg bg-[#0d9488] shadow-sm transition border border-gray-100"
             variant="ghost"
           >
             <span className="flex items-center justify-center p-1">
-              <Icon name="LeftArrow" className="w-7 h-7" />
+              <Icon name="LeftArrowWhite" className="w-4 h-4 md:w-7 md:h-7" />
             </span>
-            <span className="text-primary text-base">Back</span>
+            <span className="bg-[#0d9488] text-white text-xs sm:text-base">Back</span>
           </Button>
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 py-2 space-y-6">
+      <div className="max-w-7xl mx-auto px-4 py-1 space-y-6">
         <Card>
           <CardContent className="p-0 relative">
-            <div className="w-full h-[26rem] sm:h-96 rounded-[20px] flex items-center justify-center bg-gray overflow-hidden">
+            <div className="w-full h-[26rem] sm:h-96 rounded-[20px] flex items-center justify-center bg-gray-50 overflow-hidden">
               {optimizedImages[selectedImageIndex] || workspaceImages[selectedImageIndex] ? (
                 <img
                   src={optimizedImages[selectedImageIndex] || workspaceImages[selectedImageIndex]}
@@ -386,14 +436,12 @@ const WorkspaceDetailPage = () => {
             </div>
 
             <div className="relative p-0">
-              <div
-                className="absolute left-4 right-4 sm:left-6 sm:right-auto w-full sm:w-auto max-w-[calc(100%-2rem)] sm:max-w-[24rem] px-4 md:px-8 py-4 rounded-tr-3xl rounded-bl-2xl rounded-br-2xl bottom-4 sm:bottom-6 shadow-2xl backdrop-blur-sm bg-black/80"
-              >
-                <h1 className="text-xl sm:text-2xl font-bold white-text mb-2">{workspace.name}</h1>
+              <div className="absolute left-0 right-4 sm:left-0 sm:right-auto w-full sm:w-auto max-w-[calc(100%-2rem)] sm:max-w-[24rem] px-4 md:px-8 py-2 rounded-tr-xl rounded-bl-2xl rounded-br-sm bottom-0 sm:bottom-0 shadow-2xl backdrop-blur-sm bg-white/70 border border-[#0d9488] ">
+                <h1 className="text-xl sm:text-2xl font-bold text-black mb-2">{workspace.name}</h1>
                 <div className="flex items-center gap-1 ">
                   <StarRating rating={averageRating} size={16} />
                   {totalReviews > 0 && (
-                    <span className="ml-1 white-text">({totalReviews} reviews)</span>
+                    <span className="ml-1 text-black font-semibold">({totalReviews} reviews)</span>
                   )}
                 </div>
               </div>
@@ -408,15 +456,29 @@ const WorkspaceDetailPage = () => {
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2">
-            <Tabs defaultValue="overview">
-              <TabsList className="w-full flex flex-wrap sm:flex-nowrap justify-start sm:justify-center items-center gap-3 px-2 py-2 md:mb-0 mb-0 overflow-x-auto">
-                <TabsTrigger value="overview" className="min-w-max">Overview</TabsTrigger>
-                <TabsTrigger value="amenities" className="min-w-max">Available Amenities</TabsTrigger>
-                <TabsTrigger value="hours" className="min-w-max">Available Hours</TabsTrigger>
-                <TabsTrigger value="menu" className="min-w-max">Menu</TabsTrigger>
-                <TabsTrigger value="networking" className="min-w-max">Networking</TabsTrigger>
-                <TabsTrigger value="reviews" className="min-w-max">Reviews</TabsTrigger>
-                <TabsTrigger value="events" className="min-w-max">Events</TabsTrigger>
+            <Tabs value={activeTab} onValueChange={setActiveTab}>
+              <TabsList className="w-full flex flex-wrap justify-start items-center gap-2 px-2 py-2 bg-transparent border-b border-slate-100/80">
+                <TabsTrigger value="overview" className="min-w-max rounded-lg">
+                  Overview
+                </TabsTrigger>
+                <TabsTrigger value="amenities" className="min-w-max rounded-lg">
+                  Amenities
+                </TabsTrigger>
+                <TabsTrigger value="hours" className="min-w-max rounded-lg">
+                  Hours
+                </TabsTrigger>
+                <TabsTrigger value="menu" className="min-w-max rounded-lg">
+                  Menu
+                </TabsTrigger>
+                <TabsTrigger value="networking" className="min-w-max rounded-lg">
+                  Networking
+                </TabsTrigger>
+                <TabsTrigger value="reviews" className="min-w-max rounded-lg">
+                  Reviews
+                </TabsTrigger>
+                <TabsTrigger value="events" className="min-w-max rounded-lg">
+                  Events
+                </TabsTrigger>
               </TabsList>
 
               <TabsContent value="overview" className="mt-3">
@@ -430,17 +492,17 @@ const WorkspaceDetailPage = () => {
                         workspace.keyHighlights.map((highlight, index) => (
                           <div
                             key={index}
-                            className="flex items-center gap-2 px-4 py-2 rounded-full border border-teal-primary/30 text-teal-primary bg-white shadow-sm hover:shadow-md transition-shadow"
+                            className="flex items-center gap-2 px-4 py-2 rounded-full border border-[#0f766e]/30 text-[#0d9488] bg-white shadow-sm hover:shadow-md transition-shadow"
                           >
                             {highlight.image ? (
                               <img
                                 src={highlight.image}
                                 alt={highlight.name}
-                                className="w-8 h-8 rounded-full object-cover border border-teal-primary/10 cursor-pointer hover:scale-110 transition"
+                                className="w-8 h-8 rounded-full object-cover border border-[#0f766e]/10 cursor-pointer hover:scale-110 transition"
                                 onClick={() => setPreviewImage(highlight.image)}
                               />
                             ) : (
-                              <Icon name="StarFilled" className="w-5 h-5 text-teal-primary" />
+                              <Icon name="StarFilled" className="w-5 h-5 text-[#0d9488]" />
                             )}
                             <span className="text-sm font-semibold">
                               {highlight.name || highlight.title || `Highlight ${index + 1}`}
@@ -448,7 +510,7 @@ const WorkspaceDetailPage = () => {
                           </div>
                         ))
                       ) : (
-                        <p className="text-gray italic">No highlights available</p>
+                        <p className="text-gray-600 italic">No highlights available</p>
                       )}
                     </div>
                   </CardContent>
@@ -477,7 +539,7 @@ const WorkspaceDetailPage = () => {
                                 {iconName ? (
                                   <Icon
                                     name={iconName}
-                                    className="h-8 w-8 md:w-16 md:h-16 white-text"
+                                    className="h-8 w-8 md:w-16 md:h-16 text-white"
                                   />
                                 ) : (
                                   <img
@@ -491,14 +553,14 @@ const WorkspaceDetailPage = () => {
                                   />
                                 )}
                               </div>
-                              <p className="mt-2 text-sm font-medium text-gray">
+                              <p className="mt-2 text-sm font-medium text-gray-600">
                                 {amenity?.value || amenity?.name || `Amenity ${index + 1}`}
                               </p>
                             </div>
                           );
                         })
                       ) : (
-                        <p className="text-gray text-center py-4 col-span-4">
+                        <p className="text-gray-600 text-center py-4 col-span-4">
                           No amenities listed.
                         </p>
                       )}
@@ -522,7 +584,7 @@ const WorkspaceDetailPage = () => {
                           <span className="font-semibold capitalize">{day}</span>
                           <span
                             className={
-                              hours.status === 'Closed' ? 'text-danger' : 'text-teal-primary '
+                              hours.status === 'Closed' ? 'text-red-500' : 'text-[#0d9488] '
                             }
                           >
                             {hours.status === 'Closed'
@@ -562,14 +624,14 @@ const WorkspaceDetailPage = () => {
                           <div key={review.id} className="border-b pb-4 last:border-0">
                             <div className="flex items-center justify-between mb-2">
                               <div className="flex items-center gap-3">
-                                <div className="w-10 h-10 bg-teal-primary rounded-full flex items-center justify-center white-text font-bold">
+                                <div className="w-10 h-10 bg-[#0d9488] rounded-full flex items-center justify-center text-white font-bold">
                                   {review.userId?.name?.charAt(0) || 'A'}
                                 </div>
                                 <div>
                                   <div className="font-medium">
                                     {review.userId?.name || 'Anonymous'}
                                   </div>
-                                  <div className="text-sm text-gray">
+                                  <div className="text-sm text-gray-600">
                                     {new Date(review.createdAt).toLocaleDateString()}
                                   </div>
                                 </div>
@@ -582,7 +644,7 @@ const WorkspaceDetailPage = () => {
                           </div>
                         ))
                       ) : (
-                        <p className="text-gray">No reviews yet. Be the first to review!</p>
+                        <p className="text-gray-600">No reviews yet. Be the first to review!</p>
                       )}
                     </div>
                   </CardContent>
@@ -621,23 +683,112 @@ const WorkspaceDetailPage = () => {
           </div>
 
           <div className="space-y-6 sticky top-4 h-fit">
+            {/* ─── Sidebar Check-In Card ─────────────────────────────── */}
+            {isAuthenticated && userRole === 'professional' && (
+              <Card
+                className="overflow-hidden border-0 shadow-2xl transition-all duration-300"
+                style={{
+                  borderRadius: '24px',
+                  background: sidebarCheckedIn
+                    ? 'linear-gradient(145deg, #ffffff 0%, #f0fdfa 100%)'
+                    : 'linear-gradient(145deg, #ffffff 0%, #f8fafc 100%)',
+                  border: '1px solid',
+                  borderColor: sidebarCheckedIn
+                    ? 'rgba(32, 176, 142, 0.2)'
+                    : 'rgba(226, 232, 240, 0.8)',
+                }}
+              >
+                <CardContent className="p-6">
+                  <div className="flex items-start gap-4 mt-6 mb-6">
+                    <div
+                      className={`p-3 rounded-2xl transition-all duration-500 flex-shrink-0 ${sidebarCheckedIn ? 'bg-[#20B08E] shadow-lg shadow-[#20B08E]/20' : 'bg-slate-100'}`}
+                    >
+                      <Icon
+                        name={sidebarCheckedIn ? 'CheckmarkWhite' : 'UsersThemeColour'}
+                        className={`w-6 h-6 ${sidebarCheckedIn ? 'text-white' : 'text-slate-400'}`}
+                      />
+                    </div>
+                    <div className="flex-1">
+                      <div className="flex items-center justify-between mb-1">
+                        <h4
+                          className={`text-sm font-black uppercase tracking-wider ${sidebarCheckedIn ? 'text-[#20B08E]' : 'text-slate-800'}`}
+                        >
+                          {sidebarCheckedIn ? 'Checked In' : 'Networking'}
+                        </h4>
+                        {sidebarCheckedIn && (
+                          <span className="flex items-center gap-1.5 text-[10px] text-emerald-600 font-black bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-100 animate-in fade-in zoom-in duration-500">
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                            LIVE NOW
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-xs text-slate-500 font-medium leading-relaxed">
+                        {sidebarCheckedIn
+                          ? 'Your profile is now visible to others in the hub. Happy networking!'
+                          : "Check in to let others know you're working here and join the community."}
+                      </p>
+                    </div>
+                  </div>
+
+                  {!canAccessNetworking && (
+                    <div className="flex items-center gap-2 text-[10px] text-amber-700 bg-amber-50/50 border border-amber-100 rounded-xl px-3 py-2.5 font-bold mb-4">
+                      <Icon name="Information" className="w-4 h-4 text-amber-500 flex-shrink-0" />
+                      <span>Active booking or subscription required to check in</span>
+                    </div>
+                  )}
+
+                  <div className="relative group">
+                    {sidebarCheckedIn ? (
+                      <Button
+                        onClick={handleSidebarCheckOut}
+                        className="w-full bg-white text-slate-500 border-2 border-slate-100 py-3 text-xs font-black uppercase tracking-[0.1em] rounded-xl hover:bg-slate-50 hover:border-slate-200 hover:text-slate-700 transition-all duration-300 flex items-center justify-center gap-2 group-hover:shadow-md"
+                      >
+                        <span className="w-2 h-2 rounded-full bg-slate-200 group-hover:bg-slate-300 transition-colors" />
+                        Go Invisible
+                      </Button>
+                    ) : (
+                      <Button
+                        onClick={handleSidebarCheckIn}
+                        disabled={!canAccessNetworking}
+                        className={`w-full py-3.5 text-xs font-black uppercase tracking-[0.15em] rounded-xl transition-all duration-500 flex items-center justify-center gap-3 ${
+                          canAccessNetworking
+                            ? 'bg-[#20B08E] text-white shadow-[0_10px_20px_-5px_rgba(32,176,142,0.3)] hover:shadow-[0_15px_25px_-5px_rgba(32,176,142,0.4)] hover:scale-[1.02] active:scale-[0.98]'
+                            : 'bg-slate-100 text-slate-300 cursor-not-allowed opacity-70'
+                        }`}
+                      >
+                        <Icon
+                          name="CheckmarkWhite"
+                          className={`w-5 h-5 transition-transform duration-500 ${canAccessNetworking ? 'text-white group-hover:scale-110' : 'text-slate-200'}`}
+                        />
+                        {canAccessNetworking ? 'Check In Now' : 'Locked'}
+                      </Button>
+                    )}
+                    {canAccessNetworking && !sidebarCheckedIn && (
+                      <div className="absolute -inset-0.5 bg-gradient-to-r from-teal-400 to-emerald-400 rounded-xl blur opacity-0 group-hover:opacity-20 transition duration-500 pointer-events-none" />
+                    )}
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+
+            {/* ─── Book This Space Card ────────────────────────────────── */}
             <Card className="py-2 md:mt-16 mt-0">
               <CardHeader>
                 <CardTitle className="mb-1 text-xl">Book This Space</CardTitle>
                 <div className="">
-                  <div className="text-xl sm:text-2xl font-bold mb-2">₹{workspace.pricePerHour}/hour</div>
+                  <div className="text-xl sm:text-2xl font-bold mb-2">
+                    ₹{workspace.pricePerHour}/hour
+                  </div>
                 </div>
               </CardHeader>
 
               <CardContent className="space-y-6 px-4 sm:px-6 mb-2">
-                <div className="p-3 bg-gray rounded-lg">
+                <div className="p-3 bg-gray-50 rounded-lg">
                   <div className="flex items-center justify-between text-sm">
                     <span>Available Seats:</span>
                     <span
                       className={
-                        totalAvailableSeats
-                          ? 'text-teal-primary font-bold'
-                          : 'text-danger font-bold'
+                        totalAvailableSeats ? 'text-[#0d9488] font-bold' : 'text-red-500 font-bold'
                       }
                     >
                       {totalAvailableSeats} / {totalSeats}
@@ -646,7 +797,7 @@ const WorkspaceDetailPage = () => {
                 </div>
 
                 {/* <div className="space-y-2">
-                  <label className="text-teal-primary font-medium">Promo Code</label>
+                  <label className="text-[#0d9488] font-medium">Promo Code</label>
 
                   <div className="flex gap-2">
                     <input
@@ -657,7 +808,7 @@ const WorkspaceDetailPage = () => {
 
                     <button
                       type="button"
-                      className="px-4 lg:py-2 py-1 rounded-lg bg-primary text-white font-medium"
+                      className="px-4 lg:py-2 py-1 rounded-lg bg-[#0d9488] text-white font-medium"
                     >
                       Apply
                     </button>
@@ -667,13 +818,13 @@ const WorkspaceDetailPage = () => {
 
                 <Button
                   onClick={handleBookClick}
-                  className="w-full bg-primary white-text py-2 text-sm sm:text-base font-semibold rounded-lg shadow"
+                  className="w-full bg-[#0d9488] text-white py-2 text-sm sm:text-base font-semibold rounded-lg shadow"
                   disabled={!totalAvailableSeats}
                 >
                   {totalAvailableSeats ? 'Book Now' : 'Fully Booked'}
                 </Button>
 
-                <div className="text-xs text-gray text-center">
+                <div className="text-xs text-gray-600 text-center">
                   Free cancellation up to 24 hours before booking
                 </div>
               </CardContent>
@@ -688,20 +839,22 @@ const WorkspaceDetailPage = () => {
               }}
             >
               <CardHeader>
-                <CardTitle className="text-teal-primary text-xl sm:text-2xl font-semibold mb-2">
+                <CardTitle className="text-[#0d9488] text-xl sm:text-2xl font-semibold mb-2">
                   Contact Host
                 </CardTitle>
               </CardHeader>
-              <div className="rounded-[18px] bg-slate-50 px-4 py-4 sm:px-6 mb-4">
-                <div className="flex items-start gap-3 mb-3 items-center">
-                  <Icon name="MapPin" className="w-9 h-9 text-teal-primary mt-1" />
-                  <span className="text-sm sm:text-base text-gray break-words">{workspaceAddress}</span>
+              <div className="rounded-[18px] bg-slate-50 md:px-2 md:py-4 px-4 py-2 sm:px-6 mb-4">
+                <div className="flex flex-col gap-3 mb-3 sm:flex-row sm:items-start">
+                  <Icon name="MapPin" className="w-9 h-9 text-[#0d9488]" />
+                  <span className="text-sm sm:text-base text-gray-600 break-words min-w-0">
+                    {workspaceAddress}
+                  </span>
                 </div>
                 {hasCoords && isAddressAvailable && (
                   <button
                     type="button"
                     onClick={() => openGoogleMapsByCoords(lat, lng)}
-                    className="text-xs sm:text-sm text-primary underline whitespace-nowrap cursor-pointer"
+                    className="text-xs sm:text-sm text-[#0d9488] underline whitespace-nowrap cursor-pointer self-start"
                   >
                     Get Directions
                   </button>
@@ -711,7 +864,7 @@ const WorkspaceDetailPage = () => {
               <CardContent className="flex flex-col items-center px-4 sm:px-6 pb-8">
                 <a
                   href={hostPhone ? `tel:${hostPhone}` : undefined}
-                  className={`flex items-center justify-center rounded-[14px] py-2 px-4 w-full bg-primary white-text text-sm sm:text-base font-semibold shadow-none ${!hostPhone ? 'opacity-50 cursor-not-allowed' : ''}`}
+                  className={`flex items-center justify-center rounded-lg py-1 md:py-2 px-4 w-full bg-[#0d9488] text-white text-sm sm:text-base font-semibold shadow-none ${!hostPhone ? 'opacity-50 cursor-not-allowed' : ''}`}
                   onClick={(e) => {
                     if (!isAuthenticated) {
                       e.preventDefault();
@@ -758,7 +911,7 @@ const WorkspaceDetailPage = () => {
             {/* CLOSE BUTTON – SAME AS BEFORE */}
             <div className="text-center mt-4">
               <Button
-                className="bg-primary white-text px-6 py-1.5 rounded-lg"
+                className="bg-[#0d9488] text-white px-6 py-1.5 rounded-lg"
                 onClick={() => setPreviewImage(null)}
               >
                 Close

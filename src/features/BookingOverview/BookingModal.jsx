@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState, useCallback, useMemo } from 'react';
+﻿import React, { useEffect, useRef, useState, useCallback, useMemo } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import Icon from '../../components/Icon/Icon';
 import toastService from '../../utils/toastService';
@@ -1177,13 +1177,13 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
 
   return (
     <div className="fixed inset-0 z-50 bg-black/30 flex items-center justify-center p-4 sm:backdrop-blur-sm">
-      <div className="white-bg rounded-3xl shadow-2xl w-full max-w-md max-h-[90vh] flex flex-col relative">
+      <div className="bg-white rounded-3xl shadow-2xl w-full max-w-md max-h-[90vh] flex flex-col relative">
         {/* Header with close button */}
         <div className="flex items-center justify-between p-4 border-b">
           <Button
             type="button"
             onClick={prevStep}
-            className="text-sm bg-primary px-4 py-1.5 rounded-lg flex items-center gap-2"
+            className="text-sm bg-[#0d9488] px-4 py-1.5 rounded-lg flex items-center gap-2"
             title="Previous"
           >
             <Icon name="LeftArrowWhite" className="w-5 h-5" />
@@ -1198,7 +1198,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                 : 'Book Workspace'}
           </h1>
 
-          <Button onClick={handleClose} className="text-teal-primary">
+          <Button onClick={handleClose} className="text-[#0d9488]">
             <Icon name="HiMarkRed" className="h-8 w-8" />
           </Button>
         </div>
@@ -1228,8 +1228,8 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                         onClick={() => setFormData((d) => ({ ...d, booking_name: name }))}
                         className={`flex-1 py-1.5 rounded-lg font-medium transition ${
                           formData.booking_name === name
-                            ? 'bg-primary white-text'
-                            : 'white-bg border-2 border-gray text-gray'
+                            ? 'bg-[#0d9488] text-white'
+                            : 'bg-white border-2 border-gray-100 text-gray-600'
                         }`}
                         title={name}
                       >
@@ -1237,7 +1237,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                       </Button>
                     ))}
                     {errors.booking_name && (
-                      <p className="text-danger text-sm">{errors.booking_name}</p>
+                      <p className="text-red-500 text-sm">{errors.booking_name}</p>
                     )}
                   </div> */}
 
@@ -1253,8 +1253,8 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                           onClick={() => setFormData((d) => ({ ...d, booking_type: type }))}
                           className={`py-1 rounded-lg font-medium transition ${
                             formData.booking_type === type
-                              ? 'bg-primary white-text'
-                              : 'white-bg border-2 border-gray text-gray'
+                              ? 'bg-[#0d9488] text-white'
+                              : 'bg-white border-2 border-gray-100 text-gray-600'
                           }`}
                           title={type}
                         >
@@ -1263,16 +1263,16 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                       ))}
                     </div>
                     {errors.booking_type && (
-                      <p className="text-danger text-sm">{errors.booking_type}</p>
+                      <p className="text-red-500 text-sm">{errors.booking_type}</p>
                     )}
                   </div>
 
                   {/* Date Selection */}
                   <div className="space-y-2">
-                    <label className="text-teal-primary font-medium">Start Date</label>
+                    <label className="text-[#0d9488] font-medium">Start Date</label>
                     <div
                       className={`border-2 rounded-lg ${
-                        errors.booking_start_date ? 'border-[var(--color-red)]' : 'border-gray'
+                        errors.booking_start_date ? 'border-[var(--color-red)]' : 'border-gray-100'
                       }`}
                     >
                       <CommonDatePicker
@@ -1287,18 +1287,18 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                       />
                     </div>
                     {errors.booking_start_date && (
-                      <p className="text-danger text-sm">{errors.booking_start_date}</p>
+                      <p className="text-red-500 text-sm">{errors.booking_start_date}</p>
                     )}
                   </div>
 
                   <div className="space-y-2">
-                    <label className="text-teal-primary font-medium">End Date</label>
+                    <label className="text-[#0d9488] font-medium">End Date</label>
                     <div
                       className={`border-2 rounded-lg ${
-                        errors.booking_end_date ? 'border-[var(--color-red)]' : 'border-gray'
+                        errors.booking_end_date ? 'border-[var(--color-red)]' : 'border-gray-100'
                       } ${
                         formData.booking_type === 'Weekly' || formData.booking_type === 'Monthly'
-                          ? 'bg-gray cursor-not-allowed'
+                          ? 'bg-gray-50 cursor-not-allowed'
                           : ''
                       }`}
                     >
@@ -1319,7 +1319,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
 
                   {/* Time Selection */}
                   <div className="space-y-3">
-                    <label className="text-teal-primary font-medium">Working Hours</label>
+                    <label className="text-[#0d9488] font-medium">Working Hours</label>
                     <div className="text-sm text-gray-500">
                       {displayWorkspace?.weeklyAvailability &&
                         Object.entries(displayWorkspace.weeklyAvailability).map(
@@ -1341,7 +1341,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                       <label className="text-sm font-medium text-gray-700">Start Time</label>
                       <div
                         className={`border-2 rounded-lg px-3 py-2 ${
-                          errors.booking_start_time ? 'border-[var(--color-red)]' : 'border-gray'
+                          errors.booking_start_time ? 'border-[var(--color-red)]' : 'border-gray-100'
                         }`}
                       >
                         <CommonTimePicker
@@ -1360,7 +1360,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                         />
                       </div>
                       {errors.booking_start_time && (
-                        <p className="text-danger text-xs">{errors.booking_start_time}</p>
+                        <p className="text-red-500 text-xs">{errors.booking_start_time}</p>
                       )}
                       {isReschedule && (
                         <div className="flex gap-2 mt-1">
@@ -1411,7 +1411,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                       <label className="text-sm font-medium text-gray-700">End Time</label>
                       <div
                         className={`border-2 rounded-lg px-3 py-2 ${
-                          errors.booking_end_time ? 'border-[var(--color-red)]' : 'border-gray'
+                          errors.booking_end_time ? 'border-[var(--color-red)]' : 'border-gray-100'
                         }`}
                       >
                         <CommonTimePicker
@@ -1430,7 +1430,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                         />
                       </div>
                       {errors.booking_end_time && (
-                        <p className="text-danger text-xs">{errors.booking_end_time}</p>
+                        <p className="text-red-500 text-xs">{errors.booking_end_time}</p>
                       )}
                     </div>
                   </div>
@@ -1438,7 +1438,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                   {/* Quick Extend Buttons (Only for Extension) */}
                   {isExtension && (
                     <div className="space-y-2">
-                      <label className="text-teal-primary font-medium">Quick Extend</label>
+                      <label className="text-[#0d9488] font-medium">Quick Extend</label>
                       <div className="flex gap-2">
                         {[30, 60, 120].map((minutes) => (
                           <Button
@@ -1464,7 +1464,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                                 booking_end_time: newTimeStr,
                               }));
                             }}
-                            className="flex-1 bg-teal-50 text-teal-primary border border-teal-200 py-2 rounded-lg text-sm hover:bg-teal-100 transition"
+                            className="flex-1 bg-teal-50 text-[#0d9488] border border-teal-200 py-2 rounded-lg text-sm hover:bg-teal-100 transition"
                           >
                             +{minutes >= 60 ? `${minutes / 60}h` : `${minutes}m`}
                           </Button>
@@ -1475,7 +1475,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
 
                   {/* Duration Type Selection */}
                   {/* <div className="space-y-2">
-                    <label className="text-teal-primary font-medium">Duration Type</label>
+                    <label className="text-[#0d9488] font-medium">Duration Type</label>
                     <div className="grid grid-cols-3 gap-2">
                       {['hourly', 'daily', 'monthly'].map((type) => (
                         <button
@@ -1483,8 +1483,8 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                           onClick={() => setFormData((d) => ({ ...d, durationType: type }))}
                           className={`py-2.5 rounded-lg font-medium transition capitalize ${
                             formData.durationType === type
-                              ? 'bg-emerald-500 white-text'
-                              : 'white-bg border-2 border-gray text-gray'
+                              ? 'bg-emerald-500 text-white'
+                              : 'bg-white border-2 border-gray-100 text-gray-600'
                           }`}
                         >
                           {type}
@@ -1492,13 +1492,13 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                       ))}
                     </div>
                     {errors.durationType && (
-                      <p className="text-danger text-sm">{errors.durationType}</p>
+                      <p className="text-red-500 text-sm">{errors.durationType}</p>
                     )}
                   </div> */}
 
                   {/* Number of Guests Input */}
                   <div className={`space-y-2 ${isReschedule ? 'opacity-60' : ''}`}>
-                    <label className="text-teal-primary font-medium">Number of Seats</label>
+                    <label className="text-[#0d9488] font-medium">Number of Seats</label>
                     <input
                       type="number"
                       name="no_of_guests"
@@ -1507,7 +1507,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                       min="1"
                       disabled={isReschedule || isExtension}
                       className={`w-full p-3 border-2 rounded-lg focus:outline-none ${
-                        errors.no_of_guests ? 'border-[var(--color-red)]' : 'border-gray'
+                        errors.no_of_guests ? 'border-[var(--color-red)]' : 'border-gray-100'
                       } ${isReschedule || isExtension ? 'cursor-not-allowed bg-gray-50' : ''}`}
                     />
                     {isReschedule && (
@@ -1517,13 +1517,13 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                       <p className="text-xs text-gray-400">Cannot change seats during extension</p>
                     )}
                     {errors.no_of_guests && (
-                      <p className="text-danger text-sm">{errors.no_of_guests}</p>
+                      <p className="text-red-500 text-sm">{errors.no_of_guests}</p>
                     )}
                   </div>
 
                   {/* Booking Purpose Input */}
                   <div className={`space-y-2 ${isReschedule ? 'opacity-60' : ''}`}>
-                    <label className="text-teal-primary font-medium">Booking Purpose</label>
+                    <label className="text-[#0d9488] font-medium">Booking Purpose</label>
                     <textarea
                       name="booking_purpose"
                       value={formData.booking_purpose}
@@ -1532,17 +1532,17 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                       disabled={isReschedule || isExtension}
                       placeholder="e.g., Team meeting, client presentation, individual work"
                       className={`w-full p-3 border-2 rounded-lg focus:outline-none ${
-                        errors.booking_purpose ? 'border-[var(--color-red)]' : 'border-gray'
+                        errors.booking_purpose ? 'border-[var(--color-red)]' : 'border-gray-100'
                       } ${isReschedule || isExtension ? 'cursor-not-allowed bg-gray-50' : ''}`}
                     ></textarea>
                     {errors.booking_purpose && (
-                      <p className="text-danger text-sm">{errors.booking_purpose}</p>
+                      <p className="text-red-500 text-sm">{errors.booking_purpose}</p>
                     )}
                   </div>
 
                   {/* Table Selection */}
                   <div className={`space-y-2 ${isReschedule ? 'opacity-60' : ''}`}>
-                    <label className="text-teal-primary font-medium">Select Table</label>
+                    <label className="text-[#0d9488] font-medium">Select Table</label>
                     {isReschedule && (
                       <p className="text-xs text-gray-400">
                         Table cannot be changed during reschedule
@@ -1574,10 +1574,10 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                               }
                               className={`p-2 rounded-lg border text-sm font-medium transition relative ${
                                 isSelected
-                                  ? 'bg-teal-primary white-text border-teal-primary py-1.5'
+                                  ? 'bg-[#0d9488] text-white border-[#0f766e] py-1.5'
                                   : isDisabled
                                     ? 'bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed'
-                                    : 'bg-white border-gray text-gray hover:border-teal-primary py-1.5'
+                                    : 'bg-white border-gray-100 text-gray-600 hover:border-[#0f766e] py-1.5'
                               }`}
                             >
                               Table {table.table_no} ({table.occupancy})
@@ -1588,7 +1588,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                           );
                         })
                       ) : (
-                        <div className="col-span-full text-gray text-sm p-2 border rounded bg-gray-50">
+                        <div className="col-span-full text-gray-600 text-sm p-2 border rounded bg-gray-50">
                           {isFetchingTables
                             ? 'Loading tables...'
                             : !formData.booking_start_date ||
@@ -1600,11 +1600,11 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                       )}
                     </div>
                     {!isReschedule && suitableTables.length > 0 && (
-                      <p className="text-sm text-gray">
+                      <p className="text-sm text-gray-600">
                         {suitableTables.filter((t) => t.isAvailable).length} table(s) available
                       </p>
                     )}
-                    {errors.table_no && <p className="text-danger text-sm">{errors.table_no}</p>}
+                    {errors.table_no && <p className="text-red-500 text-sm">{errors.table_no}</p>}
                   </div>
 
                   {/* Community Visibility Toggle */}
@@ -1685,7 +1685,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                       type="button"
                       onClick={nextStep}
                       disabled={isLoading}
-                      className="bg-primary white-text font-semibold py-1.5 rounded-lg w-full  transition disabled:opacity-60 shadow-lg"
+                      className="bg-[#0d9488] text-white font-semibold py-1.5 rounded-lg w-full  transition disabled:opacity-60 shadow-lg"
                       title="Next"
                     >
                       {isLoading ? 'Processing...' : userId ? 'Next' : 'Sign In to Book'}
@@ -1702,10 +1702,10 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                     <div className="bg-blue-50 border border-primary rounded-xl p-4">
                       <div className="flex items-center justify-between mb-3">
                         <div>
-                          <h4 className="font-semibold text-teal-primary">
+                          <h4 className="font-semibold text-[#0d9488]">
                             Credit Points Available
                           </h4>
-                          <p className="text-teal-primary text-sm">
+                          <p className="text-[#0d9488] text-sm">
                             You have {userCreditPoints} points (₹{userCreditPoints})
                           </p>
                         </div>
@@ -1721,8 +1721,8 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                           }}
                           className={`px-4 py-2 rounded-lg font-medium transition ${
                             useCreditPoints
-                              ? 'bg-teal-primary white-text'
-                              : 'white-bg border border-primary text-teal-primary'
+                              ? 'bg-[#0d9488] text-white'
+                              : 'bg-white border border-primary text-[#0d9488]'
                           }`}
                           title={useCreditPoints ? 'Using Credits' : 'Use Credits'}
                         >
@@ -1733,11 +1733,11 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                       {useCreditPoints && (
                         <div className="mt-3 space-y-3">
                           <div className="flex items-center justify-between">
-                            <label className="text-sm font-medium text-gray">Points to use:</label>
+                            <label className="text-sm font-medium text-gray-600">Points to use:</label>
                             <Button
                               type="button"
                               onClick={handleUseAllCreditPoints}
-                              className="text-xs bg-blue-100 text-teal-primary px-2 py-1 rounded hover:bg-blue-200 transition"
+                              className="text-xs bg-blue-100 text-[#0d9488] px-2 py-1 rounded hover:bg-blue-200 transition"
                               title="Use Max"
                             >
                               Use Max
@@ -1760,13 +1760,13 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                                 max={Math.min(userCreditPoints, baseAmount)}
                                 value={creditPointsToUse}
                                 onChange={handleCreditPointsChange}
-                                className="w-full p-2 border border-gray rounded text-center text-sm"
+                                className="w-full p-2 border border-gray-100 rounded text-center text-sm"
                               />
                             </div>
                           </div>
 
                           <div className="flex justify-between text-sm pt-2 border-t border-blue-200">
-                            <span className="text-gray">Points value:</span>
+                            <span className="text-gray-600">Points value:</span>
                             <span className="font-semibold">₹{creditPointsToUse}</span>
                           </div>
                         </div>
@@ -1776,9 +1776,9 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
 
                   {/* Promo Code Section */}
                   {!isReschedule && (
-                    <div className="border border-gray rounded-xl p-4">
+                    <div className="border border-gray-100 rounded-xl p-4">
                       <div className="flex items-center justify-between mb-3">
-                        <h4 className="font-semibold text-teal-primary">Promo Code</h4>
+                        <h4 className="font-semibold text-[#0d9488]">Promo Code</h4>
                         {promoApplied && (
                           <span className="text-green-600 text-sm font-medium">✓ Applied</span>
                         )}
@@ -1799,7 +1799,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                               ? 'border-red-400'
                               : promoApplied
                                 ? 'border-green-400 bg-green-50'
-                                : 'border-gray'
+                                : 'border-gray-100'
                           }`}
                         />
                         {promoApplied && (
@@ -1965,11 +1965,11 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                         </div>
                         {useCreditPoints && creditPointsToUse > 0 && (
                           <>
-                            <div className="flex justify-between text-success">
+                            <div className="flex justify-between text-green-500">
                               <span>Credit Points Discount:</span>
                               <span>-₹{creditPointsToUse}</span>
                             </div>
-                            <div className="flex justify-between text-teal-primary text-xs">
+                            <div className="flex justify-between text-[#0d9488] text-xs">
                               <span>Points used:</span>
                               <span>{creditPointsToUse} points</span>
                             </div>
@@ -1983,7 +1983,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                     </div>
 
                     <InputCard label="Payment Method">
-                      <div className="w-full border rounded p-2 bg-gray">
+                      <div className="w-full border rounded p-2 bg-gray-50">
                         {payableAmount === 0
                           ? promoApplied
                             ? 'Promotional Offer'
@@ -2001,7 +2001,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                       type="button"
                       onClick={handleSubmit}
                       disabled={isSubmitting || isLoading || isPaymentInProgress}
-                      className="bg-primary white-text py-1.5 px-4 rounded-lg transition disabled:opacity-60"
+                      className="bg-[#0d9488] text-white py-1.5 px-4 rounded-lg transition disabled:opacity-60"
                       title={payableAmount === 0 ? 'Confirm Booking' : 'Pay Now'}
                     >
                       {isPaymentInProgress
@@ -2022,8 +2022,8 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
             /* Booking Confirmation Screen (remains the same) */
             <div className="space-y-6 p-4">
               <div className="text-center space-y-2">
-                <h2 className="text-2xl font-bold text-teal-primary">Booking Confirmed!</h2>
-                <p className="text-gray">Your booking has been successfully confirmed.</p>
+                <h2 className="text-2xl font-bold text-[#0d9488]">Booking Confirmed!</h2>
+                <p className="text-gray-600">Your booking has been successfully confirmed.</p>
                 <div className="mt-3 p-3 bg-blue-50 border border-blue-200 rounded-lg">
                   <p className="text-sm text-blue-700 font-medium">
                     WiFi details will be shared via email 10–15 minutes before your booking start
@@ -2036,13 +2036,13 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                   <div className="mt-4 p-4 bg-green-50 rounded-lg border border-green-100">
                     <h3 className="font-semibold mb-2">Payment Details</h3>
                     <div className="grid grid-cols-2 gap-2 text-sm">
-                      <span className="text-gray">Transaction ID:</span>
+                      <span className="text-gray-600">Transaction ID:</span>
                       <span className="font-mono">{transactionHistory[0].paymentId}</span>
                       {/* Show original amount and final amount for transparency */}
-                      <span className="text-gray">Original Amount:</span>
+                      <span className="text-gray-600">Original Amount:</span>
                       <span>₹{Math.round(transactionHistory[0].amount)}</span>
-                      <span className="text-gray">Amount Paid:</span>
-                      <span className="font-semibold text-success">
+                      <span className="text-gray-600">Amount Paid:</span>
+                      <span className="font-semibold text-green-500">
                         ₹
                         {transactionHistory[0].finalAmount?.toFixed(2) ||
                           transactionHistory[0].amount.toFixed(2)}
@@ -2050,23 +2050,23 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                       {/* Show points discount if applicable */}
                       {transactionHistory[0].points && (
                         <>
-                          <span className="text-gray">Points Used:</span>
+                          <span className="text-gray-600">Points Used:</span>
                           <span>{transactionHistory[0].points.redeemed} points</span>
-                          <span className="text-gray">Points Discount:</span>
-                          <span className="text-success">
+                          <span className="text-gray-600">Points Discount:</span>
+                          <span className="text-green-500">
                             -₹{Math.round(transactionHistory[0].points.discount)}
                           </span>
-                          <span className="text-gray">Points Earned:</span>
-                          <span className="text-teal-primary">
+                          <span className="text-gray-600">Points Earned:</span>
+                          <span className="text-[#0d9488]">
                             +{transactionHistory[0].points.earned} points
                           </span>
                         </>
                       )}
 
-                      <span className="text-gray">Date:</span>
+                      <span className="text-gray-600">Date:</span>
                       <span>{new Date(transactionHistory[0].timestamp).toLocaleString()}</span>
-                      <span className="text-gray">Status:</span>
-                      <span className="text-success font-medium">
+                      <span className="text-gray-600">Status:</span>
+                      <span className="text-green-500 font-medium">
                         {transactionHistory[0].status === 'completed' ? 'Completed' : 'Pending'}
                       </span>
                     </div>
@@ -2078,7 +2078,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                   <Button
                     type="button"
                     onClick={handleClose}
-                    className="bg-primary white-text py-2 px-6 rounded-xl  transition w-full"
+                    className="bg-[#0d9488] text-white py-2 px-6 rounded-xl  transition w-full"
                     title="Close"
                   >
                     Close
@@ -2086,7 +2086,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                   <Button
                     type="button"
                     onClick={() => {}}
-                    className="mt-2 text-teal-primary hover:underline text-sm"
+                    className="mt-2 text-[#0d9488] hover:underline text-sm"
                     title="View Transaction History"
                   >
                     View Transaction History
@@ -2100,11 +2100,11 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                   <h3 className="font-semibold text-lg mb-3">Recent Transactions</h3>
                   <div className="space-y-3 max-h-60 overflow-y-auto pr-2">
                     {transactionHistory.map((txn, index) => (
-                      <div key={index} className="p-3 bg-gray rounded-lg border">
+                      <div key={index} className="p-3 bg-gray-50 rounded-lg border">
                         <div className="flex justify-between items-start">
                           <div>
                             <p className="font-medium">{txn.workspace}</p>
-                            <p className="text-sm text-gray">
+                            <p className="text-sm text-gray-600">
                               {new Date(txn.timestamp).toLocaleString()}
                             </p>
                           </div>
@@ -2114,22 +2114,22 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                               ₹{Math.round(txn.finalAmount || txn.amount)}
                             </p>
                             {txn.finalAmount && txn.finalAmount !== txn.amount && (
-                              <p className="text-xs text-gray line-through">
+                              <p className="text-xs text-gray-600 line-through">
                                 ₹{Math.round(txn.amount)}
                               </p>
                             )}
                             {txn.points && (
-                              <p className="text-xs text-teal-primary">
+                              <p className="text-xs text-[#0d9488]">
                                 {txn.points.redeemed} pts used
                               </p>
                             )}
                             <span
                               className={`text-xs px-2 py-1 rounded-full ${
                                 txn.status === 'completed'
-                                  ? 'bg-green-100 text-success'
+                                  ? 'bg-green-100 text-green-500'
                                   : txn.status === 'failed'
-                                    ? 'bg-red-100 text-danger'
-                                    : 'bg-yellow-100 text-warning'
+                                    ? 'bg-red-100 text-red-500'
+                                    : 'bg-yellow-100 text-yellow-500'
                               }`}
                             >
                               {txn.status}
@@ -2146,7 +2146,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
 
           {/* Error Display */}
           {isError && (
-            <p className="text-danger text-center font-medium mt-2">
+            <p className="text-red-500 text-center font-medium mt-2">
               {error?.data?.message || 'Something went wrong'}
             </p>
           )}

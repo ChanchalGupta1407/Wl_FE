@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import SaveAndNextButton from '../../components/SaveAndNextButton';
@@ -202,13 +202,13 @@ const RefProfile = () => {
                 label="Save"
                 navigationHandler={''}
                 type="submit"
-                className="w-full sm:w-auto bg-teal-500 white-text font-semibold py-2.5 rounded-md shadow-lg hover:bg-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-500 transition ease-in-out duration-150"
+                className="w-full sm:w-auto bg-teal-500 text-white font-semibold py-2.5 rounded-md shadow-lg hover:bg-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-500 transition ease-in-out duration-150"
               />
             </div>
           </form>
 
           {showAlert && (
-            <div className="fixed bottom-8 left-1/2 transform -translate-x-1/2 bg-teal-600 white-text font-bold px-4 py-2 rounded-lg shadow-lg">
+            <div className="fixed bottom-8 left-1/2 transform -translate-x-1/2 bg-teal-600 text-white font-bold px-4 py-2 rounded-lg shadow-lg">
               Your changes have been updated!
             </div>
           )}

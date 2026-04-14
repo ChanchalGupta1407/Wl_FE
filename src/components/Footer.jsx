@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { FaInstagram, FaLinkedin, FaWhatsapp, FaYoutube } from 'react-icons/fa';
 import { FiMail, FiMapPin, FiPhone } from 'react-icons/fi';
 import { useNavigate } from 'react-router-dom';
@@ -11,13 +11,13 @@ const Footer = () => {
     <div>
       <Chatbot />
 
-      <footer className="bg-teal-dark white-text hidden lg:block">
+      <footer className="bg-[#134e4a] text-white hidden lg:block">
         <div className="container mx-auto px-8 py-8 lg:p-12">
           <div className="flex flex-col gap-8 lg:flex-row lg:gap-10 justify-between">
             {/* About Section */}
             <div className="lg:w-1/3">
               <h3 className="text-xl font-bold mb-4">WorkLeisure</h3>
-              <p className="white-text mb-4">
+              <p className="text-white mb-4">
                 WorkLeisure combines productivity and relaxation in one seamless experience.
                 Redefine work-life balance with spaces designed for focus and comfort.
               </p>
@@ -26,7 +26,7 @@ const Footer = () => {
                   href="https://api.whatsapp.com/send/?phone=917877531410"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="bg-teal-700-hover-600 border h-10 w-10 rounded-full flex items-center justify-center transition-colors"
+                  className="bg-[#134e4a] transition-colors duration-200 hover:bg-[#0d9488] border h-10 w-10 rounded-full flex items-center justify-center transition-colors"
                 >
                   <FaWhatsapp />
                 </a>
@@ -34,7 +34,7 @@ const Footer = () => {
                   href="https://www.linkedin.com/company/workleisure/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="bg-teal-700-hover-600 border h-10 w-10 rounded-full flex items-center justify-center transition-colors"
+                  className="bg-[#134e4a] duration-200 hover:bg-[#0d9488] border h-10 w-10 rounded-full flex items-center justify-center transition-colors"
                 >
                   <FaLinkedin />
                 </a>
@@ -42,7 +42,7 @@ const Footer = () => {
                   href="https://www.instagram.com/workleisure_"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="bg-teal-700-hover-600 border h-10 w-10 rounded-full flex items-center justify-center transition-colors"
+                  className="bg-[#134e4a] duration-200 hover:bg-[#0d9488] border h-10 w-10 rounded-full flex items-center justify-center transition-colors"
                 >
                   <FaInstagram />
                 </a>
@@ -50,7 +50,7 @@ const Footer = () => {
                   href="https://www.youtube.com/@DeotechSolutions"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="bg-teal-700-hover-600 border h-10 w-10 rounded-full flex items-center justify-center transition-colors"
+                  className="bg-[#134e4a] duration-200 hover:bg-[#0d9488] border h-10 w-10 rounded-full flex items-center justify-center transition-colors"
                 >
                   <FaYoutube />
                 </a>
@@ -144,7 +144,7 @@ const Footer = () => {
               <h3 className="text-xl font-bold mb-4">Contact Us</h3>
               <div className="space-y-3">
                 <div className="flex items-start gap-4">
-                  <FiMapPin className="h-6 w-12 md:w-4 lg:w-9 xl:w-7 white-text " />
+                  <FiMapPin className="h-6 w-12 md:w-4 lg:w-9 xl:w-7 text-white " />
                   <p className=" leading-normal">
                     Bhamashah Techno Hub, Sansthan Path, Jhalana Gram, Malviya Nagar, Jaipur,
                     Rajasthan 302017
@@ -152,14 +152,14 @@ const Footer = () => {
                 </div>
 
                 <div className="flex items-center gap-4">
-                  <FiMail className="h-4 w-4 white-text " />
+                  <FiMail className="h-4 w-4 text-white " />
                   <a href="mailto:info@workleisure.in" className="">
                     info@workleisure.in
                   </a>
                 </div>
 
                 <div className="flex items-center gap-4">
-                  <FiPhone className="h-4 w-4 white-text " />
+                  <FiPhone className="h-4 w-4 text-white " />
                   <a href="tel:+917877531410" className="">
                     +91 7877531410
                   </a>
@@ -168,18 +168,18 @@ const Footer = () => {
             </div>
           </div>
 
-          <div className="pt-8 mt-8 border-t border-color text-center text-sm">
+          <div className="pt-8 mt-8 border-t border-[#0d9488] text-center text-sm">
             <div className="flex justify-center space-x-6 mb-4">
               <Button
                 type="button"
-                className="white-text cursor-pointer bg-transparent border-none outline-none"
+                className="text-white cursor-pointer bg-transparent border-none outline-none"
                 onClick={() => navigate('/privacy-policy')}
               >
                 Privacy Policy
               </Button>
               <Button
                 type="button"
-                className="white-text cursor-pointer bg-transparent border-none outline-none"
+                className="text-white cursor-pointer bg-transparent border-none outline-none"
                 onClick={() => navigate('/terms-conditions')}
               >
                 Terms & Conditions

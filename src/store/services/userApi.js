@@ -75,6 +75,17 @@ export const userApi = api.injectEndpoints({
       },
       invalidatesTags: ['User'],
     }),
+    setPassword: builder.mutation({
+      query: ({ newPassword, confirmPassword }) => ({
+        url: 'set_password',
+        method: 'POST',
+        body: {
+          newPassword,
+          confirmPassword,
+        },
+      }),
+      invalidatesTags: ['User'],
+    }),
 
     // ─── Wishlist ───
     getWishlistIds: builder.query({
@@ -106,6 +117,7 @@ export const {
   useUpdatePasswordOfUserMutation,
   useSearchUsersQuery,
   useChangePasswordMutation,
+  useSetPasswordMutation,
   useGetWishlistIdsQuery,
   useGetWishlistQuery,
   useToggleWishlistMutation,

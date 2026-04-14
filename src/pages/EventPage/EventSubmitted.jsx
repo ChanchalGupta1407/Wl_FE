@@ -1,3 +1,4 @@
+import { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Button } from '../../features/BookingOverview/ui/button';
 import {
@@ -7,18 +8,30 @@ import {
   formatPrice,
   formatTimeRange,
   getEventSchedule,
+  parseParticipantFaq,
 } from './eventPageUtils';
+
+const INITIAL_FAQ_VISIBLE_COUNT = 4;
 
 const EventSubmitted = ({ role = 'professional' }) => {
   const navigate = useNavigate();
   const location = useLocation();
   const eventData = location.state?.eventData;
   const schedule = getEventSchedule(eventData || {});
+  const participantFaq = useMemo(
+    () => parseParticipantFaq(eventData?.questionnaire),
+    [eventData?.questionnaire],
+  );
+  const [visibleFaqCount, setVisibleFaqCount] = useState(INITIAL_FAQ_VISIBLE_COUNT);
   const eventImages = Array.isArray(eventData?.images)
     ? eventData.images.filter(Boolean)
     : eventData?.image
       ? [eventData.image]
       : [];
+
+  useEffect(() => {
+    setVisibleFaqCount(INITIAL_FAQ_VISIBLE_COUNT);
+  }, [eventData?.questionnaire]);
 
   const rolePaths = {
     create:
@@ -34,6 +47,14 @@ const EventSubmitted = ({ role = 'professional' }) => {
           ? '/admin/all-events'
           : '/booking/my-events',
   };
+  const backState =
+    role === 'admin'
+      ? undefined
+      : {
+          hostedEvent: eventData,
+          activeTab: 'hosted',
+          hostedFilter: 'pending',
+        };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#e6fffb] via-white to-[#f0fdfa] px-4 py-4">
@@ -41,7 +62,12 @@ const EventSubmitted = ({ role = 'professional' }) => {
         <div className="mb-4">
           <Button
             type="button"
-            onClick={() => navigate(-1)}
+            onClick={() =>
+              navigate(rolePaths.myEvents, {
+                replace: true,
+                ...(backState ? { state: backState } : {}),
+              })
+            }
             className="rounded-2xl border border-[#0d9488]/20 bg-white px-5 py-2 text-[#0d9488] shadow-sm hover:bg-[#f0fdfa]"
           >
             Back
@@ -154,7 +180,48 @@ const EventSubmitted = ({ role = 'professional' }) => {
                 </div>
                 <div className="sm:col-span-2">
                   <p className="text-sm text-slate-500">Participant FAQ</p>
-                  <p className="mt-1 whitespace-pre-line text-slate-700">{eventData?.questionnaire || '-'}</p>
+                  {participantFaq.length ? (
+                    <>
+                      <div className="mt-3 grid gap-4 md:grid-cols-2">
+                        {participantFaq.slice(0, visibleFaqCount).map((item, index) => (
+                          <div
+                            key={`${eventData?._id || 'submitted-faq'}-${index + 1}`}
+                            className="h-full rounded-2xl border border-slate-200 bg-[#f8fffe] p-4"
+                          >
+                            <p className="text-sm font-semibold text-slate-900">Question</p>
+                            <p className="mt-1 text-sm leading-7 text-slate-700">
+                              {index + 1}. {item.question}
+                            </p>
+                            <p className="mt-4 text-sm font-semibold text-slate-900">Answer</p>
+                            <p className="mt-1 whitespace-pre-line text-sm leading-7 text-slate-600">
+                              {item.answer}
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+                      {participantFaq.length > INITIAL_FAQ_VISIBLE_COUNT && (
+                        <div className="mt-4 flex justify-center">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setVisibleFaqCount((prev) =>
+                                prev >= participantFaq.length
+                                  ? INITIAL_FAQ_VISIBLE_COUNT
+                                  : participantFaq.length,
+                              )
+                            }
+                            className="rounded-full border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+                          >
+                            {visibleFaqCount >= participantFaq.length ? 'Show less' : 'Load more'}
+                          </button>
+                        </div>
+                      )}
+                    </>
+                  ) : (
+                    <p className="mt-1 whitespace-pre-line text-slate-700">
+                      {eventData?.questionnaire || '-'}
+                    </p>
+                  )}
                 </div>
                 {eventData?.pricingType === 'Paid' && (
                   <div className="sm:col-span-2 rounded-2xl border border-slate-200 bg-[#f8fffe] p-4">
@@ -228,11 +295,7 @@ const EventSubmitted = ({ role = 'professional' }) => {
                   type="button"
                   onClick={() =>
                     navigate(rolePaths.myEvents, {
-                      state: {
-                        hostedEvent: eventData,
-                        activeTab: 'hosted',
-                        hostedFilter: 'pending',
-                      },
+                      ...(backState ? { state: backState } : {}),
                     })
                   }
                   className="rounded-2xl bg-[#0d9488] px-6 py-3 text-white hover:bg-[#0f766e]"

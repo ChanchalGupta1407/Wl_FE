@@ -263,7 +263,7 @@ const CommonDatePicker = ({
       <div
         className="
           flex items-center justify-between
-          px-3 py-2 gap-3
+          px-0 py-2 gap-3
           bg-transparent
         "
       >

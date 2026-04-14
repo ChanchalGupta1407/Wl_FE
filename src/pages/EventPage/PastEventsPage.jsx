@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '../../features/BookingOverview/ui/button';
 import PastEventsSection from './PastEventsSection';
@@ -13,6 +13,10 @@ const PastEventsPage = () => {
   const navigate = useNavigate();
   const [currentPage, setCurrentPage] = useState(1);
   const { data: eventsResponse, isLoading, isError } = useGetEventsQuery({});
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
 
   const pastEvents = useMemo(
     () =>

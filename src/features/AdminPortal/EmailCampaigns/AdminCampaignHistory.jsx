@@ -1,10 +1,14 @@
 ﻿import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import AdminCampaignsTable from './AdminCampaignsTable';
-import { mockCampaignsData } from './mockCampaigns';
 import AdminPortalHeader from '@/components/AdminPortalHeader';
 import Icon from '../../../components/Icon/Icon';
 import toastService from '../../../utils/toastService';
+import {
+  useGetAdminCampaignsQuery,
+  useDeleteAdminCampaignMutation,
+  useCreateAdminCampaignMutation,
+} from '@/store/services/adminApi';
 import {
     Select,
     SelectContent,
@@ -20,20 +24,18 @@ const AdminCampaignHistory = () => {
     const [page, setPage] = useState(1);
     const itemsPerPage = 10;
 
-    // Local state to simulate backend
-    const [campaigns, setCampaigns] = useState(mockCampaignsData);
-
-    const filteredCampaigns = campaigns.filter((campaign) => {
-        const matchesSearch =
-            campaign.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            campaign.subject.toLowerCase().includes(searchTerm.toLowerCase());
-        const matchesStatus = filterStatus === 'all' || campaign.status === filterStatus;
-        return matchesSearch && matchesStatus;
+    const { data: campaignsResponse, isLoading } = useGetAdminCampaignsQuery({
+        page,
+        limit: itemsPerPage,
+        status: filterStatus === 'all' ? undefined : filterStatus,
+        search: searchTerm || undefined,
     });
 
-    const totalCount = filteredCampaigns.length;
-    const startIndex = (page - 1) * itemsPerPage;
-    const paginatedCampaigns = filteredCampaigns.slice(startIndex, startIndex + itemsPerPage);
+    const [deleteCampaign] = useDeleteAdminCampaignMutation();
+    const [createCampaign] = useCreateAdminCampaignMutation();
+
+    const paginatedCampaigns = campaignsResponse?.data || [];
+    const totalCount = campaignsResponse?.pagination?.total || 0;
 
     const handlePageChange = (newPage) => {
         setPage(newPage);
@@ -43,24 +45,36 @@ const AdminCampaignHistory = () => {
         navigate('/admin/email-campaigns/create');
     };
 
-    const handleDelete = (campaign) => {
-        setCampaigns(prev => prev.filter(c => c._id !== campaign._id));
-        toastService.success(`Campaign "${campaign.name}" deleted.`);
+    const handleDelete = async (campaign) => {
+        if (window.confirm(`Are you sure you want to delete campaign "${campaign.name}"?`)) {
+            try {
+                await deleteCampaign(campaign._id).unwrap();
+                toastService.success(`Campaign "${campaign.name}" deleted.`);
+            } catch (err) {
+                toastService.error('Failed to delete campaign.');
+            }
+        }
     };
 
-    const handleClone = (campaign) => {
-        const cloned = {
-            ...campaign,
-            _id: `C-${Date.now()}`,
-            name: `${campaign.name} (Copy)`,
-            status: 'Draft',
-            createdDate: new Date().toISOString(),
-            sentTime: null,
-            metrics: { totalRecipients: 0, opens: 0, clicks: 0 }
-        };
-        setCampaigns([cloned, ...campaigns]);
-        toastService.success('Campaign cloned successfully.');
+    const handleClone = async (campaign) => {
+        try {
+            const clonedData = {
+                name: `${campaign.name} (Copy)`,
+                subject: campaign.subject,
+                htmlContent: campaign.htmlContent,
+                audienceFilter: campaign.audienceFilter,
+                fromName: campaign.fromName,
+                fromEmail: campaign.fromEmail,
+                replyTo: campaign.replyTo,
+            };
+            await createCampaign(clonedData).unwrap();
+            toastService.success('Campaign cloned successfully.');
+        } catch (err) {
+            toastService.error('Failed to clone campaign.');
+        }
     };
+
+    if (isLoading) return <div className="p-8 text-center">Loading campaigns...</div>;
 
     return (
         <>

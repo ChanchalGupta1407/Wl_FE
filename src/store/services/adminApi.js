@@ -203,6 +203,54 @@ export const adminApi = api.injectEndpoints({
         { type: 'Leads', id: 'LIST' },
       ],
     }),
+
+    // --- Campaign Endpoints ---
+    getAdminCampaigns: builder.query({
+      query: (params) => ({
+        url: '/admin/email-campaigns',
+        params,
+      }),
+      providesTags: (result) =>
+        result
+          ? [
+              ...(result?.data?.map((c) => ({ type: 'Campaigns', id: c._id })) || []),
+              { type: 'Campaigns', id: 'LIST' },
+            ]
+          : [{ type: 'Campaigns', id: 'LIST' }],
+    }),
+    createAdminCampaign: builder.mutation({
+      query: (body) => ({
+        url: '/admin/email-campaigns',
+        method: 'POST',
+        body,
+      }),
+      invalidatesTags: [{ type: 'Campaigns', id: 'LIST' }],
+    }),
+    sendAdminCampaign: builder.mutation({
+      query: (campaignId) => ({
+        url: `/admin/email-campaigns/${campaignId}/send`,
+        method: 'POST',
+      }),
+      invalidatesTags: (result, error, campaignId) => [
+        { type: 'Campaigns', id: campaignId },
+        { type: 'Campaigns', id: 'LIST' },
+      ],
+    }),
+    getCampaignAudienceEstimate: builder.mutation({
+      query: (audienceFilter) => ({
+        url: '/admin/email-campaigns/audience-estimate',
+        method: 'POST',
+        body: { audienceFilter },
+      }),
+    }),
+    deleteAdminCampaign: builder.mutation({
+      query: (campaignId) => ({
+        url: `/admin/email-campaigns/${campaignId}`,
+        method: 'DELETE',
+      }),
+      invalidatesTags: [{ type: 'Campaigns', id: 'LIST' }],
+    }),
+
     blockUser: builder.mutation({
       query: ({ userId, isBlocked }) => ({
         url: `/admin/users/${userId}/block`,
@@ -615,6 +663,11 @@ export const {
   useUpdateAdminLeadMutation,
   useAddAdminLeadActivityMutation,
   useDeleteAdminLeadMutation,
+  useGetAdminCampaignsQuery,
+  useCreateAdminCampaignMutation,
+  useSendAdminCampaignMutation,
+  useGetCampaignAudienceEstimateMutation,
+  useDeleteAdminCampaignMutation,
   useApproveRejectEntityMutation,
   useDeleteEntityMutation,
   useRestoreEntityMutation,

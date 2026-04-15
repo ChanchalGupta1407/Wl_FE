@@ -337,9 +337,20 @@ const AdminEntityDetail = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    let finalContactNo = formData.contact_no;
+    if (formData.contact_no && /^\d{10}$/.test(formData.contact_no.trim())) {
+      finalContactNo = '+91' + formData.contact_no.trim();
+    }
+
+    const body = {
+      ...formData,
+      contact_no: finalContactNo,
+    };
+
     const toastId = toastService.loading('Updating entity...');
     try {
-      await updateEntityDetails({ entityID: entityId, body: formData }).unwrap();
+      await updateEntityDetails({ entityID: entityId, body }).unwrap();
       toastService.update(toastId, {
         render: 'Entity updated successfully!',
         type: 'success',

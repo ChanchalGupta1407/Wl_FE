@@ -60,7 +60,8 @@ const CurrentUserProfile = () => {
   const validatePhoneNumber = () => {
     setErrorVibrate(false);
     const formattedContact = userData.contact_no ? String(userData.contact_no).trim() : '';
-    if (!/^(\+\d{7,15}|\d{10})$/.test(formattedContact)) {
+    // Relaxed regex: optional '+' followed by 7 to 20 digits, spaces, dashes
+    if (!/^\+?[\d\s\-\(\)]{7,20}$|^\d{10}$/.test(formattedContact)) {
       setUserData((prevData) => ({
         ...prevData,
         contactError: 'Please enter a valid 10-digit contact number or with country code.',
@@ -98,8 +99,15 @@ const CurrentUserProfile = () => {
       setErrorVibrate(false);
 
       let finalContactNo = userData.contact_no;
-      if (userData.contact_no && /^\d{10}$/.test(String(userData.contact_no).trim())) {
-        finalContactNo = '+91' + String(userData.contact_no).trim();
+      if (userData.contact_no) {
+        const strippedContact = String(userData.contact_no).replace(/[\s\-\(\)]/g, '');
+        if (/^\d{10}$/.test(strippedContact)) {
+          finalContactNo = '+91' + strippedContact;
+        } else if (/^\d{11,15}$/.test(strippedContact)) {
+          finalContactNo = '+' + strippedContact;
+        } else {
+          finalContactNo = strippedContact.startsWith('+') ? strippedContact : '+' + strippedContact;
+        }
       }
 
       const body = {

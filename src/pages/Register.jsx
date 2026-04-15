@@ -327,8 +327,15 @@ const Register = () => {
       userLocation.lng !== 0;
 
     let finalContactNo = formData.contact_no;
-    if (formData.contact_no && /^\d{10}$/.test(formData.contact_no.trim())) {
-      finalContactNo = '+91' + formData.contact_no.trim();
+    if (formData.contact_no) {
+      const strippedContact = formData.contact_no.toString().replace(/[\s\-\(\)]/g, '');
+      if (/^\d{10}$/.test(strippedContact)) {
+        finalContactNo = '+91' + strippedContact;
+      } else if (/^\d{11,15}$/.test(strippedContact)) {
+        finalContactNo = '+' + strippedContact;
+      } else {
+        finalContactNo = strippedContact.startsWith('+') ? strippedContact : '+' + strippedContact;
+      }
     }
 
     // Base payload
@@ -461,7 +468,8 @@ const Register = () => {
     validatePhoneNumber(contact_no);
   };
   function validatePhoneNumber(contact_no) {
-    const contactPattern = /^(\+\d{7,15}|\d{10})$/;
+    // Standard regex: optional '+' followed by 7 to 15 digits. Allow spaces, dashes, and parentheses.
+    const contactPattern = /^\+?[\d\s\-\(\)]{7,20}$|^\d{10}$/;
     if (!contactPattern.test(contact_no)) {
       setFormData((prevData) => ({
         ...prevData,

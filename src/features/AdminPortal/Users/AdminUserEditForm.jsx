@@ -61,10 +61,24 @@ const AdminUserEditForm = ({ userId, onClose }) => {
       return;
     }
 
+    if (formData.contact_no) {
+      const formattedContact = String(formData.contact_no).trim();
+      if (!/^(\+\d{7,15}|\d{10})$/.test(formattedContact)) {
+        toastService.error('Please enter a valid 10-digit contact number or with country code.');
+        return;
+      }
+    }
+
+    let finalContactNo = formData.contact_no;
+    if (formData.contact_no && /^\d{10}$/.test(String(formData.contact_no).trim())) {
+      finalContactNo = '+91' + String(formData.contact_no).trim();
+    }
+
     try {
       const updatedUser = await updateUserDetails({
         userId,
         ...formData,
+        contact_no: finalContactNo,
       }).unwrap();
 
       dispatch(addCurrentUser(updatedUser));

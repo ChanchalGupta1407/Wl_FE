@@ -63,15 +63,23 @@ const AdminUserEditForm = ({ userId, onClose }) => {
 
     if (formData.contact_no) {
       const formattedContact = String(formData.contact_no).trim();
-      if (!/^(\+\d{7,15}|\d{10})$/.test(formattedContact)) {
+      // Relaxed regex: optional '+' followed by 7 to 20 digits, spaces, dashes
+      if (!/^\+?[\d\s\-\(\)]{7,20}$|^\d{10}$/.test(formattedContact)) {
         toastService.error('Please enter a valid 10-digit contact number or with country code.');
         return;
       }
     }
 
     let finalContactNo = formData.contact_no;
-    if (formData.contact_no && /^\d{10}$/.test(String(formData.contact_no).trim())) {
-      finalContactNo = '+91' + String(formData.contact_no).trim();
+    if (formData.contact_no) {
+      const strippedContact = String(formData.contact_no).replace(/[\s\-\(\)]/g, '');
+      if (/^\d{10}$/.test(strippedContact)) {
+        finalContactNo = '+91' + strippedContact;
+      } else if (/^\d{11,15}$/.test(strippedContact)) {
+        finalContactNo = '+' + strippedContact;
+      } else {
+        finalContactNo = strippedContact.startsWith('+') ? strippedContact : '+' + strippedContact;
+      }
     }
 
     try {

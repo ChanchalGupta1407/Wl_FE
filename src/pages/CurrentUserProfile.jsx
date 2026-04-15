@@ -61,10 +61,10 @@ const CurrentUserProfile = () => {
     setErrorVibrate(false);
     const formattedContact = userData.contact_no ? String(userData.contact_no).trim() : '';
     // Relaxed regex: optional '+' followed by 7 to 20 digits, spaces, dashes
-    if (!/^\+?[\d\s\-\(\)]{7,20}$|^\d{10}$/.test(formattedContact)) {
+    if (formattedContact && !/^\+?[\d\s\-\(\)]{7,20}$/.test(formattedContact)) {
       setUserData((prevData) => ({
         ...prevData,
-        contactError: 'Please enter a valid 10-digit contact number or with country code.',
+        contactError: 'Please enter a valid contact number (10 digits or with country code).',
       }));
     } else {
       setUserData((prevData) => ({

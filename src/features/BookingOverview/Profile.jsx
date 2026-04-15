@@ -172,8 +172,8 @@ const ProfessionalProfile = () => {
       if (contactNo) {
         const formattedContact = contactNo.trim();
         // Relaxed regex: optional '+' followed by 7 to 20 digits, spaces, dashes
-        if (!/^\+?[\d\s\-\(\)]{7,20}$|^\d{10}$/.test(formattedContact)) {
-          toastService.error('Please enter a valid 10-digit contact number or with country code.');
+        if (formattedContact && !/^\+?[\d\s\-\(\)]{7,20}$/.test(formattedContact)) {
+          toastService.error('Please enter a valid contact number (10 digits or with country code).');
           return;
         }
       }

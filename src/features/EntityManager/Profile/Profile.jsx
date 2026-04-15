@@ -230,8 +230,8 @@ const Profile = () => {
     setErrorVibrate(false);
     const formattedContact = entityData.contact_no ? String(entityData.contact_no).trim() : '';
     // Relaxed regex: optional '+' followed by 7 to 20 digits, spaces, dashes
-    if (!/^\+?[\d\s\-\(\)]{7,20}$|^\d{10}$/.test(formattedContact)) {
-      setEntityData((prev) => ({ ...prev, contactError: 'Please enter a valid 10-digit contact number or with country code.' }));
+    if (formattedContact && !/^\+?[\d\s\-\(\)]{7,20}$/.test(formattedContact)) {
+      setEntityData((prev) => ({ ...prev, contactError: 'Please enter a valid contact number (10 digits or with country code).' }));
       return false;
     }
     setEntityData((prev) => ({ ...prev, contactError: '' }));
@@ -272,7 +272,7 @@ const Profile = () => {
       return;
     }
     if (!validatePhoneNumber()) {
-      toastService.error('Please enter a valid 10-digit contact number or with country code.');
+      toastService.error('Please enter a valid contact number (10 digits or with country code).');
       return;
     }
     if (entityData.pricePerHour !== undefined && entityData.pricePerHour !== '') {

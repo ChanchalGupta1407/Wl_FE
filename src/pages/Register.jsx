@@ -468,12 +468,12 @@ const Register = () => {
     validatePhoneNumber(contact_no);
   };
   function validatePhoneNumber(contact_no) {
-    // Standard regex: optional '+' followed by 7 to 15 digits. Allow spaces, dashes, and parentheses.
-    const contactPattern = /^\+?[\d\s\-\(\)]{7,20}$|^\d{10}$/;
-    if (!contactPattern.test(contact_no)) {
+    // Standard regex: optional '+' followed by 7 to 20 digits. Allow spaces, dashes, and parentheses.
+    const contactPattern = /^\+?[\d\s\-\(\)]{7,20}$/;
+    if (contact_no && !contactPattern.test(contact_no)) {
       setFormData((prevData) => ({
         ...prevData,
-        contactError: 'Please enter a valid 10-digit contact number or with country code.',
+        contactError: 'Please enter a valid contact number (10 digits or with country code).',
       }));
       setIsFormValid(false);
     } else {

@@ -33,6 +33,7 @@ export const api = createApi({
     'CommunityConnections',
     'Events',
     'Leads',
+    'Campaigns',
   ],
   endpoints: (builder) => ({
     uploadFile: builder.mutation({

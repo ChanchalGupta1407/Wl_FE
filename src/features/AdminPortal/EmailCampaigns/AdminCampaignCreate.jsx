@@ -2,12 +2,18 @@
 import { useNavigate } from 'react-router-dom';
 import AdminPortalHeader from '@/components/AdminPortalHeader';
 import Button from '../../../components/common/Button';
-import { mockUsersData, mockCampaignsData } from './mockCampaigns';
 import Icon from '../../../components/Icon/Icon';
+import toastService from '../../../utils/toastService';
+import {
+    useCreateAdminCampaignMutation,
+    useSendAdminCampaignMutation,
+    useGetCampaignAudienceEstimateMutation,
+} from '@/store/services/adminApi';
 
 const AdminCampaignCreate = () => {
     const navigate = useNavigate();
     const [step, setStep] = useState(1);
+    const [isSubmitting, setIsSubmitting] = useState(false);
 
     // Form State
     const [campaign, setCampaign] = useState({
@@ -15,81 +21,85 @@ const AdminCampaignCreate = () => {
         audienceMode: 'all', // 'all' or 'filter'
         filters: {
             city: '',
-            userType: '',
+            role: '', // Changed from userType to match backend
             tags: '',
             lastActivityDays: '' // e.g. 30, 60, 90
         },
         subject: '',
         body: '',
-        ctaLabel: '',
-        ctaLink: '',
+        fromName: 'Workleisure',
+        fromEmail: '',
+        replyTo: '',
         scheduleMode: 'now', // 'now' or 'scheduled'
         scheduledDate: '',
     });
 
     const [audienceEstimate, setAudienceEstimate] = useState(0);
 
+    const [createCampaign] = useCreateAdminCampaignMutation();
+    const [sendCampaign] = useSendAdminCampaignMutation();
+    const [getEstimate] = useGetCampaignAudienceEstimateMutation();
+
     // Estimate calculation whenever filters change
     useEffect(() => {
-        let matchedUsers = [...mockUsersData];
+        const fetchEstimate = async () => {
+            try {
+                const audienceFilter = {
+                    role: campaign.audienceMode === 'all' ? 'all' : campaign.filters.role || 'all',
+                    city: campaign.audienceMode === 'all' ? null : campaign.filters.city,
+                    lastActivityDays: campaign.audienceMode === 'all' ? null : parseInt(campaign.filters.lastActivityDays) || null,
+                    tags: campaign.audienceMode === 'all' ? [] : campaign.filters.tags.split(',').map(t => t.trim()).filter(Boolean),
+                };
+                const res = await getEstimate(audienceFilter).unwrap();
+                setAudienceEstimate(res.data.count);
+            } catch (err) {
+                console.error('Failed to fetch estimate', err);
+            }
+        };
 
-        // Always respect 100% marketing opt-in rule
-        matchedUsers = matchedUsers.filter(u => u.marketingOptIn);
-
-        if (campaign.audienceMode === 'filter') {
-            const { city, userType, tags, lastActivityDays } = campaign.filters;
-
-            if (city) {
-                matchedUsers = matchedUsers.filter(u => u.city.toLowerCase() === city.toLowerCase());
-            }
-            if (userType) {
-                matchedUsers = matchedUsers.filter(u => u.userType === userType);
-            }
-            if (tags) {
-                const tagList = tags.split(',').map(t => t.trim().toLowerCase()).filter(t => t);
-                if (tagList.length > 0) {
-                    matchedUsers = matchedUsers.filter(u =>
-                        u.tags.some(t => tagList.includes(t.toLowerCase()))
-                    );
-                }
-            }
-            if (lastActivityDays) {
-                const cutoffDate = new Date();
-                cutoffDate.setDate(cutoffDate.getDate() - parseInt(lastActivityDays));
-                matchedUsers = matchedUsers.filter(u => new Date(u.lastActivity) >= cutoffDate);
-            }
-        }
-        setAudienceEstimate(matchedUsers.length);
-    }, [campaign.audienceMode, campaign.filters]);
+        const timeoutId = setTimeout(fetchEstimate, 500);
+        return () => clearTimeout(timeoutId);
+    }, [campaign.audienceMode, campaign.filters, getEstimate]);
 
     const handleNext = () => setStep(s => s + 1);
     const handleBack = () => setStep(s => s - 1);
 
-    const handleSubmit = (statusOverride) => {
-        // Determine status (Draft, Scheduled, Sent)
-        let finalStatus = 'Draft';
-        if (statusOverride) finalStatus = statusOverride;
-        else if (campaign.scheduleMode === 'now') finalStatus = 'Sent';
-        else finalStatus = 'Scheduled';
+    const handleSubmit = async (statusOverride) => {
+        setIsSubmitting(true);
+        try {
+            // Construct the final payload
+            const payload = {
+                name: campaign.name,
+                subject: campaign.subject,
+                htmlContent: campaign.body, // Simple mapping for now
+                fromName: campaign.fromName,
+                fromEmail: campaign.fromEmail || undefined,
+                replyTo: campaign.replyTo || undefined,
+                audienceFilter: {
+                    role: campaign.audienceMode === 'all' ? 'all' : campaign.filters.role || 'all',
+                    city: campaign.audienceMode === 'all' ? null : campaign.filters.city,
+                    lastActivityDays: campaign.audienceMode === 'all' ? null : parseInt(campaign.filters.lastActivityDays) || null,
+                    tags: campaign.audienceMode === 'all' ? [] : campaign.filters.tags.split(',').map(t => t.trim()).filter(Boolean),
+                },
+                scheduledAt: statusOverride === 'Draft' ? null : (campaign.scheduleMode === 'scheduled' ? campaign.scheduledDate : null),
+            };
 
-        const newCampaign = {
-            _id: `C-${Date.now()}`,
-            name: campaign.name || 'Untitled Campaign',
-            subject: campaign.subject || '(No Subject)',
-            createdBy: 'Admin Current',
-            createdDate: new Date().toISOString(),
-            audienceDefinition: campaign.audienceMode === 'all'
-                ? 'All Users (Opt-in)'
-                : `Filtered (${audienceEstimate} matching)`,
-            status: finalStatus,
-            sentTime: finalStatus === 'Sent' ? new Date().toISOString() : campaign.scheduledDate || null,
-            metrics: { totalRecipients: finalStatus !== 'Draft' ? audienceEstimate : 0, opens: 0, clicks: 0 }
-        };
+            const result = await createCampaign(payload).unwrap();
+            const campaignId = result.data._id;
 
-        // Simulated API Call
-        mockCampaignsData.unshift(newCampaign);
-        alert(`Campaign successfully saved as ${finalStatus}!`);
-        navigate('/admin/email-campaigns');
+            if (!statusOverride && campaign.scheduleMode === 'now') {
+                await sendCampaign(campaignId).unwrap();
+                toastService.success('Campaign created and broadcast started!');
+            } else {
+                toastService.success(`Campaign successfully saved as ${statusOverride || 'Scheduled'}!`);
+            }
+
+            navigate('/admin/email-campaigns');
+        } catch (err) {
+            toastService.error(err?.data?.message || 'Failed to save campaign');
+        } finally {
+            setIsSubmitting(false);
+        }
     };
 
     const inputClass = "w-full p-2 border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-primary";
@@ -121,15 +131,47 @@ const AdminCampaignCreate = () => {
                         <div className="space-y-6">
                             <div>
                                 <h3 className="text-lg font-bold mb-4">1. Campaign Details</h3>
-                                <div className="space-y-1 max-w-lg">
-                                    <label className="text-sm font-medium">Campaign Name *</label>
-                                    <input
-                                        type="text"
-                                        value={campaign.name}
-                                        onChange={(e) => setCampaign({ ...campaign, name: e.target.value })}
-                                        placeholder="e.g. Q3 Summer Promo"
-                                        className={inputClass}
-                                    />
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-2xl">
+                                    <div className="space-y-1 md:col-span-2">
+                                        <label className="text-sm font-medium">Campaign Name *</label>
+                                        <input
+                                            type="text"
+                                            value={campaign.name}
+                                            onChange={(e) => setCampaign({ ...campaign, name: e.target.value })}
+                                            placeholder="e.g. Q3 Summer Promo"
+                                            className={inputClass}
+                                        />
+                                    </div>
+                                    <div className="space-y-1">
+                                        <label className="text-sm font-medium">From Name</label>
+                                        <input
+                                            type="text"
+                                            value={campaign.fromName}
+                                            onChange={(e) => setCampaign({ ...campaign, fromName: e.target.value })}
+                                            placeholder="Workleisure"
+                                            className={inputClass}
+                                        />
+                                    </div>
+                                    <div className="space-y-1">
+                                        <label className="text-sm font-medium">From Email (Verified SES)</label>
+                                        <input
+                                            type="email"
+                                            value={campaign.fromEmail}
+                                            onChange={(e) => setCampaign({ ...campaign, fromEmail: e.target.value })}
+                                            placeholder="identity@workleisure.in"
+                                            className={inputClass}
+                                        />
+                                    </div>
+                                    <div className="space-y-1 md:col-span-2">
+                                        <label className="text-sm font-medium">Reply-To Address</label>
+                                        <input
+                                            type="email"
+                                            value={campaign.replyTo}
+                                            onChange={(e) => setCampaign({ ...campaign, replyTo: e.target.value })}
+                                            placeholder="support@workleisure.in"
+                                            className={inputClass}
+                                        />
+                                    </div>
                                 </div>
                             </div>
 
@@ -177,16 +219,16 @@ const AdminCampaignCreate = () => {
                                         </div>
 
                                         <div className="space-y-1">
-                                            <label className="text-sm font-medium">User Type</label>
+                                            <label className="text-sm font-medium">User Role</label>
                                             <select
                                                 className={inputClass}
-                                                value={campaign.filters.userType}
-                                                onChange={e => setCampaign({ ...campaign, filters: { ...campaign.filters, userType: e.target.value } })}
+                                                value={campaign.filters.role}
+                                                onChange={e => setCampaign({ ...campaign, filters: { ...campaign.filters, role: e.target.value } })}
                                             >
                                                 <option value="">Any</option>
-                                                <option value="founder">Founder</option>
-                                                <option value="freelancer">Freelancer</option>
-                                                <option value="corporate">Corporate</option>
+                                                <option value="professional">Professional</option>
+                                                <option value="entity">Entity</option>
+                                                <option value="referral_partner">Referral Partner</option>
                                             </select>
                                         </div>
 

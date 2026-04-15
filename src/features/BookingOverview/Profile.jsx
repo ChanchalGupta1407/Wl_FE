@@ -171,16 +171,23 @@ const ProfessionalProfile = () => {
       // Validate contact number (10 digits or country code format)
       if (contactNo) {
         const formattedContact = contactNo.trim();
-        // Allow + followed by 7-15 digits OR exactly 10 digits
-        if (!/^(\+\d{7,15}|\d{10})$/.test(formattedContact)) {
-          toastService.error('Please enter a valid 10-digit contact number or with country code.');
+        // Relaxed regex: optional '+' followed by 7 to 20 digits, spaces, dashes
+        if (formattedContact && !/^\+?[\d\s\-\(\)]{7,20}$/.test(formattedContact)) {
+          toastService.error('Please enter a valid contact number (10 digits or with country code).');
           return;
         }
       }
 
       let finalContactNo = contactNo;
-      if (contactNo && /^\d{10}$/.test(contactNo.trim())) {
-        finalContactNo = '+91' + contactNo.trim();
+      if (contactNo) {
+        const strippedContact = String(contactNo).replace(/[\s\-\(\)]/g, '');
+        if (/^\d{10}$/.test(strippedContact)) {
+          finalContactNo = '+91' + strippedContact;
+        } else if (/^\d{11,15}$/.test(strippedContact)) {
+          finalContactNo = '+' + strippedContact;
+        } else {
+          finalContactNo = strippedContact.startsWith('+') ? strippedContact : '+' + strippedContact;
+        }
       }
 
       // Validate pincode (6 digits) for residential address

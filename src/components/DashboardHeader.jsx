@@ -131,7 +131,7 @@ const DashboardHeader = ({ title }) => {
           <NotificationMenu />
         </div>
         {/* Take a Tour — animated highlight, entity & professional only */}
-        {(['entity_manager', 'entity', 'professional'].includes(
+        {(['entity_manager', 'professional'].includes(
           authUser?.role?.toLowerCase().replace(/\s+/g, '_'),
         )) && (
           <>

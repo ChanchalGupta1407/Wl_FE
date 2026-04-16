@@ -240,6 +240,5 @@ export const PROFESSIONAL_PAGE_GROUPS = [
 
 export const tourSteps = {
   entity_manager: { pageGroups: EM_PAGE_GROUPS },
-  entity: { pageGroups: EM_PAGE_GROUPS },
   professional: { pageGroups: PROFESSIONAL_PAGE_GROUPS },
 };

@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import AuthLayout from '../components/AuthLayout';
 import { auth, verifyOTP } from '../firebase';
@@ -10,7 +10,7 @@ import { loginFulfilled } from '@/store/slices/authSlice';
 import { useDispatch } from 'react-redux';
 import { FaPhoneSquareAlt } from 'react-icons/fa';
 import toastService from '../utils/toastService';
-import { getFCMToken } from '../utils/fcmBridge';
+import { getFCMToken, registerFcmDevice } from '../utils/fcmBridge';
 
 const OtpLogin = () => {
   const [phone, setPhone] = useState('');
@@ -82,6 +82,11 @@ const OtpLogin = () => {
       }
 
       dispatch(loginFulfilled(backendResponse));
+
+      // Register FCM device token via dedicated endpoint (fire-and-forget)
+      if (backendResponse?.accessToken) {
+        registerFcmDevice(backendResponse.accessToken);
+      }
 
       window.localStorage.setItem('access_token', backendResponse?.accessToken?.replace('"', ''));
       window.localStorage.setItem('refresh_token', backendResponse?.refreshToken);

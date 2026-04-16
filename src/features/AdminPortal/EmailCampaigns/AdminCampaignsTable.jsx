@@ -19,6 +19,7 @@ const AdminCampaignsTable = ({
             Scheduled: 'bg-blue-100 text-blue-700',
             Sending: 'bg-yellow-100 text-yellow-700',
             Sent: 'bg-green-100 text-green-700',
+            Failed: 'bg-red-100 text-red-700',
         };
 
         return (
@@ -54,23 +55,22 @@ const AdminCampaignsTable = ({
         { label: 'Subject', key: 'subject' },
         {
             label: 'Audience',
-            key: 'audienceDefinition',
-            render: (val) => <span className="text-xs truncate max-w-xs inline-block">{val}</span>
+            key: 'recipientsCount',
+            render: (val) => <span className="text-xs">{val || 0} Recipients</span>
         },
         {
             label: 'Metrics',
             key: 'metrics',
             render: (m) => (
                 <div className="flex flex-col text-xs text-gray-600">
-                    <span>Recipients: {m.totalRecipients}</span>
-                    <span>Opens: {m.opens}</span>
-                    <span>Clicks: {m.clicks}</span>
+                    <span>Sent: {m?.totalSent || 0}</span>
+                    <span>Opens: {m?.opens || 0}</span>
                 </div>
             )
         },
         {
             label: 'Created',
-            key: 'createdDate',
+            key: 'createdAt',
             render: (value) => new Date(value).toLocaleDateString(),
         },
         {

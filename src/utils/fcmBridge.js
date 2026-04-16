@@ -48,3 +48,33 @@ export const getFCMToken = async () => {
     }
   });
 };
+
+/**
+ * Registers the FCM device token with the backend after login.
+ * This is a fire-and-forget call — errors are logged but don't break the flow.
+ *
+ * @param {string} accessToken - The JWT access token from login response
+ */
+export const registerFcmDevice = async (accessToken) => {
+  if (!isWorkLeisureMobile()) return;
+
+  try {
+    const fcmToken = await getFCMToken();
+    if (!fcmToken) return;
+
+    const platform = /android/i.test(navigator.userAgent) ? 'android' : 'ios';
+
+    const { getBaseurl } = await import('./Constant');
+    const baseUrl = getBaseurl();
+    await fetch(`${baseUrl}/user/register-device`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${accessToken}`,
+      },
+      body: JSON.stringify({ fcmToken, platform }),
+    });
+  } catch (err) {
+    console.error('[FCM Bridge] Failed to register device:', err);
+  }
+};

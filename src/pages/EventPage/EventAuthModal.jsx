@@ -12,7 +12,7 @@ import { loginFulfilled } from '../../store/slices/authSlice';
 const OTP_LENGTH = 6;
 const OTP_DURATION_SECONDS = 60;
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const PHONE_REGEX = /^[6-9]\d{9}$/;
+const PHONE_REGEX = /^\+?[\d\s\-\(\)]{7,20}$/;
 const textInputStyle = {
   color: '#0f172a',
   caretColor: '#14b8a6',
@@ -163,8 +163,8 @@ const EventAuthModal = ({ open, action, eventTitle, onClose, onVerified }) => {
     }
 
     if (!PHONE_REGEX.test(trimmedPhoneNumber)) {
-      setOtpError('Please enter a valid 10-digit mobile number.');
-      toastService.error('Please enter a valid 10-digit mobile number');
+      setOtpError('Please enter a valid contact number (10 digits or with country code).');
+      toastService.error('Please enter a valid contact number (10 digits or with country code)');
       return;
     }
 

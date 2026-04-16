@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import {
@@ -21,7 +21,7 @@ import {
 } from 'firebase/auth';
 import executeRecaptcha from '../utils/recaptcha';
 import { auth } from '../firebase';
-import { getFCMToken } from '../utils/fcmBridge';
+import { getFCMToken, registerFcmDevice } from '../utils/fcmBridge';
 import { RequiredLabel } from '../utils/helperFunctions';
 import { addRole } from '@/store/slices/currentUserSlice';
 import { RiArrowRightDoubleFill } from 'react-icons/ri';
@@ -473,6 +473,11 @@ const SignIn = () => {
       if (response.success) {
         toastService.success('Google Sign-In successful!');
         dispatch(loginFulfilled(response));
+
+        // Register FCM device token via dedicated endpoint (fire-and-forget)
+        if (response.accessToken) {
+          registerFcmDevice(response.accessToken);
+        }
       } else {
         const errorMessage = response.message || 'Google Sign-In failed.';
         dispatch(loginRejected({ message: errorMessage }));
@@ -540,6 +545,11 @@ const SignIn = () => {
           }
 
           dispatch(loginFulfilled(responseData));
+
+          // Register FCM device token via dedicated endpoint (fire-and-forget)
+          if (responseData.accessToken) {
+            registerFcmDevice(responseData.accessToken);
+          }
 
           const userRole = responseData.user?.role?.toLowerCase()?.trim();
           const isNewUser = responseData.user?.isNewUser === true;

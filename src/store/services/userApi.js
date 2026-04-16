@@ -105,6 +105,13 @@ export const userApi = api.injectEndpoints({
       }),
       invalidatesTags: ['Wishlist'],
     }),
+    registerDevice: builder.mutation({
+      query: ({ fcmToken, platform }) => ({
+        url: 'user/register-device',
+        method: 'POST',
+        body: { fcmToken, platform },
+      }),
+    }),
   }),
 });
 
@@ -121,4 +128,5 @@ export const {
   useGetWishlistIdsQuery,
   useGetWishlistQuery,
   useToggleWishlistMutation,
+  useRegisterDeviceMutation,
 } = userApi;

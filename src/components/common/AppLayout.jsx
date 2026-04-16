@@ -3,6 +3,7 @@ import { Outlet } from 'react-router-dom';
 import Sidebar from '../Sidebar';
 import Loading from '../Loading';
 import MobileNav from '../MobileNav';
+import UserTour from './UserTour';
 
 const AppLayout = () => {
   const [collapsed, setCollapsed] = useState(() => window.innerWidth < 768);
@@ -24,6 +25,7 @@ const AppLayout = () => {
 
   return (
     <div className="flex h-screen bg-gray-100 overflow-y-hidden">
+      <UserTour />
       {/* Sidebar: hidden on mobile (< lg), visible on desktop */}
       <div className="hidden lg:block">
         <Sidebar collapsed={collapsed} setCollapsed={setCollapsed} />

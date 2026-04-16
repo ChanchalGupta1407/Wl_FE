@@ -1,4 +1,4 @@
-﻿import React, { useState } from 'react';
+import React, { useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
 import { LiaChevronCircleLeftSolid, LiaChevronCircleRightSolid } from 'react-icons/lia';
@@ -71,6 +71,14 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
 
   const renderMenu = (menus) =>
     menus.map(({ title, icon, path, exact, subMenus, activePaths }, index) => {
+      const tourIdMap = {
+        'My Booking': 'tour-sidebar-bookings',
+        'My Credits': 'tour-sidebar-credits',
+        Entities: 'tour-sidebar-entities',
+        Organisations: 'tour-sidebar-organisations',
+        Dashboard: 'tour-sidebar-dashboard',
+      };
+      const tourId = tourIdMap[title];
       const isCustomActive = activePaths?.some((p) => isPathActive(p));
       const isSubmenuOpen =
         openSubmenu === title || subMenus?.some((sub) => isPathActive(sub.path));
@@ -78,7 +86,7 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
 
       if (subMenus) {
         return (
-          <li key={title}>
+          <li key={title} id={tourId}>
             <button
               onClick={() => toggleSubmenu(title)}
               className={`${commonClass} ${isSubmenuActive ? activeClass : hoverClass} w-full text-left ${
@@ -131,7 +139,7 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
       }
 
       return (
-        <li key={title}>
+        <li key={title} id={tourId}>
           <NavLink
             to={path}
             end={exact}
@@ -495,7 +503,7 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
           </button>
         </div>
 
-        <nav className="mt-0 overflow-y-auto h-[calc(100vh-80px)]">
+        <nav className="mt-0 overflow-y-auto h-[calc(100vh-80px)]" id="tour-sidebar">
           <ul className="space-y-0">
             {role === 'entity_manager' && renderMenu(entityManagerMenus)}
             {role === 'referral_partner' && renderMenu(referralPartnerMenus)}

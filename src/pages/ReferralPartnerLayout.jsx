@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import Sidebar from '../components/Sidebar';
 import { Outlet } from 'react-router-dom';
 import DashboardHeader from '../components/DashboardHeader';
+import UserTour from '../components/common/UserTour';
 
 const RPLayout = () => {
   const [open, setOpen] = useState(false);
@@ -14,6 +15,7 @@ const RPLayout = () => {
     //   </div>
     // </div>
     <div className="flex h-screen bg-gray-100">
+      <UserTour />
       <Sidebar open={open} setOpen={setOpen} />
       {/* Main Content */}
       <div className="flex-1 flex flex-col overflow-hidden">

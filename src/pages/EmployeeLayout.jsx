@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Outlet } from 'react-router-dom';
-import Sidebar from '../components/Sidebar'; // Assuming a generic Sidebar component
-import DashboardHeader from '../components/DashboardHeader'; // Assuming a generic DashboardHeader component
+import Sidebar from '../components/Sidebar';
+import DashboardHeader from '../components/DashboardHeader';
 
 const EmployeeLayout = () => {
   const [open, setOpen] = useState(true);

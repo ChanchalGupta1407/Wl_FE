@@ -13,38 +13,43 @@ const FULL_TOUR_ROLES = ['entity_manager', 'professional'];
 const buildSlides = (role) => {
   const groups = tourSteps[role]?.pageGroups;
   if (!groups) return [];
-  return groups.map((g) => ({
-    route: g.route,
-    title: g.steps[0]?.title || '',
-    content: g.steps[0]?.content || '',
+
+  return groups.map((group) => ({
+    route: group.route,
+    title: group.steps[0]?.title || '',
+    content: group.steps[0]?.content || '',
+    sidebarLabel: group.steps[0]?.sidebarLabel || '',
   }));
 };
 
+const getTourLabelKey = (label) => label.toLowerCase().replace(/\s+/g, '-');
+
+const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
+const PANEL_TOP_OFFSET = -6;
+const PANEL_LEFT_GAP = 18;
+
 const UserTour = () => {
-  const { user } = useSelector((s) => s.auth);
+  const { user } = useSelector((state) => state.auth);
   const navigate = useNavigate();
   const navigateRef = useRef(navigate);
+  const panelRef = useRef(null);
   navigateRef.current = navigate;
 
-  // useTransition from React 18 — correctly prevents Suspense from
-  // showing its <Loading /> fallback while lazy pages are being fetched.
-  // This is what eliminates the "page refresh" feel on Next click.
   const [, startNav] = useTransition();
 
   const [visible, setVisible] = useState(false);
   const [idx, setIdx] = useState(0);
   const [slides, setSlides] = useState([]);
   const [isNavigating, setIsNavigating] = useState(false);
+  const [panelLeft, setPanelLeft] = useState(280);
+  const [panelTop, setPanelTop] = useState(96);
 
   const role = normalizeRole(user?.role);
   const isTourRole = FULL_TOUR_ROLES.includes(role);
 
-  // Permanent "done" key — only written when user clicks "✓ Done!"
   const doneKey = `wl_tour_done_v${TOUR_VERSIONS.main}_${role}`;
-  // Session key — cleared on logout so tour re-shows on next login
   const sessionKey = `wl_tour_session_${role}`;
 
-  // ── Navigate to a tab — card stays visible, no page flash ─────────────────
   const goToSlide = useCallback(
     (nextIdx, allSlides) => {
       const slide = allSlides[nextIdx];
@@ -55,24 +60,21 @@ const UserTour = () => {
 
       if (needsNav) {
         setIsNavigating(true);
-        // startNav = useTransition's startTransition:
-        // React keeps the CURRENT page visible while the new lazy chunk loads,
-        // instead of flashing the <Suspense fallback={<Loading/>}>.
         startNav(() => {
           navigateRef.current(targetRoute);
         });
-        setTimeout(() => {
+        window.setTimeout(() => {
           setIdx(nextIdx);
           setIsNavigating(false);
         }, 500);
-      } else {
-        setIdx(nextIdx);
+        return;
       }
+
+      setIdx(nextIdx);
     },
     [startNav],
   );
 
-  // ── Start tour ────────────────────────────────────────────────────────────
   const startTour = useCallback(
     (clearDone = false) => {
       if (!role || !user || !isTourRole) return;
@@ -80,7 +82,7 @@ const UserTour = () => {
       if (clearDone) {
         localStorage.removeItem(doneKey);
       } else if (localStorage.getItem(doneKey)) {
-        return; // User fully completed the tour before — don't bother them
+        return;
       }
 
       const allSlides = buildSlides(role);
@@ -91,74 +93,138 @@ const UserTour = () => {
       setIsNavigating(false);
       setVisible(true);
     },
-    [role, user, isTourRole, doneKey],
+    [doneKey, isTourRole, role, user],
   );
 
-  // ── Next tab ──────────────────────────────────────────────────────────────
   const goNext = useCallback(() => {
     if (isNavigating) return;
-    const nextIdx = idx + 1;
 
+    const nextIdx = idx + 1;
     if (nextIdx >= slides.length) {
-      // ✅ "✓ Done!" clicked — permanently mark complete
       setVisible(false);
       localStorage.setItem(doneKey, 'true');
       return;
     }
 
     goToSlide(nextIdx, slides);
-  }, [idx, slides, isNavigating, doneKey, goToSlide]);
+  }, [doneKey, goToSlide, idx, isNavigating, slides]);
 
-  // ── Previous tab ──────────────────────────────────────────────────────────
   const goPrev = useCallback(() => {
     if (isNavigating || idx === 0) return;
     goToSlide(idx - 1, slides);
-  }, [idx, slides, isNavigating, goToSlide]);
+  }, [goToSlide, idx, isNavigating, slides]);
 
-  // ── Skip — session only, NOT permanent ────────────────────────────────────
-  // User can see tour again after logout → login.
-  // Tour is only permanently marked done via "✓ Done!" at the end.
   const skip = useCallback(() => {
     setVisible(false);
-    // Just mark session as done — cleared on logout below
     sessionStorage.setItem(sessionKey, 'skipped');
   }, [sessionKey]);
 
-  // ── On logout: clear session flags so next login triggers tour ─────────────
   useEffect(() => {
     if (!user) {
       Object.keys(sessionStorage)
-        .filter((k) => k.startsWith('wl_tour_session_'))
-        .forEach((k) => sessionStorage.removeItem(k));
+        .filter((key) => key.startsWith('wl_tour_session_'))
+        .forEach((key) => sessionStorage.removeItem(key));
     }
   }, [user]);
 
-  // ── Auto-start once per login session ─────────────────────────────────────
   useEffect(() => {
     if (!user || !role || !isTourRole) return;
-
-    // Already shown this login session (set on initial show or on skip)?
     if (sessionStorage.getItem(sessionKey)) return;
-
-    // Permanently completed before?
     if (localStorage.getItem(doneKey)) return;
 
-    // Mark session so we don't show again during this login session
     sessionStorage.setItem(sessionKey, 'shown');
 
-    const timer = setTimeout(() => startTour(), 2000);
-    return () => clearTimeout(timer);
-  }, [user, role, isTourRole]);
+    const timer = window.setTimeout(() => startTour(), 2000);
+    return () => window.clearTimeout(timer);
+  }, [doneKey, isTourRole, role, sessionKey, startTour, user]);
 
-  // ── Manual trigger from header "Take a Tour" button ──────────────────────
   useEffect(() => {
     const handler = () => {
       if (!role || !isTourRole) return;
       startTour(true);
     };
+
     window.addEventListener('start-user-tour', handler);
     return () => window.removeEventListener('start-user-tour', handler);
-  }, [role, isTourRole]);
+  }, [isTourRole, role, startTour]);
+
+  useEffect(() => {
+    if (!visible) {
+      document.body.classList.remove('wl-tour-active');
+      return undefined;
+    }
+
+    document.body.classList.add('wl-tour-active');
+
+    return () => {
+      document.body.classList.remove('wl-tour-active');
+    };
+  }, [visible]);
+
+  useEffect(() => {
+    if (!visible) return undefined;
+
+    let frameOne = null;
+    let frameTwo = null;
+
+    const syncPanelPosition = () => {
+      if (window.innerWidth < 1024) {
+        setPanelLeft(280);
+        setPanelTop(96);
+        return;
+      }
+
+      if (!slides[idx]?.sidebarLabel || idx === 0 || idx === slides.length - 1) {
+        const sidebarEl = document.querySelector('.wl-tour-sidebar-shell');
+        const sidebarRect = sidebarEl?.getBoundingClientRect();
+        setPanelLeft((sidebarRect?.right || 256) + 24);
+        setPanelTop(96);
+        return;
+      }
+
+      const labelKey = getTourLabelKey(slides[idx].sidebarLabel);
+      const sidebarItem = document.querySelector(`[data-tour-label="${labelKey}"]`);
+
+      if (!sidebarItem) {
+        const sidebarEl = document.querySelector('.wl-tour-sidebar-shell');
+        const sidebarRect = sidebarEl?.getBoundingClientRect();
+        setPanelLeft((sidebarRect?.right || 256) + 24);
+        setPanelTop(96);
+        return;
+      }
+
+      sidebarItem.scrollIntoView({
+        block: 'center',
+        behavior: 'auto',
+      });
+
+      frameOne = window.requestAnimationFrame(() => {
+        frameTwo = window.requestAnimationFrame(() => {
+          const itemRect = sidebarItem.getBoundingClientRect();
+          const panelRect = panelRef.current?.getBoundingClientRect();
+          const panelHeight = panelRect?.height || 360;
+          const panelWidth = panelRect?.width || 440;
+          const desiredTop = itemRect.top + PANEL_TOP_OFFSET;
+          const desiredLeft = itemRect.right + PANEL_LEFT_GAP;
+          const maxTop = Math.max(96, window.innerHeight - panelHeight - 24);
+          const maxLeft = Math.max(280, window.innerWidth - panelWidth - 24);
+
+          setPanelLeft(clamp(desiredLeft, 280, maxLeft));
+          setPanelTop(clamp(desiredTop, 96, maxTop));
+        });
+      });
+    };
+
+    const timer = window.setTimeout(syncPanelPosition, 80);
+    window.addEventListener('resize', syncPanelPosition);
+
+    return () => {
+      window.clearTimeout(timer);
+      if (frameOne) window.cancelAnimationFrame(frameOne);
+      if (frameTwo) window.cancelAnimationFrame(frameTwo);
+      window.removeEventListener('resize', syncPanelPosition);
+    };
+  }, [idx, slides, visible]);
 
   if (!visible || !user || !isTourRole || slides.length === 0) return null;
 
@@ -170,30 +236,76 @@ const UserTour = () => {
   return (
     <>
       <style>{`
+        body.wl-tour-active {
+          overflow: hidden;
+        }
         @keyframes wl-slide-up {
-          from { opacity:0; transform:translateX(-50%) translateY(24px); }
-          to   { opacity:1; transform:translateX(-50%) translateY(0); }
+          from { opacity: 0; transform: translateX(-50%) translateY(24px); }
+          to { opacity: 1; transform: translateX(-50%) translateY(0); }
+        }
+        @keyframes wl-side-in {
+          from { opacity: 0; transform: translateY(18px); }
+          to { opacity: 1; transform: translateY(0); }
         }
         @keyframes wl-content-in {
-          from { opacity:0; transform:translateY(8px); }
-          to   { opacity:1; transform:translateY(0); }
+          from { opacity: 0; transform: translateY(8px); }
+          to { opacity: 1; transform: translateY(0); }
         }
-        @keyframes wl-spin { to { transform: rotate(360deg); } }
-        .wl-btn-next:hover:not(:disabled) { opacity:0.88; transform:scale(1.02); }
-        .wl-btn-back:hover:not(:disabled) { background:#f0fdfa !important; }
+        @keyframes wl-spin {
+          to { transform: rotate(360deg); }
+        }
+        .wl-btn-next:hover:not(:disabled) {
+          opacity: 0.88;
+          transform: scale(1.02);
+        }
+        .wl-btn-back:hover:not(:disabled) {
+          background: #f0fdfa !important;
+        }
+        .wl-tour-blur {
+          position: fixed;
+          inset: 0;
+          z-index: 40;
+          background: rgba(15, 23, 42, 0.18);
+          backdrop-filter: blur(7px);
+          -webkit-backdrop-filter: blur(7px);
+        }
+        body.wl-tour-active #tour-sidebar-list {
+          padding-bottom: 340px;
+        }
+        body.wl-tour-active .wl-tour-sidebar-shell,
+        body.wl-tour-active .wl-tour-header-shell {
+          position: relative;
+          z-index: 60;
+        }
+        @media (min-width: 1024px) {
+          .wl-tour-panel {
+            top: var(--wl-tour-top) !important;
+            bottom: auto !important;
+            left: var(--wl-tour-left) !important;
+            transform: none !important;
+            max-width: min(460px, calc(100vw - var(--wl-tour-left) - 32px)) !important;
+            animation: wl-side-in 0.35s ease !important;
+            transition: top 0.35s ease, left 0.2s ease;
+          }
+        }
       `}</style>
 
-      {/* Tour card — always visible, even while navigating between tabs */}
+      <div className="wl-tour-blur" />
+
       <div
+        className="wl-tour-panel"
+        ref={panelRef}
         style={{
           position: 'fixed',
           bottom: '32px',
           left: '50%',
           transform: 'translateX(-50%)',
+          '--wl-tour-left': `${panelLeft}px`,
+          '--wl-tour-top': `${panelTop}px`,
           zIndex: 9999,
           width: '440px',
           maxWidth: 'calc(100vw - 32px)',
-          animation: 'wl-slide-up 0.4s cubic-bezier(0.34,1.45,0.64,1)',
+          animation: 'wl-slide-up 0.4s cubic-bezier(0.34, 1.45, 0.64, 1)',
           fontFamily: 'inherit',
         }}
       >
@@ -202,11 +314,10 @@ const UserTour = () => {
             background: '#fff',
             borderRadius: '18px',
             border: '1.5px solid #ccfbf1',
-            boxShadow: '0 20px 60px rgba(13,148,136,0.2), 0 4px 20px rgba(0,0,0,0.07)',
+            boxShadow: '0 20px 60px rgba(13, 148, 136, 0.2), 0 4px 20px rgba(0, 0, 0, 0.07)',
             overflow: 'hidden',
           }}
         >
-          {/* Progress bar */}
           <div style={{ height: '4px', background: '#f0fdfa' }}>
             <div
               style={{
@@ -219,14 +330,13 @@ const UserTour = () => {
             />
           </div>
 
-          {/* Body */}
           <div style={{ padding: '20px 22px 0' }}>
-            {/* Badge + Skip */}
             <div
               style={{
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'center',
+                gap: '12px',
                 marginBottom: '14px',
               }}
             >
@@ -243,8 +353,9 @@ const UserTour = () => {
                   textTransform: 'uppercase',
                 }}
               >
-                {isNavigating ? 'Loading…' : `${idx + 1} of ${slides.length}`}
+                {isNavigating ? 'Loading...' : `${idx + 1} of ${slides.length}`}
               </span>
+
               <button
                 onClick={skip}
                 style={{
@@ -257,13 +368,13 @@ const UserTour = () => {
                   textDecoration: 'underline',
                   textDecorationStyle: 'dotted',
                   padding: 0,
+                  flexShrink: 0,
                 }}
               >
                 Skip Tour
               </button>
             </div>
 
-            {/* Content */}
             <div
               key={`${idx}-${isNavigating}`}
               style={{ animation: 'wl-content-in 0.3s ease', minHeight: '82px' }}
@@ -283,7 +394,7 @@ const UserTour = () => {
                     }}
                   />
                   <p style={{ margin: 0, fontSize: '14px', color: '#9ca3af' }}>
-                    Taking you to the next tab…
+                    Taking you to the next tab...
                   </p>
                 </div>
               ) : (
@@ -307,7 +418,6 @@ const UserTour = () => {
             </div>
           </div>
 
-          {/* Footer */}
           <div
             style={{
               display: 'flex',
@@ -319,23 +429,22 @@ const UserTour = () => {
               background: '#fafffe',
             }}
           >
-            {/* Dot progress */}
             <div style={{ display: 'flex', gap: '5px', alignItems: 'center' }}>
-              {slides.map((_, i) => (
+              {slides.map((_, slideIndex) => (
                 <div
-                  key={i}
+                  key={slideIndex}
                   style={{
-                    width: i === idx ? '22px' : '6px',
+                    width: slideIndex === idx ? '22px' : '6px',
                     height: '6px',
                     borderRadius: '3px',
-                    background: i === idx ? '#0d9488' : i < idx ? '#2dd4bf' : '#d1fae5',
+                    background:
+                      slideIndex === idx ? '#0d9488' : slideIndex < idx ? '#2dd4bf' : '#d1fae5',
                     transition: 'all 0.35s ease',
                   }}
                 />
               ))}
             </div>
 
-            {/* Buttons */}
             <div style={{ display: 'flex', gap: '8px' }}>
               {!isFirst && (
                 <button
@@ -355,7 +464,7 @@ const UserTour = () => {
                     transition: 'all 0.2s',
                   }}
                 >
-                  ← Back
+                  Back
                 </button>
               )}
               <button
@@ -371,13 +480,13 @@ const UserTour = () => {
                   color: '#fff',
                   fontWeight: '600',
                   cursor: isNavigating ? 'not-allowed' : 'pointer',
-                  boxShadow: '0 4px 14px rgba(13,148,136,0.35)',
+                  boxShadow: '0 4px 14px rgba(13, 148, 136, 0.35)',
                   letterSpacing: '0.02em',
                   transition: 'all 0.2s',
                   opacity: isNavigating ? 0.7 : 1,
                 }}
               >
-                {isLast ? '✓ Done!' : 'Next Tab →'}
+                {isLast ? 'Done' : 'Next Tab'}
               </button>
             </div>
           </div>

@@ -102,7 +102,7 @@ const DashboardHeader = ({ title }) => {
     }, 300);
   };
   return (
-    <div className="fixed top-0 left-0 right-0 lg:sticky lg:left-auto lg:right-auto z-30 border-b bg-white py-3 md:py-4 px-3 md:px-6 flex justify-between items-center shadow-sm">
+    <div className="wl-tour-header-shell fixed top-0 left-0 right-0 lg:sticky lg:left-auto lg:right-auto z-30 border-b bg-white py-3 md:py-4 px-3 md:px-6 flex justify-between items-center shadow-sm">
       {/* Mobile Back Button */}
       {canGoBack && (
         <button

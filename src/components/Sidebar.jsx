@@ -65,6 +65,7 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
   const commonClass = 'flex items-center py-1 px-4 transition-all';
   const activeClass = 'bg-white/20 border-r-4 border-white';
   const hoverClass = 'hover:bg-[var(--color-secondary)]';
+  const getTourLabel = (title) => title.toLowerCase().replace(/\s+/g, '-');
 
   const isPathActive = (path) =>
     location.pathname === path || location.pathname.startsWith(path + '/');
@@ -86,7 +87,7 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
 
       if (subMenus) {
         return (
-          <li key={title} id={tourId}>
+          <li key={title} id={tourId} data-tour-label={getTourLabel(title)}>
             <button
               onClick={() => toggleSubmenu(title)}
               className={`${commonClass} ${isSubmenuActive ? activeClass : hoverClass} w-full text-left ${
@@ -139,7 +140,7 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
       }
 
       return (
-        <li key={title} id={tourId}>
+        <li key={title} id={tourId} data-tour-label={getTourLabel(title)}>
           <NavLink
             to={path}
             end={exact}
@@ -483,7 +484,7 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
 
   return (
     <div
-      className={`z-20 bg-[#0d9488] text-white h-screen flex flex-col justify-between transition-all duration-300 relative ${
+      className={`wl-tour-sidebar-shell z-20 bg-[#0d9488] text-white h-screen flex flex-col justify-between transition-all duration-300 relative ${
         collapsed ? 'w-16' : 'w-56 md:w-64'
       }`}
     >
@@ -504,7 +505,7 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
         </div>
 
         <nav className="mt-0 overflow-y-auto h-[calc(100vh-80px)]" id="tour-sidebar">
-          <ul className="space-y-0">
+          <ul className="space-y-0" id="tour-sidebar-list">
             {role === 'entity_manager' && renderMenu(entityManagerMenus)}
             {role === 'referral_partner' && renderMenu(referralPartnerMenus)}
             {role === 'admin' && renderMenu(adminMenus)}

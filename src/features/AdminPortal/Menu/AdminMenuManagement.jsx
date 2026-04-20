@@ -258,11 +258,11 @@ const AdminMenuManagement = () => {
         <div className="max-w-[1400px] mx-auto px-6 py-6">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-4">
-              <div className="p-3 bg-gradient-to-br from-[#20B08E] to-[#128a6d] rounded-2xl shadow-lg shadow-[#20B08E]/20">
+              <div className="p-3 bg-gradient-to-br from-[#20B08E] to-[#128a6d] rounded-lg shadow-lg shadow-[#20B08E]/20">
                 <MdRestaurantMenu className="text-3xl text-white" />
               </div>
               <div>
-                <h2 className="text-2xl font-black text-gray-800 tracking-tight">Menu Ecosystem</h2>
+                <h2 className="text-2xl font-bold text-gray-800 tracking-tight">Menu Ecosystem</h2>
                 <div className="flex items-center gap-3 mt-1">
                   <span className="px-3 py-1 text-xs font-semibold bg-white/50 backdrop-blur-md text-[#20B08E] border border-[#20B08E]/20 rounded-full shadow-sm">
                     {filteredItems.length} of {items.length} Items
@@ -283,7 +283,7 @@ const AdminMenuManagement = () => {
                   <select
                     value={bulkCategory}
                     onChange={(e) => setBulkCategory(e.target.value)}
-                    className="px-3 py-2 text-sm border border-gray-200 rounded-xl bg-white"
+                    className="px-3 py-2 text-sm border border-gray-200 rounded-lg bg-white"
                   >
                     <option value="">Assign Category...</option>
                     {BUYING_CATEGORIES.map((c) => (
@@ -295,7 +295,7 @@ const AdminMenuManagement = () => {
                   <button
                     onClick={handleBulkCategoryUpdate}
                     disabled={!bulkCategory || isUpdatingCategory}
-                    className="px-4 py-2 text-sm font-medium bg-[#20B08E] text-white rounded-xl hover:bg-[#1a9a7d] disabled:opacity-50 transition"
+                    className="px-4 py-2 text-sm font-medium bg-[#20B08E] text-white rounded-lg hover:bg-[#1a9a7d] disabled:opacity-50 transition"
                   >
                     Apply ({selectedIds.size})
                   </button>
@@ -304,7 +304,7 @@ const AdminMenuManagement = () => {
               <button
                 onClick={handleAiCategorize}
                 disabled={isCategorizingAI}
-                className="flex items-center gap-2 px-4 py-2 text-sm font-medium bg-[#0d9488] text-white rounded-xl  transition shadow-lg shadow-purple-200 disabled:opacity-50"
+                className="flex items-center gap-2 px-4 py-2 text-sm font-medium bg-[#0d9488] text-white rounded-lg  transition shadow-lg shadow-purple-200 disabled:opacity-50"
               >
                 <MdAutoFixHigh size={18} />
                 {isCategorizingAI ? 'Analyzing...' : 'AI Categorize'}
@@ -423,16 +423,16 @@ const AdminMenuManagement = () => {
                 placeholder="Search items or entities..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-10 pr-4 py-[9.5px] text-sm bg-white/50 backdrop-blur-md border border-primary rounded-xl focus:outline-none focus:ring-4 focus:ring-[#20B08E]/10 focus:border-[#20B08E] transition-all shadow-sm"
+                className="w-full pl-10 pr-4 py-[9.5px] text-sm bg-white/50 backdrop-blur-md border border-primary rounded-lg focus:outline-none focus:ring-4 focus:ring-[#20B08E]/10 focus:border-[#20B08E] transition-all shadow-sm"
               />
             </div>
 
             <div className="w-[180px] shrink-0">
               <Select value={entityFilter} onValueChange={setEntityFilter}>
-                <SelectTrigger className="mt-0 h-[40px] w-full bg-white/50 backdrop-blur-md border border-primary rounded-xl shadow-sm">
+                <SelectTrigger className="mt-0 h-[40px] w-full bg-white/50 backdrop-blur-md border border-primary rounded-lg shadow-sm">
                   <SelectValue placeholder="All Entities" />
                 </SelectTrigger>
-                <SelectContent className="bg-white/95 backdrop-blur-md border border-primary rounded-xl shadow-lg overscroll-contain">
+                <SelectContent className="bg-white/95 backdrop-blur-md border border-primary rounded-lg shadow-lg overscroll-contain">
                   <SelectItem value="all">All Entities</SelectItem>
                   {entities.map((e) => (
                     <SelectItem key={e.id} value={e.id}>
@@ -448,7 +448,7 @@ const AdminMenuManagement = () => {
                 <SelectTrigger className="mt-0 h-[40px] w-full bg-white/50 backdrop-blur-md border border-primary rounded-xl shadow-sm">
                   <SelectValue placeholder="All WL Categories" />
                 </SelectTrigger>
-                <SelectContent className="bg-white/95 backdrop-blur-md border border-white/60 rounded-xl shadow-lg overscroll-contain">
+                <SelectContent className="bg-white/95 backdrop-blur-md border border-white/60 rounded-lg shadow-lg overscroll-contain">
                   <SelectItem value="all">All WL Categories</SelectItem>
                   {BUYING_CATEGORIES.map((c) => (
                     <SelectItem key={c} value={c}>
@@ -464,7 +464,7 @@ const AdminMenuManagement = () => {
                 <button
                   key={ft}
                   onClick={() => setFoodTypeFilter(ft)}
-                  className={`px-4 py-2 text-xs font-bold rounded-xl border whitespace-nowrap transition-all duration-300 ${
+                  className={`px-4 py-2 text-xs font-bold rounded-lg border whitespace-nowrap transition-all duration-300 ${
                     foodTypeFilter === ft
                       ? ft === 'all'
                         ? 'bg-[#0d9488] text-white border-primary shadow-lg'
@@ -493,7 +493,7 @@ const AdminMenuManagement = () => {
             <p className="text-lg font-medium">No menu items found</p>
           </div>
         ) : (
-          <div className="bg-white/70 backdrop-blur-xl rounded-xl border border-white/60 shadow-xl overflow-hidden">
+          <div className="bg-white/70 backdrop-blur-xl rounded-lg border border-white/60 shadow-xl overflow-hidden">
             <table className="w-full text-sm">
               <thead className="bg-[--color-primary] text-white">
                 <tr>

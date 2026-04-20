@@ -149,7 +149,7 @@ const SpaceTypeManagement = () => {
     <>
       <DashboardHeader title="Space Types" />
 
-      <div className="w-full min-h-screen p-6">
+      <div className="w-full min-h-screen p-4">
         <div>
           {/* Available Space Types Section */}
           <h2 className="text-lg md:text-xl font-bold mb-4">Available Space Types</h2>

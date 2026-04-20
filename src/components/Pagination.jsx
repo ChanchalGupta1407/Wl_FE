@@ -43,7 +43,7 @@ export default function TablePagination({
       className={
         variant === 'workspace'
           ? 'flex items-center justify-center gap-3 py-6'
-          : 'flex flex-wrap items-center justify-center gap-2 p-2'
+          : 'flex flex-wrap items-center justify-end mr-2 gap-2 p-2'
       }
     >
       <button

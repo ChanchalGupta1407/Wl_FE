@@ -96,7 +96,7 @@ const AdminFoodOrders = () => {
               <MdDeliveryDining className="text-3xl text-white" />
             </div>
             <div>
-              <h2 className="text-2xl font-black text-gray-800 tracking-tight tracking-tight">
+              <h2 className="text-2xl font-bold text-gray-800">
                 Food Orders (Admin)
               </h2>
               <span className="px-3 py-1 text-xs font-semibold bg-white/50 backdrop-blur-md text-[#20B08E] border border-[#20B08E]/20 rounded-full shadow-sm">
@@ -120,7 +120,7 @@ const AdminFoodOrders = () => {
             <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
               <button
                 onClick={() => setStatusFilter('')}
-                className={`px-4 py-2 text-xs font-bold rounded-full border transition-all duration-300 ${
+                className={`px-4 py-2 text-xs font-bold rounded-lg border transition-all duration-300 ${
                   !statusFilter
                     ? 'bg-slate-800 text-white border-slate-800 shadow-lg'
                     : 'bg-white/50 backdrop-blur-md text-gray-600 border-white/60 hover:bg-white/80'
@@ -132,7 +132,7 @@ const AdminFoodOrders = () => {
                 <button
                   key={key}
                   onClick={() => setStatusFilter(key)}
-                  className={`flex items-center gap-2 px-4 py-2 text-xs font-bold rounded-full border transition-all duration-300 ${
+                  className={`flex items-center gap-2 px-4 py-2 text-xs font-bold rounded-lg border transition-all duration-300 ${
                     statusFilter === key
                       ? 'text-white border-transparent shadow-lg'
                       : 'bg-white/50 backdrop-blur-md text-gray-600 border-white/60 hover:bg-white/80'
@@ -164,7 +164,7 @@ const AdminFoodOrders = () => {
             <p className="font-medium">No orders found</p>
           </div>
         ) : (
-          <div className="bg-white/70 backdrop-blur-xl rounded-[32px] border border-white/60 shadow-xl overflow-hidden">
+          <div className="bg-white/70 backdrop-blur-xl rounded-lg border border-white/60 shadow-xl overflow-hidden">
             <table className="w-full text-sm">
               <thead className="bg-slate-800 text-white">
                 <tr>

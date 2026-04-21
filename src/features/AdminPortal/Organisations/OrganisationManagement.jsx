@@ -21,11 +21,11 @@ import {
 const OrganisationManagement = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
-  const [filterStatus, setFilterStatus] = useState('all'); // all | Pending | Verified | Rejected | Deleted
+  const [filterStatus, setFilterStatus] = useState('all');
   const [includeDeleted, setIncludeDeleted] = useState(false);
   const [onlyDeleted, setOnlyDeleted] = useState(false);
   const [page, setPage] = useState(1);
-  const [itemsPerPage] = useState(10); // Assuming a fixed number of items per page for now
+  const [itemsPerPage] = useState(10);
 
   const { data: allOrganisations, isLoading: isLoadingAll } = useGetAllOrganisationsQuery({
     search: searchTerm,
@@ -58,9 +58,9 @@ const OrganisationManagement = () => {
     setIsModalOpen(false);
   };
 
-  // Removed client-side filtering for 'Deleted' organisations, as backend should handle this
-  const organisationsToDisplay = allOrganisations?.body?.organisations || [];
+  const isFilterActive = searchTerm || filterStatus !== 'all' || includeDeleted || onlyDeleted;
 
+  const organisationsToDisplay = allOrganisations?.body?.organisations || [];
   const totalCount = allOrganisations?.body?.pagination?.total || 0;
 
   const handlePageChange = (newPage) => {
@@ -72,28 +72,60 @@ const OrganisationManagement = () => {
       <AdminPortalHeader title="Organisation" />
 
       <div className="p-4 sm:p-6 lg:p-4 overflow-x-hidden">
-        <div className="flex flex-col sm:flex-row sm:justify-end sm:items-center mb-4 space-y-4 sm:space-y-0 ">
-          <div className="flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-4 w-full md:w-auto lg:w-full">
-            <div className="relative w-full md:flex-grow lg:w-full">
-              <Icon name="Search" className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
-              <input
-                type="text"
-                placeholder="Search organisations..."
-                className="form-input pl-10 pr-4 py-2 border rounded-md w-full"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-              />
-            </div>
 
+        {/* Single row: all filters + actions */}
+        <div className="flex items-center gap-3 mb-4 w-full">
+
+          {/* Searchbar - takes remaining space */}
+          <div className="relative flex-1 min-w-0">
+            <Icon name="Search" className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
+            <input
+              type="text"
+              placeholder="Search organisations..."
+              className="form-input pl-10 pr-4 py-2 border rounded-md w-full"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+            />
+          </div>
+
+          {/* Deleted Checkboxes */}
+          <div className="flex items-center gap-4 flex-shrink-0">
+            <label className="flex items-center gap-2 text-sm cursor-pointer whitespace-nowrap">
+              <input
+                type="checkbox"
+                checked={includeDeleted}
+                onChange={(e) => {
+                  setIncludeDeleted(e.target.checked);
+                  if (!e.target.checked) setOnlyDeleted(false);
+                }}
+                className="rounded text-[#0d9488] focus:ring-primary"
+              />
+              Include Deleted
+            </label>
+            <label className="flex items-center gap-2 text-sm cursor-pointer whitespace-nowrap">
+              <input
+                type="checkbox"
+                checked={onlyDeleted}
+                onChange={(e) => {
+                  setOnlyDeleted(e.target.checked);
+                  if (e.target.checked) setIncludeDeleted(true);
+                }}
+                className="rounded text-[#0d9488] focus:ring-primary"
+              />
+              Only Deleted
+            </label>
+          </div>
+
+          {/* Status Filter */}
+          <div className="flex-shrink-0">
             <Select
               variant="modern"
               value={filterStatus || ''}
               onValueChange={(val) => setFilterStatus(val)}
             >
-              <SelectTrigger className="form-select px-4 py-2 border rounded-md w-full sm:w-auto">
+              <SelectTrigger className="form-select px-4 py-2 border rounded-md w-40">
                 <SelectValue placeholder="All Statuses" />
               </SelectTrigger>
-
               <SelectContent>
                 <SelectItem value="all">All Statuses</SelectItem>
                 <SelectItem value="Pending">Pending</SelectItem>
@@ -101,36 +133,12 @@ const OrganisationManagement = () => {
                 <SelectItem value="Rejected">Rejected</SelectItem>
               </SelectContent>
             </Select>
+          </div>
 
-            <div className="flex items-center gap-4 px-2">
-              <label className="flex items-center gap-2 text-sm cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={includeDeleted}
-                  onChange={(e) => {
-                    setIncludeDeleted(e.target.checked);
-                    if (!e.target.checked) setOnlyDeleted(false);
-                  }}
-                  className="rounded text-[#0d9488] focus:ring-primary"
-                />
-                Include Deleted
-              </label>
-              <label className="flex items-center gap-2 text-sm cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={onlyDeleted}
-                  onChange={(e) => {
-                    setOnlyDeleted(e.target.checked);
-                    if (e.target.checked) setIncludeDeleted(true);
-                  }}
-                  className="rounded text-[#0d9488] focus:ring-primary"
-                />
-                Only Deleted
-              </label>
-            </div>
-
+          {/* Reset Button */}
+          {isFilterActive && (
             <button
-              className="bg-[#0d9488] text-white  py-2 px-4 rounded w-full sm:w-auto"
+              className="flex-shrink-0 bg-[#0d9488] text-white py-2 px-4 rounded whitespace-nowrap"
               onClick={() => {
                 setSearchTerm('');
                 setFilterStatus('all');
@@ -140,14 +148,16 @@ const OrganisationManagement = () => {
             >
               Reset
             </button>
+          )}
 
-            <button
-              className="bg-[#0d9488] flex gap-2 text-white py-1 px-6 rounded w-full sm:w-auto items-center justify-center text-nowrap"
-              onClick={() => setIsModalOpen(true)}
-            >
-              <Icon name="PlusWhite" className="w-8 h-8" /> Add Organisation
-            </button>
-          </div>
+          {/* Add Organisation Button */}
+          <button
+            className="flex-shrink-0 bg-[#0d9488] flex gap-2 text-white py-2 px-6 rounded items-center justify-center whitespace-nowrap"
+            onClick={() => setIsModalOpen(true)}
+          >
+            <Icon name="PlusWhite" className="w-5 h-5" /> Add Organisation
+          </button>
+
         </div>
 
         <div className="mt-4">

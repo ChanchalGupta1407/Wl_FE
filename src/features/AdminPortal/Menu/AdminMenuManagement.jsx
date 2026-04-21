@@ -423,7 +423,7 @@ const AdminMenuManagement = () => {
                 placeholder="Search items or entities..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-10 pr-4 py-[9.5px] text-sm bg-white/50 backdrop-blur-md border border-primary rounded-lg focus:outline-none focus:ring-4 focus:ring-[#20B08E]/10 focus:border-[#20B08E] transition-all shadow-sm"
+                className="w-full pl-10 pr-4 py-[9.5px] text-sm bg-white/50 border border-primary rounded-lg focus:outline-none focus:ring-4 focus:ring-[#20B08E]/10 focus:border-[#20B08E] transition-all shadow-sm"
               />
             </div>
 

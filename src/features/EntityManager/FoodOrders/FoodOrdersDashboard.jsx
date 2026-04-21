@@ -86,7 +86,7 @@ const FoodOrdersDashboard = () => {
   return (
     <>
       <DashboardHeader title="Food Orders" />
-      <div className="w-full min-h-screen bg-gray-100 p-3 lg:p-6">
+      <div className="w-full min-h-screen bg-gray-100 p-3 lg:p-5">
         <div className="max-w-[1400px] mx-auto mb-6">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pt-5 md:pt-0 mb-6">
             <div className="flex items-center gap-3">
@@ -106,7 +106,7 @@ const FoodOrdersDashboard = () => {
               <button
                 key={key}
                 onClick={() => setActiveTab(key)}
-                className={`flex items-center gap-2.5 px-5 md:py-2.5 py-2 text-xs font-semibold uppercase tracking-widest rounded-xl whitespace-nowrap transition-all duration-300 ${
+                className={`flex items-center gap-2.5 px-5 md:py-2.5 py-2 text-xs font-semibold uppercase tracking-widest rounded-lg whitespace-nowrap transition-all duration-300 ${
                   activeTab === key
                     ? 'text-white shadow-xl translate-y-[-2px]'
                     : 'bg-white/40 backdrop-blur-md text-gray-500 border border-white/60 hover:bg-white/60'
@@ -149,14 +149,14 @@ const FoodOrdersDashboard = () => {
                 return (
                   <div
                     key={order._id}
-                    className="bg-white/70 backdrop-blur-xl rounded-[32px] border border-white/60 shadow-sm hover:shadow-[0_20px_40px_-15px_rgba(0,0,0,0.1)] hover:-translate-y-1.5 transition-all duration-300 overflow-hidden cursor-pointer"
+                    className="bg-white/70 backdrop-blur-xl rounded-lg border border-white/60 shadow-sm hover:shadow-[0_20px_40px_-15px_rgba(0,0,0,0.1)] hover:-translate-y-1.5 transition-all duration-300 overflow-hidden cursor-pointer"
                     onClick={() => setSelectedOrder(order)}
                   >
                     <div className="p-6">
                       {/* Header */}
                       <div className="flex items-center justify-between mb-5">
                         <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 bg-slate-800 rounded-xl flex items-center justify-center text-white text-xs font-black shadow-lg">
+                          <div className="w-10 h-10 bg-slate-800 rounded-lg flex items-center justify-center text-white text-xs font-black shadow-lg">
                             #{order.orderNumber?.split('-').pop()}
                           </div>
                           <div>
@@ -190,7 +190,7 @@ const FoodOrdersDashboard = () => {
                       </div>
 
                       {/* Customer */}
-                      <div className="bg-slate-50/50 rounded-xl p-4 mb-5 border border-slate-100/50">
+                      <div className="bg-slate-50/50 rounded-lg p-4 mb-5 border border-slate-100/50">
                         <div className="flex items-center gap-2 mb-1">
                           <div className="w-6 h-6 rounded-full bg-[#20B08E]/10 flex items-center justify-center text-[10px] font-bold text-[#20B08E]">
                             {order.customer?.name?.charAt(0) || 'C'}
@@ -205,7 +205,7 @@ const FoodOrdersDashboard = () => {
                       </div>
 
                       {/* Items Preview */}
-                      <div className="space-y-3 mb-6 bg-white/30 rounded-xl p-4">
+                      <div className="space-y-3 mb-6 bg-white/30 rounded-lg p-4">
                         {order.items?.slice(0, 2).map((item, i) => (
                           <div key={i} className="flex justify-between items-center text-xs">
                             <span className="font-bold text-gray-600 block max-w-[150px] truncate">
@@ -240,7 +240,7 @@ const FoodOrdersDashboard = () => {
                               handleStatusUpdate(order._id, NEXT_STATUS[order.status]);
                             }}
                             disabled={isUpdating}
-                            className="px-5 py-3 text-xs font-bold uppercase tracking-widest text-white rounded-xl transition-all duration-300 shadow-lg hover:shadow-xl hover:scale-105 active:scale-95"
+                            className="px-5 py-3 text-xs font-bold uppercase tracking-widest text-white rounded-lg transition-all duration-300 shadow-lg hover:shadow-xl hover:scale-105 active:scale-95"
                             style={{
                               background: `linear-gradient(135deg, ${STATUS_CONFIG[NEXT_STATUS[order.status]]?.color}, ${STATUS_CONFIG[NEXT_STATUS[order.status]]?.color}ee)`,
                               boxShadow: `0 10px 20px -5px ${STATUS_CONFIG[NEXT_STATUS[order.status]]?.color}44`,
@@ -265,12 +265,12 @@ const FoodOrdersDashboard = () => {
             onClick={() => setSelectedOrder(null)}
           >
             <div
-              className="bg-white/80 backdrop-blur-3xl border border-white/60 rounded-[40px] shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto transform animate-scaleIn flex flex-col"
+              className="bg-white/80 backdrop-blur-3xl border border-white/60 rounded-lg shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto transform animate-scaleIn flex flex-col"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex items-center justify-between px-8 py-6 border-b border-black/5">
                 <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 bg-slate-900 rounded-xl flex items-center justify-center text-white font-semibold shadow-xl">
+                  <div className="w-12 h-12 bg-slate-900 rounded-lg flex items-center justify-center text-white font-semibold shadow-xl">
                     #{selectedOrder.orderNumber?.split('-').pop()}
                   </div>
                   <div>
@@ -284,7 +284,7 @@ const FoodOrdersDashboard = () => {
                 </div>
                 <button
                   onClick={() => setSelectedOrder(null)}
-                  className="p-3 bg-slate-100 hover:bg-slate-200 text-slate-500 rounded-xl transition-colors"
+                  className="p-3 bg-slate-100 hover:bg-slate-200 text-slate-500 rounded-lg transition-colors"
                 >
                   <IoClose size={20} />
                 </button>
@@ -306,7 +306,7 @@ const FoodOrdersDashboard = () => {
                 </div>
 
                 {/* Customer */}
-                <div className="bg-white/40 border border-white/60 p-5 rounded-3xl shadow-sm">
+                <div className="bg-white/40 border border-white/60 p-5 rounded-lg shadow-sm">
                   <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest mb-3">
                     Customer Details
                   </p>

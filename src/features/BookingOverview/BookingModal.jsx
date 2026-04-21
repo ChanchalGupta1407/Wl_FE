@@ -1183,7 +1183,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
           <Button
             type="button"
             onClick={prevStep}
-            className="text-sm bg-[#0d9488] px-4 py-1.5 rounded-lg flex items-center gap-2"
+            className="text-sm bg-[#0d9488] text-white px-4 py-1.5 rounded-lg flex items-center gap-2"
             title="Previous"
           >
             <Icon name="LeftArrowWhite" className="w-5 h-5" />

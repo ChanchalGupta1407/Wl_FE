@@ -374,6 +374,13 @@ function AdminUserManagement() {
   /**
    * Resets all filter selections and re-fetches the user data.
    */
+  const hasActiveFilters =
+    search.trim() !== '' ||
+    Boolean(role) ||
+    Boolean(status) ||
+    includeDeleted ||
+    onlyDeleted;
+
   const handleClearFilters = () => {
     setSearchValue('');
     setRole(null);
@@ -383,7 +390,7 @@ function AdminUserManagement() {
     setIncludeDeleted(false);
     setOnlyDeleted(false);
     setPage(1); // Reset to first page after clearing filters
-    refetch();
+    // No explicit refetch needed; RTK Query will update automatically when state changes.
   };
 
   return (
@@ -396,7 +403,7 @@ function AdminUserManagement() {
           data={userManagementData} // Now directly using the paginated data from backend
           keyField="id"
           filters={filters}
-          onResetFilters={handleClearFilters} // Pass the clear filters function
+          onResetFilters={hasActiveFilters ? handleClearFilters : undefined}
           page={page}
           itemsPerPage={itemsPerPage}
           totalCount={userManagement?.totalUsers || 0} // Use totalUsers from backend response

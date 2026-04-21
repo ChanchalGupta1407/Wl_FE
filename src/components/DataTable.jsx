@@ -11,7 +11,7 @@ const DataTable = ({
   keyField = 'id',
   filters = [],
   onApplyFilters,
-  onResetFilters, // Add this prop
+  onResetFilters,
   page = 1,
   itemsPerPage = 10,
   totalCount = 0,
@@ -30,7 +30,7 @@ const DataTable = ({
           <FilterComponent
             filters={filters}
             onApply={onApplyFilters}
-            onReset={onResetFilters} // Add this prop
+            onReset={onResetFilters}
           />
         </div>
 

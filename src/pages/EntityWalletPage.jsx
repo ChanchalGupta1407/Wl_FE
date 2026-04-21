@@ -133,7 +133,7 @@ const EntityWalletPage = () => {
     <>
       <DashboardHeader title="My Wallet" />
 
-      <div className="p-4 md:p-6 max-w-7xl mx-auto w-full">
+      <div className="p-4 md:p-4 max-w-7xl mx-auto w-full">
 
         {/* HEADER */}
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 md:mb-8 gap-4">

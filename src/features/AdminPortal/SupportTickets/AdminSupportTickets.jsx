@@ -517,16 +517,18 @@ const AdminSupportTickets = () => {
 
           {/* Pagination */}
           {pagination.pages > 1 && (
-            <div className="bg-white px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-t">
-              <div className="text-xs sm:text-sm text-gray-500">
+            <div className="bg-white px-4 sm:px-6 py-4 flex justify-end gap-3 border-t">
+              {/* <div className="text-xs sm:text-sm text-gray-500">
                 Showing{' '}
                 <span className="font-semibold text-gray-800">{(page - 1) * limit + 1}</span> to{' '}
                 <span className="font-semibold text-gray-800">
                   {Math.min(page * limit, pagination.total)}
                 </span>{' '}
                 of <span className="font-semibold text-gray-800">{pagination.total}</span> tickets
-              </div>
+              </div> */}
 
+
+             
               <TablePagination
                 page={page}
                 totalCount={pagination.total}

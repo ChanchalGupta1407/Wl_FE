@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
@@ -17,7 +17,7 @@ import { getEventDateStatus } from '../../pages/EventPage/eventPageUtils';
 import { useGetEntityMenuQuery } from '@/store/services/foodOrderApi';
 import { openFoodModal } from '@/store/slices/foodOrderSlice';
 import { useGetConfirmedBookingsForEntityQuery } from '@/store/services/bookingApi';
-import { MdRestaurantMenu } from 'react-icons/md';
+import { MdRestaurantMenu, MdLock } from 'react-icons/md';
 import Loading from '../../components/Loading';
 import UpcomingEventsSection from '../../pages/EventPage/UpcomingEventsSection';
 import NetworkingTab from '../Community/NetworkingTab';
@@ -185,8 +185,7 @@ const WorkspaceDetailPage = () => {
   });
 
   const hasActiveBooking = confirmedBookingsData?.hasConfirmedBooking || false;
-  const hasActiveSubscription =
-    subscriptionData?.data?.status === 'active' || subscriptionData?.data?.active;
+  const hasActiveSubscription = subscriptionData?.data?.status === 'active';
   const canAccessNetworking = hasActiveBooking || hasActiveSubscription;
 
   const { data: response, isLoading, isError, error } = useGetEntityDataByIdQuery(id);
@@ -575,25 +574,49 @@ const WorkspaceDetailPage = () => {
                     <CardTitle>Opening Hours</CardTitle>
                   </CardHeader>
                   <CardContent>
-                    <div className="space-y-6 px-6">
-                      {Object.entries(workspace.weeklyAvailability || {}).map(([day, hours]) => (
-                        <div
-                          key={day}
-                          className="flex justify-between items-center py-2 border-b border-primary last:border-0"
-                        >
-                          <span className="font-semibold capitalize">{day}</span>
-                          <span
-                            className={
-                              hours.status === 'Closed' ? 'text-red-500' : 'text-[#0d9488] '
-                            }
+                    {hasActiveSubscription ? (
+                      <div className="space-y-6 px-6">
+                        {Object.entries(workspace.weeklyAvailability || {}).map(([day, hours]) => (
+                          <div
+                            key={day}
+                            className="flex justify-between items-center py-2 border-b border-primary last:border-0"
                           >
-                            {hours.status === 'Closed'
-                              ? 'Closed'
-                              : `${formatTo12Hour(hours.open)} - ${formatTo12Hour(hours.close)}`}
-                          </span>
+                            <span className="font-semibold capitalize">{day}</span>
+                            <span
+                              className={
+                                hours.status === 'Closed' ? 'text-red-500' : 'text-[#0d9488] '
+                              }
+                            >
+                              {hours.status === 'Closed'
+                                ? 'Closed'
+                                : `${formatTo12Hour(hours.open)} - ${formatTo12Hour(hours.close)}`}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <div className="flex flex-col items-center justify-center py-10 px-4 text-center">
+                        <div className="bg-gray-100 p-5 rounded-full mb-4">
+                          <MdLock className="w-10 h-10 text-gray-400" />
                         </div>
-                      ))}
-                    </div>
+                        <h3 className="text-xl font-bold text-gray-800 mb-2">Hours Locked</h3>
+                        <p className="text-gray-500 mb-6 max-w-sm">
+                          Subscribe to view working hours and select a time slot.
+                        </p>
+                        <Button
+                          onClick={() => {
+                            if (!isAuthenticated) {
+                               navigate('/signin');
+                            } else {
+                               navigate('/booking/subscription');
+                            }
+                          }}
+                          className="bg-[#0d9488] text-white px-8 py-2.5 rounded-xl font-semibold shadow-md hover:bg-[#0f766e] transition-all duration-300"
+                        >
+                          Subscribe Now
+                        </Button>
+                      </div>
+                    )}
                   </CardContent>
                 </Card>
               </TabsContent>

@@ -12,7 +12,7 @@ const CommunityModeration = () => {
     if (isLoading) return <Loading />;
     if (error) return (
         <div className="flex flex-col items-center justify-center p-12 text-center">
-            <div className="bg-red-50 p-4 rounded-full mb-4">
+            <div className="bg-red-50 p-4 rounded-lg mb-4">
                 <Icon name="Warning" className="w-12 h-12 text-red-500" />
             </div>
             <h2 className="text-xl font-bold text-gray-800 mb-2">Failed to load metrics</h2>
@@ -26,31 +26,31 @@ const CommunityModeration = () => {
         <div className="flex flex-col h-full bg-[#f8fafc]">
             <AdminPortalHeader title="Community Moderation" />
             
-            <div className="flex-1 overflow-y-auto p-8 max-w-7xl mx-auto w-full">
+            <div className="flex-1 overflow-y-auto p-4 mx-auto w-full">
                 <div className="mb-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div>
                         <h2 className="text-2xl font-bold text-slate-800">Community Health Overview</h2>
                         <p className="text-slate-500 mt-1">Real-time metrics for networking safety and professional conduct.</p>
                     </div>
-                    <div className="bg-white px-4 py-2 rounded-xl shadow-sm border border-slate-200 flex items-center gap-3">
-                        <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></div>
+                    <div className="bg-white px-4 py-2 rounded-lg shadow-sm border border-slate-200 flex items-center gap-3">
+                        <div className="w-2 h-2 rounded-lg bg-green-500 animate-pulse"></div>
                         <span className="text-sm font-medium text-slate-600">System Live</span>
                     </div>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
                     {/* Reported Users Card */}
-                    <div className="group relative bg-white p-6 rounded-[2rem] border border-slate-100 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden">
-                        <div className="absolute top-0 right-0 p-4 bg-slate-50 rounded-bl-[2rem] transition-colors duration-300">
+                    <div className="group relative bg-white p-6 rounded-lg border border-slate-100 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden">
+                        <div className="absolute top-0 right-0 p-4 bg-slate-50 rounded-bl-lg transition-colors duration-300">
                             <Icon name="Warning" className="w-6 h-6 text-slate-200" />
                         </div>
                         <div className="mt-4">
                             <p className="text-sm font-bold text-slate-400 uppercase tracking-widest">Reported Users</p>
-                            <h3 className="text-5xl font-black text-slate-800 mt-2 mb-4">{reportedCount || 0}</h3>
-                            <div className="flex items-center gap-2 text-xs font-bold text-red-500 bg-red-50 w-fit px-3 py-1 rounded-full">
+                            <h3 className="text-3xl font-bold text-slate-800 mt-2 mb-4">{reportedCount || 0}</h3>
+                            <div className="flex items-center gap-2 text-xs font-bold text-red-500 bg-red-50 w-fit px-3 py-1 rounded-lg">
                                 <span className="relative flex h-2 w-2">
-                                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
-                                  <span className="relative inline-flex rounded-full h-2 w-2 bg-red-500"></span>
+                                  <span className="animate-ping absolute inline-flex h-full w-full rounded-lg bg-red-400 opacity-75"></span>
+                                  <span className="relative inline-flex rounded-lg h-2 w-2 bg-red-500"></span>
                                 </span>
                                 Requires Review
                             </div>
@@ -58,13 +58,13 @@ const CommunityModeration = () => {
                     </div>
 
                     {/* Connection Blocks Card */}
-                    <div className="group relative bg-white p-6 rounded-[2rem] border border-slate-100 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden">
-                        <div className="absolute top-0 right-0 p-4 bg-slate-50 rounded-bl-[2rem] transition-colors duration-300">
+                    <div className="group relative bg-white p-6 rounded-lg border border-slate-100 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden">
+                        <div className="absolute top-0 right-0 p-4 bg-slate-50 rounded-bl-lg transition-colors duration-300">
                             <Icon name="Lock" className="w-6 h-6 text-slate-200" />
                         </div>
                         <div className="mt-4">
                             <p className="text-sm font-bold text-slate-400 uppercase tracking-widest">User Blocks</p>
-                            <h3 className="text-5xl font-black text-slate-800 mt-2 mb-4">{blockedCount || 0}</h3>
+                            <h3 className="text-3xl font-bold text-slate-800 mt-2 mb-4">{blockedCount || 0}</h3>
                             <div className="flex items-center gap-2 text-xs font-bold text-amber-600 bg-amber-50 w-fit px-3 py-1 rounded-full">
                                 Social Friction Rate
                             </div>
@@ -72,35 +72,35 @@ const CommunityModeration = () => {
                     </div>
 
                     {/* Active Members Card (Simulated from data) */}
-                    <div className="group relative bg-white p-6 rounded-[2rem] border border-slate-100 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden">
-                        <div className="absolute top-0 right-0 p-4 bg-slate-50 rounded-bl-[2rem] transition-colors duration-300">
+                    <div className="group relative bg-white p-6 rounded-lg border border-slate-100 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden">
+                        <div className="absolute top-0 right-0 p-4 bg-slate-50 rounded-bl-lg transition-colors duration-300">
                             <Icon name="UsersThemeColour" className="w-6 h-6 text-slate-200" />
                         </div>
                         <div className="mt-4">
                             <p className="text-sm font-bold text-slate-400 uppercase tracking-widest">Active Networkers</p>
-                            <h3 className="text-5xl font-black text-slate-800 mt-2 mb-4">{(topSenders?.length || 0) * 8}+</h3>
-                            <div className="flex items-center gap-2 text-xs font-bold text-teal-600 bg-teal-50 w-fit px-3 py-1 rounded-full">
+                            <h3 className="text-3xl font-bold text-slate-800 mt-2 mb-4">{(topSenders?.length || 0) * 8}+</h3>
+                            <div className="flex items-center gap-2 text-xs font-bold text-teal-600 bg-teal-50 w-fit px-3 py-1 rounded-lg">
                                 Last 30 Days
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <div className="bg-white rounded-[2rem] shadow-sm border border-slate-100 overflow-hidden mb-12">
+                <div className="bg-white rounded-lg shadow-sm border border-slate-100 overflow-hidden mb-12">
                     <div className="p-8 border-b border-slate-50 flex flex-col md:flex-row md:items-center justify-between gap-4 bg-slate-50/50">
                         <div>
-                            <h3 className="text-xl font-black text-slate-800">Top Active Senders</h3>
+                            <h3 className="text-xl font-bold text-slate-800">Top Active Senders</h3>
                             <p className="text-sm text-slate-500">Identifying users with unusually high connection activity.</p>
                         </div>
-                        <Button className="bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 text-xs px-4 py-2 font-bold rounded-xl shadow-sm">
+                        <Button className="bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 text-xs px-4 py-2 font-bold rounded-lg shadow-sm">
                             Export Analysis
                         </Button>
                     </div>
                     
                     <div className="p-4">
-                        <div className="relative overflow-x-auto rounded-2xl">
+                        <div className="relative overflow-x-auto rounded-lg">
                             <table className="w-full text-sm text-left">
-                                <thead className="text-[10px] text-slate-400 uppercase tracking-[0.2em] font-black border-b border-slate-100">
+                                <thead className="text-[10px] text-slate-400 uppercase tracking-[0.2em] font-bold border-b border-slate-100">
                                     <tr>
                                         <th className="px-6 py-5">Professional</th>
                                         <th className="px-6 py-5">Role / Status</th>
@@ -113,7 +113,7 @@ const CommunityModeration = () => {
                                         <tr key={sender._id} className="group hover:bg-slate-50/80 transition-colors">
                                             <td className="px-6 py-5">
                                                 <div className="flex items-center gap-3">
-                                                    <div className="w-10 h-10 rounded-full bg-teal-100 flex items-center justify-center text-teal-700 font-black text-xs uppercase">
+                                                    <div className="w-10 h-10 rounded-lg bg-teal-100 flex items-center justify-center text-teal-700 font-bold text-xs uppercase">
                                                         {sender.user?.name?.charAt(0) || 'U'}
                                                     </div>
                                                     <div>
@@ -124,18 +124,18 @@ const CommunityModeration = () => {
                                             </td>
                                             <td className="px-6 py-5">
                                                 <div className="flex flex-col gap-1">
-                                                    <span className="text-[11px] font-black text-slate-500 uppercase tracking-wider">{sender.user?.role || 'PROFESSIONAL'}</span>
+                                                    <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">{sender.user?.role || 'PROFESSIONAL'}</span>
                                                     <span className="flex items-center gap-1.5 text-[10px] text-green-500 font-bold">
-                                                        <span className="w-1.5 h-1.5 rounded-full bg-green-500"></span> Verified Profile
+                                                        <span className="w-1.5 h-1.5 rounded-lg bg-green-500"></span> Verified Profile
                                                     </span>
                                                 </div>
                                             </td>
                                             <td className="px-6 py-5 text-center">
-                                                <span className="text-lg font-black text-slate-700">{sender.requestCount}</span>
+                                                <span className="text-lg font-bold text-slate-700">{sender.requestCount}</span>
                                             </td>
                                             <td className="px-6 py-5 text-right">
                                                 <div className="flex items-center justify-end gap-2 opacity-100 transition-opacity">
-                                                    <Button className="bg-[#0d9488] text-white text-[10px] px-3 py-1 font-black rounded-lg transition-all hover:bg-[#0b7a70]">
+                                                    <Button className="bg-[#0d9488] text-white text-[10px] px-3 py-1 font-bold rounded-lg transition-all hover:bg-[#0b7a70]">
                                                         View Details
                                                     </Button>
                                                 </div>

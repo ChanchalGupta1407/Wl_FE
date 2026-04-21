@@ -178,7 +178,7 @@ const AdminEventApprovalPage = () => {
     <div>
       <AdminPortalHeader title="Event Approvals" />
       <div className="mx-auto max-w-7xl px-4 py-4">
-        <section className="overflow-hidden rounded-xl bg-[#0d9488] text-white shadow-[0_20px_60px_rgba(13,148,136,0.25)]">
+        <section className="overflow-hidden rounded-lg bg-[#0d9488] text-white shadow-[0_20px_60px_rgba(13,148,136,0.25)]">
           <div className="flex flex-col gap-4 px-6 py-6 md:flex-row md:items-center md:justify-between">
             <div>
               <h1 className="text-2xl font-bold">Pending Event Approvals</h1>
@@ -216,7 +216,7 @@ const AdminEventApprovalPage = () => {
           </div>
         </section>
 
-        <div className="mt-4 rounded-[28px] border border-slate-200 bg-white p-4 shadow-sm">
+        <div className="mt-4 rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-[280px] flex-1">
               <input
@@ -454,7 +454,7 @@ const AdminEventApprovalPage = () => {
             })}
           </div>
         ) : (
-          <div className="mt-4 rounded-[28px] border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
+          <div className="mt-4 rounded-lg border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
             <h2 className="text-xl font-bold text-slate-900">
               No {dateFilter === 'past' ? 'past' : 'active'} pending events
             </h2>

@@ -1,4 +1,4 @@
-﻿import React, { useState } from 'react';
+import React, { useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
 import { LiaChevronCircleLeftSolid, LiaChevronCircleRightSolid } from 'react-icons/lia';
@@ -65,12 +65,21 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
   const commonClass = 'flex items-center py-1 px-4 transition-all';
   const activeClass = 'bg-white/20 border-r-4 border-white';
   const hoverClass = 'hover:bg-[var(--color-secondary)]';
+  const getTourLabel = (title) => title.toLowerCase().replace(/\s+/g, '-');
 
   const isPathActive = (path) =>
     location.pathname === path || location.pathname.startsWith(path + '/');
 
   const renderMenu = (menus) =>
     menus.map(({ title, icon, path, exact, subMenus, activePaths }, index) => {
+      const tourIdMap = {
+        'My Booking': 'tour-sidebar-bookings',
+        'My Credits': 'tour-sidebar-credits',
+        Entities: 'tour-sidebar-entities',
+        Organisations: 'tour-sidebar-organisations',
+        Dashboard: 'tour-sidebar-dashboard',
+      };
+      const tourId = tourIdMap[title];
       const isCustomActive = activePaths?.some((p) => isPathActive(p));
       const isSubmenuOpen =
         openSubmenu === title || subMenus?.some((sub) => isPathActive(sub.path));
@@ -78,7 +87,7 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
 
       if (subMenus) {
         return (
-          <li key={title}>
+          <li key={title} id={tourId} data-tour-label={getTourLabel(title)}>
             <button
               onClick={() => toggleSubmenu(title)}
               className={`${commonClass} ${isSubmenuActive ? activeClass : hoverClass} w-full text-left ${
@@ -131,7 +140,7 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
       }
 
       return (
-        <li key={title}>
+        <li key={title} id={tourId} data-tour-label={getTourLabel(title)}>
           <NavLink
             to={path}
             end={exact}
@@ -475,7 +484,7 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
 
   return (
     <div
-      className={`z-20 bg-[#0d9488] text-white h-screen flex flex-col justify-between transition-all duration-300 relative ${
+      className={`wl-tour-sidebar-shell z-20 bg-[#0d9488] text-white h-screen flex flex-col justify-between transition-all duration-300 relative ${
         collapsed ? 'w-16' : 'w-56 md:w-64'
       }`}
     >
@@ -495,8 +504,8 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
           </button>
         </div>
 
-        <nav className="mt-0 overflow-y-auto h-[calc(100vh-80px)]">
-          <ul className="space-y-0">
+        <nav className="mt-0 overflow-y-auto h-[calc(100vh-80px)]" id="tour-sidebar">
+          <ul className="space-y-0" id="tour-sidebar-list">
             {role === 'entity_manager' && renderMenu(entityManagerMenus)}
             {role === 'referral_partner' && renderMenu(referralPartnerMenus)}
             {role === 'admin' && renderMenu(adminMenus)}

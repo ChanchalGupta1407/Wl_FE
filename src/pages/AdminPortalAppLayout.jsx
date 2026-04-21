@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
 import { Outlet } from 'react-router-dom';
 import Sidebar from '../components/Sidebar';
+import UserTour from '../components/common/UserTour';
 
 const AdminPortalLayout = () => {
   const [open, setOpen] = useState(true);
 
   return (
-    <div className="flex h-screen bg-gray-10 0 overflow-y-hidden">
+    <div className="flex h-screen bg-gray-100 overflow-y-hidden">
+      <UserTour />
       <Sidebar open={open} setOpen={setOpen} />
       {/* Main Content */}
       <div className="flex-1 flex flex-col overflow-hidden">

@@ -1324,7 +1324,7 @@ const CreateEvent = ({ role = 'professional' }) => {
           <button
             type="button"
             onClick={handleBackNavigation}
-            className="rounded-lg border border-[#0d9488]/20 bg-white px-4 py-2 md:py-2.5 text-sm sm:px-5 sm:py-2.5 sm:text-sm text-[#0d9488] shadow-sm hover:bg-[#f0fdfa]"
+            className="rounded-lg border border-[#0d9488]/20 px-4 py-2 md:py-2.5 text-sm sm:px-5 sm:py-2.5 sm:text-sm bg-[#0d9488] text-white shadow-sm hover:bg-[#f0fdfa]"
           >
             ← Back
           </button>

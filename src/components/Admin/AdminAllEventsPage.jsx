@@ -192,7 +192,7 @@ const AdminAllEventsPage = () => {
           </div>
         </div>
 
-        <div className="mt-4 overflow-hidden rounded-[28px] border border-slate-200 bg-white shadow-sm">
+        <div className="mt-4 overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
           <div className="overflow-x-auto max-h-[500px] overflow-y-auto">
             <table className="min-w-full text-left text-sm">
               <thead className="bg-[#0d9488] text-white ">

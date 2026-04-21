@@ -1,4 +1,4 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import ConfirmationModal from './ConfirmationModal';
 import { useSelector } from 'react-redux';
@@ -102,7 +102,7 @@ const DashboardHeader = ({ title }) => {
     }, 300);
   };
   return (
-    <div className="fixed top-0 left-0 right-0 lg:sticky lg:left-auto lg:right-auto z-30 border-b bg-white py-3 md:py-4 px-3 md:px-6 flex justify-between items-center shadow-sm">
+    <div className="wl-tour-header-shell fixed top-0 left-0 right-0 lg:sticky lg:left-auto lg:right-auto z-30 border-b bg-white py-3 md:py-4 px-3 md:px-6 flex justify-between items-center shadow-sm">
       {/* Mobile Back Button */}
       {canGoBack && (
         <button
@@ -130,6 +130,61 @@ const DashboardHeader = ({ title }) => {
         <div className="flex items-center justify-center flex-shrink-0">
           <NotificationMenu />
         </div>
+        {/* Take a Tour — animated highlight, entity & professional only */}
+        {(['entity_manager', 'professional'].includes(
+          authUser?.role?.toLowerCase().replace(/\s+/g, '_'),
+        )) && (
+          <>
+            <style>{`
+              @keyframes wl-tour-pulse {
+                0%, 100% { box-shadow: 0 0 0 0 rgba(13,148,136,0.6); }
+                60%       { box-shadow: 0 0 0 9px rgba(13,148,136,0); }
+              }
+              @keyframes wl-tour-ring {
+                0%   { transform:scale(1);   opacity:0.65; }
+                100% { transform:scale(2.1); opacity:0; }
+              }
+              #tour-help-button {
+                animation: wl-tour-pulse 2.2s ease-in-out infinite;
+              }
+              #tour-help-button:hover { animation:none; }
+              #tour-help-button-wrap .wl-ring {
+                animation: wl-tour-ring 2.2s ease-out infinite;
+              }
+              .wl-tour-tip {
+                visibility:hidden; opacity:0;
+                transition: opacity 0.18s, visibility 0.18s;
+                pointer-events:none;
+              }
+              #tour-help-button-wrap:hover .wl-tour-tip {
+                visibility:visible; opacity:1;
+              }
+            `}</style>
+
+            <div id="tour-help-button-wrap" className="relative flex-shrink-0">
+              {/* Tooltip */}
+              {/* <span className="wl-tour-tip absolute -top-9 left-1/2 -translate-x-1/2 bg-[#134e4a] text-white text-[11px] font-semibold px-2.5 py-1 rounded-md z-50 whitespace-nowrap">
+                Take a Tour
+                <span className="absolute left-1/2 -translate-x-1/2 top-full border-4 border-transparent border-t-[#134e4a]" />
+              </span> */}
+
+              {/* Expanding ring */}
+              <span className="wl-ring absolute inset-0 rounded-full bg-[#0d9488] pointer-events-none" />
+
+              {/* Button */}
+              <button
+                id="tour-help-button"
+                onClick={() =>
+                  window.dispatchEvent(new CustomEvent('start-user-tour', { detail: { tourKey: 'dashboard' } }))
+                }
+                className="relative flex items-center justify-center cursor-pointer rounded-full h-8 w-8 md:h-9 md:w-9 border-2 border-[#2dd4bf] bg-[#0d9488] flex-shrink-0 transition-all duration-200"
+                title="Take a Tour"
+              >
+                <Icon name="QuestionMark" className="w-4 h-4 md:w-5 md:h-5 text-white" />
+              </button>
+            </div>
+          </>
+        )}
         <div className="relative flex-shrink-0">
           <div className="relative flex shrink-0 overflow-hidden rounded-full h-8 w-8 md:h-9 md:w-9 border-2 border-primary">
             <div

@@ -180,14 +180,14 @@ const Feedback = () => {
                 placeholder="Search by name or venue..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-10 pr-3 md:pr-4 py-2 md:py-2.5 lg:py-3 border border-gray-100 rounded-lg focus:ring-2 focus:ring-[var(--focus-color)] focus:border-transparent text-xs md:text-sm lg:text-base"
+                className="w-full pl-10 pr-3 md:pr-4 py-2 md:py-2.5 lg:py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[var(--focus-color)] focus:border-transparent text-xs md:text-sm lg:text-base"
               />
             </div>
             <button
               onClick={() => setShowFilters(!showFilters)}
-              className="flex items-center gap-2 px-3 py-2 md:px-4 md:py-2 lg:py-3 border border-gray-100 rounded-lg  hover:bg-[var(--bg-hover)] transition-colors text-xs md:text-sm lg:text-base"
+              className="flex items-center gap-2 px-3 py-2 md:px-4 md:py-2 lg:py-3 border border-gray-300 rounded-lg  hover:bg-[var(--bg-hover)] transition-colors text-xs md:text-sm lg:text-base"
             >
-              <FaFilter className="w-3.5 h-3.5 md:w-4 md:h-4" /> Filters
+              <FaFilter className="w-3 h-3 md:w-3.5 md:h-3.5" /> Filters
             </button>
           </div>
 

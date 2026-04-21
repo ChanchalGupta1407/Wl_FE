@@ -22,7 +22,7 @@ const EntityManagerSpaceCard = ({
           <div className="flex items-start justify-between">
             <div className="flex items-center space-x-4">
               <div
-                className={`w-16 h-16 md:w-16 md:h-16 rounded-lg border-2 border-primary bg-white transition-colors duration-300 flex items-center justify-center shrink-0`}
+                className={`w-16 h-16 md:w-20 md:h-20 md:p-2 p-0 rounded-lg border-2 border-primary bg-white transition-colors duration-300 flex items-center justify-center shrink-0`}
               >
                 <Icon
                   name={icon}

@@ -163,11 +163,11 @@ const NetworkingChatOverlay = ({ conversationId, venueName, venueId, onClose, is
         )}
         
         <div className="flex-1 flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl flex-shrink-0 flex items-center justify-center bg-[#0d9488] text-white shadow-lg">
+          <div className="w-10 h-10 rounded-lg flex-shrink-0 flex items-center justify-center bg-[#0d9488]/10 text-white shadow-lg">
             <Icon name="Comment" className="w-5 h-5" />
           </div>
           <div className="flex-1 min-w-0">
-            <h4 className="text-sm font-black text-slate-800 uppercase tracking-widest truncate">
+            <h4 className="text-sm font-bold text-slate-800 uppercase tracking-widest truncate">
               {venueName || 'Community'}
             </h4>
             <div className="flex items-center gap-1.5">
@@ -195,7 +195,7 @@ const NetworkingChatOverlay = ({ conversationId, venueName, venueId, onClose, is
         <div className="px-4 py-2.5 bg-gradient-to-r from-slate-800 to-slate-700 text-white flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
              <Icon name="StarFilled" className="w-4 h-4 text-amber-400" />
-             <p className="text-[10px] font-black uppercase tracking-widest opacity-90">Read-Only Mode</p>
+             <p className="text-[10px] font-bold uppercase tracking-widest opacity-90">Read-Only Mode</p>
           </div>
           <p className="text-[9px] font-bold text-slate-400">Book a seat to unlock chat</p>
         </div>
@@ -211,7 +211,7 @@ const NetworkingChatOverlay = ({ conversationId, venueName, venueId, onClose, is
             <div className="p-6 bg-white rounded-3xl shadow-sm mb-4">
               <Icon name="Comment" className="w-12 h-12 text-slate-200" />
             </div>
-            <p className="text-xs font-black text-slate-400 uppercase tracking-widest">Digital Atrium Open</p>
+            <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">Digital Atrium Open</p>
             <p className="text-[10px] text-slate-300 mt-1">Start the conversation</p>
           </div>
         ) : (
@@ -246,7 +246,7 @@ const NetworkingChatOverlay = ({ conversationId, venueName, venueId, onClose, is
                     }}
                   >
                     {!isMe && showAvatar && (
-                      <span className="block text-[10px] font-black text-[#0d9488] uppercase tracking-tighter mb-1">
+                      <span className="block text-[10px] font-bold text-[#0d9488] uppercase tracking-tighter mb-1">
                         {senderName}
                       </span>
                     )}
@@ -266,8 +266,8 @@ const NetworkingChatOverlay = ({ conversationId, venueName, venueId, onClose, is
       </div>
 
       {/* WL-Themed Input Area */}
-      <div className="p-4 sm:p-6 bg-white border-t border-gray-100 shadow-[0_-4px_20px_rgba(0,0,0,0.03)] flex items-center gap-3">
-        <div className={`flex-1 flex items-center bg-slate-50 border border-slate-100 rounded-2xl px-4 py-1.5 transition-all focus-within:bg-white focus-within:border-[#0f766e]/30 focus-within:shadow-md ${
+      <div className="p-4 sm:p-6 bg-white border-t border-gray-400 flex items-center gap-3">
+        <div className={`flex-1 flex items-center bg-slate-50 border border-slate-100 rounded-lg px-4 py-1.5 transition-all focus-within:bg-white focus-within:border-[#0f766e]/30 focus-within:shadow-md ${
           !canChat ? 'opacity-60 grayscale' : ''
         }`}>
           <input
@@ -280,13 +280,13 @@ const NetworkingChatOverlay = ({ conversationId, venueName, venueId, onClose, is
             disabled={!canChat}
             className="flex-1 bg-transparent border-none py-2.5 sm:py-3 text-sm font-semibold text-slate-700 outline-none placeholder:text-slate-300"
           />
-          {!canChat && <Icon name="Lock" className="w-4 h-4 text-slate-300 ml-2" />}
+          {!canChat && <Icon name="Lock" className="w-7 h-7 text-slate-300 ml-2" />}
         </div>
         
         <button
           onClick={handleSendMessage}
           disabled={!message.trim() || !canChat}
-          className={`rounded-2xl w-12 h-12 sm:w-14 sm:h-14 flex items-center justify-center transition-all shadow-lg ${
+          className={`rounded-lg w-12 h-12 sm:w-14 sm:h-14 flex items-center justify-center transition-all shadow-lg ${
             message.trim() && canChat
               ? 'bg-gradient-to-r from-teal-400 to-teal-600 text-white hover:shadow-lg hover:scale-105 active:scale-95 shadow-teal-500/20'
               : 'bg-slate-100 text-slate-300 cursor-not-allowed shadow-none'

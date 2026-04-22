@@ -142,7 +142,7 @@ const AdminFoodOrders = () => {
                   {cfg.icon} {cfg.label}
                   {statusCounts[key] > 0 && (
                     <span
-                      className={`ml-1 px-1.5 py-0.5 text-[10px] rounded-lg font-black ${
+                      className={`ml-1 px-1.5 py-0.5 text-[10px] rounded-lg font-bold ${
                         statusFilter === key ? 'bg-white/20' : 'bg-gray-100'
                       }`}
                     >
@@ -168,28 +168,28 @@ const AdminFoodOrders = () => {
             <table className="w-full text-sm">
               <thead className="bg-slate-800 text-white">
                 <tr>
-                  <th className="text-left px-6 py-4 font-black uppercase tracking-widest text-[10px]">
+                  <th className="text-left px-6 py-4 font-bold uppercase tracking-widest text-[10px]">
                     Order #
                   </th>
-                  <th className="text-left px-6 py-4 font-black uppercase tracking-widest text-[10px]">
+                  <th className="text-left px-6 py-4 font-bold uppercase tracking-widest text-[10px]">
                     Customer
                   </th>
-                  <th className="text-left px-6 py-4 font-black uppercase tracking-widest text-[10px]">
+                  <th className="text-left px-6 py-4 font-bold uppercase tracking-widest text-[10px]">
                     Entity
                   </th>
-                  <th className="text-left px-6 py-4 font-black uppercase tracking-widest text-[10px]">
+                  <th className="text-left px-6 py-4 font-bold uppercase tracking-widest text-[10px]">
                     Items
                   </th>
-                  <th className="text-right px-6 py-4 font-black uppercase tracking-widest text-[10px]">
+                  <th className="text-right px-6 py-4 font-bold uppercase tracking-widest text-[10px]">
                     Amount
                   </th>
-                  <th className="text-center px-6 py-4 font-black uppercase tracking-widest text-[10px]">
+                  <th className="text-center px-6 py-4 font-bold uppercase tracking-widest text-[10px]">
                     Status
                   </th>
-                  <th className="text-center px-6 py-4 font-black uppercase tracking-widest text-[10px]">
+                  <th className="text-center px-6 py-4 font-bold uppercase tracking-widest text-[10px]">
                     Time
                   </th>
-                  <th className="text-center px-6 py-4 font-black uppercase tracking-widest text-[10px]">
+                  <th className="text-center px-6 py-4 font-bold uppercase tracking-widest text-[10px]">
                     Actions
                   </th>
                 </tr>
@@ -233,7 +233,7 @@ const AdminFoodOrders = () => {
                               handleStatusUpdate(order._id, NEXT_STATUS[order.status]);
                             }}
                             disabled={isUpdating}
-                            className="px-4 py-2 text-[10px] font-black uppercase tracking-widest text-white rounded-xl shadow-lg transition-all hover:scale-105 active:scale-95"
+                            className="px-4 py-2 text-[10px] font-bold uppercase tracking-widest text-white rounded-xl shadow-lg transition-all hover:scale-105 active:scale-95"
                             style={{
                               background: `linear-gradient(135deg, ${STATUS_CONFIG[NEXT_STATUS[order.status]]?.color}, ${STATUS_CONFIG[NEXT_STATUS[order.status]]?.color}ee)`,
                               boxShadow: `0 8px 16px -4px ${STATUS_CONFIG[NEXT_STATUS[order.status]]?.color}44`,
@@ -264,14 +264,14 @@ const AdminFoodOrders = () => {
           >
             <div className="flex items-center justify-between px-8 py-6 border-b border-black/5">
               <div className="flex items-center gap-4">
-                <div className="w-12 h-12 bg-slate-900 rounded-2xl flex items-center justify-center text-white font-black shadow-xl">
+                <div className="w-12 h-12 bg-slate-900 rounded-2xl flex items-center justify-center text-white font-bold shadow-xl">
                   #{selectedOrder.orderNumber?.split('-').pop()}
                 </div>
                 <div>
-                  <h3 className="text-lg font-black text-slate-800 tracking-tight">
+                  <h3 className="text-lg font-bold text-slate-800 tracking-tight">
                     Order Insight
                   </h3>
-                  <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
                     {new Date(selectedOrder.createdAt).toLocaleString()}
                   </p>
                 </div>

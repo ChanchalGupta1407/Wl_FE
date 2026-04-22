@@ -121,7 +121,7 @@ const FoodOrdersDashboard = () => {
                 {cfg.label}
                 {statusCounts[key] > 0 && (
                   <span
-                    className={`ml-1 px-2 py-0.5 text-[10px] rounded-lg font-black ${
+                    className={`ml-1 px-2 py-0.5 text-[10px] rounded-lg font-bold ${
                       activeTab === key ? 'bg-white/20 text-white' : 'bg-gray-100/80 text-gray-500'
                     }`}
                   >
@@ -156,11 +156,11 @@ const FoodOrdersDashboard = () => {
                       {/* Header */}
                       <div className="flex items-center justify-between mb-5">
                         <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 bg-slate-800 rounded-lg flex items-center justify-center text-white text-xs font-black shadow-lg">
+                          <div className="w-10 h-10 bg-slate-800 rounded-lg flex items-center justify-center text-white text-xs font-bold shadow-lg">
                             #{order.orderNumber?.split('-').pop()}
                           </div>
                           <div>
-                            <p className="text-xs font-black text-gray-400 uppercase tracking-widest">
+                            <p className="text-xs font-bold text-gray-400 uppercase tracking-widest">
                               {formatTime(order.createdAt)}
                             </p>
                             {order.isScheduled && order.scheduledFor && (
@@ -172,12 +172,12 @@ const FoodOrdersDashboard = () => {
                         </div>
                         <div className="flex items-center gap-2">
                           {order.isScheduled && (
-                            <span className="px-2 py-0.5 text-[9px] font-black uppercase tracking-widest bg-blue-50 text-blue-600 border border-blue-200 rounded-full">
+                            <span className="px-2 py-0.5 text-[9px] font-bold uppercase tracking-widest bg-blue-50 text-blue-600 border border-blue-200 rounded-full">
                               📅 Scheduled
                             </span>
                           )}
                           <span
-                            className="px-3 py-1 text-[10px] font-black uppercase tracking-widest rounded-full shadow-sm"
+                            className="px-3 py-1 text-[10px] font-bold uppercase tracking-widest rounded-full shadow-sm"
                             style={{
                               backgroundColor: cfg?.bg,
                               color: cfg?.color,
@@ -307,7 +307,7 @@ const FoodOrdersDashboard = () => {
 
                 {/* Customer */}
                 <div className="bg-white/40 border border-white/60 p-5 rounded-lg shadow-sm">
-                  <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest mb-3">
+                  <p className="text-[10px] font-bold uppercase text-slate-400 tracking-widest mb-3">
                     Customer Details
                   </p>
                   <div className="flex items-center gap-3 mb-2">

@@ -76,13 +76,13 @@ const NewChatInterface = ({ onBack, onChatCreated }) => {
           <input
             type="text"
             placeholder="Search users..."
-            className="w-full p-2.5 pl-9 bg-gray-50 border-none rounded-xl text-sm focus:ring-1 focus:ring-teal-primary focus:bg-white transition-all outline-none"
+            className="w-full p-2.5 pl-9 bg-gray-50 border border-gray-500 rounded-xl text-sm focus:ring-1 focus:ring-teal-primary focus:bg-white transition-all outline-none"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />
           <Icon
             name="Search"
-            className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4"
+            className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-6 h-6"
           />
         </div>
         <div className="mt-2 flex flex-wrap gap-2">
@@ -145,7 +145,7 @@ const NewChatInterface = ({ onBack, onChatCreated }) => {
           </div>
         ) : (
           <div className="text-center p-4 opacity-60">
-             <Icon name="Users" className="w-8 h-8 text-gray-300 mx-auto mb-2" />
+             <Icon name="Users" className="w-8 h-8 text-gray-300 bg-[#0d9488] mx-auto mb-2" />
             <p className="text-xs text-gray-500">Search for people to start a chat.</p>
           </div>
         )}

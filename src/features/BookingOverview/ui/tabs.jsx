@@ -35,7 +35,7 @@ const TabsList = React.forwardRef(({ className = '', children, ...props }, ref) 
     <div
       ref={ref}
       className={`
-        inline-flex items-center justify-start rounded-2xl gap-2 p-1 text-muted-foreground w-full
+        inline-flex items-center justify-start rounded-lg gap-2 p-1 text-muted-foreground w-full
         overflow-x-auto no-scrollbar scroll-smooth
         ${className}
       `}
@@ -58,7 +58,7 @@ const TabsTrigger = React.forwardRef(({ className = '', children, value, ...prop
       type="button"
       data-state={isActive ? 'active' : 'inactive'}
       className={`
-        inline-flex items-center justify-center whitespace-nowrap rounded-[30px] py-2 px-4 md:text-sm text-xs font-medium 
+        inline-flex items-center justify-center whitespace-nowrap rounded-lg py-2 px-4 md:text-sm text-xs font-medium 
         ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 
         focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50
         ${isActive ? 'bg-[#0d9488] text-white shadow-sm' : 'hover:bg-background/50 border border-primary text-[#0d9488] '}

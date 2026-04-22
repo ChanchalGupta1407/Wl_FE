@@ -550,7 +550,7 @@ export default function Subscription({ userType }) {
                         <div className="flex items-center gap-2 mb-1">
                           <span className="text-xs font-bold text-slate-500">QUOTA</span>
                           <span
-                            className={`text-sm md:text-base font-black ${currentSubscription.remainingHours === 0 ? 'text-red-500' : 'text-emerald-600'}`}
+                            className={`text-sm md:text-base font-bold ${currentSubscription.remainingHours === 0 ? 'text-red-500' : 'text-emerald-600'}`}
                           >
                             {currentSubscription.remainingHours} / {currentSubscription.totalHours}{' '}
                             hrs
@@ -575,7 +575,7 @@ export default function Subscription({ userType }) {
                                 setSelectedPlan(currentSubscription.plan);
                                 setShowUpgradeModal(true);
                               }}
-                              className="mt-4 px-4 py-2 bg-slate-900 text-white rounded-xl text-xs font-black uppercase tracking-widest hover:bg-slate-800 transition-all shadow-lg hover:shadow-slate-200"
+                              className="mt-4 px-4 py-2 bg-slate-900 text-white rounded-xl text-xs font-bold uppercase tracking-widest hover:bg-slate-800 transition-all shadow-lg hover:shadow-slate-200"
                             >
                               Rebuy Day Pass
                             </Button>

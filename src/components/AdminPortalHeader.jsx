@@ -1,5 +1,5 @@
 ﻿import useCanGoBack from '../hooks/useCanGoBack';
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useGetCurrentUserDetailsQuery } from '@/store/services/userApi';
 import CurrentUserProfile from '../pages/CurrentUserProfile';
 import Modal from './Modal';
@@ -24,6 +24,21 @@ function AdminPortalHeader({ title, onHandleClick, showButton }) {
   const dispatch = useDispatch();
   const handleLogout = useHandleLogout();
   const canGoBack = useCanGoBack();
+  const dropdownRef = useRef(null);
+
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setDropdownOpen(false);
+      }
+    };
+
+    if (dropdownOpen) {
+      document.addEventListener('mousedown', handleClickOutside);
+      return () => document.removeEventListener('mousedown', handleClickOutside);
+    }
+  }, [dropdownOpen]);
 
   const handleSettingsClick = () => {
     setDropdownOpen(!dropdownOpen);
@@ -88,7 +103,7 @@ function AdminPortalHeader({ title, onHandleClick, showButton }) {
           <div>
             <NotificationMenu />
           </div>
-          <div className="relative">
+          <div className="relative" ref={dropdownRef}>
             <div className="relative flex shrink-0 overflow-hidden rounded-full h-10 w-10 border-2 border-primary">
               <div
                 className="flex h-full w-full items-center justify-center rounded-full bg-white/90 text-[#0d9488] cursor-pointer"

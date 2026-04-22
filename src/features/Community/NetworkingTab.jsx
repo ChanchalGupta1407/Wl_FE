@@ -158,19 +158,19 @@ const NetworkingTab = ({ venueId, venueName }) => {
   return (
     <div className="space-y-12 pt-8">
       {/* Premium Networking Hub Section */}
-      <div className="bg-white border border-slate-100 rounded-3xl p-10 shadow-2xl shadow-slate-200/50 relative overflow-hidden group transition-all hover:shadow-primary/5">
+      <div className="bg-white border border-gray-400 rounded-lg p-10 shadow-2xl shadow-slate-200/50 relative overflow-hidden group transition-all hover:shadow-primary/5">
         <div className="absolute top-0 right-0 w-80 h-80 bg-[#0d9488]/5 rounded-full blur-[100px] -mr-40 -mt-40 transition-all group-hover:bg-[#0d9488]/10"></div>
         <div className="flex flex-col lg:flex-row items-center justify-between gap-10 relative z-10">
           <div className="flex-1 text-center lg:text-left">
             <div className="flex items-center justify-center lg:justify-start gap-4 mb-4">
-              <div className="p-3 bg-[#0d9488]/10 rounded-2xl shadow-sm border border-primary/10">
+              <div className="p-3 bg-[#0d9488]/10 rounded-lg shadow-sm border border-primary/10">
                 <Icon name="UsersThemeColour" className="w-10 h-10 text-[#0d9488]" />
               </div>
               <div>
-                <h3 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Networking Hub</h3>
+                <h3 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">Networking Hub</h3>
                 <div className="flex items-center justify-center lg:justify-start gap-2 mt-1">
                   <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                  <span className="text-xs font-black text-emerald-500 uppercase tracking-widest">{hereNow.length} Active Professionals</span>
+                  <span className="text-xs font-bold text-emerald-500 uppercase tracking-widest">{hereNow.length} Active Professionals</span>
                 </div>
               </div>
             </div>
@@ -179,17 +179,17 @@ const NetworkingTab = ({ venueId, venueName }) => {
             </p>
           </div>
           <div>
-            <p className="text-sm font-black text-slate-800 tracking-tight">Networking Hub</p>
+            <p className="text-sm font-bold text-slate-800 tracking-tight">Networking Hub</p>
             <div className="flex items-center gap-1.5 mt-0.5">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              <span className="text-[10px] font-black text-emerald-500 uppercase tracking-widest">
+              <span className="text-[10px] font-bold text-emerald-500 uppercase tracking-widest">
                 {hereNow.length} Active {hereNow.length === 1 ? 'Professional' : 'Professionals'}
               </span>
             </div>
           </div>
         </div>
         {isCurrentlyVisible && (
-          <span className="flex items-center gap-1.5 text-[9px] text-emerald-500 font-black bg-emerald-50 px-3 py-1.5 rounded-full border border-emerald-100 tracking-widest uppercase">
+          <span className="flex items-center gap-1.5 text-[9px] text-emerald-500 font-bold bg-emerald-50 px-3 py-1.5 rounded-full border border-emerald-100 tracking-widest uppercase">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
             You&apos;re Visible
           </span>
@@ -200,7 +200,7 @@ const NetworkingTab = ({ venueId, venueName }) => {
         <TabsList className="flex justify-start sm:justify-center items-center gap-4 px-4 mb-8 border-b-2 border-slate-50 pb-0 bg-transparent">
           <TabsTrigger value="hub" className="group text-xs px-3 flex items-center gap-2">
             Present Now
-            <span className="flex items-center gap-1 text-[9px] bg-emerald-50 text-emerald-600 group-data-[state=active]:bg-white/30 group-data-[state=active]:text-white group-data-[state=active]:border-transparent px-2 py-0.5 rounded-full border border-emerald-100 font-black transition-all">
+            <span className="flex items-center gap-1 text-[9px] bg-emerald-50 text-emerald-600 group-data-[state=active]:bg-white/30 group-data-[state=active]:text-white group-data-[state=active]:border-transparent px-2 py-0.5 rounded-full border border-emerald-100 font-bold transition-all">
               {hereNow.length > 0 ? (
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 group-data-[state=active]:bg-white animate-pulse" />
               ) : (
@@ -218,9 +218,9 @@ const NetworkingTab = ({ venueId, venueName }) => {
             {/* Here Now */}
             <div className="space-y-6">
               <div className="flex items-center justify-between px-2">
-                <h3 className="text-lg font-black text-slate-800 uppercase tracking-tight flex items-center gap-3">
+                <h3 className="text-lg font-bold text-slate-800 uppercase tracking-tight flex items-center gap-3">
                    People Here Now
-                   <span className="flex items-center gap-1.5 text-[9px] bg-emerald-50 text-emerald-500 px-3 py-1 rounded-full border border-emerald-100 font-black tracking-widest shadow-sm">
+                   <span className="flex items-center gap-1.5 text-[9px] bg-emerald-50 text-emerald-500 px-3 py-1 rounded-full border border-emerald-100 font-bold tracking-widest shadow-sm">
                      <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                      LIVE
                    </span>
@@ -243,7 +243,7 @@ const NetworkingTab = ({ venueId, venueName }) => {
                     <div className="w-16 h-16 bg-white rounded-2xl shadow-sm border border-slate-100 flex items-center justify-center mb-6">
                       <Icon name="GlobeICON" className="w-8 h-8 text-slate-200" />
                     </div>
-                    <p className="text-xs font-black text-slate-400 uppercase tracking-widest">Be the first to check in!</p>
+                    <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">Be the first to check in!</p>
                     <p className="text-xs text-slate-300 mt-2 font-bold">Network with others working here today.</p>
                   </div>
                 )}
@@ -253,7 +253,7 @@ const NetworkingTab = ({ venueId, venueName }) => {
             {/* Regulars */}
             <div className="space-y-6">
               <div className="px-2">
-                <h3 className="text-lg font-black text-slate-800 uppercase tracking-tight">Regular Visitors</h3>
+                <h3 className="text-lg font-bold text-slate-800 uppercase tracking-tight">Regular Visitors</h3>
               </div>
               <div className="space-y-4">
                 {regulars.length > 0 ? (
@@ -271,7 +271,7 @@ const NetworkingTab = ({ venueId, venueName }) => {
                     <div className="w-16 h-16 bg-white rounded-2xl shadow-sm border border-slate-100 flex items-center justify-center mb-6">
                       <Icon name="StarFilled" className="w-8 h-8 text-amber-100" />
                     </div>
-                    <p className="text-xs font-black text-slate-400 uppercase tracking-widest">No regulars yet</p>
+                    <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">No regulars yet</p>
                     <p className="text-xs text-slate-300 mt-2 font-bold">Regular activity appears after multiple visits.</p>
                   </div>
                 )}
@@ -286,7 +286,7 @@ const NetworkingTab = ({ venueId, venueName }) => {
 
         <TabsContent value="chat" className="animate-in fade-in duration-500">
           <div className="max-w-4xl mx-auto px-2 sm:px-0">
-            <div className="bg-white border border-slate-100 rounded-3xl p-4 sm:p-6 shadow-2xl shadow-slate-200/40">
+            <div className="bg-white border border-slate-400 rounded-lg p-4 sm:p-6 shadow-2xl shadow-slate-200/40">
               <NetworkingChatOverlay 
                 conversationId={activeConversationId}
                 venueId={venueId}

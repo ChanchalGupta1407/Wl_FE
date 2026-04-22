@@ -2,11 +2,11 @@ import React from 'react';
 
 const CommunityPostSkeleton = () => {
   return (
-    <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200 animate-pulse mb-8">
+    <div className="bg-white rounded-lg p-6 sm:p-8 shadow-sm border border-slate-200 animate-pulse mb-8">
       {/* Header Skeleton */}
       <div className="flex items-start justify-between mb-8">
         <div className="flex items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-slate-100 shrink-0" />
+          <div className="w-12 h-12 rounded-lg bg-slate-100 shrink-0" />
           <div className="space-y-2">
             <div className="h-4 w-32 bg-slate-100 rounded-lg" />
             <div className="flex gap-2">

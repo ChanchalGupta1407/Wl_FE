@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import ConfirmationModal from './ConfirmationModal';
 import { useSelector } from 'react-redux';
@@ -7,7 +7,6 @@ import NotificationMenu from './common/NotificationMenu';
 import Button from './common/Button';
 import Icon from './Icon/Icon';
 import QRScannerModal from './common/QRScannerModal';
-
 import useCanGoBack from '../hooks/useCanGoBack';
 
 const DashboardHeader = ({ title }) => {
@@ -17,9 +16,20 @@ const DashboardHeader = ({ title }) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [isQRScannerOpen, setIsQRScannerOpen] = useState(false);
-  // const dispatch = useDispatch();
+  const dropdownRef = useRef(null);
   const handleLogout = useHandleLogout();
   const canGoBack = useCanGoBack();
+
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
+        setDropdownOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   const handleSettingsClick = () => {
     setDropdownOpen(!dropdownOpen);
@@ -39,7 +49,6 @@ const DashboardHeader = ({ title }) => {
   };
 
   const handleQRScanClick = () => {
-    // Check if running in full native mode via flutter
     const isWebView = navigator.userAgent.includes('WorkLisureMobile');
     if (isWebView && window.FlutterScanner) {
       window.FlutterScanner.postMessage('scan_qr');
@@ -48,11 +57,9 @@ const DashboardHeader = ({ title }) => {
     }
   };
 
-  // Setup the global callback for Flutter scanner
   useState(() => {
     window.onQRCodeScanned = (scannedUrl) => {
       if (scannedUrl) {
-        // If it's a URL in our domain, navigate to it
         try {
           const url = new URL(scannedUrl);
           if (url.pathname.includes('/send-money/')) {
@@ -61,7 +68,6 @@ const DashboardHeader = ({ title }) => {
             window.location.href = scannedUrl;
           }
         } catch (e) {
-          // If not a valid URL, just log or show error
           console.error('Invalid QR Code scanned', scannedUrl);
         }
       }
@@ -91,16 +97,15 @@ const DashboardHeader = ({ title }) => {
     setTimeout(async () => {
       try {
         await handleLogout();
-
         setIsModalOpen(false);
         setDropdownOpen(false);
-
         navigate('/signin', { replace: true });
       } catch (e) {
         setIsLoggingOut(false);
       }
     }, 300);
   };
+
   return (
     <div className="wl-tour-header-shell fixed top-0 left-0 right-0 lg:sticky lg:left-auto lg:right-auto z-30 border-b bg-white py-3 md:py-4 px-3 md:px-6 flex justify-between items-center shadow-sm">
       {/* Mobile Back Button */}
@@ -130,7 +135,7 @@ const DashboardHeader = ({ title }) => {
         <div className="flex items-center justify-center flex-shrink-0">
           <NotificationMenu />
         </div>
-        {/* Take a Tour — animated highlight, entity & professional only */}
+
         {(['entity_manager', 'professional'].includes(
           authUser?.role?.toLowerCase().replace(/\s+/g, '_'),
         )) && (
@@ -162,16 +167,7 @@ const DashboardHeader = ({ title }) => {
             `}</style>
 
             <div id="tour-help-button-wrap" className="relative flex-shrink-0">
-              {/* Tooltip */}
-              {/* <span className="wl-tour-tip absolute -top-9 left-1/2 -translate-x-1/2 bg-[#134e4a] text-white text-[11px] font-semibold px-2.5 py-1 rounded-md z-50 whitespace-nowrap">
-                Take a Tour
-                <span className="absolute left-1/2 -translate-x-1/2 top-full border-4 border-transparent border-t-[#134e4a]" />
-              </span> */}
-
-              {/* Expanding ring */}
               <span className="wl-ring absolute inset-0 rounded-full bg-[#0d9488] pointer-events-none" />
-
-              {/* Button */}
               <button
                 id="tour-help-button"
                 onClick={() =>
@@ -185,7 +181,9 @@ const DashboardHeader = ({ title }) => {
             </div>
           </>
         )}
-        <div className="relative flex-shrink-0">
+
+        {/* 👇 ref added here */}
+        <div className="relative flex-shrink-0" ref={dropdownRef}>
           <div className="relative flex shrink-0 overflow-hidden rounded-full h-8 w-8 md:h-9 md:w-9 border-2 border-primary">
             <div
               className="flex h-full w-full items-center justify-center rounded-full bg-white/90 text-[#0d9488] cursor-pointer"
@@ -211,9 +209,10 @@ const DashboardHeader = ({ title }) => {
                 </li>
               </ul>
             </div>
-          )}{' '}
+          )}
         </div>
       </div>
+
       <ConfirmationModal
         text="Are you sure you want to log out?"
         isOpen={isModalOpen}

@@ -14,13 +14,13 @@ const PresencePrompt = ({ isOpen, onClose, onCheckIn, venueName }) => {
           </div>
           <div className="absolute bottom-4 left-6 flex items-center gap-1.5 bg-emerald-400/20 backdrop-blur-md px-3 py-1 rounded-full border border-emerald-400/30">
             <span className="w-1.5 h-1.5 bg-emerald-200 rounded-full animate-pulse shadow-[0_0_8px_rgba(167,243,208,0.8)]"></span>
-            <span className="text-[10px] font-black text-white uppercase tracking-widest">Live Networking</span>
+            <span className="text-[10px] font-bold text-white uppercase tracking-widest">Live Networking</span>
           </div>
         </div>
         
         <div className="p-8 text-center">
           <DialogHeader>
-            <DialogTitle className="text-3xl font-black text-slate-800 tracking-tight leading-tight">Working at <span className="text-[#20B08E]">{venueName}</span> today?</DialogTitle>
+            <DialogTitle className="text-3xl font-bold text-slate-800 tracking-tight leading-tight">Working at <span className="text-[#20B08E]">{venueName}</span> today?</DialogTitle>
             <DialogDescription className="text-sm text-slate-500 mt-3 font-medium leading-relaxed">
               Check in to let other WorkLeisure members know you're here. Discover networking opportunities and connect with other professionals in real-time.
             </DialogDescription>
@@ -29,7 +29,7 @@ const PresencePrompt = ({ isOpen, onClose, onCheckIn, venueName }) => {
           <div className="mt-10 flex flex-col gap-3">
             <Button 
               onClick={onCheckIn}
-              className="w-full bg-[#20B08E] text-white py-4 text-sm font-black uppercase tracking-widest rounded-xl shadow-xl shadow-[#20B08E]/20 transform hover:scale-[1.02] hover:translate-y-[-2px] transition-all active:scale-95"
+              className="w-full bg-[#20B08E] text-white py-4 text-sm font-bold uppercase tracking-widest rounded-xl shadow-xl shadow-[#20B08E]/20 transform hover:scale-[1.02] hover:translate-y-[-2px] transition-all active:scale-95"
             >
               Check In Now
             </Button>

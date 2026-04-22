@@ -629,7 +629,8 @@ const AdminMenuManagement = () => {
                       <td className="px-6 py-4 text-center">
                         <button
                           onClick={() => handleToggle(item._id)}
-                          className={`px-3 py-1 text-[10px] font-black tracking-widest uppercase rounded-full backdrop-blur-md border transition-all duration-300 ${
+                          className={`px-3 py-1 text-[10px] 
+                             tracking-widest uppercase rounded-full backdrop-blur-md border transition-all duration-300 ${
                             item.isAvailable
                               ? 'bg-green-100/80 text-green-700 border-green-200/50'
                               : 'bg-red-100/80 text-red-700 border-red-200/50'
@@ -686,14 +687,14 @@ const AdminMenuManagement = () => {
           >
             <div className="flex items-center justify-between px-8 py-6 border-b border-black/5">
               <div className="flex items-center gap-4">
-                <div className="w-12 h-12 bg-slate-900 rounded-2xl flex items-center justify-center text-white font-black shadow-xl text-xl">
+                <div className="w-12 h-12 bg-slate-900 rounded-2xl flex items-center justify-center text-white font-bold shadow-xl text-xl">
                   <MdRestaurantMenu />
                 </div>
                 <div>
-                  <h3 className="text-lg font-black text-slate-800 tracking-tight">
+                  <h3 className="text-lg font-bold text-slate-800 tracking-tight">
                     {selectedItem.name}
                   </h3>
-                  <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
                     {selectedItem.category}
                   </p>
                 </div>

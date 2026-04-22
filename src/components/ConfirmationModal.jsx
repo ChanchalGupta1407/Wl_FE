@@ -1,4 +1,4 @@
-﻿import React from 'react';
+﻿import React, { useEffect } from 'react';
 import Button from './common/Button';
 
 const ConfirmationModal = ({
@@ -11,9 +11,21 @@ const ConfirmationModal = ({
 }) => {
   if (!isOpen) return null;
 
+  useEffect(() => {
+    const handleEsc = (e) => e.key === 'Escape' && onClose();
+    document.addEventListener('keydown', handleEsc);
+    return () => document.removeEventListener('keydown', handleEsc);
+  }, [onClose]);
+
   return (
-    <div className="fixed inset-0 bg-black/50 bg-opacity-50 backdrop-blur-sm flex items-center justify-center z-50 px-6 md:px-0">
-      <div className="bg-white p-6 rounded-md w-80 md:w-96">
+    <div 
+      className="fixed inset-0 bg-black/50 bg-opacity-50 backdrop-blur-sm flex items-center justify-center z-50 px-6 md:px-0"
+      onClick={onClose}
+    >
+      <div 
+        className="bg-white p-6 rounded-md w-80 md:w-96"
+        onClick={(e) => e.stopPropagation()}
+      >
         <h2 className="lg:text-lg text-gray-600 font-semibold mb-4 text-center">{text}</h2>
 
         <div className="flex justify-center gap-4 mt-6">

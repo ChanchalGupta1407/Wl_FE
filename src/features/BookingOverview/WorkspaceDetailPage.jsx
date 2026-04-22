@@ -58,7 +58,7 @@ const MenuTabContent = ({ entityId, entityName }) => {
   const categories = menuData?.categories || [];
   if (categories.length === 0) {
     return (
-      <Card className="py-6 mt-0 md:mt-16">
+      <Card className="py-6 mt-0 md:mt-10">
         <CardContent>
           <div className="text-center py-8 text-gray-400">
             <MdRestaurantMenu className="mx-auto text-5xl mb-3 opacity-30" />
@@ -70,7 +70,7 @@ const MenuTabContent = ({ entityId, entityName }) => {
   }
 
   return (
-    <Card className="py-6 mt-0 md:mt-16">
+    <Card className="py-6 mt-0 md:mt-10">
       <CardHeader>
         <div className="flex items-center justify-between">
           <CardTitle>Food Menu</CardTitle>
@@ -517,7 +517,7 @@ const WorkspaceDetailPage = () => {
               </TabsContent>
 
               <TabsContent value="amenities" className="mt-6">
-                <Card className="py-6 mt-0 md:mt-16">
+                <Card className="py-6 mt-0 md:mt-10">
                   <CardHeader>
                     <CardTitle>Available Amenities</CardTitle>
                   </CardHeader>
@@ -569,7 +569,7 @@ const WorkspaceDetailPage = () => {
               </TabsContent>
 
               <TabsContent value="hours" className="mt-6">
-                <Card className="py-6 mt-0 md:mt-16">
+                <Card className="py-6 mt-0 md:mt-10">
                   <CardHeader>
                     <CardTitle>Opening Hours</CardTitle>
                   </CardHeader>
@@ -626,7 +626,7 @@ const WorkspaceDetailPage = () => {
               </TabsContent>
 
               <TabsContent value="reviews" className="mt-6">
-                <Card className="py-6 mt-0 md:mt-16">
+                <Card className="py-6 mt-0 md:mt-10">
                   <CardHeader>
                     <CardTitle className="flex items-center justify-between">
                       <span>Reviews ({totalReviews})</span>
@@ -675,7 +675,7 @@ const WorkspaceDetailPage = () => {
               </TabsContent>
 
               <TabsContent value="networking" className="mt-6">
-                <Card className="py-6 mt-0 md:mt-16">
+                <Card className="py-6 mt-0 md:mt-10">
                   <CardContent className="px-6">
                     <NetworkingTab venueId={id} venueName={workspace?.name} />
                   </CardContent>
@@ -724,7 +724,7 @@ const WorkspaceDetailPage = () => {
                 <CardContent className="p-6">
                   <div className="flex items-start gap-4 mt-6 mb-6">
                     <div
-                      className={`p-3 rounded-2xl transition-all duration-500 flex-shrink-0 ${sidebarCheckedIn ? 'bg-[#20B08E] shadow-lg shadow-[#20B08E]/20' : 'bg-slate-100'}`}
+                      className={`p-3 rounded-lg transition-all duration-500 flex-shrink-0 ${sidebarCheckedIn ? 'bg-[#20B08E] shadow-lg shadow-[#20B08E]/20' : 'bg-slate-100'}`}
                     >
                       <Icon
                         name={sidebarCheckedIn ? 'CheckmarkWhite' : 'UsersThemeColour'}
@@ -734,13 +734,13 @@ const WorkspaceDetailPage = () => {
                     <div className="flex-1">
                       <div className="flex items-center justify-between mb-1">
                         <h4
-                          className={`text-sm font-black uppercase tracking-wider ${sidebarCheckedIn ? 'text-[#20B08E]' : 'text-slate-800'}`}
+                          className={`text-sm font-bold uppercase tracking-wider ${sidebarCheckedIn ? 'text-[#20B08E]' : 'text-slate-800'}`}
                         >
                           {sidebarCheckedIn ? 'Checked In' : 'Networking'}
                         </h4>
                         {sidebarCheckedIn && (
-                          <span className="flex items-center gap-1.5 text-[10px] text-emerald-600 font-black bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-100 animate-in fade-in zoom-in duration-500">
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                          <span className="flex items-center gap-1.5 text-[10px] text-emerald-600 font-bold bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-100 animate-in fade-in zoom-in duration-500">
+                            <span className="w-1.5 h-1.5 rounded-lg bg-emerald-500 animate-pulse" />
                             LIVE NOW
                           </span>
                         )}
@@ -754,7 +754,7 @@ const WorkspaceDetailPage = () => {
                   </div>
 
                   {!canAccessNetworking && (
-                    <div className="flex items-center gap-2 text-[10px] text-amber-700 bg-amber-50/50 border border-amber-100 rounded-xl px-3 py-2.5 font-bold mb-4">
+                    <div className="flex items-center gap-2 text-[10px] text-amber-700 bg-amber-50/50 border border-amber-100 rounded-lg px-3 py-2.5 font-bold mb-4">
                       <Icon name="Information" className="w-4 h-4 text-amber-500 flex-shrink-0" />
                       <span>Active booking or subscription required to check in</span>
                     </div>
@@ -764,16 +764,16 @@ const WorkspaceDetailPage = () => {
                     {sidebarCheckedIn ? (
                       <Button
                         onClick={handleSidebarCheckOut}
-                        className="w-full bg-white text-slate-500 border-2 border-slate-100 py-3 text-xs font-black uppercase tracking-[0.1em] rounded-xl hover:bg-slate-50 hover:border-slate-200 hover:text-slate-700 transition-all duration-300 flex items-center justify-center gap-2 group-hover:shadow-md"
+                        className="w-full bg-white text-slate-500 border-2 border-slate-100 py-3 text-xs font-bold uppercase tracking-[0.1em] rounded-lg hover:bg-slate-50 hover:border-slate-200 hover:text-slate-700 transition-all duration-300 flex items-center justify-center gap-2 group-hover:shadow-md"
                       >
-                        <span className="w-2 h-2 rounded-full bg-slate-200 group-hover:bg-slate-300 transition-colors" />
+                        <span className="w-2 h-2 rounded-lg bg-slate-200 group-hover:bg-slate-300 transition-colors" />
                         Go Invisible
                       </Button>
                     ) : (
                       <Button
                         onClick={handleSidebarCheckIn}
                         disabled={!canAccessNetworking}
-                        className={`w-full py-3.5 text-xs font-black uppercase tracking-[0.15em] rounded-xl transition-all duration-500 flex items-center justify-center gap-3 ${
+                        className={`w-full py-3.5 text-xs font-bold uppercase tracking-[0.15em] rounded-lg transition-all duration-500 flex items-center justify-center gap-3 ${
                           canAccessNetworking
                             ? 'bg-[#20B08E] text-white shadow-[0_10px_20px_-5px_rgba(32,176,142,0.3)] hover:shadow-[0_15px_25px_-5px_rgba(32,176,142,0.4)] hover:scale-[1.02] active:scale-[0.98]'
                             : 'bg-slate-100 text-slate-300 cursor-not-allowed opacity-70'
@@ -787,7 +787,7 @@ const WorkspaceDetailPage = () => {
                       </Button>
                     )}
                     {canAccessNetworking && !sidebarCheckedIn && (
-                      <div className="absolute -inset-0.5 bg-gradient-to-r from-teal-400 to-emerald-400 rounded-xl blur opacity-0 group-hover:opacity-20 transition duration-500 pointer-events-none" />
+                      <div className="absolute -inset-0.5 bg-gradient-to-r from-teal-400 to-emerald-400 rounded-lg blur opacity-0 group-hover:opacity-20 transition duration-500 pointer-events-none" />
                     )}
                   </div>
                 </CardContent>
@@ -866,7 +866,7 @@ const WorkspaceDetailPage = () => {
                   Contact Host
                 </CardTitle>
               </CardHeader>
-              <div className="rounded-[18px] bg-slate-50 md:px-2 md:py-4 px-4 py-2 sm:px-6 mb-4">
+              <div className="rounded-lg bg-slate-50 md:px-2 md:py-4 px-4 py-2 sm:px-6 mb-4">
                 <div className="flex flex-col gap-3 mb-3 sm:flex-row sm:items-start">
                   <Icon name="MapPin" className="w-9 h-9 text-[#0d9488]" />
                   <span className="text-sm sm:text-base text-gray-600 break-words min-w-0">

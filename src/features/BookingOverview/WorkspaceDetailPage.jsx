@@ -190,7 +190,7 @@ const WorkspaceDetailPage = () => {
 
   const { data: response, isLoading, isError, error } = useGetEntityDataByIdQuery(id);
   const workspace = response?.data;
-  const { data: venueEventsResponse } = useGetEventsQuery({ venueId: id }, { skip: !id });
+  const { data: venueEventsResponse } = useGetEventsQuery({ venueId: id, limit: 1000 }, { skip: !id });
 
   const approvedEvents = useMemo(() => {
     return (venueEventsResponse?.data || []).filter((event) => {

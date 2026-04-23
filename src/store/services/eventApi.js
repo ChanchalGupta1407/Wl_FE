@@ -45,6 +45,15 @@ export const eventApi = api.injectEndpoints({
       }),
       invalidatesTags: ['Events'],
     }),
+    
+    addEventHighlights: builder.mutation({
+      query: ({ eventId, highlights }) => ({
+        url: `/events/${eventId}/highlights`,
+        method: 'PATCH',
+        body: { highlights },
+      }),
+      invalidatesTags: (result, error, { eventId }) => [{ type: 'Events', id: eventId }],
+    }),
 
     requestEventChange: builder.mutation({
       query: ({ eventId, ...payload }) => ({
@@ -252,6 +261,7 @@ export const {
   useGetEventByIdQuery,
   useCreateEventMutation,
   useUpdateEventMutation,
+  useAddEventHighlightsMutation,
   useRequestEventChangeMutation,
   useRegisterForEventMutation,
   useGetMyEventsQuery,

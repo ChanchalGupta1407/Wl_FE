@@ -329,10 +329,10 @@ const ChatWidget = () => {
             <div className="conversation-list">
               <div className="flex justify-between items-center p-4 border-b border-slate-100 bg-white shadow-sm">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-[#0d9488] flex items-center justify-center text-white shadow-lg">
+                  <div className="w-10 h-10 rounded-xl bg-white flex items-center border border-[#0d9488] justify-center text-[#0d9488] shadow-lg">
                     <Icon name="Comment" className="w-8 h-8" />
                   </div>
-                  <h3 className="text-sm font-black text-slate-800 uppercase tracking-widest">Conversations</h3>
+                  <h3 className="text-sm font-bold text-slate-800 uppercase tracking-widest">Conversations</h3>
                 </div>
                 <div className="flex items-center gap-2">
                   <button
@@ -340,14 +340,14 @@ const ChatWidget = () => {
                     className="bg-slate-50 text-slate-800 rounded-xl w-10 h-10 flex items-center justify-center hover:bg-slate-100 transition-all shadow-sm"
                     title="Start New Chat"
                   >
-                    <Icon name="PlusThemeColour" className="w-5 h-5" />
+                    <Icon name="PlusThemeColour" className="w-8 h-8" />
                   </button>
                   <button
                     onClick={toggleChat}
                     className="bg-slate-50 text-slate-400 rounded-xl w-10 h-10 flex items-center justify-center hover:bg-slate-100 transition-all"
                     title="Close Chat"
                   >
-                    <Icon name="Close" className="w-5 h-5" />
+                    <Icon name="Close" className="w-8 h-8" />
                   </button>
                 </div>
               </div>
@@ -411,7 +411,7 @@ const ChatWidget = () => {
                 <div className="flex-1 flex items-center gap-3">
                   {renderAvatar(getOtherParticipant(activeConversation) || { name: activeConversation?.name || 'G' }, 'w-10 h-10', 'text-sm')}
                   <div className="flex-1 min-w-0">
-                    <h4 className="text-sm font-black text-slate-800 uppercase tracking-widest truncate">
+                    <h4 className="text-sm font-bold text-slate-800 uppercase tracking-widest truncate">
                       {getParticipantName(activeConversation)}
                     </h4>
                     {!activeConversation?.type === 'group' && (
@@ -437,10 +437,10 @@ const ChatWidget = () => {
                     className="p-2 rounded-xl hover:bg-slate-50 text-slate-400 transition-colors"
                     title="Close Chat"
                   >
-                    <Icon name="Close" className="w-5 h-5" />
+                    <Icon name="Close" className="w-8 h-8" />
                   </button>
                   <button className="p-2 rounded-xl hover:bg-slate-50 text-slate-400 transition-colors" title="Settings">
-                    <Icon name="MoreOptions" className="w-5 h-5" />
+                    <Icon name="MoreOptions" className="w-8 h-8" />
                   </button>
                 </div>
               </div>
@@ -518,7 +518,7 @@ const ChatWidget = () => {
               )}
               <div className="message-input p-3 bg-white border-t border-gray-100 flex items-center gap-2">
                 <button className="p-2 rounded-full text-gray-400 hover:bg-gray-100 transition-colors">
-                  <Icon name="PlusThemeColour" className="w-5 h-5" />
+                  <Icon name="PlusThemeColour" className="w-8 h-8" />
                 </button>
                 <input
                   type="text"
@@ -537,7 +537,7 @@ const ChatWidget = () => {
                       : 'bg-gray-200 text-gray-400 cursor-not-allowed'
                   }`}
                 >
-                  <Icon name="Send" className="w-5 h-5" />
+                  <Icon name="Send" className="w-8 h-8" />
                 </button>
               </div>
             </div>

@@ -167,7 +167,7 @@ function AdminSubscriptionDetail() {
                   <Badge
                     color={data.status === 'active' ? 'emerald' : 'amber'}
                     size="lg"
-                    className="mt-1 rounded-md px-4 py-1.5 font-black uppercase tracking-widest text-[10px]"
+                    className="mt-1 rounded-md px-4 py-1.5 font-bold uppercase tracking-widest text-[10px]"
                   >
                     {data.status}
                   </Badge>

@@ -148,7 +148,7 @@ const Chatbot = () => {
                 />
               </div>
               <div>
-                <span className="font-black text-sm uppercase tracking-widest block">WorkLeisure</span>
+                <span className="font-bold text-sm uppercase tracking-widest block">WorkLeisure</span>
                 <span className="text-[10px] font-bold text-slate-400 uppercase tracking-tighter">AI Support Assistant</span>
               </div>
             </div>

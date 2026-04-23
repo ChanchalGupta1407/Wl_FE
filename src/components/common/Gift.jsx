@@ -19,10 +19,10 @@ function GiftVoucherCard({ voucher, onViewDetails }) {
       : 'No expiry';
 
   return (
-    <div className="relative bg-white rounded-xl shadow-md hover:shadow-lg overflow-hidden transition-all duration-300 hover:scale-[1.02] w-full border border-gray-100">
+    <div className="relative bg-white rounded-xl shadow-md hover:shadow-lg overflow-hidden transition-all duration-300 hover:scale-[1.02] w-full border border-gray-100 flex flex-col">
       <div className="absolute top-0 left-0 w-full h-1.5 bg-[#0d9488]" />
 
-      <div className="p-4">
+      <div className="p-4 flex-grow">
         <div className="flex justify-between items-start mb-3">
           <div>
             <h3 className="text-sm sm:text-base lg:text-lg font-semibold text-gray-800 mb-0.5 leading-tight break-words">

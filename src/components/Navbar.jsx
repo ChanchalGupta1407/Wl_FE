@@ -143,7 +143,7 @@ export default function Navbar() {
                   <div className="relative">
                     <div className="absolute -top-3 -right-2 z-20 flex">
                       <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-60"></span>
-                      <span className="relative flex px-2 py-0.5 items-center justify-center rounded-full bg-gradient-to-r from-red-500 to-rose-500 text-[10px] font-black tracking-widest text-white shadow-md pointer-events-none">
+                      <span className="relative flex px-2 py-0.5 items-center justify-center rounded-full bg-gradient-to-r from-red-500 to-rose-500 text-[10px] font-bold tracking-widest text-white shadow-md pointer-events-none">
                         NEW 🔥
                       </span>
                     </div>
@@ -270,7 +270,7 @@ export default function Navbar() {
                   <div className="relative">
                     <div className="absolute -top-3 -right-2 z-20 flex">
                       <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-60"></span>
-                      <span className="relative flex px-2 py-0.5 items-center justify-center rounded-full bg-gradient-to-r from-red-500 to-rose-500 text-[10px] font-black tracking-widest text-white shadow-md pointer-events-none">
+                      <span className="relative flex px-2 py-0.5 items-center justify-center rounded-full bg-gradient-to-r from-red-500 to-rose-500 text-[10px] font-bold tracking-widest text-white shadow-md pointer-events-none">
                         NEW 🔥
                       </span>
                     </div>
@@ -423,7 +423,7 @@ export default function Navbar() {
                 <div className="relative">
                   <div className="absolute -top-1 -right-1 z-20 flex">
                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-60"></span>
-                    <span className="relative flex px-2 py-0.5 items-center justify-center rounded-full bg-gradient-to-r from-red-500 to-rose-500 text-[10px] font-black tracking-widest text-white shadow-md pointer-events-none">
+                    <span className="relative flex px-2 py-0.5 items-center justify-center rounded-full bg-gradient-to-r from-red-500 to-rose-500 text-[10px] font-bold tracking-widest text-white shadow-md pointer-events-none">
                       NEW 🔥
                     </span>
                   </div>

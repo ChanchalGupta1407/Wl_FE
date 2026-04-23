@@ -121,12 +121,12 @@ const NetworkingDashboard = () => {
 
               <div className="flex gap-4">
                 <div className="bg-white/10 backdrop-blur-xl border border-white/20 p-6 sm:p-7 rounded-lg w-32 sm:w-36 text-center transform transition-all hover:translate-y-[-4px] hover:shadow-2xl duration-300">
-                  <div className="text-3xl sm:text-4xl font-black text-white">{acceptedCount}</div>
-                  <div className="text-[9px] sm:text-[10px] text-emerald-100 uppercase tracking-widest mt-2 font-black">Connections</div>
+                  <div className="text-3xl sm:text-4xl font-bold text-white">{acceptedCount}</div>
+                  <div className="text-[9px] sm:text-[10px] text-emerald-100 uppercase tracking-widest mt-2 font-bold">Connections</div>
                 </div>
                 <div className="bg-white/10 backdrop-blur-xl border border-white/20 p-6 sm:p-7 rounded-lg w-32 sm:w-36 text-center transform transition-all hover:translate-y-[-4px] hover:shadow-2xl duration-300">
-                  <div className="text-3xl sm:text-4xl font-black text-emerald-100">{pendingCount}</div>
-                  <div className="text-[9px] sm:text-[10px] text-emerald-100 uppercase tracking-widest mt-2 font-black">Interests</div>
+                  <div className="text-3xl sm:text-4xl font-bold text-emerald-100">{pendingCount}</div>
+                  <div className="text-[9px] sm:text-[10px] text-emerald-100 uppercase tracking-widest mt-2 font-bold">Interests</div>
                 </div>
               </div>
             </div>
@@ -168,19 +168,19 @@ const NetworkingDashboard = () => {
                 <TabsList className="w-full flex flex-wrap justify-start sm:justify-start items-center gap-2 sm:gap-3 px-1 sm:px-2 py-2 bg-transparent border-b border-slate-200/80">
                   <TabsTrigger value="connections" className="group min-w-max rounded-lg px-4 sm:px-5 py-2 font-bold transition-all md:text-sm text-xs flex items-center gap-1.5">
                     Connections
-                    <span className="px-1.5 py-0.5 rounded-md text-[10px] font-black bg-slate-100 text-slate-600 group-data-[state=active]:bg-white/20 group-data-[state=active]:text-white">
+                    <span className="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 text-slate-600 group-data-[state=active]:bg-white/20 group-data-[state=active]:text-white">
                       {acceptedCount}
                     </span>
                   </TabsTrigger>
                   <TabsTrigger value="received" className="group min-w-max rounded-lg px-4 sm:px-5 py-2 font-bold transition-all md:text-sm text-xs flex items-center gap-1.5">
                     Connection Interests
-                    <span className={`px-1.5 py-0.5 rounded-md text-[10px] font-black bg-teal-50 text-teal-600 group-data-[state=active]:bg-white/30 group-data-[state=active]:text-white ${pendingCount > 0 ? 'animate-pulse' : ''}`}>
+                    <span className={`px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-teal-50 text-teal-600 group-data-[state=active]:bg-white/30 group-data-[state=active]:text-white ${pendingCount > 0 ? 'animate-pulse' : ''}`}>
                       {pendingCount}
                     </span>
                   </TabsTrigger>
                   <TabsTrigger value="sent" className="group min-w-max rounded-lg px-4 sm:px-5 py-2 font-bold transition-all md:text-sm text-xs flex items-center gap-1.5">
                     Interests Sent
-                    <span className="px-1.5 py-0.5 rounded-md text-[10px] font-black bg-slate-100 text-slate-500 group-data-[state=active]:bg-white/20 group-data-[state=active]:text-white">
+                    <span className="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 text-slate-500 group-data-[state=active]:bg-white/20 group-data-[state=active]:text-white">
                       {sentCount}
                     </span>
                   </TabsTrigger>
@@ -229,16 +229,16 @@ const NetworkingDashboard = () => {
                           connectionStatus="pending"
                           hideActionButton={true}
                         />
-                        <div className="absolute top-4 right-4 flex gap-2">
+                        <div className="absolute mt-3 top-[6.5rem] right-5 flex gap-2">
                           <button
                             onClick={() => handleRespond(conn._id, 'accept')}
-                            className="bg-teal-500 text-white px-3 py-1.5 text-[10px] font-black rounded-lg shadow-lg shadow-teal-500/20 hover:scale-105 transition-all"
+                            className="bg-[#0d9488] text-white px-3 py-1.5 text-[10px] rounded-lg shadow-lg shadow-teal-500/20 hover:scale-105 transition-all"
                           >
                             APPROVE
                           </button>
                           <button
                             onClick={() => handleRespond(conn._id, 'ignore')}
-                            className="bg-white text-slate-400 border border-slate-100 px-3 py-1.5 text-[10px] font-black rounded-lg hover:bg-slate-50 transition-all"
+                            className="bg-white text-slate-400 border border-slate-100 px-3 py-1.5 text-[10px] font-bold rounded-lg hover:bg-slate-50 transition-all"
                           >
                             IGNORE
                           </button>
@@ -247,7 +247,7 @@ const NetworkingDashboard = () => {
                     ))
                   ) : (
                     <div className="col-span-full md:py-24 py-4 text-center bg-slate-50 rounded-lg border border-dashed border-slate-200">
-                      <div className="w-16 h-16 bg-white rounded-2xl shadow-sm flex items-center justify-center mx-auto mb-4 border border-slate-100">
+                      <div className="w-16 h-16 bg-white rounded-lg shadow-sm flex items-center justify-center mx-auto mb-4 border border-slate-100">
                         <Icon name="Bell" className="w-8 h-8 text-teal-400" />
                       </div>
                       <h3 className="text-xl font-bold text-slate-800">No Connection Interests Yet</h3>
@@ -298,14 +298,14 @@ const NetworkingDashboard = () => {
           </div>
 
           {/* Privacy Security Banner */}
-          <div className="mt-8 relative overflow-hidden bg-white rounded-3xl border border-slate-200 shadow-sm transition-all duration-300 hover:shadow-lg hover:border-emerald-200 group">
+          <div className="mt-8 relative overflow-hidden bg-white rounded-lg border border-slate-200 shadow-sm transition-all duration-300 hover:shadow-lg hover:border-emerald-200 group">
             {/* Background Effects */}
             <div className="absolute top-0 right-0 h-full w-1/2 bg-gradient-to-l from-emerald-50/50 to-transparent pointer-events-none" />
             <div className="absolute -top-24 -right-12 w-48 h-48 bg-emerald-400/10 rounded-full blur-3xl transition-transform duration-700 group-hover:scale-150 pointer-events-none" />
             
             <div className="relative z-10 flex flex-col sm:flex-row items-center gap-5 sm:gap-6 p-6 sm:p-8">
               {/* Icon Container */}
-              <div className="flex-shrink-0 w-14 h-14 sm:w-16 sm:h-16 bg-gradient-to-br from-emerald-50 to-teal-50 rounded-2xl flex items-center justify-center border border-emerald-100/50 shadow-inner group-hover:scale-105 transition-transform duration-500">
+              <div className="flex-shrink-0 w-14 h-14 sm:w-16 sm:h-16 bg-gradient-to-br from-emerald-50 to-teal-50 rounded-lg flex items-center justify-center border border-emerald-100/50 shadow-inner group-hover:scale-105 transition-transform duration-500">
                 <Icon name="SecuredPayment" className="w-7 h-7 sm:w-8 sm:h-8 text-emerald-600" />
               </div>
 

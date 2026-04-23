@@ -44,6 +44,7 @@ const PublicEventsPage = () => {
     Boolean(currentUser?.name && currentUser?.email && currentUser?.contact_no);
 
   const [searchText, setSearchText] = useState('');
+  const [selectedState, setSelectedState] = useState('All States');
   const [selectedCity, setSelectedCity] = useState('All Cities');
   const [selectedCategory, setSelectedCategory] = useState('All Categories');
   const [selectedVenue, setSelectedVenue] = useState('All Venues');
@@ -75,7 +76,7 @@ const PublicEventsPage = () => {
     data: eventsResponse,
     isLoading: isEventsLoading,
     isError: isEventsError,
-  } = useGetEventsQuery({});
+  } = useGetEventsQuery({ limit: 1000 });
 
   const publicEvents = useMemo(() => eventsResponse?.data || [], [eventsResponse]);
   const upcomingPublicEvents = useMemo(
@@ -89,8 +90,35 @@ const PublicEventsPage = () => {
     ],
     [upcomingPublicEvents],
   );
-  const cityOptions = useMemo(() => {
+  const stateOptions = useMemo(() => {
     const normalized = upcomingPublicEvents
+      .map((event) => event.location?.state)
+      .filter(Boolean)
+      .map((state) => state.trim())
+      .reduce(
+        (acc, state) => {
+          const key = state.toLowerCase();
+          if (!acc.map[key]) {
+            acc.map[key] = state; // preserve original casing
+            acc.list.push(state);
+          }
+          return acc;
+        },
+        { map: {}, list: [] },
+      );
+
+    return ['All States', ...normalized.list];
+  }, [upcomingPublicEvents]);
+
+  const cityOptions = useMemo(() => {
+    const eventsByState =
+      selectedState === 'All States'
+        ? upcomingPublicEvents
+        : upcomingPublicEvents.filter(
+            (event) => (event.location?.state || '').toLowerCase() === selectedState.toLowerCase()
+          );
+
+    const normalized = eventsByState
       .map((event) => event.location?.city)
       .filter(Boolean)
       .map((city) => city.trim())
@@ -107,7 +135,7 @@ const PublicEventsPage = () => {
       );
 
     return ['All Cities', ...normalized.list];
-  }, [upcomingPublicEvents]);
+  }, [upcomingPublicEvents, selectedState]);
   const categoryOptions = useMemo(
     () => [
       'All Categories',
@@ -159,6 +187,10 @@ const PublicEventsPage = () => {
 
       const matchesSearch = !searchText.trim() || haystack.includes(searchText.toLowerCase());
 
+      const matchesState =
+        selectedState === 'All States' ||
+        (event.location?.state || '').toLowerCase() === selectedState.toLowerCase();
+
       const matchesCity =
         selectedCity === 'All Cities' ||
         (event.location?.city || '').toLowerCase() === selectedCity.toLowerCase();
@@ -180,6 +212,7 @@ const PublicEventsPage = () => {
 
       return (
         matchesSearch &&
+        matchesState &&
         matchesCity &&
         matchesCategory &&
         matchesVenue &&
@@ -194,6 +227,7 @@ const PublicEventsPage = () => {
   }, [
     publicEvents,
     searchText,
+    selectedState,
     selectedCity,
     selectedCategory,
     selectedVenue,
@@ -268,8 +302,14 @@ const PublicEventsPage = () => {
     }
   };
 
+  const handleStateChange = (newState) => {
+    setSelectedState(newState);
+    setSelectedCity('All Cities');
+  };
+
   const resetFilters = () => {
     setSearchText('');
+    setSelectedState('All States');
     setSelectedCity('All Cities');
     setSelectedCategory('All Categories');
     setSelectedVenue('All Venues');
@@ -282,6 +322,7 @@ const PublicEventsPage = () => {
   const hasActiveFilters = useMemo(() => {
     return (
       searchText.trim() !== '' ||
+      selectedState !== 'All States' ||
       selectedCity !== 'All Cities' ||
       selectedCategory !== 'All Categories' ||
       selectedVenue !== 'All Venues' ||
@@ -292,6 +333,7 @@ const PublicEventsPage = () => {
     );
   }, [
     searchText,
+    selectedState,
     selectedCity,
     selectedCategory,
     selectedVenue,
@@ -372,6 +414,22 @@ const PublicEventsPage = () => {
               </div>
 
               <div>
+                <label className="mb-2 block text-xs font-medium text-white/80">State</label>
+                <Select value={selectedState} onValueChange={handleStateChange} variant="modern">
+                  <SelectTrigger className="md:h-12 h-9 rounded-lg border border-white/10 bg-white text-sm text-slate-900">
+                    <SelectValue placeholder="Select state" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {stateOptions.map((state) => (
+                      <SelectItem key={state} value={state}>
+                        {state}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div>
                 <label className="mb-2 block text-xs font-medium text-white/80">City</label>
                 <Select value={selectedCity} onValueChange={setSelectedCity} variant="modern">
                   <SelectTrigger className="md:h-12 h-9 rounded-lg border border-white/10 bg-white text-sm text-slate-900">
@@ -385,6 +443,29 @@ const PublicEventsPage = () => {
                     ))}
                   </SelectContent>
                 </Select>
+              </div>
+
+               <div>
+                <label className="mb-2 block text-xs font-medium text-white/80">Venue</label>
+                <Select value={selectedVenue} onValueChange={setSelectedVenue} variant="modern">
+                  <SelectTrigger className="md:h-12 h-9 rounded-lg border border-white/10 bg-white text-sm text-slate-900">
+                    <SelectValue placeholder="Select venue" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {venueOptions.map((venue) => (
+                      <SelectItem key={venue} value={venue}>
+                        {venue}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div>
+                <label className="mb-2 block text-xs font-medium text-white/80">Date</label>
+                <div className="flex md:h-12 h-9 items-center rounded-lg border border-white/10 bg-white">
+                  <CommonDatePicker value={selectedDate} onChange={setSelectedDate} theme="light" />
+                </div>
               </div>
 
               <div>
@@ -407,35 +488,16 @@ const PublicEventsPage = () => {
                 </Select>
               </div>
 
-              <div>
-                <label className="mb-2 block text-xs font-medium text-white/80">Date</label>
-                <div className="flex md:h-12 h-9 items-center rounded-lg border border-white/10 bg-white">
-                  <CommonDatePicker value={selectedDate} onChange={setSelectedDate} theme="light" />
-                </div>
-              </div>
+              
 
-              <div>
+              {/* <div>
                 <label className="mb-2 block text-xs font-medium text-white/80">Start after</label>
                 <div className="flex md:h-12 h-9 items-center rounded-lg border border-white/10 bg-white px-3">
                   <CommonTimePicker value={selectedTime} onChange={setSelectedTime} theme="light" />
                 </div>
-              </div>
+              </div> */}
 
-              <div>
-                <label className="mb-2 block text-xs font-medium text-white/80">Venue</label>
-                <Select value={selectedVenue} onValueChange={setSelectedVenue} variant="modern">
-                  <SelectTrigger className="md:h-12 h-9 rounded-lg border border-white/10 bg-white text-sm text-slate-900">
-                    <SelectValue placeholder="Select venue" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {venueOptions.map((venue) => (
-                      <SelectItem key={venue} value={venue}>
-                        {venue}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
+             
 
               <div>
                 <label className="mb-2 block text-xs font-medium text-white/80">Time bucket</label>
@@ -477,7 +539,17 @@ const PublicEventsPage = () => {
 
       <div className="px-0 py-8">
         <section>
+          <div className="flex justify-between">
+            
           <h2 className="text-xl font-bold text-slate-900">Browse By City</h2>
+           <Button
+              type="button"
+              onClick={() => navigate('/events/past')}
+              className="w-full sm:w-auto rounded-2xl border border-slate-200 bg-[#0d9488] px-5 md:py-2 py-1 text-white hover:border-[#0d9488]/35"
+            >
+              View Past Events
+            </Button>
+            </div>
           {featuredCities.length > 0 ? (
             <div className="mt-5 flex flex-wrap gap-3">
               {featuredCities.map((city) => {
@@ -562,13 +634,7 @@ const PublicEventsPage = () => {
                 {isEventsLoading ? 'Loading...' : `${filteredEvents.length} events found`}
               </p>
             </div>
-            <Button
-              type="button"
-              onClick={() => navigate('/events/past')}
-              className="w-full sm:w-auto rounded-2xl border border-slate-200 bg-[#0d9488] px-5 md:py-2 py-1 text-white hover:border-[#0d9488]/35"
-            >
-              View Past Events
-            </Button>
+           
           </div>
 
           {isEventsLoading ? (
@@ -622,6 +688,22 @@ const PublicEventsPage = () => {
                       </div>
                       <h3 className="mt-2 text-xl font-bold text-slate-900">{event.title}</h3>
                       <p className="mt-2 text-sm leading-6 text-slate-500">{event.tagline}</p>
+
+                      {event.highlights && event.highlights.length > 0 && (
+                        <div className="mt-3 flex flex-wrap gap-2">
+                          {event.highlights.slice(0, 2).map((highlight, index) => (
+                            <span key={index} className="inline-flex items-center gap-1.5 rounded-md bg-[#0d9488]/10 px-2 py-1 text-[11px] font-semibold text-[#0d9488]">
+                              <Icon name="Star" className="h-3 w-3" />
+                              {highlight}
+                            </span>
+                          ))}
+                          {event.highlights.length > 2 && (
+                            <span className="inline-flex items-center rounded-md bg-slate-100 px-2 py-1 text-[11px] font-medium text-slate-600">
+                              +{event.highlights.length - 2} more
+                            </span>
+                          )}
+                        </div>
+                      )}
 
                       <div className="md:mt-4 mt-2 space-y-2 text-sm text-slate-600">
                         <div className="flex items-center gap-2">
@@ -734,7 +816,7 @@ const PublicEventsPage = () => {
                     className="overflow-hidden rounded-[24px] border border-white/60 bg-white shadow-sm"
                   >
                     <img
-                      src={event.images?.[0] || event.image}
+                      src={event.highlights?.[0] || event.images?.[0] || event.image}
                       alt={event.title}
                       className="h-32 w-full object-cover"
                     />

@@ -14,21 +14,13 @@ import { addCurrentUser } from '@/store/slices/currentUserSlice';
 import Icon from '../../components/Icon/Icon';
 import Button from '../../components/common/Button';
 import { updateUser } from '@/store/slices/authSlice';
-
 import DashboardHeader from '../../components/DashboardHeader';
 import CountryPhoneInput from '@/components/common/CountryPhoneInput';
 
 const shouldHideDerivedProfileName = (user = {}) => {
-  if (user?.isNewUser !== true) {
-    return false;
-  }
-
+  if (user?.isNewUser !== true) return false;
   const normalizedName = String(user?.name || '').trim().toLowerCase();
-  const normalizedEmailPrefix = String(user?.email || '')
-    .split('@')[0]
-    .trim()
-    .toLowerCase();
-
+  const normalizedEmailPrefix = String(user?.email || '').split('@')[0].trim().toLowerCase();
   return Boolean(normalizedName && normalizedEmailPrefix && normalizedName === normalizedEmailPrefix);
 };
 
@@ -47,23 +39,11 @@ const ProfessionalProfile = () => {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [contactNo, setContactNo] = useState('');
-  const [profilePicture, setProfilePicture] = useState('https://via.placeholder.com/150'); // Placeholder image
-  const [selectedFile, setSelectedFile] = useState(null); // To store the actual file object
+  const [profilePicture, setProfilePicture] = useState('https://via.placeholder.com/150');
+  const [selectedFile, setSelectedFile] = useState(null);
   const [bio, setBio] = useState('');
-  const [address, setAddress] = useState({
-    street: '',
-    city: '',
-    state: '',
-    pincode: '',
-    country: 'India',
-  });
-  const [workAddress, setWorkAddress] = useState({
-    street: '',
-    city: '',
-    state: '',
-    pincode: '',
-    country: 'India',
-  });
+  const [address, setAddress] = useState({ street: '', city: '', state: '', pincode: '', country: 'India' });
+  const [workAddress, setWorkAddress] = useState({ street: '', city: '', state: '', pincode: '', country: 'India' });
   const [company, setCompany] = useState('');
   const [linkedin, setLinkedin] = useState('');
   const [website, setWebsite] = useState('');
@@ -82,12 +62,9 @@ const ProfessionalProfile = () => {
   const handleProfilePictureChange = (e) => {
     if (e.target.files && e.target.files[0]) {
       const file = e.target.files[0];
-      setSelectedFile(file); // Store the file object
-
+      setSelectedFile(file);
       const reader = new FileReader();
-      reader.onload = (event) => {
-        setProfilePicture(event.target.result); // Store the Base64 URL for immediate display
-      };
+      reader.onload = (event) => setProfilePicture(event.target.result);
       reader.readAsDataURL(file);
     }
   };
@@ -101,15 +78,12 @@ const ProfessionalProfile = () => {
       toastService.error('Geolocation is not supported by your browser');
       return;
     }
-
     const toastId = toastService.loading('Fetching your location...');
-
     navigator.geolocation.getCurrentPosition(
       async (position) => {
         try {
           const { latitude, longitude } = position.coords;
           const addressDetails = await reverseGeocode(latitude, longitude);
-
           if (type === 'residential') {
             setAddress((prev) => ({
               ...prev,
@@ -129,25 +103,12 @@ const ProfessionalProfile = () => {
               country: addressDetails.country || prev.country,
             }));
           }
-
-          toastService.update(toastId, {
-            render: 'Address autofilled from location!',
-            type: 'success',
-            isLoading: false,
-            autoClose: 3000,
-          });
+          toastService.update(toastId, { render: 'Address autofilled from location!', type: 'success', isLoading: false, autoClose: 3000 });
         } catch (error) {
-          console.error('Location autofill error:', error);
-          toastService.update(toastId, {
-            render: 'Could not fetch address details. Please fill manually.',
-            type: 'error',
-            isLoading: false,
-            autoClose: 5000,
-          });
+          toastService.update(toastId, { render: 'Could not fetch address details. Please fill manually.', type: 'error', isLoading: false, autoClose: 5000 });
         }
       },
       (error) => {
-        console.error('Geolocation error:', error);
         toastService.dismiss(toastId);
         toastService.error('Please enable location services to use this feature.');
       },
@@ -156,22 +117,18 @@ const ProfessionalProfile = () => {
   };
 
   const handleSave = async () => {
-    // Check for missing mandatory fields
     const missingFields = [];
     if (!name?.trim()) missingFields.push('Name');
     if (!email?.trim()) missingFields.push('Email');
     if (!contactNo?.trim()) missingFields.push('Contact Number');
-
     if (missingFields.length > 0) {
       toastService.error(`Please fill in the required fields: ${missingFields.join(', ')}`);
       return;
     }
 
     try {
-      // Validate contact number (10 digits or country code format)
       if (contactNo) {
         const formattedContact = contactNo.trim();
-        // Relaxed regex: optional '+' followed by 7 to 20 digits, spaces, dashes
         if (formattedContact && !/^\+?[\d\s\-\(\)]{7,20}$/.test(formattedContact)) {
           toastService.error('Please enter a valid contact number (10 digits or with country code).');
           return;
@@ -190,39 +147,32 @@ const ProfessionalProfile = () => {
         }
       }
 
-      // Validate pincode (6 digits) for residential address
       if (address.pincode && !/^\d{6}$/.test(address.pincode)) {
         toastService.error('Please enter a valid 6-digit residential pincode.');
         return;
       }
-
-      // Validate pincode (6 digits) for work address
       if (workAddress.pincode && !/^\d{6}$/.test(workAddress.pincode)) {
         toastService.error('Please enter a valid 6-digit work address pincode.');
         return;
       }
-      let profilePictureUrl = profilePicture;
 
-      // If the profilePicture is still the placeholder, set it to null before sending to backend
-      if (profilePictureUrl === 'https://via.placeholder.com/150') {
-        profilePictureUrl = null;
-      }
+      let profilePictureUrl = profilePicture;
+      if (profilePictureUrl === 'https://via.placeholder.com/150') profilePictureUrl = null;
 
       if (selectedFile) {
         const formData = new FormData();
         formData.append('file', selectedFile);
         try {
-          const uploadResult = await uploadFile(formData).unwrap(); // Use unwrap to handle errors directly
+          const uploadResult = await uploadFile(formData).unwrap();
           if (uploadResult?.data?.fileUrl) {
             profilePictureUrl = uploadResult.data.fileUrl;
             toastService.success('Profile picture uploaded successfully!');
-            setSelectedFile(null); // Clear the selected file after successful upload
+            setSelectedFile(null);
           } else {
             throw new Error('No fileUrl found in upload response data.');
           }
         } catch (error) {
           toastService.error('Failed to upload profile picture.');
-          console.error('Upload error:', error);
           return;
         }
       }
@@ -237,14 +187,13 @@ const ProfessionalProfile = () => {
         linkedin,
         website,
         communitySettings: {
-          defaultVisibility: defaultVisibility,
-          hideMyRegularStatus: hideMyRegularStatus,
+          defaultVisibility,
+          hideMyRegularStatus,
         },
-        address: address, // Send structured address object
-        workLocation: workAddress, // Send structured workAddress object
+        address,
+        workLocation: workAddress,
       };
 
-      // ✅ 6. API UPDATE
       await updateUserDetails(body).unwrap();
       toastService.success('Profile updated successfully!');
       const freshData = await refetch();
@@ -253,33 +202,17 @@ const ProfessionalProfile = () => {
       }
       setIsEditing(false);
 
- const hasCompletedProfile = Boolean(
-        name &&
-          email &&
-          contactNo,
-      );
-
-
+      const hasCompletedProfile = Boolean(name && email && contactNo);
       if (hasCompletedProfile) {
-        dispatch(
-          updateUser({
-            isNewUser: false,
-            profileComplete: true,
-            name,
-            email,
-            contact_no: contactNo,
-          }),
-        );
+        dispatch(updateUser({ isNewUser: false, profileComplete: true, name, email, contact_no: contactNo }));
       }
 
-      // If profile was previously incomplete, navigate to dashboard
       if (wasProfileIncomplete.current) {
         wasProfileIncomplete.current = false;
         navigate(redirectAfterCompletionRef.current || '/booking/dashboard', { replace: true });
       }
     } catch (error) {
       toastService.error('Failed to update profile.');
-      console.error('Update error:', error);
     }
   };
 
@@ -291,25 +224,9 @@ const ProfessionalProfile = () => {
       setContactNo(user?.contact_no || '');
       setProfilePicture(user?.profile_img || user?.photoURL || null);
       setBio(user?.bio || '');
-      setSelectedFile(null); // Reset selected file on data fetch
-      setAddress(
-        user?.address || {
-          street: '',
-          city: '',
-          state: '',
-          pincode: '',
-          country: 'India',
-        },
-      );
-      setWorkAddress(
-        user?.workLocation || {
-          street: '',
-          city: '',
-          state: '',
-          pincode: '',
-          country: 'India',
-        },
-      );
+      setSelectedFile(null);
+      setAddress(user?.address || { street: '', city: '', state: '', pincode: '', country: 'India' });
+      setWorkAddress(user?.workLocation || { street: '', city: '', state: '', pincode: '', country: 'India' });
       setCompany(user?.company || '');
       setLinkedin(user?.linkedin || '');
       setWebsite(user?.website || '');
@@ -318,9 +235,7 @@ const ProfessionalProfile = () => {
     }
   }, [fetchedUserData]);
 
-  // Check if profile is incomplete and auto-enable editing
-  const hasAddress = address && (address.city || address.street);
-  const isProfileIncomplete = !name || !email || !contactNo; // || !hasAddress;
+  const isProfileIncomplete = !name || !email || !contactNo;
 
   useEffect(() => {
     if (!isLoading && fetchedUserData && isProfileIncomplete) {
@@ -330,11 +245,7 @@ const ProfessionalProfile = () => {
   }, [isLoading, fetchedUserData, isProfileIncomplete]);
 
   if (isLoading) {
-    return (
-      <div className="p-6">
-        <Loading />
-      </div>
-    );
+    return <div className="p-6"><Loading /></div>;
   }
 
   return (
@@ -352,20 +263,14 @@ const ProfessionalProfile = () => {
         </div>
       )}
       <div className="max-w-4xl mx-auto p-4 md:p-6 lg:p-8 bg-white shadow-lg rounded-xl pt-8">
+        {/* Header Banner */}
         <div className="relative bg-gradient-to-r from-[#0d9488] to-[#134e4a] px-6 py-8 text-white rounded-t-lg -mx-6 -mt-2 mb-6 ml-[0.5px] mr-[0.5px]">
-          <div className="text-center ">
+          <div className="text-center">
             <div className="h-12 w-12 md:h-24 md:w-24 lg:w-32 lg:h-32 bg-white rounded-full flex items-center justify-center mx-auto mb-4 overflow-hidden relative group border-4 border-white shadow-lg">
               {profilePicture && typeof profilePicture === 'string' ? (
-                <img
-                  src={profilePicture}
-                  alt="Profile"
-                  className="w-full h-full object-cover rounded-full"
-                />
+                <img src={profilePicture} alt="Profile" className="w-full h-full object-cover rounded-full" />
               ) : (
-                <Icon
-                  name="Profile"
-                  className="w-10 h-10 md:w-16 md:h-16 lg:w-20 lg:h-20 text-teal-600"
-                />
+                <Icon name="Profile" className="w-10 h-10 md:w-16 md:h-16 lg:w-20 lg:h-20 text-teal-600" />
               )}
               {isEditing && (
                 <label
@@ -376,13 +281,7 @@ const ProfessionalProfile = () => {
                 </label>
               )}
               {isEditing && (
-                <input
-                  id="profile-picture-upload"
-                  type="file"
-                  accept="image/*"
-                  onChange={handleProfilePictureChange}
-                  className="hidden"
-                />
+                <input id="profile-picture-upload" type="file" accept="image/*" onChange={handleProfilePictureChange} className="hidden" />
               )}
             </div>
             <h2 className="lg:text-3xl font-bold mb-1">Professional Profile</h2>
@@ -404,6 +303,7 @@ const ProfessionalProfile = () => {
         </div>
 
         <div className="space-y-4">
+          {/* Name */}
           <div>
             <label htmlFor="name" className="flex items-center gap-1 text-sm font-medium text-gray-600">
               <Icon name="Profile" className="w-10 h-10 text-[#0d9488]" />
@@ -419,11 +319,9 @@ const ProfessionalProfile = () => {
             />
           </div>
 
+          {/* Email */}
           <div>
-            <label
-              htmlFor="email"
-              className="flex items-center gap-2 text-sm font-medium text-gray-600"
-            >
+            <label htmlFor="email" className="flex items-center gap-2 text-sm font-medium text-gray-600">
               <Icon name="Email" className="w-10 h-10 text-[#0d9488]" />
               Email <RequiredLabel />
             </label>
@@ -437,24 +335,21 @@ const ProfessionalProfile = () => {
             />
           </div>
 
+          {/* Contact Number */}
           <div className="w-full">
-            <label
-              htmlFor="contactNo"
-              className="flex items-center gap-2 text-sm font-medium text-gray-600 mb-1"
-            >
+            <label htmlFor="contactNo" className="flex items-center gap-2 text-sm font-medium text-gray-600 mb-1">
               <Icon name="Phone" className="w-10 h-10 text-teal-primary" />
               <span>Contact Number <RequiredLabel /></span>
             </label>
             <CountryPhoneInput
               value={contactNo}
-              onChange={(value) => {
-                setContactNo(value);
-              }}
+              onChange={(value) => setContactNo(value)}
               disabled={!isEditing}
               className="mt-1"
             />
           </div>
 
+          {/* Password */}
           <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
@@ -475,10 +370,9 @@ const ProfessionalProfile = () => {
             </div>
           </div>
 
+          {/* Bio */}
           <div>
-            <label htmlFor="bio" className="block text-sm font-medium text-gray-600">
-              Bio
-            </label>
+            <label htmlFor="bio" className="block text-sm font-medium text-gray-600">Bio</label>
             <textarea
               id="bio"
               rows={4}
@@ -486,14 +380,13 @@ const ProfessionalProfile = () => {
               value={bio}
               onChange={(e) => setBio(e.target.value)}
               disabled={!isEditing}
-            ></textarea>
+            />
           </div>
 
+          {/* Company & Designation */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label htmlFor="company" className="block text-sm font-medium text-gray-600">
-                Company
-              </label>
+              <label htmlFor="company" className="block text-sm font-medium text-gray-600">Company</label>
               <input
                 type="text"
                 id="company"
@@ -505,9 +398,7 @@ const ProfessionalProfile = () => {
               />
             </div>
             <div>
-              <label htmlFor="designation" className="block text-sm font-medium text-gray-600">
-                Designation
-              </label>
+              <label htmlFor="designation" className="block text-sm font-medium text-gray-600">Designation</label>
               <input
                 type="text"
                 id="designation"
@@ -520,11 +411,10 @@ const ProfessionalProfile = () => {
             </div>
           </div>
 
+          {/* LinkedIn & Website */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label htmlFor="linkedin" className="block text-sm font-medium text-gray-600">
-                LinkedIn Profile URL
-              </label>
+              <label htmlFor="linkedin" className="block text-sm font-medium text-gray-600">LinkedIn Profile URL</label>
               <input
                 type="url"
                 id="linkedin"
@@ -536,9 +426,7 @@ const ProfessionalProfile = () => {
               />
             </div>
             <div>
-              <label htmlFor="website" className="block text-sm font-medium text-gray-600">
-                Personal Website / Portfolio
-              </label>
+              <label htmlFor="website" className="block text-sm font-medium text-gray-600">Personal Website / Portfolio</label>
               <input
                 type="url"
                 id="website"
@@ -551,58 +439,52 @@ const ProfessionalProfile = () => {
             </div>
           </div>
 
+          {/* Community & Privacy */}
           <div className="bg-[#0d9488]/5 rounded-xl p-6 border border-primary/10 mt-8">
-            <h3 className="md:text-lg text-base font-semibold text-gray-800 mb-4">
-              Community & Privacy
-            </h3>
+            <h3 className="md:text-lg text-base font-semibold text-gray-800 mb-4">Community & Privacy</h3>
+
+            {/* Default Visibility */}
             <div className="flex items-center justify-between">
               <div className="flex-1 pr-4">
                 <p className="text-sm font-semibold text-gray-800">Default Visibility</p>
                 <p className="text-xs text-gray-500 mt-1">
-                  Automatically show me to other professionals at the venue when I start a booking.
-                  You can still change this per visit.
+                  Automatically show me to other professionals at the venue when I start a booking. You can still change this per visit.
                 </p>
               </div>
-              <div className="relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2">
-                <input
-                  type="checkbox"
-                  className="sr-only"
-                  checked={defaultVisibility}
-                  onChange={(e) => isEditing && setDefaultVisibility(e.target.checked)}
-                  disabled={!isEditing}
-                />
+              <button
+                type="button"
+                onClick={() => isEditing && setDefaultVisibility(!defaultVisibility)}
+                disabled={!isEditing}
+                className={`relative inline-flex h-6 w-11 flex-shrink-0 rounded-full border-2 border-transparent focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#0d9488] transition-colors duration-300 ease-in-out ${isEditing ? 'cursor-pointer' : 'cursor-not-allowed opacity-60'
+                  } ${defaultVisibility ? 'bg-[#20B08E]' : 'bg-gray-300'}`}
+              >
                 <span
-                  className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${
-                    defaultVisibility ? 'translate-x-5' : 'translate-x-0'
-                  }`}
-                  style={{ backgroundColor: defaultVisibility ? '#20B08E' : '#ccc' }}
-                ></span>
-              </div>
+                  className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-md ring-0 transition-transform duration-300 ease-in-out ${defaultVisibility ? 'translate-x-6' : 'translate-x-0.5'
+                    }`}
+                />
+              </button>
             </div>
+
+            {/* Show in Regular Visitors */}
             <div className="flex items-center justify-between border-t border-primary/10 pt-4 mt-4">
               <div className="flex-1 pr-4">
-                <p className="text-sm font-semibold text-gray-800">
-                  Show in 'Regular Visitors' list
-                </p>
+                <p className="text-sm font-semibold text-gray-800">Show in 'Regular Visitors' list</p>
                 <p className="text-xs text-gray-500 mt-1">
                   You will be shown in the regular visitors list of venues you visit frequently.
                 </p>
               </div>
-              <div className="relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2">
-                <input
-                  type="checkbox"
-                  className="sr-only"
-                  checked={!hideMyRegularStatus}
-                  onChange={(e) => isEditing && setHideMyRegularStatus(!e.target.checked)}
-                  disabled={!isEditing}
-                />
+              <button
+                type="button"
+                onClick={() => isEditing && setHideMyRegularStatus(!hideMyRegularStatus)}
+                disabled={!isEditing}
+                className={`relative inline-flex h-6 w-11 flex-shrink-0 rounded-full border-2 border-transparent focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#0d9488] transition-colors duration-300 ease-in-out ${isEditing ? 'cursor-pointer' : 'cursor-not-allowed opacity-60'
+                  } ${!hideMyRegularStatus ? 'bg-[#20B08E]' : 'bg-gray-300'}`}
+              >
                 <span
-                  className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${
-                    !hideMyRegularStatus ? 'translate-x-5' : 'translate-x-0'
-                  }`}
-                  style={{ backgroundColor: !hideMyRegularStatus ? '#20B08E' : '#ccc' }}
-                ></span>
-              </div>
+                  className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-md ring-0 transition-transform duration-300 ease-in-out ${!hideMyRegularStatus ? 'translate-x-6' : 'translate-x-0.5'
+                    }`}
+                />
+              </button>
             </div>
           </div>
 
@@ -702,7 +584,7 @@ const ProfessionalProfile = () => {
             <div className="bg-gray-50 rounded-xl p-6 border border-gray-100 mt-8">
               <div className="flex justify-between items-center mb-6">
                 <h3 className="md:text-lg text-base font-semibold text-gray-800">Work Address</h3>
-                {isEditing && (
+            {isEditing && (
                   <button
                     type="button"
                     onClick={() => handleLocationClick('work')}
@@ -803,7 +685,6 @@ const ProfessionalProfile = () => {
                   <Button
                     type="button"
                     onClick={() => {
-                      // Reset form fields to original fetched data
                       if (fetchedUserData) {
                         const user = fetchedUserData?.data?.user;
                         setName(shouldHideDerivedProfileName(user) ? '' : user?.name || '');
@@ -828,6 +709,8 @@ const ProfessionalProfile = () => {
                           pincode: parts[3] || '',
                           country: parts[4] || 'India',
                         }));
+                        setDefaultVisibility(user?.communitySettings?.defaultVisibility || false);
+                        setHideMyRegularStatus(user?.communitySettings?.hideMyRegularStatus || false);
                       }
                       setIsEditing(false);
                     }}
@@ -839,11 +722,10 @@ const ProfessionalProfile = () => {
                     type="submit"
                     onClick={handleSave}
                     disabled={isUpdating}
-                    className={`flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-[#0d9488] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[var(--focus-color)] disabled:opacity-50 disabled:cursor-not-allowed w-full sm:w-auto ${
-                      isUpdating || !name?.trim() || !email?.trim() || !contactNo?.trim()
+                    className={`flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-[#0d9488] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[var(--focus-color)] disabled:opacity-50 disabled:cursor-not-allowed w-full sm:w-auto ${isUpdating || !name?.trim() || !email?.trim() || !contactNo?.trim()
                         ? 'opacity-50 cursor-not-allowed'
                         : ''
-                    }`}
+                      }`}
                   >
                     {isUpdating ? 'Saving...' : 'Save Profile'}
                   </Button>

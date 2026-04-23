@@ -1,4 +1,4 @@
-﻿import { useState } from 'react';
+﻿import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import ConfirmationModal from './ConfirmationModal';
 // import { useDispatch } from 'react-redux';
@@ -13,6 +13,21 @@ const OrganisationHeader = ({ title }) => {
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   // const dispatch = useDispatch();
   const [logout] = useLogoutMutation();
+  const dropdownRef = useRef(null);
+
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setDropdownOpen(false);
+      }
+    };
+
+    if (dropdownOpen) {
+      document.addEventListener('mousedown', handleClickOutside);
+      return () => document.removeEventListener('mousedown', handleClickOutside);
+    }
+  }, [dropdownOpen]);
 
   const handleSettingsClick = () => {
     setDropdownOpen(!dropdownOpen);
@@ -56,7 +71,7 @@ const OrganisationHeader = ({ title }) => {
         <div className="flex items-center justify-center">
           <NotificationMenu />
         </div>
-        <div className="relative">
+        <div className="relative" ref={dropdownRef}>
           <div className="relative flex shrink-0 overflow-hidden rounded-full h-9 w-9 border-2 border-primary">
             <div
               className="flex h-full w-full items-center justify-center rounded-full bg-white/90 text-[#0d9488] cursor-pointer"

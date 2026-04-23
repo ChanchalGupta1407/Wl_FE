@@ -141,7 +141,6 @@ export default function Navbar() {
                   </Link>
 
                   <div className="relative">
-
                   <Link
                     className={`group relative inline-flex items-center gap-2 overflow-hidden rounded-lg border border-primary px-4 py-2 md:text-lg lg:text-lg font-medium transition-all duration-300 ${isEventsRoute
                       ? 'border-[#0d9488] bg-[linear-gradient(135deg,#ecfdf5_0%,#ccfbf1_100%)] text-[#0d9488] shadow-[0_10px_24px_rgba(13,148,136,0.18)]'
@@ -263,7 +262,6 @@ export default function Navbar() {
                   </Link>
 
                   <div className="relative">
-
                     <Link
                       to="/events"
                       className={`group relative inline-flex items-center gap-2 overflow-hidden rounded-lg border px-5 py-1 md:text-lg lg:text-lg font-medium transition-all duration-300 ring-2 ring-white/50 ring-offset-2 ring-offset-primary animate-[pulse_3s_infinite] ${isEventsRoute
@@ -411,7 +409,6 @@ export default function Navbar() {
                   Subscription Plans
                 </Link>
                 <div className="relative">
-
                   <Link
                     to="/events"
                     onClick={() => setOpen(false)}

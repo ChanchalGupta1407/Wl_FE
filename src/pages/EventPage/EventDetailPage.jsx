@@ -2134,22 +2134,6 @@ const EventDetailPage = ({ role = 'professional' }) => {
                   </p>
                 </section>
 
-                {event.highlights && event.highlights.length > 0 && (
-                  <section className="rounded-lg border border-[#0d9488]/20 bg-[#f0fdfa] p-6 shadow-sm">
-                    <h2 className="text-xl font-bold text-slate-900">Event Highlights</h2>
-                    <ul className="mt-4 space-y-3">
-                      {event.highlights.map((highlight, index) => (
-                        <li key={`highlight-${index}`} className="flex items-start gap-3">
-                          <div className="mt-1 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#0d9488]/20 text-[#0d9488]">
-                            <Icon name="Star" className="h-3 w-3" />
-                          </div>
-                          <p className="text-sm leading-6 text-slate-700">{highlight}</p>
-                        </li>
-                      ))}
-                    </ul>
-                  </section>
-                )}
-
                 {event.pricingType === 'Paid' && (
                   <section className="rounded-lg border border-slate-200 bg-white p-6">
                     <h2 className="text-xl font-bold text-slate-900">Ticketing And Offers</h2>

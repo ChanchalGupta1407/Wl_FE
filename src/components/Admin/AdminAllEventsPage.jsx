@@ -142,7 +142,8 @@ const AdminAllEventsPage = () => {
           <div className="px-6 py-6">
             <h1 className="text-2xl font-bold">All Event Records</h1>
             <p className="mt-1 text-sm text-white/85">
-              Review current event records by status, or switch to Past Events for events already gone by current date and time.
+              Review current event records by status, or switch to Past Events for events already
+              gone by current date and time.
             </p>
           </div>
         </section>
@@ -182,9 +183,9 @@ const AdminAllEventsPage = () => {
             </div>
             {hasActiveFilters && (
               <Button
-                type="button"
+                // type="button"
                 onClick={handleResetFilters}
-                className="rounded-lg border border-slate-200 bg-white px-4 py-1.5 text-slate-700 hover:bg-slate-50"
+                className="rounded-lg border border-slate-200 px-4 py-1.5 text-[#0d9488]"
               >
                 Reset Filters
               </Button>
@@ -244,7 +245,10 @@ const AdminAllEventsPage = () => {
                   ];
 
                   return (
-                    <tr key={event._id} className="border-t border-slate-100 hover:bg-slate-50 transition-colors">
+                    <tr
+                      key={event._id}
+                      className="border-t border-slate-100 hover:bg-slate-50 transition-colors"
+                    >
                       <td className="px-5 py-4 font-semibold text-[#0d9488]">
                         <div
                           title={event.title || '-'}
@@ -272,7 +276,9 @@ const AdminAllEventsPage = () => {
                         </div>
                       </td>
                       <td className="px-5 py-4 text-slate-700 text-nowrap">{event.hostName}</td>
-                      <td className="px-5 py-4 text-slate-700 text-nowrap max-w-[140px] truncate ">{event.venueName}</td>
+                      <td className="px-5 py-4 text-slate-700 text-nowrap max-w-[140px] truncate ">
+                        {event.venueName}
+                      </td>
                       <td className="px-5 py-4 text-slate-700 text-nowrap">
                         {formatDate(schedule.date)}
                       </td>

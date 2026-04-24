@@ -359,7 +359,13 @@ const PublicEventsPage = () => {
       <div className="mb-4">
         <button
           type="button"
-          onClick={() => navigate('/', { replace: true })}
+          onClick={() => {
+            if (window.history.length > 2) {
+              navigate(-1);
+            } else {
+              navigate('/');
+            }
+          }}
           className=" inline-flex bg-[#0d9488] sm:w-auto rounded-lg text-xs md:text-sm border border-[#0d9488]/20  px-5 md:py-2 py-2 text-white shadow-sm"
         >
           ← Back

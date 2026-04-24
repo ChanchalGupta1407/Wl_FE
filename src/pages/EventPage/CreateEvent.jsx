@@ -604,7 +604,7 @@ const CreateEvent = ({ role = 'professional' }) => {
     }
 
     const profileUser = professionalProfileResponse?.data?.user;
- const isProfileComplete =
+    const isProfileComplete =
       profileUser?.profileComplete === true ||
       currentUser?.profileComplete === true ||
       Boolean(currentUser?.name && currentUser?.email && currentUser?.contact_no);
@@ -1218,7 +1218,11 @@ const CreateEvent = ({ role = 'professional' }) => {
       pricingType: formData.pricingType,
       price: formData.pricingType === 'Free' ? 0 : normalizedPrice,
 
-      status: isEditMode ? editEvent.status || 'Pending Approval' : (currentUser?.role === 'admin' ? 'Approved' : 'Pending Approval'),
+      status: isEditMode
+        ? editEvent.status || 'Pending Approval'
+        : currentUser?.role === 'admin'
+          ? 'Approved'
+          : 'Pending Approval',
       joinedStatus: editEvent?.joinedStatus || '',
       rules: formData.rules.trim(),
       venueName:
@@ -1229,7 +1233,8 @@ const CreateEvent = ({ role = 'professional' }) => {
       venueAddress: formData.fullAddress.trim(),
       hostId: editEvent?.hostId || currentUser?.id || currentUser?._id || 'host-temp',
       hostName:
-        currentUser?.role === 'admin' && (!isEditMode || editEvent?.hostId === (currentUser?.id || currentUser?._id))
+        currentUser?.role === 'admin' &&
+        (!isEditMode || editEvent?.hostId === (currentUser?.id || currentUser?._id))
           ? 'Flagship Event'
           : editEvent?.hostName || currentUser?.name || 'Current User',
       location: {
@@ -1242,7 +1247,7 @@ const CreateEvent = ({ role = 'professional' }) => {
       groupingOffers: normalizedGroupingOffers,
       questionnaire: formData.enableQuestionnaire ? formData.questionnaire.trim() : '',
       coupons: normalizedCoupons,
-      highlights: formData.highlights.map(h => h.trim()).filter(Boolean),
+      highlights: formData.highlights.map((h) => h.trim()).filter(Boolean),
       createdBy: currentUser?.id || currentUser?._id || editEvent?.createdBy || '',
       visibility: 'public',
     };
@@ -1353,7 +1358,7 @@ const CreateEvent = ({ role = 'professional' }) => {
           <button
             type="button"
             onClick={handleBackNavigation}
-            className="rounded-lg border border-[#0d9488]/20 px-4 py-2 md:py-2.5 text-sm sm:px-5 sm:py-2.5 sm:text-sm bg-[#0d9488] text-white shadow-sm hover:bg-[#f0fdfa]"
+            className="rounded-lg border border-[#0d9488]/20 px-4 py-2 md:py-2 text-sm sm:px-5 sm:py-2.5 sm:text-sm bg-[#0d9488] text-white shadow-sm hover:bg-[#0d9488]/90 focus:outline-none focus:ring-2 focus:ring-[#0d9488]/50 focus:ring-offset-2 transition"
           >
             ← Back
           </button>
@@ -1670,46 +1675,6 @@ const CreateEvent = ({ role = 'professional' }) => {
                 />
               </div>
 
-              {isAdminRole && (
-                <div className="md:col-span-2 space-y-4">
-                  <div className="flex items-center justify-between">
-                    <label className="text-sm sm:text-base font-semibold text-slate-700">
-                      Event Highlights
-                    </label>
-                    <button
-                      type="button"
-                      onClick={addHighlight}
-                      className="text-sm font-semibold text-[#0d9488] hover:text-[#0f766e]"
-                    >
-                      + Add Highlight
-                    </button>
-                  </div>
-                  {formData.highlights.length === 0 ? (
-                    <p className="text-xs text-slate-500">No highlights added yet.</p>
-                  ) : (
-                    <div className="space-y-3">
-                      {formData.highlights.map((highlight, index) => (
-                        <div key={`highlight-${index}`} className="flex items-start gap-3">
-                          <input
-                            type="text"
-                            value={highlight}
-                            onChange={(e) => updateHighlight(index, e.target.value)}
-                            placeholder="Example: Networking session with industry leaders"
-                            className={inputClass}
-                          />
-                          <button
-                            type="button"
-                            onClick={() => removeHighlight(index)}
-                            className="mt-2 text-sm font-semibold text-red-500 hover:text-red-700"
-                          >
-                            Remove
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              )}
               <OfferTierManager
                 pricingType={formData.pricingType}
                 price={formData.price}

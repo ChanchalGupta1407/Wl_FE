@@ -59,6 +59,9 @@ const PublicEventsPage = () => {
     eventTitle: '',
   });
 
+  const [highlightsModal, setHighlightsModal] = useState(false);
+  const [lightboxImg, setLightboxImg] = useState(null);
+
   const upcomingEventsRef = useRef(null);
 
   useEffect(() => {
@@ -83,6 +86,14 @@ const PublicEventsPage = () => {
     () => publicEvents.filter((event) => getEventDateStatus(event) !== 'past'),
     [publicEvents],
   );
+  const allHighlights = useMemo(() => {
+    const pastEvents = publicEvents.filter((event) => getEventDateStatus(event) === 'past');
+    return pastEvents.flatMap((event) =>
+      Array.isArray(event.highlights) && event.highlights.length > 0
+        ? event.highlights.filter(Boolean).map((url) => ({ url, title: event.title }))
+        : []
+    );
+  }, [publicEvents]);
   const venueOptions = useMemo(
     () => [
       'All Venues',
@@ -539,9 +550,9 @@ const PublicEventsPage = () => {
 
       <div className="px-0 py-8">
         <section>
-          <div className="flex justify-between">
-            
+          <div className="flex justify-between items-center flex-wrap gap-2">
           <h2 className="text-xl font-bold text-slate-900">Browse By City</h2>
+          <div className="flex gap-2 flex-wrap">
            <Button
               type="button"
               onClick={() => navigate('/events/past')}
@@ -549,7 +560,17 @@ const PublicEventsPage = () => {
             >
               View Past Events
             </Button>
-            </div>
+            {allHighlights.length > 0 && (
+              <Button
+                type="button"
+                onClick={() => setHighlightsModal(true)}
+                className="w-full sm:w-auto rounded-2xl border border-[#0d9488]/40 bg-[#0d9488] px-5 md:py-2 py-1 text-[#fff] flex items-center gap-2"
+              >
+                <span>✦</span> Event Highlights
+              </Button>
+            )}
+          </div>
+          </div>
           {featuredCities.length > 0 ? (
             <div className="mt-5 flex flex-wrap gap-3">
               {featuredCities.map((city) => {
@@ -853,6 +874,74 @@ const PublicEventsPage = () => {
         }
         onVerified={handleAuthVerified}
       />
+
+      {/* Highlights Gallery Modal */}
+      {highlightsModal && (
+        <div
+          className="fixed inset-0 z-[9998] flex flex-col bg-white backdrop-blur-md"
+          onClick={() => setHighlightsModal(false)}
+        >
+          <div className="flex items-center justify-between px-6 py-4 border-b border-white/10" onClick={e => e.stopPropagation()}>
+            <div>
+              {/* <p className="text-lg font-semibold uppercase tracking-widest text-[#fff]">All Highlights</p> */}
+              <h3 className="text-lg font-bold text-[#0d9488]">Event Highlights Gallery</h3>
+              <p className="text-xs text-black">{allHighlights.length} photos from past events</p>
+            </div>
+            <button
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-[#0d9488] hover:bg-white/20 transition text-lg"
+              onClick={() => setHighlightsModal(false)}
+            >
+              ✕
+            </button>
+          </div>
+          <div className="flex-1 overflow-y-auto p-4" onClick={e => e.stopPropagation()}>
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
+              {allHighlights.map((item, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  onClick={() => setLightboxImg(item)}
+                  className="group relative overflow-hidden rounded-xl border border-white/10 aspect-square hover:border-[#0d9488] transition-all duration-200"
+                >
+                  <img
+                    src={item.url}
+                    alt={item.title}
+                    className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-300"
+                  />
+                  <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-all duration-200 flex items-end p-2">
+                    <p className="text-[10px] font-semibold text-white opacity-0 group-hover:opacity-100 transition-opacity line-clamp-1">{item.title}</p>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Lightbox */}
+      {lightboxImg && (
+        <div
+          className="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-black/95 backdrop-blur-md p-4"
+          onClick={() => setLightboxImg(null)}
+        >
+          <div className="relative w-full max-w-4xl" onClick={e => e.stopPropagation()}>
+            <div className="flex items-center justify-between mb-3">
+              <p className="text-sm font-semibold text-white">{lightboxImg.title}</p>
+              <button
+                className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-[#0d9488]  transition"
+                onClick={() => setLightboxImg(null)}
+              >
+                ✕
+              </button>
+            </div>
+            <img
+              src={lightboxImg.url}
+              alt={lightboxImg.title}
+              className="w-full max-h-[80vh] object-contain rounded-xl shadow-2xl"
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 };

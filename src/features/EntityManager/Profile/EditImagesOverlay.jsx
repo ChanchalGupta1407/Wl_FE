@@ -86,8 +86,9 @@ const EditImagesOverlay = ({
         open={isOpen}
         className="custom-backdrop rounded-2xl bg-white p-4 md:p-6 md:mx-auto z-50 overflow-y-auto fixed inset-x-2 md:inset-x-auto md:left-1/2 md:-translate-x-1/2 top-4 md:top-[15rem] bottom-4 md:bottom-auto md:max-h-[calc(100vh-10rem)] md:w-[min(640px,90vw)]"
       >
-        <div>
-          <div className="flex flex-wrap justify-center gap-4">
+        <div className="flex flex-col h-full">
+          {/* Scrollable image grid */}
+          <div className="flex-1 overflow-y-auto flex flex-wrap justify-center gap-4 min-h-[120px] max-h-[45vh]">
             {localImages.map((image, index) => (
               <ImageCard key={index} imageUrl={image} onRemove={(img) => handleRemoveImage(img, index)} />
             ))}
@@ -97,7 +98,8 @@ const EditImagesOverlay = ({
               onImageUploadSuccess={handleImageUploadSuccess}
             />
           </div>
-          <div className="flex justify-end mt-6 space-x-4 temp">
+          {/* Sticky action buttons */}
+          <div className="flex justify-end mt-6 space-x-4 temp sticky bottom-0 bg-white pt-4 pb-2 z-10">
             <button onClick={handleCancel} className="button font-bold py-2 px-4 rounded">
               Cancel
             </button>

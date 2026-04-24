@@ -44,6 +44,7 @@ const PublicEventsPage = () => {
     Boolean(currentUser?.name && currentUser?.email && currentUser?.contact_no);
 
   const [searchText, setSearchText] = useState('');
+  const [selectedState, setSelectedState] = useState('All States');
   const [selectedCity, setSelectedCity] = useState('All Cities');
   const [selectedCategory, setSelectedCategory] = useState('All Categories');
   const [selectedVenue, setSelectedVenue] = useState('All Venues');
@@ -57,6 +58,9 @@ const PublicEventsPage = () => {
     selectedEventId: null,
     eventTitle: '',
   });
+
+  const [highlightsModal, setHighlightsModal] = useState(false);
+  const [lightboxImg, setLightboxImg] = useState(null);
 
   const upcomingEventsRef = useRef(null);
 
@@ -75,13 +79,21 @@ const PublicEventsPage = () => {
     data: eventsResponse,
     isLoading: isEventsLoading,
     isError: isEventsError,
-  } = useGetEventsQuery({});
+  } = useGetEventsQuery({ limit: 1000 });
 
   const publicEvents = useMemo(() => eventsResponse?.data || [], [eventsResponse]);
   const upcomingPublicEvents = useMemo(
     () => publicEvents.filter((event) => getEventDateStatus(event) !== 'past'),
     [publicEvents],
   );
+  const allHighlights = useMemo(() => {
+    const pastEvents = publicEvents.filter((event) => getEventDateStatus(event) === 'past');
+    return pastEvents.flatMap((event) =>
+      Array.isArray(event.highlights) && event.highlights.length > 0
+        ? event.highlights.filter(Boolean).map((url) => ({ url, title: event.title }))
+        : []
+    );
+  }, [publicEvents]);
   const venueOptions = useMemo(
     () => [
       'All Venues',
@@ -89,8 +101,35 @@ const PublicEventsPage = () => {
     ],
     [upcomingPublicEvents],
   );
-  const cityOptions = useMemo(() => {
+  const stateOptions = useMemo(() => {
     const normalized = upcomingPublicEvents
+      .map((event) => event.location?.state)
+      .filter(Boolean)
+      .map((state) => state.trim())
+      .reduce(
+        (acc, state) => {
+          const key = state.toLowerCase();
+          if (!acc.map[key]) {
+            acc.map[key] = state; // preserve original casing
+            acc.list.push(state);
+          }
+          return acc;
+        },
+        { map: {}, list: [] },
+      );
+
+    return ['All States', ...normalized.list];
+  }, [upcomingPublicEvents]);
+
+  const cityOptions = useMemo(() => {
+    const eventsByState =
+      selectedState === 'All States'
+        ? upcomingPublicEvents
+        : upcomingPublicEvents.filter(
+            (event) => (event.location?.state || '').toLowerCase() === selectedState.toLowerCase()
+          );
+
+    const normalized = eventsByState
       .map((event) => event.location?.city)
       .filter(Boolean)
       .map((city) => city.trim())
@@ -107,7 +146,7 @@ const PublicEventsPage = () => {
       );
 
     return ['All Cities', ...normalized.list];
-  }, [upcomingPublicEvents]);
+  }, [upcomingPublicEvents, selectedState]);
   const categoryOptions = useMemo(
     () => [
       'All Categories',
@@ -159,6 +198,10 @@ const PublicEventsPage = () => {
 
       const matchesSearch = !searchText.trim() || haystack.includes(searchText.toLowerCase());
 
+      const matchesState =
+        selectedState === 'All States' ||
+        (event.location?.state || '').toLowerCase() === selectedState.toLowerCase();
+
       const matchesCity =
         selectedCity === 'All Cities' ||
         (event.location?.city || '').toLowerCase() === selectedCity.toLowerCase();
@@ -180,6 +223,7 @@ const PublicEventsPage = () => {
 
       return (
         matchesSearch &&
+        matchesState &&
         matchesCity &&
         matchesCategory &&
         matchesVenue &&
@@ -194,6 +238,7 @@ const PublicEventsPage = () => {
   }, [
     publicEvents,
     searchText,
+    selectedState,
     selectedCity,
     selectedCategory,
     selectedVenue,
@@ -268,8 +313,14 @@ const PublicEventsPage = () => {
     }
   };
 
+  const handleStateChange = (newState) => {
+    setSelectedState(newState);
+    setSelectedCity('All Cities');
+  };
+
   const resetFilters = () => {
     setSearchText('');
+    setSelectedState('All States');
     setSelectedCity('All Cities');
     setSelectedCategory('All Categories');
     setSelectedVenue('All Venues');
@@ -282,6 +333,7 @@ const PublicEventsPage = () => {
   const hasActiveFilters = useMemo(() => {
     return (
       searchText.trim() !== '' ||
+      selectedState !== 'All States' ||
       selectedCity !== 'All Cities' ||
       selectedCategory !== 'All Categories' ||
       selectedVenue !== 'All Venues' ||
@@ -292,6 +344,7 @@ const PublicEventsPage = () => {
     );
   }, [
     searchText,
+    selectedState,
     selectedCity,
     selectedCategory,
     selectedVenue,
@@ -306,7 +359,13 @@ const PublicEventsPage = () => {
       <div className="mb-4">
         <button
           type="button"
-          onClick={() => navigate('/', { replace: true })}
+          onClick={() => {
+            if (window.history.length > 2) {
+              navigate(-1);
+            } else {
+              navigate('/');
+            }
+          }}
           className=" inline-flex bg-[#0d9488] sm:w-auto rounded-lg text-xs md:text-sm border border-[#0d9488]/20  px-5 md:py-2 py-2 text-white shadow-sm"
         >
           ← Back
@@ -372,6 +431,22 @@ const PublicEventsPage = () => {
               </div>
 
               <div>
+                <label className="mb-2 block text-xs font-medium text-white/80">State</label>
+                <Select value={selectedState} onValueChange={handleStateChange} variant="modern">
+                  <SelectTrigger className="md:h-12 h-9 rounded-lg border border-white/10 bg-white text-sm text-slate-900">
+                    <SelectValue placeholder="Select state" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {stateOptions.map((state) => (
+                      <SelectItem key={state} value={state}>
+                        {state}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div>
                 <label className="mb-2 block text-xs font-medium text-white/80">City</label>
                 <Select value={selectedCity} onValueChange={setSelectedCity} variant="modern">
                   <SelectTrigger className="md:h-12 h-9 rounded-lg border border-white/10 bg-white text-sm text-slate-900">
@@ -385,6 +460,29 @@ const PublicEventsPage = () => {
                     ))}
                   </SelectContent>
                 </Select>
+              </div>
+
+               <div>
+                <label className="mb-2 block text-xs font-medium text-white/80">Venue</label>
+                <Select value={selectedVenue} onValueChange={setSelectedVenue} variant="modern">
+                  <SelectTrigger className="md:h-12 h-9 rounded-lg border border-white/10 bg-white text-sm text-slate-900">
+                    <SelectValue placeholder="Select venue" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {venueOptions.map((venue) => (
+                      <SelectItem key={venue} value={venue}>
+                        {venue}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div>
+                <label className="mb-2 block text-xs font-medium text-white/80">Date</label>
+                <div className="flex md:h-12 h-9 items-center rounded-lg border border-white/10 bg-white">
+                  <CommonDatePicker value={selectedDate} onChange={setSelectedDate} theme="light" />
+                </div>
               </div>
 
               <div>
@@ -407,35 +505,16 @@ const PublicEventsPage = () => {
                 </Select>
               </div>
 
-              <div>
-                <label className="mb-2 block text-xs font-medium text-white/80">Date</label>
-                <div className="flex md:h-12 h-9 items-center rounded-lg border border-white/10 bg-white">
-                  <CommonDatePicker value={selectedDate} onChange={setSelectedDate} theme="light" />
-                </div>
-              </div>
+              
 
-              <div>
+              {/* <div>
                 <label className="mb-2 block text-xs font-medium text-white/80">Start after</label>
                 <div className="flex md:h-12 h-9 items-center rounded-lg border border-white/10 bg-white px-3">
                   <CommonTimePicker value={selectedTime} onChange={setSelectedTime} theme="light" />
                 </div>
-              </div>
+              </div> */}
 
-              <div>
-                <label className="mb-2 block text-xs font-medium text-white/80">Venue</label>
-                <Select value={selectedVenue} onValueChange={setSelectedVenue} variant="modern">
-                  <SelectTrigger className="md:h-12 h-9 rounded-lg border border-white/10 bg-white text-sm text-slate-900">
-                    <SelectValue placeholder="Select venue" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {venueOptions.map((venue) => (
-                      <SelectItem key={venue} value={venue}>
-                        {venue}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
+             
 
               <div>
                 <label className="mb-2 block text-xs font-medium text-white/80">Time bucket</label>
@@ -477,7 +556,27 @@ const PublicEventsPage = () => {
 
       <div className="px-0 py-8">
         <section>
+          <div className="flex justify-between items-center flex-wrap gap-2">
           <h2 className="text-xl font-bold text-slate-900">Browse By City</h2>
+          <div className="flex gap-2 flex-wrap">
+           <Button
+              type="button"
+              onClick={() => navigate('/events/past')}
+              className="w-full sm:w-auto rounded-2xl border border-slate-200 bg-[#0d9488] px-5 md:py-2 py-1 text-white hover:border-[#0d9488]/35"
+            >
+              View Past Events
+            </Button>
+            {allHighlights.length > 0 && (
+              <Button
+                type="button"
+                onClick={() => setHighlightsModal(true)}
+                className="w-full sm:w-auto rounded-2xl border border-[#0d9488]/40 bg-[#0d9488] px-5 md:py-2 py-1 text-[#fff] flex items-center gap-2"
+              >
+                <span>✦</span> Event Highlights
+              </Button>
+            )}
+          </div>
+          </div>
           {featuredCities.length > 0 ? (
             <div className="mt-5 flex flex-wrap gap-3">
               {featuredCities.map((city) => {
@@ -562,13 +661,7 @@ const PublicEventsPage = () => {
                 {isEventsLoading ? 'Loading...' : `${filteredEvents.length} events found`}
               </p>
             </div>
-            <Button
-              type="button"
-              onClick={() => navigate('/events/past')}
-              className="w-full sm:w-auto rounded-2xl border border-slate-200 bg-[#0d9488] px-5 md:py-2 py-1 text-white hover:border-[#0d9488]/35"
-            >
-              View Past Events
-            </Button>
+           
           </div>
 
           {isEventsLoading ? (
@@ -622,6 +715,22 @@ const PublicEventsPage = () => {
                       </div>
                       <h3 className="mt-2 text-xl font-bold text-slate-900">{event.title}</h3>
                       <p className="mt-2 text-sm leading-6 text-slate-500">{event.tagline}</p>
+
+                      {event.highlights && event.highlights.length > 0 && (
+                        <div className="mt-3 flex flex-wrap gap-2">
+                          {event.highlights.slice(0, 2).map((highlight, index) => (
+                            <span key={index} className="inline-flex items-center gap-1.5 rounded-md bg-[#0d9488]/10 px-2 py-1 text-[11px] font-semibold text-[#0d9488]">
+                              <Icon name="Star" className="h-3 w-3" />
+                              {highlight}
+                            </span>
+                          ))}
+                          {event.highlights.length > 2 && (
+                            <span className="inline-flex items-center rounded-md bg-slate-100 px-2 py-1 text-[11px] font-medium text-slate-600">
+                              +{event.highlights.length - 2} more
+                            </span>
+                          )}
+                        </div>
+                      )}
 
                       <div className="md:mt-4 mt-2 space-y-2 text-sm text-slate-600">
                         <div className="flex items-center gap-2">
@@ -734,7 +843,7 @@ const PublicEventsPage = () => {
                     className="overflow-hidden rounded-[24px] border border-white/60 bg-white shadow-sm"
                   >
                     <img
-                      src={event.images?.[0] || event.image}
+                      src={event.highlights?.[0] || event.images?.[0] || event.image}
                       alt={event.title}
                       className="h-32 w-full object-cover"
                     />
@@ -771,6 +880,74 @@ const PublicEventsPage = () => {
         }
         onVerified={handleAuthVerified}
       />
+
+      {/* Highlights Gallery Modal */}
+      {highlightsModal && (
+        <div
+          className="fixed inset-0 z-[9998] flex flex-col bg-white backdrop-blur-md"
+          onClick={() => setHighlightsModal(false)}
+        >
+          <div className="flex items-center justify-between px-6 py-4 border-b border-white/10" onClick={e => e.stopPropagation()}>
+            <div>
+              {/* <p className="text-lg font-semibold uppercase tracking-widest text-[#fff]">All Highlights</p> */}
+              <h3 className="text-lg font-bold text-[#0d9488]">Event Highlights Gallery</h3>
+              <p className="text-xs text-black">{allHighlights.length} photos from past events</p>
+            </div>
+            <button
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-[#0d9488] hover:bg-white/20 transition text-lg"
+              onClick={() => setHighlightsModal(false)}
+            >
+              ✕
+            </button>
+          </div>
+          <div className="flex-1 overflow-y-auto p-4" onClick={e => e.stopPropagation()}>
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
+              {allHighlights.map((item, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  onClick={() => setLightboxImg(item)}
+                  className="group relative overflow-hidden rounded-xl border border-white/10 aspect-square hover:border-[#0d9488] transition-all duration-200"
+                >
+                  <img
+                    src={item.url}
+                    alt={item.title}
+                    className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-300"
+                  />
+                  <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-all duration-200 flex items-end p-2">
+                    <p className="text-[10px] font-semibold text-white opacity-0 group-hover:opacity-100 transition-opacity line-clamp-1">{item.title}</p>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Lightbox */}
+      {lightboxImg && (
+        <div
+          className="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-black/95 backdrop-blur-md p-4"
+          onClick={() => setLightboxImg(null)}
+        >
+          <div className="relative w-full max-w-4xl" onClick={e => e.stopPropagation()}>
+            <div className="flex items-center justify-between mb-3">
+              <p className="text-sm font-semibold text-white">{lightboxImg.title}</p>
+              <button
+                className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-[#0d9488]  transition"
+                onClick={() => setLightboxImg(null)}
+              >
+                ✕
+              </button>
+            </div>
+            <img
+              src={lightboxImg.url}
+              alt={lightboxImg.title}
+              className="w-full max-h-[80vh] object-contain rounded-xl shadow-2xl"
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 };

@@ -9,7 +9,12 @@ import {
 
 const PastEventsSection = ({ events, compact }) => {
   const [lightboxSrc, setLightboxSrc] = useState(null);
-  const [highlightModal, setHighlightModal] = useState({ open: false, highlights: [], index: 0, title: '' });
+  const [highlightModal, setHighlightModal] = useState({
+    open: false,
+    highlights: [],
+    index: 0,
+    title: '',
+  });
 
   return (
     <>
@@ -77,16 +82,9 @@ const PastEventsSection = ({ events, compact }) => {
                     <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/40 to-transparent" />
 
                     <div className="absolute left-0 top-0 w-full flex items-center justify-between bg-slate-900/80 px-4 py-2 backdrop-blur-sm">
-                      <span className="text-xs font-semibold tracking-widest text-white">PAST EVENT</span>
-                      {hasHighlights && (
-                        <button
-                          type="button"
-                          onClick={() => setHighlightModal({ open: true, highlights, index: 0, title: event.title })}
-                          className="flex items-center gap-1.5 rounded-full bg-[#0d9488] px-3 py-1 text-[11px] font-semibold text-white shadow-[0_0_12px_rgba(13,148,136,0.6)] hover:bg-[#0f766e] transition-all"
-                        >
-                          <span>✦</span> Event Highlights
-                        </button>
-                      )}
+                      <span className="text-xs font-semibold tracking-widest text-white">
+                        PAST EVENT
+                      </span>
                     </div>
 
                     <div className="absolute inset-x-0 bottom-0 p-5 text-white">
@@ -255,14 +253,20 @@ const PastEventsSection = ({ events, compact }) => {
             {/* Header */}
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-widest text-[#2dd4bf]">Event Highlights</p>
+                <p className="text-[11px] font-semibold uppercase tracking-widest text-[#2dd4bf]">
+                  Event Highlights
+                </p>
                 <h3 className="text-lg font-bold text-white">{highlightModal.title}</h3>
               </div>
               <div className="flex items-center gap-3">
-                <span className="text-sm text-white/60">{highlightModal.index + 1} / {highlightModal.highlights.length}</span>
+                <span className="text-sm text-white/60">
+                  {highlightModal.index + 1} / {highlightModal.highlights.length}
+                </span>
                 <button
                   className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 transition"
-                  onClick={() => setHighlightModal({ open: false, highlights: [], index: 0, title: '' })}
+                  onClick={() =>
+                    setHighlightModal({ open: false, highlights: [], index: 0, title: '' })
+                  }
                 >
                   ✕
                 </button>
@@ -274,7 +278,12 @@ const PastEventsSection = ({ events, compact }) => {
               {highlightModal.highlights.length > 1 && (
                 <button
                   className="absolute left-2 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-black/50 text-white hover:bg-black/80 transition text-lg"
-                  onClick={() => setHighlightModal(m => ({ ...m, index: (m.index - 1 + m.highlights.length) % m.highlights.length }))}
+                  onClick={() =>
+                    setHighlightModal((m) => ({
+                      ...m,
+                      index: (m.index - 1 + m.highlights.length) % m.highlights.length,
+                    }))
+                  }
                 >
                   ‹
                 </button>
@@ -287,7 +296,9 @@ const PastEventsSection = ({ events, compact }) => {
               {highlightModal.highlights.length > 1 && (
                 <button
                   className="absolute right-2 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-black/50 text-white hover:bg-black/80 transition text-lg"
-                  onClick={() => setHighlightModal(m => ({ ...m, index: (m.index + 1) % m.highlights.length }))}
+                  onClick={() =>
+                    setHighlightModal((m) => ({ ...m, index: (m.index + 1) % m.highlights.length }))
+                  }
                 >
                   ›
                 </button>
@@ -300,9 +311,11 @@ const PastEventsSection = ({ events, compact }) => {
                 {highlightModal.highlights.map((src, i) => (
                   <button
                     key={i}
-                    onClick={() => setHighlightModal(m => ({ ...m, index: i }))}
+                    onClick={() => setHighlightModal((m) => ({ ...m, index: i }))}
                     className={`h-14 w-14 flex-shrink-0 overflow-hidden rounded-lg border-2 transition ${
-                      i === highlightModal.index ? 'border-[#0d9488] scale-105' : 'border-white/20 opacity-60 hover:opacity-100'
+                      i === highlightModal.index
+                        ? 'border-[#0d9488] scale-105'
+                        : 'border-white/20 opacity-60 hover:opacity-100'
                     }`}
                   >
                     <img src={src} alt="thumb" className="h-full w-full object-cover" />

@@ -144,8 +144,8 @@ const PastEventsSection = ({ events, compact }) => {
                       <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#0d9488]">
                         Event Summary
                       </p>
-                      <p className="mt-2 text-sm leading-6 text-slate-600 line-clamp-3">
-                        {(event.description || 'No summary available.').replace(/\n+/g, ' ').trim()}
+                      <p className="mt-2 text-sm leading-7 text-slate-600 whitespace-pre-line">
+                        {event.description || 'No summary available.'}
                       </p>
                     </div>
 

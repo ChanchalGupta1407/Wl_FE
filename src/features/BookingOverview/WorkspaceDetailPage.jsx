@@ -264,6 +264,16 @@ const WorkspaceDetailPage = () => {
   }, [confirmedBookingsData, id, isAuthenticated]);
 
   const handleSidebarCheckIn = async () => {
+    if (!isAuthenticated) {
+      dispatch(openGatingModal({ gatingType: 'auth', venueId: id }));
+      return;
+    }
+
+    if (!canAccessNetworking) {
+      dispatch(openGatingModal({ gatingType: 'upgrade', venueId: id }));
+      return;
+    }
+
     try {
       await checkIn({ entityId: id }).unwrap();
       setSidebarCheckedIn(true);
@@ -707,7 +717,7 @@ const WorkspaceDetailPage = () => {
 
           <div className="space-y-6 sticky top-4 h-fit">
             {/* ─── Sidebar Check-In Card ─────────────────────────────── */}
-            {isAuthenticated && userRole === 'professional' && (
+            {(userRole === 'professional' || !isAuthenticated) && (
               <Card
                 className="overflow-hidden border-0 shadow-2xl transition-all duration-300"
                 style={{
@@ -772,18 +782,17 @@ const WorkspaceDetailPage = () => {
                     ) : (
                       <Button
                         onClick={handleSidebarCheckIn}
-                        disabled={!canAccessNetworking}
                         className={`w-full py-3.5 text-xs font-bold uppercase tracking-[0.15em] rounded-lg transition-all duration-500 flex items-center justify-center gap-3 ${
                           canAccessNetworking
                             ? 'bg-[#20B08E] text-white shadow-[0_10px_20px_-5px_rgba(32,176,142,0.3)] hover:shadow-[0_15px_25px_-5px_rgba(32,176,142,0.4)] hover:scale-[1.02] active:scale-[0.98]'
-                            : 'bg-slate-100 text-slate-300 cursor-not-allowed opacity-70'
+                            : 'bg-slate-100 text-slate-400 border border-slate-200 shadow-sm'
                         }`}
                       >
                         <Icon
-                          name="CheckmarkWhite"
-                          className={`w-5 h-5 transition-transform duration-500 ${canAccessNetworking ? 'text-white group-hover:scale-110' : 'text-slate-200'}`}
+                          name={canAccessNetworking ? "CheckmarkWhite" : "UsersThemeColour"}
+                          className={`w-5 h-5 transition-transform duration-500 ${canAccessNetworking ? 'text-white group-hover:scale-110' : 'text-slate-300'}`}
                         />
-                        {canAccessNetworking ? 'Check In Now' : 'Locked'}
+                        {canAccessNetworking ? 'Check In Now' : isAuthenticated ? 'Upgrade to Access' : 'Login to Join'}
                       </Button>
                     )}
                     {canAccessNetworking && !sidebarCheckedIn && (

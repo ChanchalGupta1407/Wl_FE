@@ -4,6 +4,8 @@ import { createSlice } from '@reduxjs/toolkit';
 const initialState = {
   redirectIntent: null,
   postLoginBooking: null,
+  pendingFoodOrderBooking: null, // { bookingId, entityId }
+  bookingDraft: null, // { formData, step, workspace }
 };
 
 const bookingSlice = createSlice({
@@ -22,6 +24,18 @@ const bookingSlice = createSlice({
     clearPostLoginBooking: (state) => {
       state.postLoginBooking = null;
     },
+    setPendingFoodOrderBooking: (state, action) => {
+      state.pendingFoodOrderBooking = action.payload;
+    },
+    clearPendingFoodOrderBooking: (state) => {
+      state.pendingFoodOrderBooking = null;
+    },
+    setBookingDraft: (state, action) => {
+      state.bookingDraft = action.payload;
+    },
+    clearBookingDraft: (state) => {
+      state.bookingDraft = null;
+    },
   },
 });
 
@@ -30,6 +44,10 @@ export const {
   clearRedirectIntent,
   setPostLoginBooking,
   clearPostLoginBooking,
+  setPendingFoodOrderBooking,
+  clearPendingFoodOrderBooking,
+  setBookingDraft,
+  clearBookingDraft,
 } = bookingSlice.actions;
 
 export default bookingSlice.reducer;

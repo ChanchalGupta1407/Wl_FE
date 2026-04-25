@@ -1,0 +1,126 @@
+import React from 'react';
+import { useSelector, useDispatch } from 'react-redux';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { IoClose, IoLockClosed } from 'react-icons/io5';
+import { MdRestaurantMenu, MdOutlineUpgrade } from 'react-icons/md';
+import { closeGatingModal } from '@/store/slices/uiSlice';
+import Icon from './Icon/Icon';
+
+const GatingModal = () => {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { isOpen, neededTier, message, venueId, gatingType } = useSelector((state) => state.ui.gatingModal);
+
+  // Don't show the modal on authentication pages or if it's not open
+  const isAuthPage = ['/signin', '/register', '/forgot-password', '/reset-password', '/otp-login'].some(path => location.pathname.startsWith(path));
+  
+  if (!isOpen || isAuthPage) return null;
+
+  const handleClose = () => {
+    dispatch(closeGatingModal());
+  };
+
+  const handleUpgrade = () => {
+    handleClose();
+    navigate('/working-professional/subscription-plans');
+  };
+
+  const handleLogin = () => {
+    handleClose();
+    navigate('/signin');
+  };
+
+  const handleBook = () => {
+    handleClose();
+    if (venueId) {
+      navigate(`/workspace/${venueId}`);
+    } else {
+      navigate('/workspace');
+    }
+  };
+
+  const isAuthGating = gatingType === 'auth';
+
+  return (
+    <div className="fixed inset-0 z-[10000] flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm animate-fadeIn">
+      <div className="bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden transform animate-scaleIn border border-slate-100">
+        {/* Header/Banner with Pattern */}
+        <div className="relative h-40 bg-[#0d9488] flex items-center justify-center overflow-hidden">
+          {/* Subtle pattern overlay */}
+          <div className="absolute inset-0 opacity-10" style={{ backgroundImage: 'radial-gradient(circle at 2px 2px, white 1px, transparent 0)', backgroundSize: '24px 24px' }}></div>
+          
+          <button 
+            onClick={handleClose}
+            className="absolute top-4 right-4 p-2 text-white/70 hover:text-white bg-black/10 hover:bg-black/20 rounded-xl transition-all z-20"
+          >
+            <IoClose size={20} />
+          </button>
+          
+          <div className="relative z-10 w-24 h-24 bg-white/20 backdrop-blur-md rounded-2xl flex items-center justify-center border border-white/30 shadow-2xl">
+            <IoLockClosed className="text-white text-5xl drop-shadow-lg" />
+          </div>
+        </div>
+
+        {/* Content */}
+        <div className="p-8">
+          <div className="text-center mb-8">
+            <h2 className="text-2xl font-bold text-slate-900 mb-3 tracking-tight">
+              {isAuthGating ? 'Member Access Only' : 'Unlock Premium Feature'}
+            </h2>
+            <p className="text-slate-500 text-sm leading-relaxed">
+              {message || (isAuthGating 
+                ? 'Join our community of professionals to access exclusive networking, workspace bookings, and more.'
+                : `The ${neededTier || 'Premium'} features are reserved for members. Upgrade your plan or book a workspace to continue.`)}
+            </p>
+          </div>
+
+          <div className="space-y-3">
+            {isAuthGating ? (
+              <button
+                onClick={handleLogin}
+                className="w-full flex items-center justify-center gap-3 bg-[#0d9488] text-white py-4 rounded-xl font-bold text-base shadow-lg shadow-teal-600/20 hover:bg-[#0b7a70] hover:scale-[1.01] active:scale-[0.99] transition-all"
+              >
+                <Icon name="LoginICON" className="w-5 h-5 text-white" />
+                Sign In / Register
+              </button>
+            ) : (
+              <button
+                onClick={handleUpgrade}
+                className="w-full flex items-center justify-center gap-3 bg-[#0d9488] text-white py-4 rounded-xl font-bold text-base shadow-lg shadow-teal-600/20 hover:bg-[#0b7a70] hover:scale-[1.01] active:scale-[0.99] transition-all"
+              >
+                <MdOutlineUpgrade size={22} />
+                Upgrade to {neededTier || 'Premium'}
+              </button>
+            )}
+            
+            <button
+              onClick={handleBook}
+              className="w-full flex items-center justify-center gap-3 bg-white text-slate-700 border-2 border-slate-100 py-4 rounded-xl font-bold text-base hover:bg-slate-50 hover:border-slate-200 transition-all"
+            >
+              <Icon name="CalendarICON" className="w-5 h-5 text-slate-500" />
+              Book a Workspace
+            </button>
+          </div>
+
+          <div className="mt-8 flex flex-col items-center">
+            <button 
+              onClick={handleClose}
+              className="text-slate-400 hover:text-[#0d9488] text-xs font-bold uppercase tracking-widest transition-colors"
+            >
+              Maybe Later
+            </button>
+            
+            <div className="mt-8 flex items-center gap-2 text-[10px] text-slate-300 font-bold uppercase tracking-[0.2em]">
+              <div className="w-8 h-[1px] bg-slate-100"></div>
+              <span>Trusted by 500+ Pros</span>
+              <div className="w-8 h-[1px] bg-slate-100"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default GatingModal;

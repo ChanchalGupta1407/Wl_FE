@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
   useGetEntityDetailsQuery,
@@ -246,6 +246,9 @@ const AdminEntityDetail = () => {
       verificationResult: '',
     },
     keyHighlights: [],
+    venueTier: 'standard',
+    isFoodOrderingMandatory: false,
+    minimumFoodSpend: 0,
     // Add other fields as needed
   });
 
@@ -286,6 +289,9 @@ const AdminEntityDetail = () => {
         pricePerHour: entity.pricePerHour ?? '',
         pricePerDay: entity.pricePerDay ?? '',
         pricePerMonth: entity.pricePerMonth ?? '',
+        venueTier: entity.venueTier || 'standard',
+        isFoodOrderingMandatory: entity.isFoodOrderingMandatory || false,
+        minimumFoodSpend: entity.minimumFoodSpend || 0,
       };
       setFormData(mappedData);
       setOriginalData(mappedData);
@@ -320,8 +326,8 @@ const AdminEntityDetail = () => {
   }, [entityData?.data?.entity_id]);
 
   const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
+    const { name, value, type, checked } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: type === 'checkbox' ? checked : value }));
   };
 
   const handleAddressChange = (e) => {
@@ -822,6 +828,67 @@ const AdminEntityDetail = () => {
                     className="mt-1 block w-full px-3 py-2 border border-gray-100 rounded-md shadow-sm focus:outline-none focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)] sm:text-sm"
                   />
                 </div>
+              </div>
+            </div>
+
+            {/* Venue Rules & Constraints Card */}
+            <div className="bg-white rounded-xl shadow-md p-6 sm:p-8">
+              <h2 className="text-2xl font-bold text-gray-600 mb-6 border-b pb-3">
+                Venue Rules & Constraints
+              </h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                  <Label className="block text-sm font-medium text-gray-600 mb-1">Venue Tier</Label>
+                  <Select
+                    variant="modern"
+                    value={formData.venueTier || 'standard'}
+                    onValueChange={(val) =>
+                      handleChange({
+                        target: { name: 'venueTier', value: val },
+                      })
+                    }
+                  >
+                    <SelectTrigger className="mt-1 w-full pl-3 pr-10 py-2 text-sm border border-gray-100 rounded-md focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)]">
+                      <SelectValue placeholder="Select Venue Tier" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="standard">Standard</SelectItem>
+                      <SelectItem value="premium">Premium</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                
+                <div className="flex flex-col justify-center">
+                  <div className="flex items-center mt-6">
+                    <input
+                      id="isFoodOrderingMandatory"
+                      name="isFoodOrderingMandatory"
+                      type="checkbox"
+                      checked={formData.isFoodOrderingMandatory}
+                      onChange={handleChange}
+                      className="h-4 w-4 text-teal-600 focus:ring-teal-500 border-gray-300 rounded"
+                    />
+                    <label htmlFor="isFoodOrderingMandatory" className="ml-2 block text-sm font-medium text-gray-700">
+                      Is Food Ordering Mandatory?
+                    </label>
+                  </div>
+                </div>
+
+                {formData.isFoodOrderingMandatory && (
+                  <div>
+                    <Label className="block text-sm font-medium text-gray-600 mb-1">
+                      Minimum Food Spend (₹)
+                    </Label>
+                    <input
+                      type="number"
+                      name="minimumFoodSpend"
+                      min="0"
+                      value={formData.minimumFoodSpend}
+                      onChange={handleChange}
+                      className="mt-1 block w-full px-3 py-2 border border-gray-100 rounded-md shadow-sm focus:outline-none focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)] sm:text-sm"
+                    />
+                  </div>
+                )}
               </div>
             </div>
 

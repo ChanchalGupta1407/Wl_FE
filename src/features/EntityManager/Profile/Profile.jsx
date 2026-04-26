@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import ProfileImageSlider from './ProfileImageSlider';
 import EditImagesOverlay from './EditImagesOverlay';
 import ProfileImageBg from './ProfileImageBg';
@@ -368,7 +368,7 @@ const Profile = () => {
 
   return (
     <>
-      <DashboardHeader title="Profile" />
+      <DashboardHeader title="Profile" backPath="/entity-manager" />
       {authUser?.isNewUser && (
         <div className="mx-2 xl:mx-4 mt-2 p-4 bg-amber-50 border border-amber-300 rounded-lg flex items-start gap-3">
           <span className="text-amber-600 text-xl flex-shrink-0">⚠️</span>

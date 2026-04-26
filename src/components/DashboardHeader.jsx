@@ -9,7 +9,7 @@ import Icon from './Icon/Icon';
 import QRScannerModal from './common/QRScannerModal';
 import useCanGoBack from '../hooks/useCanGoBack';
 
-const DashboardHeader = ({ title }) => {
+const DashboardHeader = ({ title, backPath }) => {
   const navigate = useNavigate();
   const authUser = useSelector((store) => store.auth.user);
   const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -19,6 +19,14 @@ const DashboardHeader = ({ title }) => {
   const dropdownRef = useRef(null);
   const handleLogout = useHandleLogout();
   const canGoBack = useCanGoBack();
+
+  const handleBack = () => {
+    if (backPath) {
+      navigate(backPath);
+    } else {
+      navigate(-1);
+    }
+  };
 
   // Close dropdown when clicking outside
   useEffect(() => {
@@ -109,9 +117,9 @@ const DashboardHeader = ({ title }) => {
   return (
     <div className="wl-tour-header-shell fixed top-0 left-0 right-0 lg:sticky lg:left-auto lg:right-auto z-30 border-b bg-white py-3 md:py-4 px-3 md:px-6 flex justify-between items-center shadow-sm">
       {/* Mobile Back Button */}
-      {canGoBack && (
+      {(canGoBack || backPath) && (
         <button
-          onClick={() => navigate(-1)}
+          onClick={handleBack}
           className="lg:hidden p-1 md:p-2 -ml-1 md:-ml-2 hover:bg-gray-100 rounded-full transition-colors flex-shrink-0"
           aria-label="Go back"
         >

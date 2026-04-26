@@ -7,6 +7,7 @@ import PhoneInput from 'react-phone-input-2';
 import 'react-phone-input-2/lib/style.css';
 import { RecaptchaVerifier, signInWithPhoneNumber } from 'firebase/auth';
 import { loginFulfilled } from '@/store/slices/authSlice';
+import { closeGatingModal } from '@/store/slices/uiSlice';
 import { useDispatch } from 'react-redux';
 import { FaPhoneSquareAlt } from 'react-icons/fa';
 import toastService from '../utils/toastService';
@@ -82,6 +83,7 @@ const OtpLogin = () => {
       }
 
       dispatch(loginFulfilled(backendResponse));
+      dispatch(closeGatingModal());
 
       // Register FCM device token via dedicated endpoint (fire-and-forget)
       if (backendResponse?.accessToken) {

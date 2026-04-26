@@ -10,6 +10,7 @@ import {
 import { motion } from 'framer-motion';
 import Icon from '../components/Icon/Icon';
 import { loginFulfilled, loginRejected } from '@/store/slices/authSlice';
+import { closeGatingModal } from '@/store/slices/uiSlice';
 import AuthLayout from '../components/AuthLayout';
 import toastService from '../utils/toastService';
 import { clearRedirectIntent, setPostLoginBooking } from '@/store/slices/bookingSlice';
@@ -128,6 +129,7 @@ const SignIn = () => {
                 if (response.success) {
                   toastService.success('Google Sign-In successful!');
                   dispatch(loginFulfilled(response));
+                  dispatch(closeGatingModal());
                 } else {
                   const errorMessage = response.message || 'Google Sign-In failed.';
                   dispatch(loginRejected({ message: errorMessage }));
@@ -324,6 +326,7 @@ const SignIn = () => {
       }).unwrap();
 
       dispatch(loginFulfilled(response));
+      dispatch(closeGatingModal());
       toastService.success(response?.message || 'Email verified successfully with OTP.');
       resetOtpState('email-otp');
     } catch (err) {
@@ -473,6 +476,7 @@ const SignIn = () => {
       if (response.success) {
         toastService.success('Google Sign-In successful!');
         dispatch(loginFulfilled(response));
+        dispatch(closeGatingModal());
 
         // Register FCM device token via dedicated endpoint (fire-and-forget)
         if (response.accessToken) {
@@ -545,6 +549,7 @@ const SignIn = () => {
           }
 
           dispatch(loginFulfilled(responseData));
+          dispatch(closeGatingModal());
 
           // Register FCM device token via dedicated endpoint (fire-and-forget)
           if (responseData.accessToken) {

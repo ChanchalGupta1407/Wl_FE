@@ -10,6 +10,7 @@ import notificationReducer from './slices/notificationSlice';
 import workspaceFilterReducer from './slices/workspaceFilterSlice';
 import employeeFormReducer from './slices/employeeFormSlice';
 import foodOrderReducer from './slices/foodOrderSlice';
+import uiReducer from './slices/uiSlice';
 
 import { api } from './services/api';
 
@@ -29,6 +30,7 @@ const appReducer = combineReducers({
   workspaceFilter: workspaceFilterReducer, // Add workspaceFilterReducer
   employeeForm: employeeFormReducer,
   foodOrder: foodOrderReducer,
+  ui: uiReducer,
   [api.reducerPath]: api.reducer,
 });
 

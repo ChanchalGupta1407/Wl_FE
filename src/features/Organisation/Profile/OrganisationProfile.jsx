@@ -1,4 +1,4 @@
-﻿import { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import {
   useGetMyOrganisationQuery,
   useUpdateMyOrganisationMutation,
@@ -198,7 +198,7 @@ const OrganisationProfile = () => {
 
   return (
     <>
-      <OrganisationHeader title="Profile" />
+      <OrganisationHeader title="Profile" backPath="/org/dashboard" />
       <div className="pb-8  min-h-screen">
         <div className=" p-3 md:px-4 md:py-4 rounded-md shadow-md max-w-6xl mx-auto">
           <h2 className="text-xl font-semibold mb-4 md:ml-2 text-center md:text-left">

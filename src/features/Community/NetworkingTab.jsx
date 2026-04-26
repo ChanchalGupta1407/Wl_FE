@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { 
   useGetPeopleAtVenueQuery, 
@@ -26,9 +26,11 @@ const NetworkingTab = ({ venueId, venueName }) => {
   const currentUserId = useSelector((s) => s.auth?.user?.id || s.auth?.user?._id);
   const isAuthenticated = useSelector((s) => s.auth?.isAuthenticated);
   
-  const { data: peopleData, isLoading, refetch } = useGetPeopleAtVenueQuery(venueId, {
-    skip: !venueId,
+  const { data: peopleData, isLoading, refetch, error: peopleError } = useGetPeopleAtVenueQuery(venueId, {
+    skip: !venueId || !isAuthenticated,
   });
+  
+  const isGated = peopleError?.status === 403 || !isAuthenticated;
   
   const [checkIn] = useCheckInMutation();
   const [checkOut] = useCheckOutMutation();
@@ -149,8 +151,50 @@ const NetworkingTab = ({ venueId, venueName }) => {
     }
   };
 
-    const isCheckingAccess = isAuthenticated && (isLoadingBookings || isLoadingSubscription);
-    if (isLoading || isCheckingAccess) return <Loading />;
+  if (isLoading || isLoadingBookings || isLoadingSubscription) return <Loading />;
+
+  if (isGated) {
+    const neededTier = peopleError?.data?.neededTier || 'Premium';
+    return (
+      <div className="flex flex-col items-center justify-center py-20 px-6 text-center animate-fadeIn">
+        <div className="w-24 h-24 bg-amber-50 text-amber-500 rounded-3xl flex items-center justify-center mb-8 shadow-inner border border-amber-100">
+          <Icon name="SecuredPayment" className="w-12 h-12" />
+        </div>
+        <h3 className="text-3xl font-extrabold text-slate-900 mb-4 tracking-tight">
+          Exclusive Feature
+        </h3>
+        <p className="text-slate-500 max-w-md mb-10 font-medium leading-relaxed">
+          Networking and community features are reserved for members with <span className="text-[#0d9488] font-bold">{neededTier}</span> plans or an active booking at this venue.
+        </p>
+        <div className="flex flex-col sm:flex-row gap-4 w-full max-w-sm">
+          {!isAuthenticated ? (
+            <Button 
+              onClick={() => navigate('/signin')}
+              className="flex-1 bg-[#0d9488] text-white py-4 rounded-xl font-bold shadow-xl shadow-teal-500/20 hover:shadow-2xl hover:-translate-y-0.5 transition-all"
+            >
+              Login / Register
+            </Button>
+          ) : (
+            <Button 
+              onClick={() => navigate('/working-professional/subscription-plans')}
+              className="flex-1 bg-[#0d9488] text-white py-4 rounded-xl font-bold shadow-xl shadow-teal-500/20 hover:shadow-2xl hover:-translate-y-0.5 transition-all"
+            >
+              Upgrade to {neededTier}
+            </Button>
+          )}
+          <Button 
+            onClick={() => navigate(`/workspace/${venueId}`)}
+            className="flex-1 bg-white text-slate-700 border-2 border-slate-100 py-4 rounded-xl font-bold hover:bg-slate-50 transition-all"
+          >
+            Book a Seat
+          </Button>
+        </div>
+        <p className="mt-8 text-xs text-slate-400 font-bold uppercase tracking-widest">
+          Join the community of 500+ professionals
+        </p>
+      </div>
+    );
+  }
 
   const { hereNow = [], regulars = [] } = peopleData?.data || {};
   const isCurrentlyVisible = isOptedIn;

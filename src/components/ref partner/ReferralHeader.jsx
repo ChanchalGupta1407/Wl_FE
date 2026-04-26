@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useGetCurrentUserDetailsQuery } from '@services/userApi';
 import CurrentUserProfile from '../../pages/CurrentUserProfile';
 import { FaPlus } from 'react-icons/fa6';
@@ -18,7 +18,7 @@ import Modal from '../Modal'; // Assuming a reusable Modal component
 import Icon from '../Icon/Icon';
 import Button from '../common/Button';
 
-function ReferralHeader({ title, onHandleClick, showButton }) {
+function ReferralHeader({ title, onHandleClick, showButton, backPath }) {
   const [isOpenModal, setIsOpenModal] = useState(false);
   const { data: currentuser } = useGetCurrentUserDetailsQuery();
 
@@ -50,6 +50,14 @@ function ReferralHeader({ title, onHandleClick, showButton }) {
   const dispatch = useDispatch();
   const handleLogout = useHandleLogout();
   const navigate = useNavigate();
+
+  const handleBack = () => {
+    if (backPath) {
+      navigate(backPath);
+    } else {
+      navigate(-1);
+    }
+  };
 
   const handleSettingsClick = () => {
     setDropdownOpen(!dropdownOpen);
@@ -83,7 +91,7 @@ function ReferralHeader({ title, onHandleClick, showButton }) {
       <div className="fixed top-0 left-0 right-0 lg:sticky lg:left-auto lg:right-auto z-30 bg-white py-4 px-4 flex flex-col sm:flex-row items-center sm:justify-between gap-4">
         {/* Mobile Back Button */}
         <button
-          onClick={() => navigate(-1)}
+          onClick={handleBack}
           className="lg:hidden p-2 hover:bg-gray-100 rounded-full transition-colors flex-shrink-0 absolute left-2 top-4"
           aria-label="Go back"
         >

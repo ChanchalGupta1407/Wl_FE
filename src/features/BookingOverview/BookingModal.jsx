@@ -18,7 +18,13 @@ import {
 import { useGetSubscriptionStatusQuery } from '../../store/services/subscriptionApi';
 import { useGetCurrentUserDetailsQuery } from '../../store/services/userApi';
 import { useCheckInMutation } from '../../store/services/communityApi';
-import { useSelector } from 'react-redux';
+import { useSelector, useDispatch } from 'react-redux';
+import { 
+  setBookingDraft, 
+  clearBookingDraft, 
+  setPendingFoodOrderBooking 
+} from '../../store/slices/bookingSlice';
+import { openFoodModal } from '@/store/slices/foodOrderSlice';
 import Button from '../../components/common/Button';
 import { formatTo12Hour } from '../../utils/timeUtils';
 import { getTimeConstraints } from '../../utils/timeConstraints';
@@ -141,6 +147,8 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
   const user = useSelector((store) => store.auth.user);
   const isAuthenticated = useSelector((store) => store.auth.isAuthenticated);
   const userId = user?.id || user?._id;
+  const dispatch = useDispatch();
+  const bookingDraft = useSelector((state) => state.booking.bookingDraft);
 
   // Fetch fresh user details so Razorpay prefill has name, email, and contact_no
   const { data: userDetailsData } = useGetCurrentUserDetailsQuery(undefined, {
@@ -182,6 +190,24 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
     entity_id: workspace?.entity_id || '',
     durationType: prefilledData?.durationType || 'hourly',
   });
+
+  // Initialize from draft if it exists for this entity
+  useEffect(() => {
+    if (bookingDraft && bookingDraft.entityId === workspace?.entity_id && !isExtension && !isReschedule && step === 1) {
+      setFormData(bookingDraft.formData);
+      setStep(bookingDraft.step);
+    }
+  }, [bookingDraft, workspace?.entity_id, isExtension, isReschedule]);
+
+  // Save to draft on change
+  useEffect(() => {
+    if (!isExtension && !isReschedule && step < 3 && !bookingConfirmed) {
+      const timer = setTimeout(() => {
+        dispatch(setBookingDraft({ formData, step, entityId: workspace?.entity_id }));
+      }, 500);
+      return () => clearTimeout(timer);
+    }
+  }, [formData, step, workspace?.entity_id, dispatch, isExtension, isReschedule, bookingConfirmed]);
   useEffect(() => {
     if ((!isExtension && !isReschedule) || !prefilledData) return;
 
@@ -922,11 +948,24 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
             }
 
             setBookingConfirmed(true);
-          setTransactionHistory((prev) => [result.transaction, ...prev]);
-          toastService.success('Booking confirmed with credits!');
-          navigate('/booking/my-bookings');
-          onClose?.();
-        }
+            setTransactionHistory((prev) => [result.transaction, ...prev]);
+            dispatch(clearBookingDraft());
+
+            if (result.booking?.requires_food_order || result.requires_food_order) {
+              setStep(3);
+              dispatch(
+                setPendingFoodOrderBooking({
+                  bookingId: result.booking?._id || result.bookingId,
+                  entityId: formData.entity_id,
+                }),
+              );
+              toastService.success('Booking confirmed! Please proceed to menu.');
+            } else {
+              toastService.success('Booking confirmed with credits!');
+              navigate('/booking/my-bookings');
+              onClose?.();
+            }
+          }
         return;
       }
       const scriptLoaded = await loadRazorpayScript('https://checkout.razorpay.com/v1/checkout.js');
@@ -1017,9 +1056,22 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
 
                   setBookingConfirmed(true);
                   setTransactionHistory((prev) => [result.transaction, ...prev]);
-                  toastService.success('Payment successful! Booking confirmed.');
-                  navigate('/booking/my-bookings');
-                  onClose?.();
+                  dispatch(clearBookingDraft());
+
+                  if (result.booking?.requires_food_order || result.requires_food_order) {
+                    setStep(3);
+                    dispatch(
+                      setPendingFoodOrderBooking({
+                        bookingId: result.booking?._id || result.bookingId,
+                        entityId: formData.entity_id,
+                      }),
+                    );
+                    toastService.success('Payment successful! Proceed to menu.');
+                  } else {
+                    toastService.success('Payment successful! Booking confirmed.');
+                    navigate('/booking/my-bookings');
+                    onClose?.();
+                  }
                   return; // Success — exit retry loop
                 }
               } catch (retryErr) {
@@ -2043,6 +2095,56 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                 </div>
               )}
             </>
+          ) : step === 3 ? (
+            <div className="space-y-6 p-6 text-center animate-fadeIn">
+              <div className="w-20 h-20 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                <Icon name="HiCheckCircle" className="w-12 h-12" />
+              </div>
+              <h2 className="text-2xl font-extrabold text-gray-800">Booking Confirmed!</h2>
+              <p className="text-gray-600">
+                Your seat at <span className="font-semibold">{workspace?.name}</span> is reserved.
+              </p>
+              
+              <div className="p-6 bg-amber-50 rounded-2xl border border-amber-200 shadow-sm">
+                <div className="w-12 h-12 bg-amber-100 text-amber-600 rounded-full flex items-center justify-center mx-auto mb-3">
+                  <Icon name="MdRestaurantMenu" className="w-6 h-6" />
+                </div>
+                <h3 className="font-bold text-amber-900">Mandatory F&B Order Required</h3>
+                <p className="text-sm text-amber-700 mt-2">
+                  This venue requires a minimum food and beverage spend of{' '}
+                  <span className="font-bold text-lg">₹{workspace?.minimumFoodSpend || 0}</span> to validate your booking.
+                </p>
+              </div>
+
+              <div className="space-y-3 pt-4">
+                <Button
+                  type="button"
+                  onClick={() => {
+                    dispatch(openFoodModal({
+                      bookingId: transactionHistory[0]?.bookingId || prefilledData?.bookingId,
+                      entityId: formData.entity_id,
+                      entityName: workspace?.name
+                    }));
+                    onClose?.();
+                  }}
+                  className="w-full bg-[#0d9488] text-white py-4 rounded-2xl font-bold text-lg shadow-xl hover:shadow-2xl transition-all flex items-center justify-center gap-2"
+                >
+                  <Icon name="MdRestaurantMenu" className="w-5 h-5" />
+                  Browse Menu & Order Now
+                </Button>
+                
+                <button
+                  type="button"
+                  onClick={() => {
+                    navigate('/booking/my-bookings');
+                    onClose?.();
+                  }}
+                  className="text-gray-500 hover:text-gray-700 text-sm font-medium transition"
+                >
+                  Order Later (Booking stays pending check-in)
+                </button>
+              </div>
+            </div>
           ) : (
             /* Booking Confirmation Screen (remains the same) */
             <div className="space-y-6 p-4">

@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import toastService from '@/utils/toastService';
 import { useDispatch } from 'react-redux';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -250,7 +250,7 @@ const ProfessionalProfile = () => {
 
   return (
     <>
-      <DashboardHeader title="My Profile" />
+      <DashboardHeader title="My Profile" backPath="/booking/dashboard" />
       {isProfileIncomplete && (
         <div className="max-w-4xl mx-auto mt-2 p-4 bg-amber-50 border border-amber-300 rounded-lg flex items-start gap-3">
           <span className="text-amber-600 text-xl flex-shrink-0">⚠️</span>

@@ -11,11 +11,21 @@ const GatingModal = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { isOpen, neededTier, message, venueId, gatingType } = useSelector((state) => state.ui.gatingModal);
+  const isAuthenticated = useSelector((state) => state.auth.isAuthenticated);
+
+  // Close modal automatically if user becomes authenticated during auth gating
+  // This handles cases where the user logs in while the modal was previously open
+  React.useEffect(() => {
+    if (isOpen && gatingType === 'auth' && isAuthenticated) {
+      dispatch(closeGatingModal());
+    }
+  }, [isOpen, gatingType, isAuthenticated, dispatch]);
 
   // Don't show the modal on authentication pages or if it's not open
+  // Also hide it if it's an auth gating and the user is already authenticated
   const isAuthPage = ['/signin', '/register', '/forgot-password', '/reset-password', '/otp-login'].some(path => location.pathname.startsWith(path));
   
-  if (!isOpen || isAuthPage) return null;
+  if (!isOpen || isAuthPage || (gatingType === 'auth' && isAuthenticated)) return null;
 
   const handleClose = () => {
     dispatch(closeGatingModal());

@@ -784,7 +784,7 @@ const WorkspaceDetailPage = () => {
                         onClick={handleSidebarCheckIn}
                         className={`w-full py-3.5 text-xs font-bold uppercase tracking-[0.15em] rounded-lg transition-all duration-500 flex items-center justify-center gap-3 ${
                           canAccessNetworking
-                            ? 'bg-[#20B08E] text-white shadow-[0_10px_20px_-5px_rgba(32,176,142,0.3)] hover:shadow-[0_15px_25px_-5px_rgba(32,176,142,0.4)] hover:scale-[1.02] active:scale-[0.98]'
+                            ? 'bg-[#0d9488] text-white shadow-[0_10px_20px_-5px_rgba(32,176,142,0.3)] hover:shadow-[0_15px_25px_-5px_rgba(32,176,142,0.4)] hover:scale-[1.02] active:scale-[0.98]'
                             : 'bg-slate-100 text-slate-400 border border-slate-200 shadow-sm'
                         }`}
                       >

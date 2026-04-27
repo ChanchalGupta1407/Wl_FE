@@ -276,8 +276,10 @@ const buildEventFormState = ({
         ),
         maxTotalUses: String(coupon.maxTotalUses ?? ''),
         maxUsesPerUser: String(coupon.maxUsesPerUser ?? ''),
-        expiryDate: coupon.expiryDate || '',
-        expiryTime: coupon.expiryTime || '23:59',
+        expiryDate: coupon.expiryDateTime ? coupon.expiryDateTime.split('T')[0] : '',
+        expiryTime: coupon.expiryDateTime
+          ? (coupon.expiryDateTime.split('T')[1] || '').substring(0, 5)
+          : '23:59',
         isActive: Boolean(coupon.isActive),
       }))
     : [
@@ -1193,8 +1195,9 @@ const CreateEvent = ({ role = 'professional' }) => {
           discountValue: Number(coupon.discountValue),
           maxTotalUses: Number(coupon.maxTotalUses),
           maxUsesPerUser: Number(coupon.maxUsesPerUser),
-          expiryDate: coupon.expiryDate,
-          expiryTime: coupon.expiryTime || '23:59',
+          expiryDateTime: coupon.expiryDate
+            ? `${coupon.expiryDate}T${coupon.expiryTime || '23:59'}:00`
+            : '',
           isActive: Boolean(coupon.isActive),
         }))
       : [];

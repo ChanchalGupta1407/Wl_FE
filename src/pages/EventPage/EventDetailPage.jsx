@@ -58,17 +58,23 @@ const isAdminEventEditable = (event = {}) => {
   );
 };
 
-const formatCouponExpiryDate = (value, time) => {
-  if (!value) return '-';
-  const dateStr = formatDate(value);
-  if (!time) return dateStr;
-  
-  // Format time to 12h if it's in 24h
-  const [H, M] = time.split(':').map(Number);
-  const period = H >= 12 ? 'PM' : 'AM';
-  const hour12 = H % 12 === 0 ? 12 : H % 12;
-  const timeStr = `${String(hour12).padStart(2, '0')}:${String(M).padStart(2, '0')} ${period}`;
-  
+const formatCouponExpiryDate = (dateTimeStr) => {
+  if (!dateTimeStr) return '-';
+  const dt = new Date(dateTimeStr);
+  if (isNaN(dt.getTime())) return dateTimeStr;
+
+  const dateStr = dt.toLocaleDateString('en-IN', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  });
+
+  const timeStr = dt.toLocaleTimeString('en-IN', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: true,
+  });
+
   return `${dateStr} at ${timeStr}`;
 };
 const categoryOptions = EVENT_FORM_CATEGORY_OPTIONS.map((item) => ({
@@ -2268,7 +2274,7 @@ const EventDetailPage = ({ role = 'professional' }) => {
                                     <div className="mt-4 grid grid-cols-2 gap-y-3 border-t border-slate-50 pt-3 text-[11px]">
                                       <div>
                                         <p className="font-bold uppercase tracking-wider text-slate-400">Expiry</p>
-                                        <p className="mt-0.5 font-semibold text-slate-600">{formatCouponExpiryDate(coupon.expiryDate, coupon.expiryTime)}</p>
+                                        <p className="mt-0.5 font-semibold text-slate-600">{formatCouponExpiryDate(coupon.expiryDateTime)}</p>
                                       </div>
                                       <div>
                                         <p className="font-bold uppercase tracking-wider text-slate-400">Max Uses</p>
@@ -2276,7 +2282,7 @@ const EventDetailPage = ({ role = 'professional' }) => {
                                       </div>
                                     </div>
                                   ) : (
-                                    <p className="mt-2 text-sm">Valid until {formatCouponExpiryDate(coupon.expiryDate, coupon.expiryTime)}</p>
+                                    <p className="mt-2 text-sm">Valid until {formatCouponExpiryDate(coupon.expiryDateTime)}</p>
                                   )}
                                 </div>
                               );

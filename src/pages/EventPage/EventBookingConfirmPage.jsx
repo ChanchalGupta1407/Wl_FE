@@ -267,12 +267,13 @@ const EventBookingConfirmPage = () => {
           if (!isCodeMatch) return false;
 
           const isActive = Boolean(item?.isActive);
-          const expiryDate = item?.expiryDate;
-          const expiryTime = item?.expiryTime || '23:59';
+          const expiryDateTimeStr = item?.expiryDateTime;
 
           let isExpired = false;
-          if (expiryDate) {
-            const expiryDateTime = new Date(`${expiryDate}T${expiryTime}:00+05:30`);
+          if (expiryDateTimeStr) {
+            // Handle combined string by adding IST offset if missing
+            const val = expiryDateTimeStr.includes('+') ? expiryDateTimeStr : `${expiryDateTimeStr}+05:30`;
+            const expiryDateTime = new Date(val);
             isExpired = !isNaN(expiryDateTime.getTime()) && expiryDateTime < new Date();
           }
 

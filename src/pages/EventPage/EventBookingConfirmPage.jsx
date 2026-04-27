@@ -259,13 +259,25 @@ const EventBookingConfirmPage = () => {
       const pricing = response?.data;
       if (pricing) {
         setServerPricing(pricing);
-        const matchedCoupon = (event.coupons || []).find(
-          (item) =>
-            Boolean(item?.isActive) &&
+        const matchedCoupon = (event.coupons || []).find((item) => {
+          const isCodeMatch =
             String(item?.code || '')
               .trim()
-              .toUpperCase() === normalizedCode,
-        );
+              .toUpperCase() === normalizedCode;
+          if (!isCodeMatch) return false;
+
+          const isActive = Boolean(item?.isActive);
+          const expiryDate = item?.expiryDate;
+          const expiryTime = item?.expiryTime || '23:59';
+
+          let isExpired = false;
+          if (expiryDate) {
+            const expiryDateTime = new Date(`${expiryDate}T${expiryTime}:00+05:30`);
+            isExpired = !isNaN(expiryDateTime.getTime()) && expiryDateTime < new Date();
+          }
+
+          return isActive && !isExpired;
+        });
 
         setAppliedCoupon(
           matchedCoupon || {

@@ -68,7 +68,7 @@ const EventSubmitted = ({ role = 'professional' }) => {
                 ...(backState ? { state: backState } : {}),
               })
             }
-            className="rounded-2xl border border-[#0d9488]/20 bg-white px-5 py-2 text-[#0d9488] shadow-sm hover:bg-[#f0fdfa]"
+            className="rounded-2xl border border-[#0d9488]/20 bg-[#0d9488] px-5 py-1.5 text-[#fff] shadow-sm"
           >
             Back
           </Button>
@@ -92,7 +92,9 @@ const EventSubmitted = ({ role = 'professional' }) => {
             <p className="mt-4 text-sm font-semibold uppercase tracking-[0.2em] text-white/75">
               Event Submitted
             </p>
-            <h1 className="mt-2 md:text-3xl text-xl font-bold">Your event is now pending approval</h1>
+            <h1 className="mt-2 md:text-3xl text-xl font-bold">
+              Your event is now pending approval
+            </h1>
             <p className="mx-auto mt-2 max-w-2xl text-sm text-white/85">
               Once approved, it will appear on the venue page and the public events list.
             </p>
@@ -136,7 +138,9 @@ const EventSubmitted = ({ role = 'professional' }) => {
                 </div>
                 <div>
                   <p className="text-sm text-slate-500">Pricing</p>
-                  <p className="mt-1 font-semibold text-slate-900">{formatPrice(eventData || {})}</p>
+                  <p className="mt-1 font-semibold text-slate-900">
+                    {formatPrice(eventData || {})}
+                  </p>
                 </div>
                 <div>
                   <p className="text-sm text-slate-500">Host name</p>
@@ -168,15 +172,21 @@ const EventSubmitted = ({ role = 'professional' }) => {
                 </div>
                 <div>
                   <p className="text-sm text-slate-500">Remaining seats</p>
-                  <p className="mt-1 font-semibold text-slate-900">{eventData?.remainingSeats ?? '-'}</p>
+                  <p className="mt-1 font-semibold text-slate-900">
+                    {eventData?.remainingSeats ?? '-'}
+                  </p>
                 </div>
                 <div className="sm:col-span-2">
                   <p className="text-sm text-slate-500">Description</p>
-                  <p className="mt-1 whitespace-pre-line text-slate-700">{eventData?.description || '-'}</p>
+                  <p className="mt-1 whitespace-pre-line text-slate-700">
+                    {eventData?.description || '-'}
+                  </p>
                 </div>
                 <div className="sm:col-span-2">
                   <p className="text-sm text-slate-500">Rules</p>
-                  <p className="mt-1 whitespace-pre-line text-slate-700">{eventData?.rules || '-'}</p>
+                  <p className="mt-1 whitespace-pre-line text-slate-700">
+                    {eventData?.rules || '-'}
+                  </p>
                 </div>
                 <div className="sm:col-span-2">
                   <p className="text-sm text-slate-500">Participant FAQ</p>
@@ -284,7 +294,8 @@ const EventSubmitted = ({ role = 'professional' }) => {
                   <div className="rounded-2xl bg-white p-4">
                     <p className="font-semibold text-slate-900">Next step</p>
                     <p className="mt-1">
-                      Once approved, the event will appear in the venue upcoming-events section and public events listing.
+                      Once approved, the event will appear in the venue upcoming-events section and
+                      public events listing.
                     </p>
                   </div>
                 </div>
@@ -305,7 +316,7 @@ const EventSubmitted = ({ role = 'professional' }) => {
                 <Button
                   type="button"
                   onClick={() => navigate(rolePaths.create)}
-                  className="rounded-2xl border border-slate-300 bg-white px-6 py-3 text-slate-700 hover:bg-slate-50"
+                  className="rounded-2xl border border-slate-300 bg-[#0d9488] px-6 py-3 text-slate-700"
                 >
                   Create Another Event
                 </Button>

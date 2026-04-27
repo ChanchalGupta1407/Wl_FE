@@ -22,13 +22,16 @@ const FILTERS = [
 ];
 
 const getEventGroup = (event, type) => {
+  // Any event in the past should be in the past group regardless of status
+  if (getEventDateStatus(event) === 'past') return 'past';
+
   const status =
     type === 'joined' ? event.joinedStatus || 'Confirmed' : event.status || 'Pending Approval';
   const normalizedStatus = status.toLowerCase();
 
   if (normalizedStatus === 'rejected') return 'rejected';
   if (normalizedStatus === 'pending approval' || normalizedStatus === 'pending') return 'pending';
-  return getEventDateStatus(event) === 'past' ? 'past' : 'active';
+  return 'active';
 };
 
 const isEditableHostedEvent = (event = {}) => {

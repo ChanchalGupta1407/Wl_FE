@@ -1022,23 +1022,37 @@ const AdminEntityDetail = () => {
                 Weekly Availability
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {Object.entries(entityData?.data?.weeklyAvailability || {}).map(
-                  ([day, availability]) => (
+                {['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'].map((day) => {
+                  const availability = entityData?.data?.weeklyAvailability?.[day];
+                  if (!availability) return null;
+
+                  const shifts =
+                    availability.shifts && availability.shifts.length > 0
+                      ? availability.shifts
+                      : availability.open && availability.close
+                      ? [{ open: availability.open, close: availability.close }]
+                      : [];
+
+                  return (
                     <div
                       key={day}
-                      className="flex justify-between items-center p-3 border border-gray-100 rounded-lg shadow-sm bg-gray-50"
+                      className="flex justify-between items-start p-3 border border-gray-100 rounded-lg shadow-sm bg-gray-50"
                     >
                       <span className="font-medium text-gray-600">{day}</span>
-                      <span
-                        className={`font-semibold ${availability.status === 'Open' ? 'text-green-500' : 'text-red-500'}`}
-                      >
-                        {availability.status === 'Open'
-                          ? `${availability.open} - ${availability.close}`
-                          : 'Closed'}
-                      </span>
+                      <div className="flex flex-col items-end">
+                        {availability.status === 'Closed' || shifts.length === 0 ? (
+                          <span className="font-semibold text-red-500">Closed</span>
+                        ) : (
+                          shifts.map((shift, idx) => (
+                            <span key={idx} className="font-semibold text-green-500">
+                              {shift.open} - {shift.close}
+                            </span>
+                          ))
+                        )}
+                      </div>
                     </div>
-                  ),
-                )}
+                  );
+                })}
               </div>
             </div>
 

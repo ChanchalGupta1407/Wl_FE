@@ -121,9 +121,18 @@ const calculateDurationInHours = (
 
     while (currentDate <= finalEndDate) {
       const dayOfWeek = dayNames[currentDate.getDay()];
-      const availability = weeklyAvailability[dayOfWeek];
+      const availability = weeklyAvailability?.[dayOfWeek];
 
-      if (availability && availability.status === 'Open') {
+      const shifts =
+        availability?.shifts && availability.shifts.length > 0
+          ? availability.shifts
+          : availability?.open && availability?.close
+          ? [{ open: availability.open, close: availability.close }]
+          : [];
+
+      if (availability && availability.status === 'Open' && shifts.length > 0) {
+        // Ideally we should check if [userStartTime, userEndTime] fits in shifts
+        // but for now, simple status check is preserved to maintain existing behavior
         totalHours += dailyHours;
       }
       currentDate.setDate(currentDate.getDate() + 1);
@@ -497,15 +506,22 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
           ];
           const dayOfWeek = days[new Date(startDate).getDay()];
           const availability = displayWorkspace.weeklyAvailability[dayOfWeek];
+          
+          const shifts =
+            availability?.shifts && availability.shifts.length > 0
+              ? availability.shifts
+              : availability?.open && availability?.close
+              ? [{ open: availability.open, close: availability.close }]
+              : [];
+
           if (availability && availability.status !== 'Closed') {
-            const openTime = availability.open;
-            const closeTime = availability.close;
-            if (openTime && closeTime) {
-              const [oh, om] = openTime.split(':').map(Number);
-              const [ch, cm] = closeTime.split(':').map(Number);
-              if (ch * 60 + cm < oh * 60 + om) {
-                isOvernightAllowed = true;
-              }
+            const hasOvernightShift = shifts.some(shift => {
+              const [oh, om] = (shift.open || '00:00').split(':').map(Number);
+              const [ch, cm] = (shift.close || '00:00').split(':').map(Number);
+              return (ch * 60 + cm < oh * 60 + om);
+            });
+            if (hasOvernightShift) {
+              isOvernightAllowed = true;
             }
           }
         }
@@ -686,30 +702,46 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
     const dayOfWeek = getDayOfWeek(formData.booking_start_date);
     const availability = displayWorkspace?.weeklyAvailability?.[dayOfWeek];
 
+    const shifts =
+      availability?.shifts && availability.shifts.length > 0
+        ? availability.shifts
+        : availability?.open && availability?.close
+        ? [{ open: availability.open, close: availability.close }]
+        : [];
+
     if (availability && availability.status === 'Closed') {
       newErrors.booking_start_date = 'The workspace is closed on the selected day.';
-    } else if (availability) {
-      const openingTime = new Date(`1970-01-01T${availability.open}`);
-      const closingTime = new Date(`1970-01-01T${availability.close}`);
-      const bookingStartTime = new Date(`1970-01-01T${formData.booking_start_time}`);
-      const bookingEndTime = new Date(`1970-01-01T${formData.booking_end_time}`);
+    } else if (availability && shifts.length > 0) {
+      // Use toMinutes from timeConstraints if possible, but here we can just do it manually
+      const tToM = (t) => {
+        const [h, m] = t.split(':').map(Number);
+        return h * 60 + m;
+      };
 
-      if (closingTime < openingTime) {
-        closingTime.setDate(closingTime.getDate() + 1);
-        const originalClosingTime = new Date(`1970-01-01T${availability.close}`);
-        if (bookingStartTime <= originalClosingTime) {
-          bookingStartTime.setDate(bookingStartTime.getDate() + 1);
-        }
-        if (bookingEndTime <= originalClosingTime) {
-          bookingEndTime.setDate(bookingEndTime.getDate() + 1);
-        }
-      }
+      const startMin = tToM(formData.booking_start_time);
+      const endMin = tToM(formData.booking_end_time);
+      
+      const isStartValid = shifts.some(s => {
+        const oM = tToM(s.open);
+        const cM = tToM(s.close);
+        const overnight = cM < oM;
+        if (overnight) return startMin >= oM || startMin <= cM;
+        return startMin >= oM && startMin <= cM;
+      });
 
-      if (bookingStartTime < openingTime) {
-        newErrors.booking_start_time = `The workspace opens at ${formatTo12Hour(availability.open)}.`;
+      const isEndValid = shifts.some(s => {
+        const oM = tToM(s.open);
+        const cM = tToM(s.close);
+        const overnight = cM < oM;
+        if (overnight) return endMin >= oM || endMin <= cM;
+        return endMin >= oM && endMin <= cM;
+      });
+
+      if (!isStartValid) {
+        newErrors.booking_start_time = 'Selected start time is outside operating hours.';
       }
-      if (bookingEndTime > closingTime) {
-        newErrors.booking_end_time = `The workspace closes at ${formatTo12Hour(availability.close)}.`;
+      if (!isEndValid) {
+        newErrors.booking_end_time = 'Selected end time is outside operating hours.';
       }
     }
 
@@ -755,22 +787,31 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
       ];
       const daySchedule = displayWorkspace?.weeklyAvailability?.[dayNames[endDay.getDay()]];
       if (daySchedule) {
-        if (daySchedule.status === 'Closed') {
+        const dShifts =
+          daySchedule.shifts && daySchedule.shifts.length > 0
+            ? daySchedule.shifts
+            : daySchedule.open && daySchedule.close
+            ? [{ open: daySchedule.open, close: daySchedule.close }]
+            : [];
+
+        if (daySchedule.status === 'Closed' || dShifts.length === 0) {
           newErrors.booking_end_time = `Workspace is closed on ${dayNames[endDay.getDay()]}`;
-        } else if (daySchedule.close) {
-          const extOpeningTime = new Date(`1970-01-01T${daySchedule.open || '00:00'}`);
-          const extClosingTime = new Date(`1970-01-01T${daySchedule.close}`);
-          const extEndTime = new Date(`1970-01-01T${formData.booking_end_time}`);
+        } else {
+          const tToM = (t) => {
+            const [h, m] = t.split(':').map(Number);
+            return h * 60 + m;
+          };
+          const endMin = tToM(formData.booking_end_time);
+          const isEndValid = dShifts.some(s => {
+            const oM = tToM(s.open);
+            const cM = tToM(s.close);
+            const overnight = cM < oM;
+            if (overnight) return endMin >= oM || endMin <= cM;
+            return endMin >= oM && endMin <= cM;
+          });
 
-          if (extClosingTime < extOpeningTime) {
-            extClosingTime.setDate(extClosingTime.getDate() + 1);
-            if (extEndTime <= new Date(`1970-01-01T${daySchedule.close}`)) {
-              extEndTime.setDate(extEndTime.getDate() + 1);
-            }
-          }
-
-          if (extEndTime > extClosingTime) {
-            newErrors.booking_end_time = `End time cannot exceed closing time (${formatTo12Hour(daySchedule.close)})`;
+          if (!isEndValid) {
+             newErrors.booking_end_time = 'Extended end time is outside operating hours.';
           }
         }
       }

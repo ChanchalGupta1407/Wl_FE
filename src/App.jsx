@@ -140,6 +140,7 @@ const AdminCampaignCreate = lazy(
 );
 
 const ProfessionalProfile = lazy(() => import('./features/BookingOverview/Profile.jsx'));
+const MyFoodOrders = lazy(() => import('./features/BookingOverview/MyFoodOrders.jsx'));
 const NetworkingDashboard = lazy(() => import('./features/Community/NetworkingDashboard.jsx'));
 const Feedback = lazy(() => import('./pages/Feedback.jsx'));
 const GlobalFeedbackModal = lazy(() => import('./components/GlobalFeedbackModal.jsx'));
@@ -613,6 +614,7 @@ const router = createBrowserRouter([
                   { path: 'events/submitted', element: <EventSubmitted role="professional" /> },
                   { path: 'subscription', element: <BookingSubscription /> },
                   { path: 'support', element: <MyTickets /> },
+                  { path: 'food-orders', element: <MyFoodOrders /> },
                   { path: 'networking', element: <NetworkingDashboard /> },
                 ],
               },

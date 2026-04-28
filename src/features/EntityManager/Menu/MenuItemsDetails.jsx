@@ -8,6 +8,7 @@ import { useGetMenuItemByIdQuery, useDeleteMenuItemMutation } from '@services/en
 import ConfirmationModal from '../../../components/ConfirmationModal';
 import DashboardHeader from '../../../components/DashboardHeader';
 import { getIconModule } from '../../../utils/iconLoader';
+import { MdAutoFixHigh } from 'react-icons/md';
 
 function MenuItemsDetails() {
   const navigate = useNavigate();
@@ -165,6 +166,51 @@ function MenuItemsDetails() {
             </button>
           </div>
           <div className="w-full xl:w-1/2 flex flex-col gap-6">
+            {product.customizations?.length > 0 && (
+              <div className="bg-white/70 backdrop-blur-xl p-8 rounded-[40px] shadow-2xl border border-white/60 h-fit">
+                <div className="flex items-center gap-4 mb-6">
+                  <div className="w-12 h-12 rounded-2xl bg-teal-500/10 text-teal-500 flex items-center justify-center text-xl shadow-inner">
+                    <MdAutoFixHigh size={24} />
+                  </div>
+                  <div>
+                    <h3 className="text-xl font-bold text-slate-800 tracking-tight">
+                      Customization Groups
+                    </h3>
+                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                      {product.customizations.length} groups configured
+                    </p>
+                  </div>
+                </div>
+                <div className="space-y-4">
+                  {product.customizations.map((group, idx) => (
+                    <div key={idx} className="p-4 bg-gray-50/50 rounded-2xl border border-gray-100">
+                      <div className="flex justify-between items-start mb-2">
+                        <h4 className="font-bold text-slate-700">{group.name}</h4>
+                        {group.isRequired && (
+                          <span className="text-[10px] bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full font-bold uppercase">
+                            Required
+                          </span>
+                        )}
+                      </div>
+                      <div className="flex flex-wrap gap-2">
+                        {group.options.map((opt, oidx) => (
+                          <div
+                            key={oidx}
+                            className="px-3 py-1 bg-white border border-gray-200 rounded-lg text-xs flex items-center gap-2"
+                          >
+                            <span className="text-slate-600">{opt.label}</span>
+                            {opt.extraPrice > 0 && (
+                              <span className="font-bold text-teal-600">+₹{opt.extraPrice}</span>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
             <div className="bg-white/70 backdrop-blur-xl p-8 rounded-[40px] shadow-2xl border border-white/60 h-fit">
               <div className="flex items-center gap-4 mb-6">
                 <div className="w-12 h-12 rounded-2xl bg-blue-500/10 text-blue-500 flex items-center justify-center text-xl shadow-inner">

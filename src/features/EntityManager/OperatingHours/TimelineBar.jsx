@@ -3,8 +3,9 @@ import React from 'react';
 /**
  * TimelineBar — renders a horizontal bar (6 AM → 12 AM = 18 hours)
  * showing a teal gradient fill between open and close times.
+ * Supports overnight hours (e.g. 18:00 → 02:00) by rendering two segments.
  */
-const TimelineBar = ({ open, close, status, compact = false }) => {
+const TimelineBar = ({ shifts = [], open, close, status, compact = false }) => {
   const START_HOUR = 6; // 6 AM
   const END_HOUR = 24; // 12 AM (midnight)
   const TOTAL_HOURS = END_HOUR - START_HOUR; // 18 hours
@@ -20,9 +21,9 @@ const TimelineBar = ({ open, close, status, compact = false }) => {
   };
 
   const isClosed = status === 'Closed';
-  const leftPercent = timeToPercent(open);
-  const rightPercent = timeToPercent(close);
-  const widthPercent = Math.max(0, rightPercent - leftPercent);
+  
+  // Backward compatibility: use open/close if shifts array is empty
+  const activeShifts = shifts && shifts.length > 0 ? shifts : (open && close ? [{ open, close }] : []);
 
   const formatTime = (timeStr) => {
     if (!timeStr) return '';
@@ -38,7 +39,7 @@ const TimelineBar = ({ open, close, status, compact = false }) => {
     <div className="w-full">
       {/* Timeline Bar */}
       <div className={`relative ${height} bg-gray-100 rounded-full overflow-hidden`}>
-        {isClosed ? (
+        {isClosed || activeShifts.length === 0 ? (
           // Closed — diagonal hatching pattern
           <div
             className="absolute inset-0 rounded-full opacity-40"
@@ -48,25 +49,72 @@ const TimelineBar = ({ open, close, status, compact = false }) => {
             }}
           />
         ) : (
-          // Open — teal gradient fill
-          <div
-            className="absolute top-0 bottom-0 rounded-full bg-gradient-to-r from-[#20b08e] to-[#0d9488] shadow-sm transition-all duration-500 ease-out"
-            style={{
-              left: `${leftPercent}%`,
-              width: `${widthPercent}%`,
-            }}
-          />
+          activeShifts.map((shift, idx) => {
+            const leftPercent = timeToPercent(shift.open);
+            const rightPercent = timeToPercent(shift.close);
+
+            const [openH, openM] = (shift.open || '00:00').split(':').map(Number);
+            const [closeH, closeM] = (shift.close || '23:59').split(':').map(Number);
+            const isOvernight = (closeH * 60 + closeM) < (openH * 60 + openM);
+
+            if (isOvernight) {
+              return (
+                <React.Fragment key={idx}>
+                  {/* First segment: open time → end of bar (midnight) */}
+                  <div
+                    className="absolute top-0 bottom-0 rounded-r-full bg-gradient-to-r from-[#20b08e] to-[#0d9488] shadow-sm transition-all duration-500 ease-out"
+                    style={{
+                      left: `${leftPercent}%`,
+                      width: `${100 - leftPercent}%`,
+                    }}
+                  />
+                  {/* Second segment: start of bar (6AM) → close time (clamped to visible range) */}
+                  {rightPercent > 0 && (
+                    <div
+                      className="absolute top-0 bottom-0 left-0 rounded-l-full bg-gradient-to-r from-[#0d9488] to-[#20b08e] shadow-sm transition-all duration-500 ease-out"
+                      style={{
+                        width: `${rightPercent}%`,
+                      }}
+                    />
+                  )}
+                </React.Fragment>
+              );
+            }
+
+            // Normal daytime — single teal gradient fill
+            return (
+              <div
+                key={idx}
+                className="absolute top-0 bottom-0 rounded-full bg-gradient-to-r from-[#20b08e] to-[#0d9488] shadow-sm transition-all duration-500 ease-out"
+                style={{
+                  left: `${leftPercent}%`,
+                  width: `${Math.max(0, rightPercent - leftPercent)}%`,
+                }}
+              />
+            );
+          })
         )}
 
         {/* Center label */}
         <div className="absolute inset-0 flex items-center justify-center">
-          {isClosed ? (
+          {isClosed || activeShifts.length === 0 ? (
             <span className="text-[10px] font-bold uppercase tracking-[0.15em] text-gray-400">
               Closed
             </span>
           ) : (
             <span className="text-[10px] font-bold uppercase tracking-[0.1em] text-white drop-shadow-sm">
-              {formatTime(open)} — {formatTime(close)}
+              {activeShifts.length === 1 ? (
+                <>
+                  {formatTime(activeShifts[0].open)} — {formatTime(activeShifts[0].close)}
+                  {(() => {
+                    const [oH, oM] = activeShifts[0].open.split(':').map(Number);
+                    const [cH, cM] = activeShifts[0].close.split(':').map(Number);
+                    return cH * 60 + cM < oH * 60 + oM ? ' +1' : '';
+                  })()}
+                </>
+              ) : (
+                `${activeShifts.length} Shifts`
+              )}
             </span>
           )}
         </div>

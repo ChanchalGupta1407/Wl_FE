@@ -4,6 +4,21 @@ import { transformResponse, handleApiError } from '@/utils/responseHelpers';
 
 export const entityManagerApi = api.injectEndpoints({
   endpoints: (builder) => ({
+    getShiftTemplates: builder.query({
+      query: (params) => ({
+        url: 'shift-templates',
+        params,
+      }),
+      providesTags: ['ShiftTemplate'],
+    }),
+    createShiftTemplate: builder.mutation({
+      query: (body) => ({
+        url: 'shift-templates',
+        method: 'POST',
+        body,
+      }),
+      invalidatesTags: ['ShiftTemplate'],
+    }),
     uploadAmenityFile: builder.mutation({
       query: ({ file, amenityId }) => {
         const formData = new FormData();
@@ -187,7 +202,7 @@ export const entityManagerApi = api.injectEndpoints({
         }
         return response;
       },
-      invalidatesTags: ['ResProfile'],
+      invalidatesTags: ['ResProfile', 'EntityDetails'],
     }),
     addEntity: builder.mutation({
       query: (formData) => ({
@@ -506,4 +521,6 @@ export const {
   useGenerateEntityQRCodeQuery,
   useDownloadEntityQRCodeMutation, // Export the new hook
   useGetAvailableTablesQuery,
+  useGetShiftTemplatesQuery,
+  useCreateShiftTemplateMutation,
 } = entityManagerApi;

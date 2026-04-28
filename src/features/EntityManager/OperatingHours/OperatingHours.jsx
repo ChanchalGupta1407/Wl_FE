@@ -1,25 +1,28 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useSelector } from 'react-redux';
+import { useBlocker } from 'react-router-dom';
 import {
   useGetEntityProfileQuery,
   useUpdateEntityDetailsMutation,
 } from '@/store/services/entityManagerApi';
 import Loading from '../../../components/Loading';
 import DashboardHeader from '../../../components/DashboardHeader';
+import ConfirmationModal from '../../../components/ConfirmationModal';
 import toastService from '../../../utils/toastService';
 import TimelineBar from './TimelineBar';
 import DayScheduleEditor from './DayScheduleEditor';
+import SpecialHoursEditor from './SpecialHoursEditor';
 
 const DAYS_ORDER = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
 const defaultWeeklyAvailability = {
-  Monday: { open: '09:00', close: '18:00', status: 'Open' },
-  Tuesday: { open: '09:00', close: '18:00', status: 'Open' },
-  Wednesday: { open: '09:00', close: '18:00', status: 'Open' },
-  Thursday: { open: '09:00', close: '18:00', status: 'Open' },
-  Friday: { open: '09:00', close: '18:00', status: 'Open' },
-  Saturday: { open: '09:00', close: '18:00', status: 'Closed' },
-  Sunday: { open: '09:00', close: '18:00', status: 'Closed' },
+  Monday: { status: 'Open', shifts: [{ open: '09:00', close: '18:00' }] },
+  Tuesday: { status: 'Open', shifts: [{ open: '09:00', close: '18:00' }] },
+  Wednesday: { status: 'Open', shifts: [{ open: '09:00', close: '18:00' }] },
+  Thursday: { status: 'Open', shifts: [{ open: '09:00', close: '18:00' }] },
+  Friday: { status: 'Open', shifts: [{ open: '09:00', close: '18:00' }] },
+  Saturday: { status: 'Closed', shifts: [{ open: '09:00', close: '18:00' }] },
+  Sunday: { status: 'Closed', shifts: [{ open: '09:00', close: '18:00' }] },
 };
 
 const formatTime12 = (timeStr) => {
@@ -42,12 +45,14 @@ const OperatingHours = () => {
 
   const [updateEntityDetails] = useUpdateEntityDetailsMutation();
   const [weeklyAvailability, setWeeklyAvailability] = useState(defaultWeeklyAvailability);
+  const [specialHours, setSpecialHours] = useState([]);
   const [isEditing, setIsEditing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [hasChanges, setHasChanges] = useState(false);
 
   // Track original for change detection
   const [originalAvailability, setOriginalAvailability] = useState(null);
+  const [originalSpecialHours, setOriginalSpecialHours] = useState(null);
 
   useEffect(() => {
     if (!fetchedData) return;
@@ -55,15 +60,38 @@ const OperatingHours = () => {
     const merged = { ...defaultWeeklyAvailability, ...(responseData.weeklyAvailability || {}) };
     setWeeklyAvailability(merged);
     setOriginalAvailability(JSON.stringify(merged));
+    
+    const special = responseData.specialHours || [];
+    setSpecialHours(special);
+    setOriginalSpecialHours(JSON.stringify(special));
   }, [fetchedData]);
 
   useEffect(() => {
-    if (originalAvailability) {
-      setHasChanges(JSON.stringify(weeklyAvailability) !== originalAvailability);
+    if (originalAvailability && originalSpecialHours) {
+      const isAvailabilityChanged = JSON.stringify(weeklyAvailability) !== originalAvailability;
+      const isSpecialHoursChanged = JSON.stringify(specialHours) !== originalSpecialHours;
+      setHasChanges(isAvailabilityChanged || isSpecialHoursChanged);
     }
-  }, [weeklyAvailability, originalAvailability]);
+  }, [weeklyAvailability, specialHours, originalAvailability, originalSpecialHours]);
 
-  // Current status
+  // --- Unsaved changes guard ---
+  // Browser beforeunload (handles refresh / tab close)
+  useEffect(() => {
+    if (!hasChanges || !isEditing) return;
+    const handleBeforeUnload = (e) => {
+      e.preventDefault();
+      e.returnValue = '';
+    };
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+  }, [hasChanges, isEditing]);
+
+  // React Router navigation blocker
+  const blocker = useBlocker(
+    useCallback(() => isEditing && hasChanges, [isEditing, hasChanges]),
+  );
+
+  // Current status (with overnight support for multiple shifts)
   const currentStatus = useMemo(() => {
     const now = new Date();
     const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -75,26 +103,65 @@ const OperatingHours = () => {
     }
 
     const currentMinutes = now.getHours() * 60 + now.getMinutes();
-    const [openH, openM] = todaySchedule.open.split(':').map(Number);
-    const [closeH, closeM] = todaySchedule.close.split(':').map(Number);
-    const openMinutes = openH * 60 + openM;
-    const closeMinutes = closeH * 60 + closeM;
+    const shifts = todaySchedule.shifts || (todaySchedule.open ? [{ open: todaySchedule.open, close: todaySchedule.close }] : []);
 
-    if (currentMinutes >= openMinutes && currentMinutes < closeMinutes) {
-      return {
-        isOpen: true,
-        message: `Closes at ${formatTime12(todaySchedule.close)}`,
-        today,
-      };
-    } else if (currentMinutes < openMinutes) {
+    if (shifts.length === 0) {
+      return { isOpen: false, message: 'Closed today', today };
+    }
+
+    for (let i = 0; i < shifts.length; i++) {
+      const shift = shifts[i];
+      const [openH, openM] = (shift.open || '00:00').split(':').map(Number);
+      const [closeH, closeM] = (shift.close || '23:59').split(':').map(Number);
+      const openMinutes = openH * 60 + openM;
+      const closeMinutes = closeH * 60 + closeM;
+
+      const is24Hours = openMinutes === 0 && closeMinutes === 1439;
+
+      // Overnight shift
+      if (closeMinutes < openMinutes) {
+        if (currentMinutes >= openMinutes || currentMinutes < closeMinutes) {
+          return {
+            isOpen: true,
+            message: `Closes at ${formatTime12(shift.close)} (next day)`,
+            today,
+          };
+        }
+      } else {
+        // Normal shift
+        if (currentMinutes >= openMinutes && currentMinutes < closeMinutes || is24Hours) {
+          return {
+            isOpen: true,
+            message: is24Hours ? 'Open 24 Hours' : `Closes at ${formatTime12(shift.close)}`,
+            today,
+          };
+        }
+      }
+    }
+
+    // If we didn't return from inside the loop, it means we are outside of all active shifts.
+    // Let's find the next upcoming shift.
+    let nextShift = null;
+    let nextShiftMins = Infinity;
+
+    for (const shift of shifts) {
+      const [openH, openM] = (shift.open || '00:00').split(':').map(Number);
+      const openMinutes = openH * 60 + openM;
+      if (openMinutes > currentMinutes && openMinutes < nextShiftMins) {
+        nextShiftMins = openMinutes;
+        nextShift = shift;
+      }
+    }
+
+    if (nextShift) {
       return {
         isOpen: false,
-        message: `Opens at ${formatTime12(todaySchedule.open)}`,
+        message: `Opens at ${formatTime12(nextShift.open)}`,
         today,
       };
-    } else {
-      return { isOpen: false, message: 'Closed for the day', today };
     }
+
+    return { isOpen: false, message: 'Closed for the day', today };
   }, [weeklyAvailability]);
 
   const handleChange = (day, field, value) => {
@@ -117,24 +184,72 @@ const OperatingHours = () => {
   };
 
   const handleSave = async () => {
-    // Validate
-    for (const [day, schedule] of Object.entries(weeklyAvailability)) {
-      if (schedule.status === 'Open') {
-        if (schedule.open === schedule.close) {
-          toastService.error(`Invalid hours for ${day}: Open and close times cannot be the same.`);
-          return;
+    const validateAndSortShifts = (shifts, dayOrDateLabel) => {
+      if (!shifts || shifts.length === 0) return shifts;
+      
+      for (const shift of shifts) {
+        if (shift.open === shift.close) {
+          throw new Error(`Invalid hours for ${dayOrDateLabel}: Open and close times cannot be the same.`);
         }
       }
+
+      const sortedShifts = [...shifts].sort((a, b) => {
+        const aMins = parseInt(a.open.split(':')[0]) * 60 + parseInt(a.open.split(':')[1]);
+        const bMins = parseInt(b.open.split(':')[0]) * 60 + parseInt(b.open.split(':')[1]);
+        return aMins - bMins;
+      });
+
+      for (let i = 0; i < sortedShifts.length - 1; i++) {
+        const current = sortedShifts[i];
+        const next = sortedShifts[i + 1];
+        const currentOpenMins = parseInt(current.open.split(':')[0]) * 60 + parseInt(current.open.split(':')[1]);
+        const currentCloseMins = parseInt(current.close.split(':')[0]) * 60 + parseInt(current.close.split(':')[1]);
+        const nextOpenMins = parseInt(next.open.split(':')[0]) * 60 + parseInt(next.open.split(':')[1]);
+        
+        if (currentCloseMins < currentOpenMins) {
+          throw new Error(`Invalid hours for ${dayOrDateLabel}: Overnight shifts must be the last shift of the day.`);
+        }
+        if (currentCloseMins > nextOpenMins) {
+          throw new Error(`Invalid hours for ${dayOrDateLabel}: Shifts cannot overlap.`);
+        }
+      }
+      return sortedShifts;
+    };
+
+    const finalWeeklyAvailability = { ...weeklyAvailability };
+    const finalSpecialHours = [...specialHours];
+
+    try {
+      for (const day of Object.keys(finalWeeklyAvailability)) {
+        if (finalWeeklyAvailability[day].status === 'Open') {
+          let shifts = finalWeeklyAvailability[day].shifts || 
+            (finalWeeklyAvailability[day].open ? [{ open: finalWeeklyAvailability[day].open, close: finalWeeklyAvailability[day].close }] : []);
+          finalWeeklyAvailability[day].shifts = validateAndSortShifts(shifts, day);
+        }
+      }
+
+      for (let i = 0; i < finalSpecialHours.length; i++) {
+        if (finalSpecialHours[i].status === 'Open') {
+          finalSpecialHours[i].shifts = validateAndSortShifts(finalSpecialHours[i].shifts || [], finalSpecialHours[i].date);
+        }
+      }
+    } catch (error) {
+      toastService.error(error.message);
+      return;
     }
 
     setIsSaving(true);
     try {
       await updateEntityDetails({
         entityID: entityId,
-        body: { weeklyAvailability },
+        body: { weeklyAvailability: finalWeeklyAvailability, specialHours: finalSpecialHours },
       }).unwrap();
+      
+      setWeeklyAvailability(finalWeeklyAvailability);
+      setSpecialHours(finalSpecialHours);
       toastService.success('Operating hours saved successfully!');
-      setOriginalAvailability(JSON.stringify(weeklyAvailability));
+      setOriginalAvailability(JSON.stringify(finalWeeklyAvailability));
+      setOriginalSpecialHours(JSON.stringify(finalSpecialHours));
       setIsEditing(false);
       refetch();
     } catch (err) {
@@ -148,6 +263,9 @@ const OperatingHours = () => {
     if (originalAvailability) {
       setWeeklyAvailability(JSON.parse(originalAvailability));
     }
+    if (originalSpecialHours) {
+      setSpecialHours(JSON.parse(originalSpecialHours));
+    }
     setIsEditing(false);
   };
 
@@ -158,13 +276,14 @@ const OperatingHours = () => {
 
     DAYS_ORDER.forEach((day) => {
       const sched = weeklyAvailability[day];
-      const key = `${sched.status}-${sched.open}-${sched.close}`;
+      const shifts = sched.shifts || (sched.open ? [{ open: sched.open, close: sched.close }] : []);
+      const key = `${sched.status}-${JSON.stringify(shifts)}`;
 
       if (current && current.key === key) {
         current.endDay = day;
       } else {
         if (current) groups.push(current);
-        current = { startDay: day, endDay: day, key, schedule: sched };
+        current = { startDay: day, endDay: day, key, schedule: sched, shifts };
       }
     });
     if (current) groups.push(current);
@@ -174,9 +293,22 @@ const OperatingHours = () => {
       const dayRange = g.startDay === g.endDay
         ? shortDay(g.startDay)
         : `${shortDay(g.startDay)}–${shortDay(g.endDay)}`;
-      const hours = g.schedule.status === 'Closed'
-        ? 'Closed'
-        : `${formatTime12(g.schedule.open)} – ${formatTime12(g.schedule.close)}`;
+
+      let hours;
+      if (g.schedule.status === 'Closed' || g.shifts.length === 0) {
+        hours = 'Closed';
+      } else {
+        hours = g.shifts.map(shift => {
+          const [openH, openM] = (shift.open || '00:00').split(':').map(Number);
+          const [closeH, closeM] = (shift.close || '23:59').split(':').map(Number);
+          const is24Hours = (openH * 60 + openM === 0) && (closeH * 60 + closeM === 1439);
+          if (is24Hours) return 'Open 24 Hours';
+          
+          const isOvernight = (closeH * 60 + closeM) < (openH * 60 + openM);
+          return `${formatTime12(shift.open)} – ${formatTime12(shift.close)}${isOvernight ? ' +1' : ''}`;
+        }).join(', ');
+      }
+
       return { dayRange, hours, isClosed: g.schedule.status === 'Closed' };
     });
   }, [weeklyAvailability]);
@@ -238,7 +370,7 @@ const OperatingHours = () => {
                         {day}
                       </span>
                       <div className="flex-1">
-                        <TimelineBar open={sched.open} close={sched.close} status={sched.status} />
+                        <TimelineBar shifts={sched.shifts} open={sched.open} close={sched.close} status={sched.status} />
                       </div>
                     </div>
                   );
@@ -249,7 +381,17 @@ const OperatingHours = () => {
 
           {/* Weekly Schedule — Edit Mode */}
           {isEditing && (
-            <div className="mb-6">
+            <div className="mb-6 relative">
+              {/* Saving Overlay */}
+              {isSaving && (
+                <div className="absolute inset-0 z-10 bg-white/50 backdrop-blur-sm rounded-3xl flex items-center justify-center">
+                  <div className="flex items-center gap-3 bg-white/90 px-6 py-3 rounded-2xl shadow-lg">
+                    <div className="w-5 h-5 border-2 border-[#0d9488]/30 border-t-[#0d9488] rounded-full animate-spin" />
+                    <span className="text-sm font-semibold text-slate-700">Saving changes...</span>
+                  </div>
+                </div>
+              )}
+
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-base font-bold text-slate-900 tracking-tight">Edit Weekly Schedule</h2>
                 <div className="flex items-center gap-2">
@@ -269,6 +411,18 @@ const OperatingHours = () => {
                 </div>
               </div>
 
+              {/* Unsaved changes hint */}
+              {hasChanges && (
+                <div className="flex items-center gap-2 mb-4 px-4 py-2.5 bg-amber-50 border border-amber-200/60 rounded-xl">
+                  <svg className="w-4 h-4 text-amber-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z" />
+                  </svg>
+                  <span className="text-[11px] font-medium text-amber-700">
+                    You have unsaved changes
+                  </span>
+                </div>
+              )}
+
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {DAYS_ORDER.map((day) => (
                   <DayScheduleEditor
@@ -281,6 +435,11 @@ const OperatingHours = () => {
                   />
                 ))}
               </div>
+
+              <SpecialHoursEditor 
+                 specialHours={specialHours} 
+                 onChange={setSpecialHours} 
+              />
             </div>
           )}
 
@@ -314,6 +473,15 @@ const OperatingHours = () => {
           </div>
         </div>
       </div>
+
+      {/* Navigation blocker modal */}
+      <ConfirmationModal
+        isOpen={blocker.state === 'blocked'}
+        onClose={() => blocker.reset?.()}
+        onConfirm={() => blocker.proceed?.()}
+        text="You have unsaved changes to your operating hours. Are you sure you want to leave? Your changes will be lost."
+        confirmText="Leave"
+      />
     </>
   );
 };

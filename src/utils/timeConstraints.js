@@ -39,7 +39,7 @@ export function ceilToStep(mins, step = 15) {
 
 /**
  * Get the availability for a specific date from weeklyAvailability.
- * @returns {{ open: string, close: string, status: string } | null}
+ * @returns {{ shifts: Array<{open: string, close: string}>, status: string } | null}
  */
 export function getAvailabilityForDate(selectedDate, weeklyAvailability) {
   if (!selectedDate || !weeklyAvailability) return null;
@@ -50,11 +50,32 @@ export function getAvailabilityForDate(selectedDate, weeklyAvailability) {
   const avail = weeklyAvailability[dayName];
   if (!avail) return null;
 
+  // Support both new multi-shift and old single-shift formats
+  const shifts =
+    avail.shifts && avail.shifts.length > 0
+      ? avail.shifts
+      : avail.open && avail.close
+      ? [{ open: avail.open, close: avail.close }]
+      : [];
+
   return {
-    open: avail.open || '00:00',
-    close: avail.close || '23:59',
-    status: avail.status || 'Open',
+    shifts,
+    status: avail.status || (shifts.length > 0 ? 'Open' : 'Closed'),
   };
+}
+
+/**
+ * Check if a time is within any of the provided shifts.
+ */
+export function isTimeInAnyShift(timeMin, shifts) {
+  if (!shifts || shifts.length === 0) return false;
+
+  return shifts.some((shift) => {
+    const openMin = toMinutes(shift.open);
+    const closeMin = toMinutes(shift.close);
+    const overnight = closeMin < openMin;
+    return isTimeInWindow(timeMin, openMin, closeMin, overnight);
+  });
 }
 
 /**
@@ -130,7 +151,7 @@ export function getTimeConstraints({
   // 1. Get the day's availability
   const avail = getAvailabilityForDate(selectedDate, weeklyAvailability);
 
-  if (!avail || avail.status === 'Closed') {
+  if (!avail || avail.status === 'Closed' || avail.shifts.length === 0) {
     result.closedDay = true;
     result.availabilityHint = 'Closed on this day';
     result.disabledHours = new Set(Array.from({ length: 24 }, (_, i) => i));
@@ -138,14 +159,18 @@ export function getTimeConstraints({
     return result;
   }
 
-  result.openTime = avail.open;
-  result.closeTime = avail.close;
+  // For hints, use the overall range (first shift open to last shift close)
+  // Note: this might be slightly misleading if there are gaps, but it's the best single-line hint.
+  const sortedShifts = [...avail.shifts].sort((a, b) => toMinutes(a.open) - toMinutes(b.open));
+  const firstOpen = sortedShifts[0].open;
+  const lastClose = sortedShifts[sortedShifts.length - 1].close;
 
-  const openMin = toMinutes(avail.open);
-  const closeMin = toMinutes(avail.close);
-  const overnight = isOvernightSchedule(avail.open, avail.close);
+  result.openTime = firstOpen;
+  result.closeTime = lastClose;
 
-  result.availabilityHint = `Open ${formatHintTime(avail.open)} – ${formatHintTime(avail.close)}`;
+  result.availabilityHint = avail.shifts
+    .map((s) => `${formatHintTime(s.open)} – ${formatHintTime(s.close)}`)
+    .join(', ');
 
   // 2. Compute "earliest allowed" minute for same-day bookings
   let earliestAllowedMin = null; // null means no past-time constraint
@@ -176,7 +201,7 @@ export function getTimeConstraints({
     for (let m = 0; m <= 59; m++) {
       const t = hourStart + m;
       if (
-        isMinuteValid(t, openMin, closeMin, overnight, earliestAllowedMin, pairedMin, role, isToday)
+        isMinuteValid(t, avail.shifts, earliestAllowedMin, pairedMin, role, isToday)
       ) {
         validMinutes.add(m);
         anyMinuteValidForDay = true;
@@ -237,9 +262,7 @@ export function getTimeConstraints({
       if (
         isMinuteValid(
           candidate,
-          openMin,
-          closeMin,
-          overnight,
+          avail.shifts,
           earliestAllowedMin,
           pairedMin,
           role,
@@ -259,9 +282,7 @@ export function getTimeConstraints({
     if (
       isMinuteValid(
         candidateWrapped,
-        openMin,
-        closeMin,
-        overnight,
+        avail.shifts,
         earliestAllowedMin,
         pairedMin,
         role,
@@ -280,7 +301,7 @@ export function getTimeConstraints({
     // fallback to first valid minute available, irrespective of 15-min rounding
     for (let m = 0; m < 1440; m++) {
       if (
-        isMinuteValid(m, openMin, closeMin, overnight, earliestAllowedMin, pairedMin, role, isToday)
+        isMinuteValid(m, avail.shifts, earliestAllowedMin, pairedMin, role, isToday)
       ) {
         defaultMin = ceilToStep(m, 15) % 1440;
         break;
@@ -298,48 +319,50 @@ export function getTimeConstraints({
  */
 export function isMinuteValid(
   timeMin,
-  openMin,
-  closeMin,
-  overnight,
+  shifts,
   earliestAllowedMin,
   pairedMin,
   role,
   isToday,
 ) {
-  // 1. Must be in availability window
-  if (!isTimeInWindow(timeMin, openMin, closeMin, overnight)) {
+  // 1. Must be in any availability shift
+  if (!isTimeInAnyShift(timeMin, shifts)) {
     return false;
   }
 
   // 2. Must not be in the past (only applies if booking for today)
   if (isToday && earliestAllowedMin !== null) {
-    if (overnight) {
-      // In overnight, early morning hours (0-closeMin) are logically "tomorrow"
-      // If we are currently "today" (earliestAllowedMin is e.g., 22:00 = 1320),
-      // then 01:00 (60) is valid because it represents tomorrow morning.
-      // But if we are currently "tomorrow morning" (e.g., 01:00 = 60),
-      // then 00:30 (30) is invalid, as it's in the past.
-      //
-      // If timeMin represents "today" (timeMin >= openMin)
-      if (timeMin >= openMin) {
-        // If it's already "tomorrow morning" (e.g., 1 AM = 60), then ALL of "today" (e.g., 8 PM = 1200) is in the past.
-        if (earliestAllowedMin < openMin) {
-          return false;
-        }
-        // Otherwise, standard check for "today"
-        if (timeMin < earliestAllowedMin) return false;
-      }
-      // If timeMin represents "tomorrow morning" (timeMin <= closeMin)
-      else if (timeMin <= closeMin) {
-        // Did earliestAllowedMin also tick over to tomorrow morning?
-        if (earliestAllowedMin < openMin) {
+    // Check if timeMin is in the past
+    // With multiple shifts, we need to be careful about overnight shifts.
+    // However, the simple comparison works for most cases since earliestAllowedMin is also in minutes.
+    
+    // For overnight shifts, we might need more complex logic, but let's assume standard day for now
+    // and see if we can reuse the logic from before.
+    
+    // Re-check each shift to see if it's overnight
+    const currentShift = shifts.find(shift => {
+      const oMin = toMinutes(shift.open);
+      const cMin = toMinutes(shift.close);
+      const overnight = cMin < oMin;
+      return isTimeInWindow(timeMin, oMin, cMin, overnight);
+    });
+
+    if (currentShift) {
+      const oMin = toMinutes(currentShift.open);
+      const cMin = toMinutes(currentShift.close);
+      const overnight = cMin < oMin;
+
+      if (overnight) {
+        if (timeMin >= oMin) {
+          if (earliestAllowedMin < oMin) return false;
           if (timeMin < earliestAllowedMin) return false;
+        } else if (timeMin <= cMin) {
+          if (earliestAllowedMin < oMin) {
+            if (timeMin < earliestAllowedMin) return false;
+          }
         }
-      }
-    } else {
-      // Standard day: standard comparison
-      if (timeMin < earliestAllowedMin) {
-        return false;
+      } else {
+        if (timeMin < earliestAllowedMin) return false;
       }
     }
   }
@@ -347,18 +370,29 @@ export function isMinuteValid(
   // 3. Paired time relationships
   if (pairedMin !== null) {
     if (role === 'end') {
-      // End must be strictly > start
-      if (overnight) {
-        // Normalize for comparison
-        const normTime = timeMin <= closeMin ? timeMin + 1440 : timeMin;
-        const normPaired = pairedMin <= closeMin ? pairedMin + 1440 : pairedMin;
-        if (normTime <= normPaired) {
-          return false;
+      // Find the shift containing the paired start time
+      const startShift = shifts.find(s => {
+        const oMin = toMinutes(s.open);
+        const cMin = toMinutes(s.close);
+        const overnight = cMin < oMin;
+        return isTimeInWindow(pairedMin, oMin, cMin, overnight);
+      });
+
+      if (startShift) {
+        const oMin = toMinutes(startShift.open);
+        const cMin = toMinutes(startShift.close);
+        const overnight = cMin < oMin;
+
+        if (overnight) {
+          const normTime = timeMin <= cMin ? timeMin + 1440 : timeMin;
+          const normPaired = pairedMin <= cMin ? pairedMin + 1440 : pairedMin;
+          if (normTime <= normPaired) return false;
+        } else {
+          if (timeMin <= pairedMin) return false;
         }
       } else {
-        if (timeMin <= pairedMin) {
-          return false;
-        }
+        // If start time is somehow not in a shift, just do standard comparison
+        if (timeMin <= pairedMin) return false;
       }
     }
   }

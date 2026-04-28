@@ -1,5 +1,5 @@
 ﻿import React, { useState, useEffect } from 'react';
-import { IoClose, IoAdd, IoCloudUploadOutline } from 'react-icons/io5';
+import { IoClose, IoAdd, IoCloudUploadOutline, IoTime } from 'react-icons/io5';
 import toastService from '../../../utils/toastService';
 import { useSelector } from 'react-redux';
 import {
@@ -61,6 +61,8 @@ const AddEditMenuModal = ({ isOpen, onClose, item = null }) => {
     isRecommended: false,
     tags: [],
     customizations: [],
+    availableFromTime: '',
+    availableToTime: '',
   });
   const [tagInput, setTagInput] = useState('');
   const [imageFile, setImageFile] = useState(null);
@@ -80,6 +82,8 @@ const AddEditMenuModal = ({ isOpen, onClose, item = null }) => {
         isRecommended: !!item.isRecommended,
         tags: item.tags || [],
         customizations: item.customizations || [],
+        availableFromTime: item.availableFromTime || '',
+        availableToTime: item.availableToTime || '',
       });
       setImagePreview(item.image || item.imageUrl || null);
     } else if (!isEdit && isOpen) {
@@ -95,6 +99,8 @@ const AddEditMenuModal = ({ isOpen, onClose, item = null }) => {
         isRecommended: false,
         tags: [],
         customizations: [],
+        availableFromTime: '',
+        availableToTime: '',
       });
       setImagePreview(null);
       setImageFile(null);
@@ -123,7 +129,13 @@ const AddEditMenuModal = ({ isOpen, onClose, item = null }) => {
       ...prev,
       customizations: [
         ...prev.customizations,
-        { name: '', required: false, maxSelections: 1, options: [{ label: '', extraPrice: 0 }] },
+        {
+          name: '',
+          isRequired: false,
+          minSelections: 0,
+          maxSelections: 1,
+          options: [{ label: '', extraPrice: 0 }],
+        },
       ],
     }));
   };
@@ -500,6 +512,43 @@ const AddEditMenuModal = ({ isOpen, onClose, item = null }) => {
             </div>
           </div>
 
+          {/* Scheduling (NEW) */}
+          <div className="bg-blue-50/50 p-4 rounded-2xl border border-blue-100 space-y-3">
+            <div className="flex items-center gap-2 text-blue-700">
+              <IoTime size={18} />
+              <p className="text-sm font-semibold">Availability Scheduling</p>
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-1">
+                <label className="text-[10px] font-bold text-blue-600 uppercase tracking-wider">
+                  Available From
+                </label>
+                <input
+                  type="time"
+                  name="availableFromTime"
+                  value={form.availableFromTime}
+                  onChange={handleChange}
+                  className="w-full px-4 py-2 bg-white border border-blue-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 text-sm font-medium text-gray-800"
+                />
+              </div>
+              <div className="space-y-1">
+                <label className="text-[10px] font-bold text-blue-600 uppercase tracking-wider">
+                  Available To
+                </label>
+                <input
+                  type="time"
+                  name="availableToTime"
+                  value={form.availableToTime}
+                  onChange={handleChange}
+                  className="w-full px-4 py-2 bg-white border border-blue-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 text-sm font-medium text-gray-800"
+                />
+              </div>
+            </div>
+            <p className="text-[10px] text-blue-500 italic">
+              Leave blank if the item is available all day.
+            </p>
+          </div>
+
           {/* Customizations */}
           <div className="space-y-3 pt-2">
             <div className="flex items-center justify-between">
@@ -517,7 +566,7 @@ const AddEditMenuModal = ({ isOpen, onClose, item = null }) => {
             {form.customizations.map((group, gIdx) => (
               <div
                 key={gIdx}
-                className="bg-gray-50 border border-gray-200 rounded-2xl p-4 space-y-3"
+                className="bg-gray-50 border border-gray-200 rounded-2xl p-4 space-y-4"
               >
                 <div className="flex items-center gap-3">
                   <div className="w-6 h-6 rounded-md bg-gray-200 text-gray-600 flex items-center justify-center font-bold text-[10px]">
@@ -538,6 +587,46 @@ const AddEditMenuModal = ({ isOpen, onClose, item = null }) => {
                     <IoClose size={18} />
                   </button>
                 </div>
+
+                {/* Rules */}
+                <div className="flex flex-wrap items-center gap-4 pl-9">
+                  <label className="flex items-center gap-2 cursor-pointer group">
+                    <input
+                      type="checkbox"
+                      checked={group.isRequired}
+                      onChange={(e) => updateCustomization(gIdx, 'isRequired', e.target.checked)}
+                      className="w-4 h-4 rounded text-[#0d9488] focus:ring-[#0d9488]"
+                    />
+                    <span className="text-xs font-semibold text-gray-600 group-hover:text-gray-800">
+                      Required
+                    </span>
+                  </label>
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-semibold text-gray-500">Min:</span>
+                    <input
+                      type="number"
+                      value={group.minSelections}
+                      onChange={(e) =>
+                        updateCustomization(gIdx, 'minSelections', parseInt(e.target.value) || 0)
+                      }
+                      className="w-12 px-2 py-1 text-xs border border-gray-200 rounded bg-white"
+                      min="0"
+                    />
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-semibold text-gray-500">Max:</span>
+                    <input
+                      type="number"
+                      value={group.maxSelections}
+                      onChange={(e) =>
+                        updateCustomization(gIdx, 'maxSelections', parseInt(e.target.value) || 1)
+                      }
+                      className="w-12 px-2 py-1 text-xs border border-gray-200 rounded bg-white"
+                      min="1"
+                    />
+                  </div>
+                </div>
+
                 <div className="space-y-2 pl-9">
                   {group.options.map((opt, oIdx) => (
                     <div key={oIdx} className="flex items-center gap-2">

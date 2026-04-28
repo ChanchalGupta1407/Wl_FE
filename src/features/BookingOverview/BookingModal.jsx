@@ -124,11 +124,12 @@ const calculateDurationInHours = (
       const availability = weeklyAvailability?.[dayOfWeek];
 
       const shifts =
-        availability?.shifts && availability.shifts.length > 0
+        (availability?.shifts && availability.shifts.length > 0
           ? availability.shifts
           : availability?.open && availability?.close
           ? [{ open: availability.open, close: availability.close }]
-          : [];
+          : []
+        ).filter((s) => s.open && s.close);
 
       if (availability && availability.status === 'Open' && shifts.length > 0) {
         // Ideally we should check if [userStartTime, userEndTime] fits in shifts
@@ -508,11 +509,12 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
           const availability = displayWorkspace.weeklyAvailability[dayOfWeek];
           
           const shifts =
-            availability?.shifts && availability.shifts.length > 0
+            (availability?.shifts && availability.shifts.length > 0
               ? availability.shifts
               : availability?.open && availability?.close
               ? [{ open: availability.open, close: availability.close }]
-              : [];
+              : []
+            ).filter((s) => s.open && s.close);
 
           if (availability && availability.status !== 'Closed') {
             const hasOvernightShift = shifts.some(shift => {
@@ -703,11 +705,12 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
     const availability = displayWorkspace?.weeklyAvailability?.[dayOfWeek];
 
     const shifts =
-      availability?.shifts && availability.shifts.length > 0
+      (availability?.shifts && availability.shifts.length > 0
         ? availability.shifts
         : availability?.open && availability?.close
         ? [{ open: availability.open, close: availability.close }]
-        : [];
+        : []
+      ).filter((s) => s.open && s.close);
 
     if (availability && availability.status === 'Closed') {
       newErrors.booking_start_date = 'The workspace is closed on the selected day.';
@@ -788,11 +791,12 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
       const daySchedule = displayWorkspace?.weeklyAvailability?.[dayNames[endDay.getDay()]];
       if (daySchedule) {
         const dShifts =
-          daySchedule.shifts && daySchedule.shifts.length > 0
+          (daySchedule.shifts && daySchedule.shifts.length > 0
             ? daySchedule.shifts
             : daySchedule.open && daySchedule.close
             ? [{ open: daySchedule.open, close: daySchedule.close }]
-            : [];
+            : []
+          ).filter((s) => s.open && s.close);
 
         if (daySchedule.status === 'Closed' || dShifts.length === 0) {
           newErrors.booking_end_time = `Workspace is closed on ${dayNames[endDay.getDay()]}`;
@@ -1443,19 +1447,35 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                       <>
                         <label className="text-[#0d9488] font-medium">Working Hours</label>
                         <div className="text-sm text-gray-500">
-                          {displayWorkspace?.weeklyAvailability &&
-                            Object.entries(displayWorkspace.weeklyAvailability).map(
-                              ([day, availability]) => (
-                                <div key={day} className="flex justify-between">
-                                  <span>{day}</span>
-                                  <span>
-                                    {availability.status === 'Open'
-                                      ? `${formatTo12Hour(availability.open)} - ${formatTo12Hour(availability.close)}`
-                                      : 'Closed'}
-                                  </span>
-                                </div>
-                              ),
-                            )}
+                        {['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'].map((day) => {
+                          const availability = displayWorkspace?.weeklyAvailability?.[day];
+                          if (!availability) return null;
+
+                          const shifts =
+                            (availability.shifts && availability.shifts.length > 0
+                              ? availability.shifts
+                              : availability.open && availability.close
+                              ? [{ open: availability.open, close: availability.close }]
+                              : []
+                            ).filter((s) => s.open && s.close);
+
+                          return (
+                            <div key={day} className="flex justify-between items-start">
+                              <span>{day}</span>
+                              <div className="flex flex-col items-end">
+                                {availability.status === 'Closed' || shifts.length === 0 ? (
+                                  <span className="text-red-400">Closed</span>
+                                ) : (
+                                  shifts.map((shift, idx) => (
+                                    <span key={idx}>
+                                      {formatTo12Hour(shift.open)} - {formatTo12Hour(shift.close)}
+                                    </span>
+                                  ))
+                                )}
+                              </div>
+                            </div>
+                          );
+                        })}
                         </div>
                       </>
                     ) : (

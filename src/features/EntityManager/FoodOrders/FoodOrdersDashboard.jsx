@@ -23,6 +23,7 @@ const STATUS_CONFIG = {
   READY: { label: 'Ready', color: '#15803d', bg: '#dcfce7', icon: 'StarFilled' },
   DELIVERED: { label: 'Delivered', color: '#374151', bg: '#f3f4f6', icon: 'CheckCircle' },
   CANCELLED: { label: 'Cancelled', color: '#dc2626', bg: '#fee2e2', icon: 'BookingCancelled' },
+  REFUNDED: { label: 'Refunded', color: '#0284c7', bg: '#e0f2fe', icon: 'Audit' },
 };
 
 const NEXT_STATUS = {
@@ -162,8 +163,8 @@ const FoodOrdersDashboard = () => {
           onClose={() => setIsRejectModalOpen(false)}
           onConfirm={confirmRejectOrder}
           title="Reject Order"
-          message="Are you sure you want to reject this order? This action cannot be undone."
-          confirmButtonText={isCancelling ? 'Rejecting...' : 'Reject Order'}
+          message="Are you sure you want to reject this order? Any payments (Razorpay or Credits) will be automatically refunded to the customer. This action cannot be undone."
+          confirmButtonText={isCancelling ? 'Rejecting...' : 'Reject & Refund Order'}
           confirmButtonClass="bg-red-600 hover:bg-red-700"
         >
           <div className="mt-4">

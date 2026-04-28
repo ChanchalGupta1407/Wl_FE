@@ -1027,11 +1027,12 @@ const AdminEntityDetail = () => {
                   if (!availability) return null;
 
                   const shifts =
-                    availability.shifts && availability.shifts.length > 0
+                    (availability.shifts && availability.shifts.length > 0
                       ? availability.shifts
                       : availability.open && availability.close
                       ? [{ open: availability.open, close: availability.close }]
-                      : [];
+                      : []
+                    ).filter((s) => s.open && s.close);
 
                   return (
                     <div

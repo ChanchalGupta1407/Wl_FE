@@ -463,6 +463,11 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
       path: '/booking/subscription',
     },
     {
+      title: 'My Orders',
+      icon: <Icon name="FoodOrdersWebp" alt="My Orders" className="w-10 h-10 rounded" />,
+      path: '/booking/food-orders',
+    },
+    {
       title: 'My Events',
       icon: <Icon name="MyCreditsWhite" alt="My Credits" className="w-10 h-10 rounded" />,
       path: '/booking/my-events',

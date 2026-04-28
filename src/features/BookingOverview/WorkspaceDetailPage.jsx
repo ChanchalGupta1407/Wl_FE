@@ -605,11 +605,12 @@ const WorkspaceDetailPage = () => {
                           if (!hours) return null;
 
                           const shifts =
-                            hours.shifts && hours.shifts.length > 0
+                            (hours.shifts && hours.shifts.length > 0
                               ? hours.shifts
                               : hours.open && hours.close
                               ? [{ open: hours.open, close: hours.close }]
-                              : [];
+                              : []
+                            ).filter((s) => s.open && s.close);
 
                           return (
                             <div

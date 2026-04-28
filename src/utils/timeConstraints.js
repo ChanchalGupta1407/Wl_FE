@@ -51,12 +51,15 @@ export function getAvailabilityForDate(selectedDate, weeklyAvailability) {
   if (!avail) return null;
 
   // Support both new multi-shift and old single-shift formats
-  const shifts =
+  let shifts =
     avail.shifts && avail.shifts.length > 0
       ? avail.shifts
       : avail.open && avail.close
       ? [{ open: avail.open, close: avail.close }]
       : [];
+
+  // Filter out any shifts with empty/missing times
+  shifts = shifts.filter((s) => s.open && s.close);
 
   return {
     shifts,
@@ -167,6 +170,10 @@ export function getTimeConstraints({
 
   result.openTime = firstOpen;
   result.closeTime = lastClose;
+
+  const openMin = toMinutes(firstOpen);
+  const closeMin = toMinutes(lastClose);
+  const overnight = closeMin < openMin;
 
   result.availabilityHint = avail.shifts
     .map((s) => `${formatHintTime(s.open)} – ${formatHintTime(s.close)}`)

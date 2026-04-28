@@ -16,6 +16,7 @@ const STATUS_CONFIG = {
   READY: { label: 'Ready', color: '#22c55e', bg: '#dcfce7', step: 4, icon: 'StarFilled' },
   DELIVERED: { label: 'Delivered', color: '#6b7280', bg: '#f3f4f6', step: 5, icon: 'CheckCircle' },
   CANCELLED: { label: 'Cancelled', color: '#ef4444', bg: '#fee2e2', step: 0, icon: 'BookingCancelled' },
+  REFUNDED: { label: 'Refunded', color: '#0ea5e9', bg: '#e0f2fe', step: 0, icon: 'Audit' },
 };
 
 const MyFoodOrders = () => {
@@ -24,11 +25,11 @@ const MyFoodOrders = () => {
   const orders = data?.orders || [];
 
   const activeOrders = useMemo(() => 
-    orders.filter(o => !['DELIVERED', 'CANCELLED'].includes(o.status)), 
+    orders.filter(o => !['DELIVERED', 'CANCELLED', 'REFUNDED'].includes(o.status)), 
   [orders]);
 
   const pastOrders = useMemo(() => 
-    orders.filter(o => ['DELIVERED', 'CANCELLED'].includes(o.status)), 
+    orders.filter(o => ['DELIVERED', 'CANCELLED', 'REFUNDED'].includes(o.status)), 
   [orders]);
 
   const handleOrderAgain = (order) => {
@@ -166,7 +167,7 @@ const MyFoodOrders = () => {
         <section>
           <div className="flex items-center gap-4 mb-6">
             <div className="p-2.5 bg-slate-100 rounded-xl">
-              <Icon name="Audit" className="w-6 h-6 text-slate-400" />
+              <Icon name="Books" className="w-6 h-6 text-slate-400" />
             </div>
             <h2 className="text-2xl font-bold text-slate-800 tracking-tight">Order History</h2>
           </div>

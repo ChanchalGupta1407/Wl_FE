@@ -194,6 +194,11 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
       path: '/entity-manager/profile',
     },
     {
+      title: 'Operating Hours',
+      icon: <Icon name="Bookings" className="w-10 h-10 rounded" />,
+      path: '/entity-manager/operating-hours',
+    },
+    {
       title: 'Tables',
       icon: <Icon name="Tables" className="w-10 h-10 rounded" />,
       path: '/entity-manager/table-management',

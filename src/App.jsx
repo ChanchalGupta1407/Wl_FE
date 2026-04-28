@@ -55,6 +55,7 @@ const AmenitiesManagement = lazy(
 const SpacesManagement = lazy(() => import('./features/EntityManager/Spacetype/SpacesManagement'));
 const Dashboard_UI = lazy(() => import('./pages/Dashboard_UI'));
 const Profile = lazy(() => import('./features/EntityManager/Profile/Profile'));
+const OperatingHours = lazy(() => import('./features/EntityManager/OperatingHours/OperatingHours'));
 const Tables = lazy(() => import('./pages/Tables'));
 const Audit = lazy(() => import('./pages/Audit'));
 const AdminPortalDashboard = lazy(
@@ -486,6 +487,10 @@ const router = createBrowserRouter([
                           {
                             path: 'food-orders',
                             element: <FoodOrdersDashboard />,
+                          },
+                          {
+                            path: 'operating-hours',
+                            element: <OperatingHours />,
                           },
                         ],
                       },

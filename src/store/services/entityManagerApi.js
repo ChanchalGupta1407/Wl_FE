@@ -261,10 +261,12 @@ export const entityManagerApi = api.injectEndpoints({
       invalidatesTags: ['Tables'],
     }),
     editTable: builder.mutation({
-      query: ({ id, table_no, occupancy }) => ({
+      query: ({ id, ...updates }) => ({
         url: `tables/${id}`,
         method: 'PUT',
-        body: { table_no, occupancy },
+        body: Object.fromEntries(
+          Object.entries(updates).filter(([, v]) => v !== undefined),
+        ),
       }),
       invalidatesTags: ['Tables'],
     }),

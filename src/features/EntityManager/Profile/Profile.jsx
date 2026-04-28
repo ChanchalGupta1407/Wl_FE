@@ -18,7 +18,7 @@ import KeyHighlights from '../../EntityManager/Profile/KeyHighlight';
 import Icon from '../../../components/Icon/Icon';
 import toastService from '../../../utils/toastService';
 import AddressEditModal from './AddressEditModal';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import {
   Select,
   SelectContent,
@@ -27,16 +27,6 @@ import {
   SelectValue,
 } from '../../BookingOverview/ui/select';
 import CountryPhoneInput from '@/components/common/CountryPhoneInput';
-
-const defaultWeeklyAvailability = {
-  Monday: { open: '09:00', close: '18:00', status: 'Open' },
-  Tuesday: { open: '09:00', close: '18:00', status: 'Open' },
-  Wednesday: { open: '09:00', close: '18:00', status: 'Open' },
-  Thursday: { open: '09:00', close: '18:00', status: 'Open' },
-  Friday: { open: '09:00', close: '18:00', status: 'Open' },
-  Saturday: { open: '09:00', close: '18:00', status: 'Closed' },
-  Sunday: { open: '09:00', close: '18:00', status: 'Closed' },
-};
 
 const Profile = () => {
   const authUser = useSelector((store) => store.auth.user);
@@ -48,7 +38,6 @@ const Profile = () => {
   const [noImages, setNoImages] = useState(true);
   const [isPopupVisible, setIsPopupVisible] = useState(false);
   const [fileName, setFileName] = useState('');
-  const [isAvailabilityModalOpen, setIsAvailabilityModalOpen] = useState(false);
   const [isEditingAddress, setIsEditingAddress] = useState(false);
   const [showQrCodeModal, setShowQrCodeModal] = useState(false);
   const [qrCodeDataUrl, setQrCodeDataUrl] = useState('');
@@ -77,7 +66,7 @@ const Profile = () => {
     error: qrCodeError,
   } = useGenerateEntityQRCodeQuery(resId, { skip: !resId || !showQrCodeModal });
 
-  const [weeklyAvailability, setWeeklyAvailability] = useState(defaultWeeklyAvailability);
+
 
   useEffect(() => {
     if (isLoading || isEntityDetailsError) {
@@ -89,10 +78,7 @@ const Profile = () => {
     const responseData = fetchedResData.data || fetchedResData;
     const data = responseData?.data || responseData || {};
 
-    setWeeklyAvailability({
-      ...defaultWeeklyAvailability,
-      ...(responseData.weeklyAvailability || {}),
-    });
+
 
     const unifiedHighlights = (Array.isArray(data.keyHighlights) ? data.keyHighlights : []).map(
       (h) => ({
@@ -245,8 +231,7 @@ const Profile = () => {
       setEntityData((prev) => ({ ...prev, emailError: 'Please enter a valid email address' }));
     }
   };
-  const handleAvailabilityChange = (day, field, value) =>
-    setWeeklyAvailability((prev) => ({ ...prev, [day]: { ...prev[day], [field]: value } }));
+
 
   const validateWifi = () => {
     if (!wifi.ssid && !wifi.password) return true;
@@ -313,7 +298,6 @@ const Profile = () => {
         address: entityData.address,
         contact_no: finalContactNo,
         images: entityData.images,
-        weeklyAvailability,
         keyHighlights,
         pricePerHour: entityData.pricePerHour ? parseFloat(entityData.pricePerHour) : 0,
         bankDetails: entityData.bankDetails,
@@ -333,26 +317,7 @@ const Profile = () => {
     }
   };
 
-  const handleSaveAvailability = async () => {
-    try {
-      for (const [day, schedule] of Object.entries(weeklyAvailability)) {
-        if (schedule.status === 'Open' && schedule.open === '00:00' && schedule.close === '00:00') {
-          toastService.error(`Invalid hours for ${day}.`);
-          return;
-        }
-      }
-      await updateEntityDetails({
-        entityID: resId,
-        body: { ...entityData, weeklyAvailability },
-      }).unwrap();
-      setEntityData((prev) => ({ ...prev, weeklyAvailability }));
-      toastService.success('Availability settings saved successfully');
-      setIsAvailabilityModalOpen(false);
-      refetch();
-    } catch (error) {
-      toastService.error('Error saving availability');
-    }
-  };
+
 
   const handleGenerateQrCode = () => {
     if (!resId) {
@@ -702,34 +667,29 @@ const Profile = () => {
                 />
               </div>
 
-              {/* Weekly Availability */}
+              {/* Operating Hours Link Card */}
               <div className="mt-0 md:mt-6">
-                <div className="flex justify-between items-center mb-2">
-                  <label className="text-sm font-medium text-gray-600">Weekly Availability</label>
-                  <button
-                    type="button"
-                    onClick={() => setIsAvailabilityModalOpen(true)}
-                    className="text-sm font-medium"
-                  >
-                    Edit Availability
-                  </button>
-                </div>
-                <div className="bg-gray-50 p-4 md:p-6 rounded-lg shadow-inner">
-                  {Object.keys(weeklyAvailability).map((day) => (
-                    <div key={day} className="flex items-center space-x-3 mb-2">
-                      <span className="font-medium w-28">{day}:</span>
-                      {weeklyAvailability[day].status === 'Closed' ? (
-                        <span className="bg-red-100 text-red-500 px-3 py-1 rounded-full text-xs md:text-sm">
-                          Closed
-                        </span>
-                      ) : (
-                        <span className="bg-[#ccfbf1] text-[#0d9488] px-3 py-1 rounded-full text-xs md:text-sm">
-                          {weeklyAvailability[day].open} - {weeklyAvailability[day].close}
-                        </span>
-                      )}
+                <Link
+                  to="/entity-manager/operating-hours"
+                  className="block bg-gradient-to-r from-[#0d9488]/5 to-transparent border border-[#0d9488]/20 rounded-xl p-5 hover:border-[#0d9488]/40 hover:shadow-md transition-all duration-300 group"
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-xl bg-[#0d9488]/10 flex items-center justify-center">
+                        <svg className="w-5 h-5 text-[#0d9488]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                      </div>
+                      <div>
+                        <h3 className="text-sm font-bold text-slate-800">Operating Hours</h3>
+                        <p className="text-xs text-slate-400">Manage your weekly schedule and availability</p>
+                      </div>
                     </div>
-                  ))}
-                </div>
+                    <svg className="w-5 h-5 text-slate-400 group-hover:text-[#0d9488] group-hover:translate-x-1 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                    </svg>
+                  </div>
+                </Link>
               </div>
 
               <div className="md:pb-32 pb-5 lg:pb-8 flex justify-center">
@@ -743,73 +703,7 @@ const Profile = () => {
           </div>
         </div>
 
-        {/* Availability Modal */}
-        {isAvailabilityModalOpen && (
-          <div className="fixed inset-0 bg-black/30 backdrop-blur-sm px-3 flex justify-center items-center z-50">
-            <div className="bg-white w-full max-w-4xl rounded-2xl shadow-xl p-6 relative max-h-[90vh] overflow-y-auto border-t-4 border-primary">
-              <h2 className="text-lg md:text-xl font-bold mb-6 text-[#0d9488] text-center">
-                Set Weekly Availability
-              </h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {Object.keys(weeklyAvailability).map((day) => (
-                  <div key={day} className="bg-gray-50 border border-gray-100 p-5 rounded-lg shadow-sm">
-                    <h3 className="font-semibold mb-3 text-[#0d9488]">{day}</h3>
-                    <div className="flex space-x-4 mb-3">
-                      <div>
-                        <label className="text-sm text-gray-600">Opening</label>
-                        <input
-                          type="time"
-                          value={weeklyAvailability[day].open}
-                          onChange={(e) => handleAvailabilityChange(day, 'open', e.target.value)}
-                          className="mt-1 block w-full p-2 border rounded-md shadow"
-                        />
-                      </div>
-                      <div>
-                        <label className="text-sm text-gray-600">Closing</label>
-                        <input
-                          type="time"
-                          value={weeklyAvailability[day].close}
-                          onChange={(e) => handleAvailabilityChange(day, 'close', e.target.value)}
-                          className="mt-1 block w-full p-2 border rounded-md shadow"
-                        />
-                      </div>
-                    </div>
-                    <div>
-                      <label className="text-sm text-gray-600">Status</label>
-                      <Select
-                        variant="modern"
-                        value={weeklyAvailability[day].status}
-                        onValueChange={(value) => handleAvailabilityChange(day, 'status', value)}
-                      >
-                        <SelectTrigger className="mt-1">
-                          <SelectValue placeholder="Select status" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="Open">Open</SelectItem>
-                          <SelectItem value="Closed">Closed</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  </div>
-                ))}
-              </div>
-              <div className="flex justify-end mt-8 space-x-4 pb-8 lg:pb-0">
-                <button
-                  onClick={() => setIsAvailabilityModalOpen(false)}
-                  className="px-5 py-1 lg:py-2 rounded-lg bg-gray-50 text-gray-600 hover:bg-gray-50 border transition"
-                >
-                  Cancel
-                </button>
-                <button
-                  onClick={handleSaveAvailability}
-                  className="px-6 py-1 lg:py-2 rounded-lg bg-[#0d9488] text-white md:font-semibold shadow-md"
-                >
-                  Save Changes
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
+
 
         {/* QR Code Modal */}
         {showQrCodeModal && (

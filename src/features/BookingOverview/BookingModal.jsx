@@ -395,7 +395,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
         ).toISOString()
       : undefined;
 
-  const { data: availableData, isFetching: isFetchingTables } = useGetAvailableTablesQuery(
+  const { data: availableData, isFetching: isFetchingTables, refetch: refetchAvailableTables } = useGetAvailableTablesQuery(
     {
       entityId: formData.entity_id,
       date: formData.booking_start_date,
@@ -847,13 +847,35 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
   }, []);
 
   // Navigation between steps
-  const nextStep = () => {
+  const nextStep = async () => {
     if (!validateForm()) return;
     if (!userId) {
       toastService.info('Please sign in to proceed with booking.');
       navigate('/signin', { state: { from: location.pathname, prefilledData: formData } });
       return;
     }
+
+    // Validate table availability before moving to step 2
+    if (step === 1 && !isExtension && !isReschedule) {
+      try {
+        const latestData = await refetchAvailableTables().unwrap();
+        const tables = latestData?.availableTables || latestData?.data?.availableTables || [];
+        const currentSelectedTableIds = Array.isArray(formData.table_no) ? formData.table_no : [formData.table_no];
+        
+        const areTablesAvailable = currentSelectedTableIds.every(id => 
+          tables.some(t => t._id === id)
+        );
+        
+        if (!areTablesAvailable && currentSelectedTableIds.length > 0) {
+          toastService.error("The selected table was just booked by someone else. Please choose another table.");
+          setFormData((prev) => ({ ...prev, table_no: [] }));
+          return;
+        }
+      } catch (err) {
+        console.warn("Could not verify table availability", err);
+      }
+    }
+
     if (step === 2) handleSubmit();
     else setStep(step + 1);
   };
@@ -909,7 +931,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
             points_redeemed: pointsToRedeem,
           }).unwrap();
 
-          toastService.success('Booking extended using credits');
+          // toastService.success('Booking extended using credits');
           onClose?.();
           return;
         }
@@ -1010,7 +1032,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                 points_redeemed: pointsToRedeem,
               }).unwrap();
 
-              toastService.success('Booking extended successfully');
+              // toastService.success('Booking extended successfully');
               onClose?.();
               return;
             }
@@ -1139,7 +1161,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
           bookingId: prefilledData.bookingId,
           bookingData: { ...formData },
         }).unwrap();
-        toastService.success('Rescheduled successfully!');
+        // toastService.success('Rescheduled successfully!');
         onClose?.();
         return;
       }
@@ -1166,7 +1188,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
             paid_amount: 0,
             payment_method: 'SUBSCRIPTION',
           }).unwrap();
-          toastService.success('Booking extended (covered by subscription)');
+          // toastService.success('Booking extended (covered by subscription)');
           onClose?.();
           return;
         }
@@ -1654,7 +1676,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                                   table_no: [table._id], // Single select for now
                                 }))
                               }
-                              className={`p-2 rounded-lg border text-sm font-medium transition relative ${
+                              className={`p-2 rounded-lg border text-sm font-medium transition relative flex flex-col items-center justify-center ${
                                 isSelected
                                   ? 'bg-[#0d9488] text-white border-[#0f766e] py-1.5'
                                   : isDisabled
@@ -1662,7 +1684,12 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                                     : 'bg-white border-gray-100 text-gray-600 hover:border-[#0f766e] py-1.5'
                               }`}
                             >
-                              Table {table.table_no} ({table.occupancy})
+                              <span>Table {table.table_no} ({table.occupancy})</span>
+                              {table.spaceType?.name && (
+                                <span className={`text-[10px] ${isSelected ? 'text-teal-50' : 'text-gray-400'}`}>
+                                  {table.spaceType.name}
+                                </span>
+                              )}
                               {!table.isAvailable && (
                                 <span className="block text-[10px] text-red-400">Unavailable</span>
                               )}

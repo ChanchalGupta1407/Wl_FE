@@ -121,9 +121,19 @@ const calculateDurationInHours = (
 
     while (currentDate <= finalEndDate) {
       const dayOfWeek = dayNames[currentDate.getDay()];
-      const availability = weeklyAvailability[dayOfWeek];
+      const availability = weeklyAvailability?.[dayOfWeek];
 
-      if (availability && availability.status === 'Open') {
+      const shifts =
+        (availability?.shifts && availability.shifts.length > 0
+          ? availability.shifts
+          : availability?.open && availability?.close
+          ? [{ open: availability.open, close: availability.close }]
+          : []
+        ).filter((s) => s.open && s.close);
+
+      if (availability && availability.status === 'Open' && shifts.length > 0) {
+        // Ideally we should check if [userStartTime, userEndTime] fits in shifts
+        // but for now, simple status check is preserved to maintain existing behavior
         totalHours += dailyHours;
       }
       currentDate.setDate(currentDate.getDate() + 1);
@@ -395,7 +405,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
         ).toISOString()
       : undefined;
 
-  const { data: availableData, isFetching: isFetchingTables } = useGetAvailableTablesQuery(
+  const { data: availableData, isFetching: isFetchingTables, refetch: refetchAvailableTables } = useGetAvailableTablesQuery(
     {
       entityId: formData.entity_id,
       date: formData.booking_start_date,
@@ -497,15 +507,23 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
           ];
           const dayOfWeek = days[new Date(startDate).getDay()];
           const availability = displayWorkspace.weeklyAvailability[dayOfWeek];
+          
+          const shifts =
+            (availability?.shifts && availability.shifts.length > 0
+              ? availability.shifts
+              : availability?.open && availability?.close
+              ? [{ open: availability.open, close: availability.close }]
+              : []
+            ).filter((s) => s.open && s.close);
+
           if (availability && availability.status !== 'Closed') {
-            const openTime = availability.open;
-            const closeTime = availability.close;
-            if (openTime && closeTime) {
-              const [oh, om] = openTime.split(':').map(Number);
-              const [ch, cm] = closeTime.split(':').map(Number);
-              if (ch * 60 + cm < oh * 60 + om) {
-                isOvernightAllowed = true;
-              }
+            const hasOvernightShift = shifts.some(shift => {
+              const [oh, om] = (shift.open || '00:00').split(':').map(Number);
+              const [ch, cm] = (shift.close || '00:00').split(':').map(Number);
+              return (ch * 60 + cm < oh * 60 + om);
+            });
+            if (hasOvernightShift) {
+              isOvernightAllowed = true;
             }
           }
         }
@@ -686,30 +704,47 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
     const dayOfWeek = getDayOfWeek(formData.booking_start_date);
     const availability = displayWorkspace?.weeklyAvailability?.[dayOfWeek];
 
+    const shifts =
+      (availability?.shifts && availability.shifts.length > 0
+        ? availability.shifts
+        : availability?.open && availability?.close
+        ? [{ open: availability.open, close: availability.close }]
+        : []
+      ).filter((s) => s.open && s.close);
+
     if (availability && availability.status === 'Closed') {
       newErrors.booking_start_date = 'The workspace is closed on the selected day.';
-    } else if (availability) {
-      const openingTime = new Date(`1970-01-01T${availability.open}`);
-      const closingTime = new Date(`1970-01-01T${availability.close}`);
-      const bookingStartTime = new Date(`1970-01-01T${formData.booking_start_time}`);
-      const bookingEndTime = new Date(`1970-01-01T${formData.booking_end_time}`);
+    } else if (availability && shifts.length > 0) {
+      // Use toMinutes from timeConstraints if possible, but here we can just do it manually
+      const tToM = (t) => {
+        const [h, m] = t.split(':').map(Number);
+        return h * 60 + m;
+      };
 
-      if (closingTime < openingTime) {
-        closingTime.setDate(closingTime.getDate() + 1);
-        const originalClosingTime = new Date(`1970-01-01T${availability.close}`);
-        if (bookingStartTime <= originalClosingTime) {
-          bookingStartTime.setDate(bookingStartTime.getDate() + 1);
-        }
-        if (bookingEndTime <= originalClosingTime) {
-          bookingEndTime.setDate(bookingEndTime.getDate() + 1);
-        }
-      }
+      const startMin = tToM(formData.booking_start_time);
+      const endMin = tToM(formData.booking_end_time);
+      
+      const isStartValid = shifts.some(s => {
+        const oM = tToM(s.open);
+        const cM = tToM(s.close);
+        const overnight = cM < oM;
+        if (overnight) return startMin >= oM || startMin <= cM;
+        return startMin >= oM && startMin <= cM;
+      });
 
-      if (bookingStartTime < openingTime) {
-        newErrors.booking_start_time = `The workspace opens at ${formatTo12Hour(availability.open)}.`;
+      const isEndValid = shifts.some(s => {
+        const oM = tToM(s.open);
+        const cM = tToM(s.close);
+        const overnight = cM < oM;
+        if (overnight) return endMin >= oM || endMin <= cM;
+        return endMin >= oM && endMin <= cM;
+      });
+
+      if (!isStartValid) {
+        newErrors.booking_start_time = 'Selected start time is outside operating hours.';
       }
-      if (bookingEndTime > closingTime) {
-        newErrors.booking_end_time = `The workspace closes at ${formatTo12Hour(availability.close)}.`;
+      if (!isEndValid) {
+        newErrors.booking_end_time = 'Selected end time is outside operating hours.';
       }
     }
 
@@ -755,22 +790,32 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
       ];
       const daySchedule = displayWorkspace?.weeklyAvailability?.[dayNames[endDay.getDay()]];
       if (daySchedule) {
-        if (daySchedule.status === 'Closed') {
+        const dShifts =
+          (daySchedule.shifts && daySchedule.shifts.length > 0
+            ? daySchedule.shifts
+            : daySchedule.open && daySchedule.close
+            ? [{ open: daySchedule.open, close: daySchedule.close }]
+            : []
+          ).filter((s) => s.open && s.close);
+
+        if (daySchedule.status === 'Closed' || dShifts.length === 0) {
           newErrors.booking_end_time = `Workspace is closed on ${dayNames[endDay.getDay()]}`;
-        } else if (daySchedule.close) {
-          const extOpeningTime = new Date(`1970-01-01T${daySchedule.open || '00:00'}`);
-          const extClosingTime = new Date(`1970-01-01T${daySchedule.close}`);
-          const extEndTime = new Date(`1970-01-01T${formData.booking_end_time}`);
+        } else {
+          const tToM = (t) => {
+            const [h, m] = t.split(':').map(Number);
+            return h * 60 + m;
+          };
+          const endMin = tToM(formData.booking_end_time);
+          const isEndValid = dShifts.some(s => {
+            const oM = tToM(s.open);
+            const cM = tToM(s.close);
+            const overnight = cM < oM;
+            if (overnight) return endMin >= oM || endMin <= cM;
+            return endMin >= oM && endMin <= cM;
+          });
 
-          if (extClosingTime < extOpeningTime) {
-            extClosingTime.setDate(extClosingTime.getDate() + 1);
-            if (extEndTime <= new Date(`1970-01-01T${daySchedule.close}`)) {
-              extEndTime.setDate(extEndTime.getDate() + 1);
-            }
-          }
-
-          if (extEndTime > extClosingTime) {
-            newErrors.booking_end_time = `End time cannot exceed closing time (${formatTo12Hour(daySchedule.close)})`;
+          if (!isEndValid) {
+             newErrors.booking_end_time = 'Extended end time is outside operating hours.';
           }
         }
       }
@@ -847,13 +892,35 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
   }, []);
 
   // Navigation between steps
-  const nextStep = () => {
+  const nextStep = async () => {
     if (!validateForm()) return;
     if (!userId) {
       toastService.info('Please sign in to proceed with booking.');
       navigate('/signin', { state: { from: location.pathname, prefilledData: formData } });
       return;
     }
+
+    // Validate table availability before moving to step 2
+    if (step === 1 && !isExtension && !isReschedule) {
+      try {
+        const latestData = await refetchAvailableTables().unwrap();
+        const tables = latestData?.availableTables || latestData?.data?.availableTables || [];
+        const currentSelectedTableIds = Array.isArray(formData.table_no) ? formData.table_no : [formData.table_no];
+        
+        const areTablesAvailable = currentSelectedTableIds.every(id => 
+          tables.some(t => t._id === id)
+        );
+        
+        if (!areTablesAvailable && currentSelectedTableIds.length > 0) {
+          toastService.error("The selected table was just booked by someone else. Please choose another table.");
+          setFormData((prev) => ({ ...prev, table_no: [] }));
+          return;
+        }
+      } catch (err) {
+        console.warn("Could not verify table availability", err);
+      }
+    }
+
     if (step === 2) handleSubmit();
     else setStep(step + 1);
   };
@@ -909,7 +976,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
             points_redeemed: pointsToRedeem,
           }).unwrap();
 
-          toastService.success('Booking extended using credits');
+          // toastService.success('Booking extended using credits');
           onClose?.();
           return;
         }
@@ -1010,7 +1077,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                 points_redeemed: pointsToRedeem,
               }).unwrap();
 
-              toastService.success('Booking extended successfully');
+              // toastService.success('Booking extended successfully');
               onClose?.();
               return;
             }
@@ -1139,7 +1206,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
           bookingId: prefilledData.bookingId,
           bookingData: { ...formData },
         }).unwrap();
-        toastService.success('Rescheduled successfully!');
+        // toastService.success('Rescheduled successfully!');
         onClose?.();
         return;
       }
@@ -1166,7 +1233,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
             paid_amount: 0,
             payment_method: 'SUBSCRIPTION',
           }).unwrap();
-          toastService.success('Booking extended (covered by subscription)');
+          // toastService.success('Booking extended (covered by subscription)');
           onClose?.();
           return;
         }
@@ -1374,143 +1441,164 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                   </div>
 
                   {/* Time Selection */}
-                  {isSubscribed ? (
-                    <div className="space-y-3">
-                      <label className="text-[#0d9488] font-medium">Working Hours</label>
-                      <div className="text-sm text-gray-500">
-                        {displayWorkspace?.weeklyAvailability &&
-                          Object.entries(displayWorkspace.weeklyAvailability).map(
-                            ([day, availability]) => (
-                              <div key={day} className="flex justify-between">
-                                <span>{day}</span>
-                                <span>
-                                  {availability.status === 'Open'
-                                    ? `${formatTo12Hour(availability.open)} - ${formatTo12Hour(availability.close)}`
-                                    : 'Closed'}
-                                </span>
+
+                  <div className="space-y-3">
+                    {isSubscribed ? (
+                      <>
+                        <label className="text-[#0d9488] font-medium">Working Hours</label>
+                        <div className="text-sm text-gray-500">
+                        {['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'].map((day) => {
+                          const availability = displayWorkspace?.weeklyAvailability?.[day];
+                          if (!availability) return null;
+
+                          const shifts =
+                            (availability.shifts && availability.shifts.length > 0
+                              ? availability.shifts
+                              : availability.open && availability.close
+                              ? [{ open: availability.open, close: availability.close }]
+                              : []
+                            ).filter((s) => s.open && s.close);
+
+                          return (
+                            <div key={day} className="flex justify-between items-start">
+                              <span>{day}</span>
+                              <div className="flex flex-col items-end">
+                                {availability.status === 'Closed' || shifts.length === 0 ? (
+                                  <span className="text-red-400">Closed</span>
+                                ) : (
+                                  shifts.map((shift, idx) => (
+                                    <span key={idx}>
+                                      {formatTo12Hour(shift.open)} - {formatTo12Hour(shift.close)}
+                                    </span>
+                                  ))
+                                )}
                               </div>
-                            ),
-                          )}
-                      </div>
-
-                      {/* Start Time */}
-                      <div className="space-y-1">
-                        <label className="text-sm font-medium text-gray-700">Start Time</label>
-                        <div
-                          className={`border-2 rounded-lg px-3 py-2 ${
-                            errors.booking_start_time ? 'border-[var(--color-red)]' : 'border-gray-100'
-                          }`}
-                        >
-                          <CommonTimePicker
-                            variant="v2"
-                            value={formData.booking_start_time}
-                            onChange={(val) =>
-                              setFormData((prev) => ({ ...prev, booking_start_time: val }))
-                            }
-                            disabled={isExtension}
-                            className="w-full"
-                            theme="light"
-                            placeholder="Start time"
-                            closedDay={startTimeConstraints.closedDay}
-                            availabilityHint={startTimeConstraints.availabilityHint}
-                            defaultTime={startTimeConstraints.defaultTime}
-                          />
+                            </div>
+                          );
+                        })}
                         </div>
-                        {errors.booking_start_time && (
-                          <p className="text-red-500 text-xs">{errors.booking_start_time}</p>
-                        )}
-                        {isReschedule && (
-                          <div className="flex gap-2 mt-1">
-                            <Button
-                              type="button"
-                              size="xs"
-                              onClick={() => {
-                                if (!formData.booking_start_time) return;
-                                const [h, m] = formData.booking_start_time.split(':').map(Number);
-                                let newMin = h * 60 + m - 30;
-                                if (newMin < 0) newMin += 24 * 60;
-                                const newH = Math.floor(newMin / 60) % 24;
-                                const newM = newMin % 60;
-                                setFormData((prev) => ({
-                                  ...prev,
-                                  booking_start_time: `${String(newH).padStart(2, '0')}:${String(newM).padStart(2, '0')}`,
-                                }));
-                              }}
-                              className="bg-gray-200 text-gray-700 px-2 rounded"
-                            >
-                              - 30m
-                            </Button>
-                            <Button
-                              type="button"
-                              size="xs"
-                              onClick={() => {
-                                if (!formData.booking_start_time) return;
-                                const [h, m] = formData.booking_start_time.split(':').map(Number);
-                                let newMin = h * 60 + m + 30;
-                                if (newMin >= 24 * 60) newMin -= 24 * 60;
-                                const newH = Math.floor(newMin / 60) % 24;
-                                const newM = newMin % 60;
-                                setFormData((prev) => ({
-                                  ...prev,
-                                  booking_start_time: `${String(newH).padStart(2, '0')}:${String(newM).padStart(2, '0')}`,
-                                }));
-                              }}
-                              className="bg-gray-200 text-gray-700 px-2 rounded"
-                            >
-                              + 30m
-                            </Button>
-                          </div>
-                        )}
-                      </div>
-
-                      {/* End Time */}
-                      <div className="space-y-1">
-                        <label className="text-sm font-medium text-gray-700">End Time</label>
-                        <div
-                          className={`border-2 rounded-lg px-3 py-2 ${
-                            errors.booking_end_time ? 'border-[var(--color-red)]' : 'border-gray-100'
-                          }`}
-                        >
-                          <CommonTimePicker
-                            variant="v2"
-                            value={formData.booking_end_time}
-                            onChange={(val) =>
-                              setFormData((prev) => ({ ...prev, booking_end_time: val }))
-                            }
-                            disabled={isReschedule}
-                            className="w-full"
-                            theme="light"
-                            placeholder="End time"
-                            closedDay={endTimeConstraints.closedDay}
-                            availabilityHint={endTimeConstraints.availabilityHint}
-                            defaultTime={endTimeConstraints.defaultTime}
-                          />
+                      </>
+                    ) : (
+                      <div className="flex flex-col items-center justify-center p-4 border-2 border-dashed border-gray-200 rounded-xl bg-gray-50 text-center">
+                        <div className="bg-white p-2 rounded-full mb-2 shadow-sm border border-gray-100">
+                          <MdLock className="w-6 h-6 text-gray-400" />
                         </div>
-                        {errors.booking_end_time && (
-                          <p className="text-red-500 text-xs">{errors.booking_end_time}</p>
-                        )}
+                        <h4 className="font-semibold text-gray-800 text-sm mb-1">Working Hours Locked</h4>
+                        <p className="text-xs text-gray-500 mb-3">
+                          Subscribe to view venue working hours.
+                        </p>
+                        <Button
+                          onClick={() => {
+                            onClose?.();
+                            navigate('/booking/subscription');
+                          }}
+                          className="bg-[#0d9488] text-white px-4 py-1.5 rounded-lg font-medium text-xs"
+                        >
+                          View Plans
+                        </Button>
                       </div>
-                    </div>
-                  ) : (
-                    <div className="flex flex-col items-center justify-center p-6 border-2 border-dashed border-gray-200 rounded-xl bg-gray-50 text-center">
-                      <div className="bg-white p-3 rounded-full mb-3 shadow-sm border border-gray-100">
-                        <MdLock className="w-8 h-8 text-gray-400" />
-                      </div>
-                      <h4 className="font-semibold text-gray-800 mb-1">Time Selection Locked</h4>
-                      <p className="text-sm text-gray-500 mb-4">
-                        Subscribe to view working hours and select a time slot.
-                      </p>
-                      <Button
-                        onClick={() => {
-                          onClose?.();
-                          navigate('/booking/subscription');
-                        }}
-                        className="bg-[#0d9488] text-white px-6 py-2 rounded-lg font-medium text-sm"
+                    )}
+
+
+                    {/* Start Time */}
+                    <div className="space-y-1">
+                      <label className="text-sm font-medium text-gray-700">Start Time</label>
+                      <div
+                        className={`border-2 rounded-lg px-3 py-2 ${
+                          errors.booking_start_time ? 'border-[var(--color-red)]' : 'border-gray-100'
+                        }`}
                       >
-                        View Plans
-                      </Button>
+                        <CommonTimePicker
+                          variant="v2"
+                          value={formData.booking_start_time}
+                          onChange={(val) =>
+                            setFormData((prev) => ({ ...prev, booking_start_time: val }))
+                          }
+                          disabled={isExtension}
+                          className="w-full"
+                          theme="light"
+                          placeholder="Start time"
+                          closedDay={startTimeConstraints.closedDay}
+                          availabilityHint={startTimeConstraints.availabilityHint}
+                          defaultTime={startTimeConstraints.defaultTime}
+                        />
+                      </div>
+                      {errors.booking_start_time && (
+                        <p className="text-red-500 text-xs">{errors.booking_start_time}</p>
+                      )}
+                      {isReschedule && (
+                        <div className="flex gap-2 mt-1">
+                          <Button
+                            type="button"
+                            size="xs"
+                            onClick={() => {
+                              if (!formData.booking_start_time) return;
+                              const [h, m] = formData.booking_start_time.split(':').map(Number);
+                              let newMin = h * 60 + m - 30;
+                              if (newMin < 0) newMin += 24 * 60;
+                              const newH = Math.floor(newMin / 60) % 24;
+                              const newM = newMin % 60;
+                              setFormData((prev) => ({
+                                ...prev,
+                                booking_start_time: `${String(newH).padStart(2, '0')}:${String(newM).padStart(2, '0')}`,
+                              }));
+                            }}
+                            className="bg-gray-200 text-gray-700 px-2 rounded"
+                          >
+                            - 30m
+                          </Button>
+                          <Button
+                            type="button"
+                            size="xs"
+                            onClick={() => {
+                              if (!formData.booking_start_time) return;
+                              const [h, m] = formData.booking_start_time.split(':').map(Number);
+                              let newMin = h * 60 + m + 30;
+                              if (newMin >= 24 * 60) newMin -= 24 * 60;
+                              const newH = Math.floor(newMin / 60) % 24;
+                              const newM = newMin % 60;
+                              setFormData((prev) => ({
+                                ...prev,
+                                booking_start_time: `${String(newH).padStart(2, '0')}:${String(newM).padStart(2, '0')}`,
+                              }));
+                            }}
+                            className="bg-gray-200 text-gray-700 px-2 rounded"
+                          >
+                            + 30m
+                          </Button>
+                        </div>
+                      )}
                     </div>
-                  )}
+
+                    {/* End Time */}
+                    <div className="space-y-1">
+                      <label className="text-sm font-medium text-gray-700">End Time</label>
+                      <div
+                        className={`border-2 rounded-lg px-3 py-2 ${
+                          errors.booking_end_time ? 'border-[var(--color-red)]' : 'border-gray-100'
+                        }`}
+                      >
+                        <CommonTimePicker
+                          variant="v2"
+                          value={formData.booking_end_time}
+                          onChange={(val) =>
+                            setFormData((prev) => ({ ...prev, booking_end_time: val }))
+                          }
+                          disabled={isReschedule}
+                          className="w-full"
+                          theme="light"
+                          placeholder="End time"
+                          closedDay={endTimeConstraints.closedDay}
+                          availabilityHint={endTimeConstraints.availabilityHint}
+                          defaultTime={endTimeConstraints.defaultTime}
+                        />
+                      </div>
+                      {errors.booking_end_time && (
+                        <p className="text-red-500 text-xs">{errors.booking_end_time}</p>
+                      )}
+                    </div>
+                  </div>
+
 
                   {/* Quick Extend Buttons (Only for Extension) */}
                   {isExtension && (
@@ -1649,7 +1737,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                                   table_no: [table._id], // Single select for now
                                 }))
                               }
-                              className={`p-2 rounded-lg border text-sm font-medium transition relative ${
+                              className={`p-2 rounded-lg border text-sm font-medium transition relative flex flex-col items-center justify-center ${
                                 isSelected
                                   ? 'bg-[#0d9488] text-white border-[#0f766e] py-1.5'
                                   : isDisabled
@@ -1657,7 +1745,12 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                                     : 'bg-white border-gray-100 text-gray-600 hover:border-[#0f766e] py-1.5'
                               }`}
                             >
-                              Table {table.table_no} ({table.occupancy})
+                              <span>Table {table.table_no} ({table.occupancy})</span>
+                              {table.spaceType?.name && (
+                                <span className={`text-[10px] ${isSelected ? 'text-teal-50' : 'text-gray-400'}`}>
+                                  {table.spaceType.name}
+                                </span>
+                              )}
                               {!table.isAvailable && (
                                 <span className="block text-[10px] text-red-400">Unavailable</span>
                               )}

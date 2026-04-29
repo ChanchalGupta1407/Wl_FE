@@ -2,8 +2,8 @@
 import { useGetTablesForEntityQuery } from '@/store/services/entityManagerApi';
 
 // Utility function
-function createData(table_no, occupancy, isAvailable) {
-  return { table_no, occupancy, isAvailable };
+function createData(table_no, occupancy, isAvailable, spaceType) {
+  return { table_no, occupancy, isAvailable, spaceType };
 }
 
 const SittingChart = ({ checked, selectedTable }) => {
@@ -17,7 +17,7 @@ const SittingChart = ({ checked, selectedTable }) => {
   const rowData = totalTables
     .filter((table) => (checked ? table.isAvailable === true : true))
     .filter((table) => (selectedTable ? table.table_no === selectedTable : true))
-    .map((table) => createData(table.table_no, table.occupancy, table.isAvailable));
+    .map((table) => createData(table.table_no, table.occupancy, table.isAvailable, table.spaceType));
 
   return (
     <div className="max-h-[400px] overflow-auto border rounded-md shadow-sm bg-white">
@@ -33,7 +33,14 @@ const SittingChart = ({ checked, selectedTable }) => {
         <tbody>
           {rowData.map((row) => (
             <tr key={row.table_no} className="last:border-b-0 border-b hover:bg-[var(--bg-hover)]">
-              <td className="px-4 py-3 text-left">{row.table_no}</td>
+              <td className="px-4 py-3 text-left">
+                <div className="flex flex-col">
+                  <span className="font-medium">{row.table_no}</span>
+                  {row.spaceType?.name && (
+                    <span className="text-[10px] text-gray-400">{row.spaceType.name}</span>
+                  )}
+                </div>
+              </td>
 
               <td className="px-4 py-3 text-center">
                 <span

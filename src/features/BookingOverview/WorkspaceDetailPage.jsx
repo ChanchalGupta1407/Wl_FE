@@ -446,7 +446,21 @@ const WorkspaceDetailPage = () => {
 
             <div className="relative p-0">
               <div className="absolute left-0 right-4 sm:left-0 sm:right-auto w-full sm:w-auto max-w-[calc(100%-2rem)] sm:max-w-[24rem] px-4 md:px-8 py-2 rounded-tr-xl rounded-bl-2xl rounded-br-sm bottom-0 sm:bottom-0 shadow-2xl backdrop-blur-sm bg-white/70 border border-[#0d9488] ">
-                <h1 className="text-xl sm:text-2xl font-bold text-black mb-2">{workspace.name}</h1>
+                <h1 className="text-xl sm:text-2xl font-bold text-black mb-1">{workspace.name}</h1>
+                <div className="flex items-center gap-2 mb-2">
+                  <span
+                    className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
+                      workspace.isOpenNow ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
+                    }`}
+                  >
+                    {workspace.isOpenNow ? 'Open Now' : 'Closed Now'}
+                  </span>
+                  {!workspace.isOpenNow && workspace.nextOpeningTime && (
+                    <span className="text-[10px] text-gray-600 font-medium bg-gray-100 px-2 py-0.5 rounded-full">
+                      Opens {workspace.nextOpeningTime}
+                    </span>
+                  )}
+                </div>
                 <div className="flex items-center gap-1 ">
                   <StarRating rating={averageRating} size={16} />
                   {totalReviews > 0 && (
@@ -586,23 +600,38 @@ const WorkspaceDetailPage = () => {
                   <CardContent>
                     {hasActiveSubscription ? (
                       <div className="space-y-6 px-6">
-                        {Object.entries(workspace.weeklyAvailability || {}).map(([day, hours]) => (
-                          <div
-                            key={day}
-                            className="flex justify-between items-center py-2 border-b border-primary last:border-0"
-                          >
-                            <span className="font-semibold capitalize">{day}</span>
-                            <span
-                              className={
-                                hours.status === 'Closed' ? 'text-red-500' : 'text-[#0d9488] '
-                              }
+                        {['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'].map((day) => {
+                          const hours = workspace.weeklyAvailability?.[day];
+                          if (!hours) return null;
+
+                          const shifts =
+                            (hours.shifts && hours.shifts.length > 0
+                              ? hours.shifts
+                              : hours.open && hours.close
+                              ? [{ open: hours.open, close: hours.close }]
+                              : []
+                            ).filter((s) => s.open && s.close);
+
+                          return (
+                            <div
+                              key={day}
+                              className="flex justify-between items-start py-2 border-b border-primary last:border-0"
                             >
-                              {hours.status === 'Closed'
-                                ? 'Closed'
-                                : `${formatTo12Hour(hours.open)} - ${formatTo12Hour(hours.close)}`}
-                            </span>
-                          </div>
-                        ))}
+                              <span className="font-semibold capitalize">{day}</span>
+                              <div className="flex flex-col items-end text-sm">
+                                {hours.status === 'Closed' || shifts.length === 0 ? (
+                                  <span className="text-red-500">Closed</span>
+                                ) : (
+                                  shifts.map((shift, idx) => (
+                                    <span key={idx} className="text-[#0d9488] font-medium">
+                                      {formatTo12Hour(shift.open)} - {formatTo12Hour(shift.close)}
+                                    </span>
+                                  ))
+                                )}
+                              </div>
+                            </div>
+                          );
+                        })}
                       </div>
                     ) : (
                       <div className="flex flex-col items-center justify-center py-10 px-4 text-center">
@@ -784,7 +813,7 @@ const WorkspaceDetailPage = () => {
                         onClick={handleSidebarCheckIn}
                         className={`w-full py-3.5 text-xs font-bold uppercase tracking-[0.15em] rounded-lg transition-all duration-500 flex items-center justify-center gap-3 ${
                           canAccessNetworking
-                            ? 'bg-[#20B08E] text-white shadow-[0_10px_20px_-5px_rgba(32,176,142,0.3)] hover:shadow-[0_15px_25px_-5px_rgba(32,176,142,0.4)] hover:scale-[1.02] active:scale-[0.98]'
+                            ? 'bg-[#0d9488] text-white shadow-[0_10px_20px_-5px_rgba(32,176,142,0.3)] hover:shadow-[0_15px_25px_-5px_rgba(32,176,142,0.4)] hover:scale-[1.02] active:scale-[0.98]'
                             : 'bg-slate-100 text-slate-400 border border-slate-200 shadow-sm'
                         }`}
                       >

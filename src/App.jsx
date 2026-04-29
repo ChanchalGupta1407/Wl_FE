@@ -55,6 +55,7 @@ const AmenitiesManagement = lazy(
 const SpacesManagement = lazy(() => import('./features/EntityManager/Spacetype/SpacesManagement'));
 const Dashboard_UI = lazy(() => import('./pages/Dashboard_UI'));
 const Profile = lazy(() => import('./features/EntityManager/Profile/Profile'));
+const OperatingHours = lazy(() => import('./features/EntityManager/OperatingHours/OperatingHours'));
 const Tables = lazy(() => import('./pages/Tables'));
 const Audit = lazy(() => import('./pages/Audit'));
 const AdminPortalDashboard = lazy(
@@ -139,6 +140,7 @@ const AdminCampaignCreate = lazy(
 );
 
 const ProfessionalProfile = lazy(() => import('./features/BookingOverview/Profile.jsx'));
+const MyFoodOrders = lazy(() => import('./features/BookingOverview/MyFoodOrders.jsx'));
 const NetworkingDashboard = lazy(() => import('./features/Community/NetworkingDashboard.jsx'));
 const Feedback = lazy(() => import('./pages/Feedback.jsx'));
 const GlobalFeedbackModal = lazy(() => import('./components/GlobalFeedbackModal.jsx'));
@@ -487,6 +489,10 @@ const router = createBrowserRouter([
                             path: 'food-orders',
                             element: <FoodOrdersDashboard />,
                           },
+                          {
+                            path: 'operating-hours',
+                            element: <OperatingHours />,
+                          },
                         ],
                       },
                     ],
@@ -608,6 +614,7 @@ const router = createBrowserRouter([
                   { path: 'events/submitted', element: <EventSubmitted role="professional" /> },
                   { path: 'subscription', element: <BookingSubscription /> },
                   { path: 'support', element: <MyTickets /> },
+                  { path: 'food-orders', element: <MyFoodOrders /> },
                   { path: 'networking', element: <NetworkingDashboard /> },
                 ],
               },

@@ -9,6 +9,7 @@ const Button = ({
   children,
   disabled = false,
   title = '',
+  ...props
 }) => {
   return (
     <button
@@ -20,6 +21,7 @@ const Button = ({
       disabled={disabled}
       role="button"
       aria-label={title || undefined}
+      {...props}
     >
       {children}{' '}
     </button>

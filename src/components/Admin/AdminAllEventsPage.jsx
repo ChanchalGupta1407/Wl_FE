@@ -58,7 +58,7 @@ const AdminAllEventsPage = () => {
   const adminQueryParams = useMemo(
     () => ({
       ...(activeStatus !== 'All' && activeStatus !== 'Past Events' ? { status: activeStatus } : {}),
-      ...(activeStatus === 'Past Events' ? { dateFilter: 'past' } : {}),
+      dateFilter: activeStatus === 'Past Events' ? 'past' : 'active',
       // When activeStatus === 'All', no dateFilter is sent → backend returns ALL events
       ...(searchTerm.trim() ? { search: searchTerm.trim() } : {}),
       page: currentPage,

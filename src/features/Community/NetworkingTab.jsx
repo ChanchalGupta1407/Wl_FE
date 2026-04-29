@@ -177,14 +177,14 @@ const NetworkingTab = ({ venueId, venueName }) => {
           ) : (
             <Button 
               onClick={() => navigate('/working-professional/subscription-plans')}
-              className="flex-1 bg-[#0d9488] text-white py-4 rounded-xl font-bold shadow-xl shadow-teal-500/20 hover:shadow-2xl hover:-translate-y-0.5 transition-all"
+              className="flex-1 bg-[#0d9488] text-white py-2 rounded-lg font-bold shadow-xl shadow-teal-500/20 hover:shadow-2xl hover:-translate-y-0.5 transition-all"
             >
               Upgrade to {neededTier}
             </Button>
           )}
           <Button 
             onClick={() => navigate(`/workspace/${venueId}`)}
-            className="flex-1 bg-white text-slate-700 border-2 border-slate-100 py-4 rounded-xl font-bold hover:bg-slate-50 transition-all"
+            className="flex-1 bg-white text-slate-700 border-2 border-[#0d9488] py-2 rounded-lg font-bold hover:bg-slate-50 transition-all"
           >
             Book a Seat
           </Button>

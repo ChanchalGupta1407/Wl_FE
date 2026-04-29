@@ -1,5 +1,6 @@
 import { api } from '@/store/services/api';
 import { resetState as resetCurrentUserData, logout } from '@/store/slices/authSlice';
+import { closeGatingModal } from '@/store/slices/uiSlice';
 import { PURGE } from 'redux-persist';
 
 export const authApi = api.injectEndpoints({
@@ -79,7 +80,10 @@ export const authApi = api.injectEndpoints({
 // Helper function to perform all cleanup operations
 function performLogoutCleanup(dispatch) {
   try {
-    // 1. Reset auth slices FIRST
+    // 0. Close any open gating modal FIRST — prevents flash during cleanup
+    dispatch(closeGatingModal());
+
+    // 1. Reset auth slices
     dispatch(resetCurrentUserData());
     dispatch(logout());
 

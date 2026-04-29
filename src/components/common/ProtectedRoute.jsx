@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { Outlet, useLocation } from 'react-router-dom';
 import { openGatingModal } from '@/store/slices/uiSlice';
@@ -8,12 +8,27 @@ const ProtectedRoute = ({ allowedRoles }) => {
   const dispatch = useDispatch();
   const location = useLocation();
 
+  // Track whether the user was previously authenticated in this component's lifetime.
+  // This distinguishes between a fresh unauthenticated visit (show modal)
+  // and a logout transition (token just went from valid → null — skip modal).
+  const wasAuthenticated = useRef(!!token);
+
+  useEffect(() => {
+    if (token) {
+      // User is authenticated — update the ref
+      wasAuthenticated.current = true;
+    }
+  }, [token]);
+
   useEffect(() => {
     if (!token) {
-      // Don't trigger the modal if we are already on an auth page or in the process of redirecting
+      // Only show the gating modal if the user was NEVER authenticated
+      // during this component's lifetime (i.e., a fresh unauthenticated visit).
+      // If wasAuthenticated is true, this is a logout transition — skip the modal
+      // since the logout cleanup in uiSlice/authApi already handles navigation.
       const isAuthPage = ['/signin', '/register', '/forgot-password', '/reset-password', '/otp-login'].some(path => location.pathname.startsWith(path));
       
-      if (!isAuthPage) {
+      if (!isAuthPage && !wasAuthenticated.current) {
         dispatch(openGatingModal({
           gatingType: 'auth',
           message: 'You need to be logged in to access this premium feature.',
@@ -38,3 +53,4 @@ const ProtectedRoute = ({ allowedRoles }) => {
 };
 
 export default ProtectedRoute;
+

@@ -1,5 +1,6 @@
 ﻿import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { MdRestaurantMenu } from 'react-icons/md';
 import ConfirmationModal from './ConfirmationModal';
 import { useLogoutMutation } from '@/store/services/authApi';
 import NotificationMenu from './common/NotificationMenu';

@@ -254,6 +254,13 @@ const MenuManagement = () => {
                     </span>
                   )}
 
+                  {/* Customizations Badge */}
+                  {item.customizations?.length > 0 && (
+                    <span className="absolute top-3 left-3 px-3 py-1 text-[10px] font-semibold tracking-widest uppercase text-teal-900 bg-teal-100/80 backdrop-blur-md rounded-full shadow-sm border border-teal-200/50">
+                      🛠 Customizable
+                    </span>
+                  )}
+
                   {/* Availability Toggle */}
                   <button
                     onClick={() => handleToggle(item._id)}

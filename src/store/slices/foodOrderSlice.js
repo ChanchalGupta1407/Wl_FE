@@ -17,8 +17,8 @@ const foodOrderSlice = createSlice({
     openFoodModal: (state, action) => {
       state.isModalOpen = true;
       state.selectedBookingId = action.payload.bookingId || null;
-      state.selectedEntityId = action.payload.entityId || null;
-      state.selectedEntityName = action.payload.entityName || '';
+      state.selectedEntityId = action.payload.entityId || state.selectedEntityId;
+      state.selectedEntityName = action.payload.entityName || state.selectedEntityName;
     },
     closeFoodModal: (state) => {
       state.isModalOpen = false;
@@ -83,7 +83,14 @@ const foodOrderSlice = createSlice({
     setSpecialInstructions: (state, action) => {
       state.specialInstructions = action.payload;
     },
-    resetFoodOrder: () => initialState,
+    resetFoodOrder: (state) => {
+      return {
+        ...initialState,
+        cartItems: [],
+        selectedEntityId: null,
+        selectedEntityName: '',
+      };
+    },
   },
 });
 

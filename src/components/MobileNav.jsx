@@ -85,6 +85,11 @@ const MobileNav = () => {
             path: '/booking/subscription',
           },
           {
+            title: 'My Orders',
+            icon: <Icon name="FoodOrdersWebp" className="w-6 h-6" />,
+            path: '/booking/food-orders',
+          },
+          {
             title: 'Gift Vouchers',
             icon: <Icon name="GiftWhite" className="w-6 h-6" />,
             path: '/booking/gift',

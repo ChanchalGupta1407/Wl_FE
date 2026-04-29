@@ -125,13 +125,14 @@ const MenuUploadModal = ({ isOpen, onClose, entityId }) => {
 
     // 1. Collect truly new items (from newItems array)
     const newItems = (dedupResult.newItems || []).map(
-      ({ name, description, price, category, foodType }) => ({
+      ({ name, description, price, category, foodType, customizations }) => ({
         name,
         description: description || '',
         price: parseFloat(price) || 0,
         category: category || 'Other',
         foodType: foodType || 'veg',
         buyingCategory: 'Other',
+        customizations: customizations || [],
       }),
     );
 
@@ -149,6 +150,7 @@ const MenuUploadModal = ({ isOpen, onClose, entityId }) => {
           category: item.extracted.category || 'Other',
           foodType: item.extracted.foodType || 'veg',
           buyingCategory: 'Other',
+          customizations: item.extracted.customizations || [],
         });
       } else if (decision === 'update') {
         updateFromSimilar.push({
@@ -158,6 +160,7 @@ const MenuUploadModal = ({ isOpen, onClose, entityId }) => {
           price: parseFloat(item.extracted.price) || item.existing.price,
           category: item.extracted.category || item.existing.category,
           foodType: item.extracted.foodType || item.existing.foodType,
+          customizations: item.extracted.customizations || item.existing.customizations || [],
         });
       }
     });
@@ -213,7 +216,7 @@ const MenuUploadModal = ({ isOpen, onClose, entityId }) => {
       onClick={handleClose}
     >
       <div
-        className="bg-white/90 backdrop-blur-3xl border border-white/60 rounded-[32px] shadow-2xl w-full max-w-3xl max-h-[80vh] overflow-hidden flex flex-col"
+        className="bg-white/90 backdrop-blur-3xl border border-white/60 rounded-[32px] shadow-2xl w-full max-w-6xl max-h-[90vh] overflow-hidden flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -378,6 +381,16 @@ const MenuUploadModal = ({ isOpen, onClose, entityId }) => {
                         className="col-span-2 px-3 py-2 text-sm border border-gray-200 rounded-lg bg-white"
                         placeholder="Description (optional)"
                       />
+                      {item.customizations?.length > 0 && (
+                        <div className="col-span-2 flex items-center gap-2 px-3 py-1 bg-teal-50 border border-teal-100 rounded-lg">
+                          <span className="text-[10px] font-bold text-teal-600 uppercase tracking-wider">
+                            AI Found {item.customizations.length} Customization Group(s)
+                          </span>
+                          <span className="text-[10px] text-teal-400">
+                            (Will be saved automatically)
+                          </span>
+                        </div>
+                      )}
                     </div>
                   </div>
                 </div>

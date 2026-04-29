@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { getSocket } from '../utils/socketService';
 import {
@@ -189,18 +189,11 @@ const ChatWidget = () => {
         }
       });
 
-      // Listen for generic notifications from the backend
-      socket.on('notification', ({ type, message, data }) => {
-        // Display a toast notification
-        toastService.info(message, { type: type.toLowerCase() }); // Corrected usage
-      });
-
       return () => {
         socket.off('receiveMessage');
         socket.off('userConversations');
         socket.off('conversationHistory');
         socket.off('typing');
-        socket.off('notification'); // Clean up the new listener
         emitStopTyping.cancel(); // Cancel any pending debounced calls
       };
     }

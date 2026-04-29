@@ -110,7 +110,21 @@ export const foodOrderApi = api.injectEndpoints({
         url: `/menuitems/${id}/toggle-availability`,
         method: 'PATCH',
       }),
-      invalidatesTags: ['MenuItem'],
+      invalidatesTags: ['MenuItem', 'EntityMenu'],
+    }),
+
+    // Update kitchen status (busy mode)
+    updateKitchenStatus: builder.mutation({
+      query: ({ entityId, status }) => ({
+        url: `/entities/${entityId}/kitchen-status`,
+        method: 'PUT',
+        body: { status },
+      }),
+      invalidatesTags: (result, error, { entityId }) => [
+        { type: 'Entities', id: entityId },
+        { type: 'EntityMenu', id: entityId },
+        'FoodOrder',
+      ],
     }),
 
     // ─── AI Categorization & Dedup ──────────────────────────────────────
@@ -158,6 +172,7 @@ export const {
   useUploadAndExtractMenuMutation,
   useBulkCreateMenuItemsMutation,
   useToggleMenuItemAvailabilityMutation,
+  useUpdateKitchenStatusMutation,
   useAiCategorizeItemsMutation,
   useBulkUpdateCategoryMutation,
   useCheckMenuDuplicatesMutation,

@@ -8,6 +8,7 @@ import {
   useVerifyEmailOtpLoginMutation,
 } from '../../store/services/authApi';
 import { loginFulfilled } from '../../store/slices/authSlice';
+import executeRecaptcha from '../../utils/recaptcha';
 
 const OTP_LENGTH = 6;
 const OTP_DURATION_SECONDS = 60;
@@ -112,7 +113,7 @@ const EventAuthModal = ({ open, action, eventTitle, onClose, onVerified }) => {
     toastService.success(message);
   };
 
-  const handleSendOtp = () => {
+  const handleSendOtp = async () => {
     if (isSendingOtp || isResendingOtp || isVerifyingOtp) return;
 
     if (isEmailMethod) {
@@ -129,12 +130,31 @@ const EventAuthModal = ({ open, action, eventTitle, onClose, onVerified }) => {
         toastService.error('Please enter a valid email address');
         return;
       }
+
       setIsSendingOtp(true);
+
+      let recaptchaToken;
+      try {
+        recaptchaToken = await executeRecaptcha('event_auth');
+      } catch (error) {
+        console.error('reCAPTCHA execution error:', error);
+        toastService.error(error.message || 'Security verification failed. Please try again.');
+        setIsSendingOtp(false);
+        return;
+      }
+
+      if (!recaptchaToken) {
+        toastService.error('Security verification failed. Please refresh the page and try again.');
+        setIsSendingOtp(false);
+        return;
+      }
+
       sendEmailOtp({
         email: trimmedEmail,
         source: 'event_auth_modal',
         action: action === 'join' ? 'join event' : 'create event',
         eventTitle,
+        recaptchaToken,
       })
         .unwrap()
         .then(() => {
@@ -225,7 +245,7 @@ const EventAuthModal = ({ open, action, eventTitle, onClose, onVerified }) => {
       });
   };
 
-  const handleResendOtp = () => {
+  const handleResendOtp = async () => {
     if (isEmailMethod && !EMAIL_REGEX.test(email.trim())) {
       setStep('entry');
       setEmailError('Please enter a valid email address before requesting OTP again.');
@@ -239,11 +259,29 @@ const EventAuthModal = ({ open, action, eventTitle, onClose, onVerified }) => {
     }
 
     setIsResendingOtp(true);
+
+    let recaptchaToken;
+    try {
+      recaptchaToken = await executeRecaptcha('event_auth_resend');
+    } catch (error) {
+      console.error('reCAPTCHA execution error:', error);
+      toastService.error(error.message || 'Security verification failed. Please try again.');
+      setIsResendingOtp(false);
+      return;
+    }
+
+    if (!recaptchaToken) {
+      toastService.error('Security verification failed. Please refresh the page and try again.');
+      setIsResendingOtp(false);
+      return;
+    }
+
     sendEmailOtp({
       email: email.trim(),
       source: 'event_auth_modal',
       action: action === 'join' ? 'join event' : 'create event',
       eventTitle,
+      recaptchaToken,
     })
       .unwrap()
       .then(() => {

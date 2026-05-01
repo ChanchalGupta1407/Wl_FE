@@ -275,11 +275,29 @@ const SignIn = () => {
     }
 
     setIsSendingOtp(true);
+
+    let currentRecaptchaToken;
+    try {
+      currentRecaptchaToken = await executeRecaptcha('send_otp');
+    } catch (error) {
+      console.error('reCAPTCHA execution error:', error);
+      toastService.error(error.message || 'Security verification failed. Please try again.');
+      setIsSendingOtp(false);
+      return;
+    }
+
+    if (!currentRecaptchaToken) {
+      toastService.error('Security verification failed. Please refresh the page and try again.');
+      setIsSendingOtp(false);
+      return;
+    }
+
     try {
       await sendEmailOtp({
         email: trimmedEmail,
         source: 'signin',
         action: 'sign in',
+        recaptchaToken: currentRecaptchaToken,
       }).unwrap();
 
       setOtpContact((prev) => ({ ...prev, email: trimmedEmail }));
@@ -345,11 +363,29 @@ const SignIn = () => {
   const handleResendOtp = async () => {
     setOtpError('');
     setIsResendingOtp(true);
+
+    let currentRecaptchaToken;
+    try {
+      currentRecaptchaToken = await executeRecaptcha('resend_otp');
+    } catch (error) {
+      console.error('reCAPTCHA execution error:', error);
+      toastService.error(error.message || 'Security verification failed. Please try again.');
+      setIsResendingOtp(false);
+      return;
+    }
+
+    if (!currentRecaptchaToken) {
+      toastService.error('Security verification failed. Please refresh the page and try again.');
+      setIsResendingOtp(false);
+      return;
+    }
+
     try {
       await sendEmailOtp({
         email: otpContact.email.trim(),
         source: 'signin',
         action: 'sign in',
+        recaptchaToken: currentRecaptchaToken,
       }).unwrap();
 
       setOtpDigits(Array(OTP_LENGTH).fill(''));

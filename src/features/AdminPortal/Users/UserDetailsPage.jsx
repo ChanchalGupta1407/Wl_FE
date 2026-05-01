@@ -1,147 +1,162 @@
-﻿import { useParams, useNavigate } from 'react-router-dom';
+import { useState, useCallback } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
 import Loading from '../../../components/Loading';
 import { useGetUserByIdQuery } from '../../../store/services/userApi';
+import { useUpdateAdminUserMutation, useBlockUserMutation } from '../../../store/services/adminApi';
+import toastService from '../../../utils/toastService';
+import { Badge } from './UserDetailsUI';
+import {
+  TABS, LEAD_TAB, formatRole,
+  initFormData, buildGeneralPayload, buildRolePayload, buildSystemPayload, buildLocationPayload,
+} from './userDetailsHelpers';
+import {
+  GeneralInfoTab, RoleProfessionalTab, SystemPreferencesTab, LocationsTab, LeadManagementTab,
+} from './UserDetailsTabs';
 
 const UserDetailsPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
 
-  const { data, isLoading } = useGetUserByIdQuery(id);
+  const { data, isLoading, refetch } = useGetUserByIdQuery(id);
+  const [updateAdminUser, { isLoading: isSaving }] = useUpdateAdminUserMutation();
+  const [blockUser, { isLoading: isBlocking }] = useBlockUserMutation();
 
-  if (isLoading) return <Loading />;
+  const [activeTab, setActiveTab] = useState('general');
+  const [editingTab, setEditingTab] = useState(null);
+  const [formData, setFormData] = useState({});
 
   const user = data?.data?.user;
 
-  if (!user) return <p>User not found</p>;
+  // Build tab list (add Lead tab conditionally)
+  const tabs = user?.isLead ? [...TABS, LEAD_TAB] : TABS;
 
-  const formatRole = (role) => role?.replace(/_/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase());
+  // ─── Edit lifecycle ───
+  const startEditing = useCallback((tabId) => {
+    setFormData(initFormData(user));
+    setEditingTab(tabId);
+  }, [user]);
 
-  const formatDate = (date) => {
-    if (!date) return 'N/A';
+  const cancelEditing = useCallback(() => {
+    setEditingTab(null);
+    setFormData({});
+  }, []);
 
-    const parsed = new Date(date);
-    if (isNaN(parsed)) return 'N/A';
+  const handleSave = useCallback(async (tabId) => {
+    let payload;
+    switch (tabId) {
+      case 'general': payload = buildGeneralPayload(formData); break;
+      case 'role': payload = buildRolePayload(formData); break;
+      case 'system': payload = buildSystemPayload(formData); break;
+      case 'locations': payload = buildLocationPayload(formData); break;
+      default: return;
+    }
 
-    return new Intl.DateTimeFormat('en-IN', {
-      dateStyle: 'medium',
-      timeStyle: 'short',
-    }).format(parsed);
-  };
+    try {
+      await updateAdminUser({ userId: id, ...payload }).unwrap();
+      toastService.success('User updated successfully!');
+      setEditingTab(null);
+      refetch();
+    } catch (err) {
+      toastService.error(err?.data?.message || 'Failed to update user.');
+    }
+  }, [formData, id, updateAdminUser, refetch]);
 
-  const Detail = ({ label, value }) => {
-    const displayValue =
-      value === null || value === undefined || (typeof value === 'string' && value.trim() === '')
-        ? 'N/A'
-        : value;
+  const handleBlockToggle = useCallback(async (userId, currentlyBlocked) => {
+    try {
+      await blockUser({ userId, isBlocked: !currentlyBlocked }).unwrap();
+      toastService.success(currentlyBlocked ? 'User unblocked' : 'User blocked');
+      refetch();
+    } catch (err) {
+      toastService.error(err?.data?.message || 'Failed to update block status.');
+    }
+  }, [blockUser, refetch]);
 
-    return (
-      <div>
-        <p className="text-[#0d9488] text-base font-medium mb-1">{label}</p>
-        <p className="text-sm">{displayValue}</p>
-      </div>
-    );
-  };
+  // ─── Render ───
+  if (isLoading) return <Loading />;
+  if (!user) return <p className="p-6 text-gray-500">User not found</p>;
+
+  // Common props for tab components
+  const tabProps = (tabId) => ({
+    user,
+    form: formData,
+    setForm: setFormData,
+    isEditing: editingTab === tabId,
+    onEdit: () => startEditing(tabId),
+    onCancel: cancelEditing,
+    onSave: () => handleSave(tabId),
+    isSaving,
+  });
 
   return (
-    <>
-      <div className="min-h-screen bg-gray-50 p-4 sm:p-6 lg:px-4 lg:py-4">
-        <div className="max-w-7xl mx-auto">
-          {/* Back Button */}
-          <button
-            onClick={() => navigate(-1)}
-            className="mb-6 inline-flex items-center bg-[#0d9488] text-white px-4 py-1.5 rounded"
-          >
-            ← Back
-          </button>
+    <div className="min-h-screen bg-gray-50 p-4 sm:p-6 lg:px-6 lg:py-4">
+      <div className="max-w-5xl mx-auto">
+        {/* Back */}
+        <button
+          onClick={() => navigate(-1)}
+          className="mb-5 inline-flex items-center gap-1.5 text-sm text-gray-500 hover:text-[#0d9488] transition"
+        >
+          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" /></svg>
+          Back
+        </button>
 
-          {/* PAGE TITLE */}
-          <h1 className="text-3xl font-extrabold mb-6">User Details</h1>
-
-          {/* PROFILE CARD */}
-          <div className="bg-white rounded-xl shadow-md p-6 mb-6 flex items-center gap-6">
-            <div className="h-24 w-24 rounded-full overflow-hidden border shadow">
-              {user.profile_img ? (
-                <img src={user.profile_img} alt="profile" className="w-full h-full object-cover" />
-              ) : (
-                <div className="flex items-center justify-center h-full text-gray-400 text-sm">
-                  No Image
-                </div>
-              )}
-            </div>
-
-            <div>
-              <h2 className="text-2xl font-bold">{user.name}</h2>
-              <p className="text-gray-500">{formatRole(user.role)}</p>
-            </div>
+        {/* ─── Profile Header ─── */}
+        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 mb-6 flex flex-col sm:flex-row items-center gap-5">
+          <div className="h-20 w-20 rounded-full overflow-hidden border-2 border-gray-100 shadow-sm flex-shrink-0">
+            {user.profile_img || user.photoURL ? (
+              <img src={user.profile_img || user.photoURL} alt="profile" className="w-full h-full object-cover" />
+            ) : (
+              <div className="flex items-center justify-center h-full bg-teal-50 text-[#0d9488] text-xl font-bold">
+                {(user.name || 'U').charAt(0).toUpperCase()}
+              </div>
+            )}
           </div>
-
-          {/* PERSONAL INFO CARD */}
-          <div className="bg-white rounded-xl shadow-md p-6 mb-6">
-            <h2 className="text-2xl font-bold mb-6 border-b pb-3">Personal Information</h2>
-
-            <div className="grid md:grid-cols-2 gap-6">
-              <Detail label="Name" value={user.name} />
-              <Detail label="Email" value={user.email} />
-              <Detail label="Contact Number" value={user.contact_no} />
-              <Detail label="Role" value={formatRole(user.role)} />
-              <Detail label="Bio" value={user.bio} />
-              <Detail label="Created At" value={formatDate(user.createdAt)} />
-              <Detail
-                label="Verified"
-                value={
-                  <span
-                    className={`px-2 py-1 rounded-lg text-sm font-semibold ${
-                      user.isVerified ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'
-                    }`}
-                  >
-                    {user.isVerified ? 'Verified' : 'Not Verified'}
-                  </span>
-                }
+          <div className="text-center sm:text-left">
+            <h1 className="text-2xl font-bold text-gray-900">{user.name}</h1>
+            <p className="text-sm text-gray-500 mt-0.5">{user.email}</p>
+            <div className="flex flex-wrap justify-center sm:justify-start gap-2 mt-2">
+              <Badge text={formatRole(user.role)} className="bg-teal-50 text-[#0d9488]" />
+              <Badge
+                text={user.isBlocked ? 'Blocked' : 'Active'}
+                className={user.isBlocked ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700'}
               />
-
-              <Detail
-                label="Blocked"
-                value={
-                  <span
-                    className={`px-2 py-1 rounded-lg text-sm font-semibold ${
-                      user.isBlocked ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700'
-                    }`}
-                  >
-                    {user.isBlocked ? 'Blocked' : 'Active'}
-                  </span>
-                }
-              />
-            </div>
-          </div>
-
-          {/* ADDRESS CARD */}
-          <div className="bg-white rounded-xl shadow-md p-6 mb-6">
-            <h2 className="text-2xl font-bold mb-6 border-b pb-3">Residential Address</h2>
-
-            <div className="grid md:grid-cols-2 gap-6">
-              <Detail label="Street" value={user.address?.street} />
-              <Detail label="City" value={user.address?.city} />
-              <Detail label="State" value={user.address?.state} />
-              <Detail label="Pincode" value={user.address?.pincode} />
-              <Detail label="Country" value={user.address?.country} />
-            </div>
-          </div>
-
-          {/* WORK LOCATION CARD */}
-          <div className="bg-white rounded-xl shadow-md p-6">
-            <h2 className="text-2xl font-bold mb-6 border-b pb-3">Work Location</h2>
-
-            <div className="grid md:grid-cols-2 gap-6">
-              <Detail label="Street" value={user.workLocation?.street} />
-              <Detail label="City" value={user.workLocation?.city} />
-              <Detail label="State" value={user.workLocation?.state} />
-              <Detail label="Pincode" value={user.workLocation?.pincode} />
-              <Detail label="Country" value={user.workLocation?.country} />
+              {user.isVerified && <Badge text="Verified" className="bg-green-50 text-green-600" />}
             </div>
           </div>
         </div>
+
+        {/* ─── Tab Navigation ─── */}
+        <div className="mb-6 overflow-x-auto">
+          <div className="flex border-b border-gray-200 min-w-max">
+            {tabs.map((tab) => (
+              <button
+                key={tab.id}
+                onClick={() => { setActiveTab(tab.id); if (editingTab && editingTab !== tab.id) cancelEditing(); }}
+                className={`px-5 py-3 text-sm font-medium whitespace-nowrap transition-colors border-b-2 -mb-px ${
+                  activeTab === tab.id
+                    ? 'text-[#0d9488] border-[#0d9488]'
+                    : 'text-gray-500 border-transparent hover:text-gray-700 hover:border-gray-300'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* ─── Tab Content ─── */}
+        {activeTab === 'general' && <GeneralInfoTab {...tabProps('general')} />}
+        {activeTab === 'role' && <RoleProfessionalTab {...tabProps('role')} />}
+        {activeTab === 'system' && (
+          <SystemPreferencesTab
+            {...tabProps('system')}
+            onBlockToggle={handleBlockToggle}
+            isBlocking={isBlocking}
+          />
+        )}
+        {activeTab === 'locations' && <LocationsTab {...tabProps('locations')} />}
+        {activeTab === 'lead' && user.isLead && <LeadManagementTab user={user} />}
       </div>
-    </>
+    </div>
   );
 };
 

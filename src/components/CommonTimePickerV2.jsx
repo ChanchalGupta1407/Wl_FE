@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 
 /* ─── helpers ─── */
 const pad2 = (n) => String(n).padStart(2, '0');
@@ -246,6 +247,10 @@ const CommonTimePickerV2 = ({
   const [open, setOpen] = useState(false);
   const [clockMode, setClockMode] = useState('hr'); // 'hr' | 'min'
 
+  const wrapperRef = useRef(null);
+  const popupRef = useRef(null);
+  const [popupStyle, setPopupStyle] = useState({});
+
   // Draft state (committed only on "Set")
   const initial = useMemo(() => {
     if (!value) {
@@ -271,6 +276,52 @@ const CommonTimePickerV2 = ({
     setDraftMinute(initial.m);
     setDraftPeriod(initial.p);
   }, [initial]);
+
+  // Calculate position when opening
+  useEffect(() => {
+    if (open && wrapperRef.current) {
+      const rect = wrapperRef.current.getBoundingClientRect();
+      const scrollTop = window.scrollY || document.documentElement.scrollTop;
+      const isRightHalf = rect.left > window.innerWidth / 2;
+
+      if (isRightHalf) {
+        setPopupStyle({
+          top: rect.bottom + scrollTop + 8,
+          right: window.innerWidth - rect.right,
+          position: 'absolute',
+        });
+      } else {
+        setPopupStyle({
+          top: rect.bottom + scrollTop + 8,
+          left: rect.left,
+          position: 'absolute',
+        });
+      }
+    }
+  }, [open]);
+
+  // Close on click outside (wrapper OR popup)
+  useEffect(() => {
+    const handler = (e) => {
+      if (!open) return;
+      const clickedInsideWrapper = wrapperRef.current && wrapperRef.current.contains(e.target);
+      const clickedInsidePopup = popupRef.current && popupRef.current.contains(e.target);
+
+      if (!clickedInsideWrapper && !clickedInsidePopup) {
+        setOpen(false);
+      }
+    };
+    window.addEventListener('mousedown', handler);
+    return () => window.removeEventListener('mousedown', handler);
+  }, [open]);
+
+  // Close on resize to prevent detachment
+  useEffect(() => {
+    if (!open) return;
+    const closePopup = () => setOpen(false);
+    window.addEventListener('resize', closePopup);
+    return () => window.removeEventListener('resize', closePopup);
+  }, [open]);
 
   // Reset clock mode when opening
   useEffect(() => {
@@ -362,7 +413,7 @@ const CommonTimePickerV2 = ({
   const isFullyDisabled = disabled || closedDay;
 
   return (
-    <div className={`${className}`}>
+    <div ref={wrapperRef} className={`relative ${className}`}>
       {/* ─── Trigger row ─── */}
       <button
         type="button"
@@ -406,9 +457,9 @@ const CommonTimePickerV2 = ({
         </svg>
       </button>
 
-      {/* ─── Inline clock picker ─── */}
-      {open && (
-        <div className="mt-3 w-full max-w-[95vw] md:max-w-[420px] rounded-xl border border-gray-200 bg-white shadow-lg p-4 animate-in fade-in slide-in-from-top-2 duration-200">
+      {/* ─── Absolute clock picker ─── */}
+      {open && createPortal(
+        <div ref={popupRef} style={popupStyle} className="w-max max-w-[95vw] md:max-w-[420px] rounded-xl border border-gray-200 bg-white shadow-2xl p-4 z-[9999] animate-in fade-in slide-in-from-top-2 duration-200">
           {/* Availability hint */}
           {availabilityHint && (
             <div className="mb-3 text-center text-xs font-medium text-emerald-600 bg-emerald-50 rounded-lg py-1.5 px-2">
@@ -515,7 +566,8 @@ const CommonTimePickerV2 = ({
           <div className="mt-3 text-center text-xs text-gray-500">
             Selected: <span className="font-semibold text-gray-700">{draftLabel}</span>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );

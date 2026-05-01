@@ -251,6 +251,17 @@ export const adminApi = api.injectEndpoints({
       invalidatesTags: [{ type: 'Campaigns', id: 'LIST' }],
     }),
 
+    updateAdminUser: builder.mutation({
+      query: ({ userId, ...data }) => ({
+        url: `/admin/users/${userId}`,
+        method: 'PUT',
+        body: { userId, ...data },
+      }),
+      invalidatesTags: (result, error, { userId }) => [
+        'Users',
+        { type: 'User', id: userId },
+      ],
+    }),
     blockUser: builder.mutation({
       query: ({ userId, isBlocked }) => ({
         url: `/admin/users/${userId}/block`,
@@ -692,6 +703,7 @@ export const {
   useRejectGstAuditMutation,
   useSendNotificationToUserMutation,
   useSendNotificationToAllProfessionalsMutation,
+  useUpdateAdminUserMutation,
   useBlockUserMutation,
   useChangeUserRoleMutation,
   useDeleteUserMutation,

@@ -209,21 +209,38 @@ const FoodOrdersDashboard = () => {
                 <Icon name={audioEnabled ? "Notification" : "BellGrey"} className="w-5 h-5" />
               </button>
 
-              {/* Busy Mode Toggle */}
-              <button
-                onClick={handleToggleKitchenStatus}
-                disabled={isSettingBusy}
-                className={`flex items-center gap-3 px-5 py-2.5 rounded-xl border-2 transition-all duration-300 ${
-                  kitchenStatus === 'busy'
-                    ? 'bg-amber-50 border-amber-200 text-amber-700 shadow-sm'
-                    : 'bg-white border-slate-100 text-slate-600 shadow-sm hover:border-slate-200'
-                }`}
-              >
-                <div className={`w-2.5 h-2.5 rounded-full ${kitchenStatus === 'busy' ? 'bg-amber-500 animate-pulse' : 'bg-green-500'}`} />
-                <span className="text-[10px] font-bold uppercase tracking-widest">
-                  KITCHEN: {kitchenStatus}
-                </span>
-              </button>
+              {/* Busy Mode Toggle Bar */}
+              <div className="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/60">
+                <div className="px-3 text-[9px] font-black uppercase tracking-[0.15em] text-slate-400">
+                  Kitchen
+                </div>
+                <div className="flex items-center">
+                  <button
+                    onClick={() => kitchenStatus === 'busy' && handleToggleKitchenStatus()}
+                    disabled={isSettingBusy}
+                    className={`flex items-center gap-1.5 px-4 py-2 rounded-lg text-[10px] font-bold uppercase tracking-widest transition-all duration-300 ${
+                      kitchenStatus === 'normal'
+                        ? 'bg-white text-green-600 shadow-sm'
+                        : 'text-slate-400 hover:text-slate-600'
+                    }`}
+                  >
+                    <div className={`w-2 h-2 rounded-full ${kitchenStatus === 'normal' ? 'bg-green-500' : 'bg-slate-300'}`} />
+                    Normal
+                  </button>
+                  <button
+                    onClick={() => kitchenStatus === 'normal' && handleToggleKitchenStatus()}
+                    disabled={isSettingBusy}
+                    className={`flex items-center gap-1.5 px-4 py-2 rounded-lg text-[10px] font-bold uppercase tracking-widest transition-all duration-300 ${
+                      kitchenStatus === 'busy'
+                        ? 'bg-white text-amber-600 shadow-sm'
+                        : 'text-slate-400 hover:text-slate-600'
+                    }`}
+                  >
+                    <div className={`w-2 h-2 rounded-full ${kitchenStatus === 'busy' ? 'bg-amber-500 animate-pulse' : 'bg-slate-300'}`} />
+                    Busy
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
 

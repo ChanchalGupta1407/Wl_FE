@@ -7,6 +7,7 @@ import toastService from '../utils/toastService';
 import Icon from '../components/Icon/Icon';
 import Button from '../components/common/Button';
 import Loading from '../components/Loading';
+import executeRecaptcha from '../utils/recaptcha';
 
 const ResetPassword = () => {
   const location = useLocation();
@@ -59,12 +60,27 @@ const ResetPassword = () => {
       return;
     }
 
+    let recaptchaToken;
+    try {
+      recaptchaToken = await executeRecaptcha('reset_password');
+    } catch (error) {
+      console.error('reCAPTCHA execution error:', error);
+      toastService.error(error.message || 'Security verification failed. Please try again.');
+      return;
+    }
+
+    if (!recaptchaToken) {
+      toastService.error('Security verification failed. Please refresh the page and try again.');
+      return;
+    }
+
     if (state.isTokenExpired === false) {
       try {
         const response = await updatePasswordOfUser({
           newPassword,
           userId: state.decodedTokenObj?.id,
           token,
+          recaptchaToken,
         }).unwrap();
 
         if (response?.success) {

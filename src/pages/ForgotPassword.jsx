@@ -9,6 +9,7 @@ import { RequiredLabel } from '../../src/utils/helperFunctions';
 
 import toastService from '../utils/toastService';
 import Button from '../components/common/Button';
+import executeRecaptcha from '../utils/recaptcha';
 
 const ForgotPassword = () => {
   const [email, setEmail] = useState('');
@@ -44,8 +45,22 @@ const ForgotPassword = () => {
     e.preventDefault();
     if (isLoading) return;
 
+    let recaptchaToken;
     try {
-      const res = await forgetPassword({ email }).unwrap();
+      recaptchaToken = await executeRecaptcha('forgot_password');
+    } catch (error) {
+      console.error('reCAPTCHA execution error:', error);
+      toastService.error(error.message || 'Security verification failed. Please try again.');
+      return;
+    }
+
+    if (!recaptchaToken) {
+      toastService.error('Security verification failed. Please refresh the page and try again.');
+      return;
+    }
+
+    try {
+      const res = await forgetPassword({ email, recaptchaToken }).unwrap();
 
       toastService.success(res.message);
       setResetLinkSent(true);

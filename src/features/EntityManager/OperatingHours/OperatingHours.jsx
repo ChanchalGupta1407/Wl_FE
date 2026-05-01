@@ -216,8 +216,8 @@ const OperatingHours = () => {
       return sortedShifts;
     };
 
-    const finalWeeklyAvailability = { ...weeklyAvailability };
-    const finalSpecialHours = [...specialHours];
+    const finalWeeklyAvailability = JSON.parse(JSON.stringify(weeklyAvailability));
+    const finalSpecialHours = JSON.parse(JSON.stringify(specialHours));
 
     try {
       for (const day of Object.keys(finalWeeklyAvailability)) {
@@ -320,7 +320,7 @@ const OperatingHours = () => {
       <DashboardHeader title="Operating Hours" backPath="/entity-manager/profile" />
 
       <div className="w-full min-h-screen bg-gray-50 p-3 lg:p-5">
-        <div className="max-w-[900px] mx-auto">
+        <div className="max-w-6xl mx-auto">
           {/* Current Status Banner */}
           <div
             className={`relative overflow-hidden bg-white/60 backdrop-blur-2xl border border-white/40 rounded-3xl p-6 mb-6 shadow-lg shadow-slate-200/50 ${

@@ -136,7 +136,7 @@ const OfferTierManager = ({
             <Button
               type="button"
               onClick={onAddOfferTier}
-              className="rounded-2xl border border-[#0d9488]/20 bg-white px-4 py-2 text-[#0d9488] hover:bg-[#f0fdfa]"
+              className="rounded-2xl border border-[#0d9488]/20 bg-[#0d9488] px-4 py-2 text-[#fff] "
             >
               + Add More
             </Button>
@@ -144,7 +144,7 @@ const OfferTierManager = ({
             <Button
               type="button"
               onClick={onResetOfferTiers}
-              className="rounded-2xl border border-slate-300 bg-white px-4 py-2 text-slate-700 hover:bg-slate-50"
+              className="rounded-2xl border border-slate-300 bg-[#0d9488] px-4 py-2 text-slate-700 "
             >
               Reset
             </Button>

@@ -12,7 +12,7 @@ const EVENTS_PER_PAGE = 4;
 const PastEventsPage = () => {
   const navigate = useNavigate();
   const [currentPage, setCurrentPage] = useState(1);
-  const { data: eventsResponse, isLoading, isError } = useGetEventsQuery({});
+  const { data: eventsResponse, isLoading, isError } = useGetEventsQuery({ limit: 1000 });
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -75,10 +75,11 @@ const PastEventsPage = () => {
               <p className="text-xs uppercase tracking-[0.2em] text-white">Past Events</p>
               <p className="mt-1 text-2xl font-bold text-white">{pastEvents.length}</p>
             </div>
+
             <div className="rounded-lg border border-white/15 bg-white/10 px-4 py-3 backdrop-blur-md">
-              <p className="text-xs uppercase tracking-[0.2em] text-white">Registrations</p>
+              <p className="text-xs uppercase tracking-[0.2em] text-white">Total Attendees</p>
               <p className="mt-1 text-2xl font-bold text-white">
-                {pastEvents.reduce((sum, event) => sum + (event.attendees?.length || 0), 0)}
+                {pastEvents.reduce((sum, event) => sum + (event.capacity || 0), 0)}
               </p>
             </div>
           </div>

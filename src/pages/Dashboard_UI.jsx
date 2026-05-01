@@ -1,4 +1,4 @@
-﻿import React, { useEffect } from 'react';
+import React, { useEffect } from 'react';
 import { Line, Bar } from 'react-chartjs-2';
 import {
   Chart as ChartJS,
@@ -39,6 +39,7 @@ function Dashboard_UI() {
   const {
     total_approved_bookings,
     total_rejected_reservations,
+    total_pending_bookings,
     total_bookings,
     sales_over_time,
     sales_by_category,
@@ -98,15 +99,23 @@ function Dashboard_UI() {
     <>
       <DashboardHeader title="Welcome to Entity Dashboard" />
 
-      <div className="flex flex-col p-2 md:px-4 md:py-4 mt-4 pb-5 lg:pb-4">
+      <div className="flex flex-col p-2 md:px-4 md:py-4 mt-4 pb-5 lg:pb-4" id="tour-stats">
         {/* Stats Cards */}
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
           <StatsCardDashboard
             icon={<Icon name="StayWhite" alt="Total Bookings" className="w-4 h-4 md:w-5 md:h-5" />}
             iconColor="bg-violet-100 dark:bg-violet-900/30"
             title="Total Bookings"
             value={total_bookings}
             tooltipText="Total historical count of bookings across all statuses."
+          />
+
+          <StatsCardDashboard
+            icon={<Icon name="Information" alt="Pending Bookings" className="w-4 h-4 md:w-5 md:h-5" />}
+            iconColor="bg-amber-100 dark:bg-amber-900/30"
+            title="Pending Bookings"
+            value={total_pending_bookings}
+            tooltipText="New booking requests awaiting your review."
           />
 
           <StatsCardDashboard
@@ -139,7 +148,7 @@ function Dashboard_UI() {
       </div>
 
       {/* Customer Insights */}
-      <div className="px-4 md:px-4 lg:px-4 mb-4">
+      <div className="px-4 md:px-4 lg:px-4 mb-4" id="tour-insights">
         <h2 className="text-gray-600 text-lg md:text-xl font-semibold mb-4">Customer Insights & Retention</h2>
         <TooltipProvider>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -199,7 +208,7 @@ function Dashboard_UI() {
       </div>
 
       {/* Charts */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 items-start p-4 md:px-4 md:py-4">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 items-start p-4 md:px-4 md:py-4" id="tour-charts">
         {/* Monthly Revenue */}
         <div className="bg-white p-4 rounded-lg shadow-md">
           <h2 className="text-gray-600 text-lg md:text-xl font-semibold mb-4">Monthly Revenue</h2>

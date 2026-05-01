@@ -206,6 +206,7 @@ const buildEventFormState = ({
   title: editEvent?.title || '',
   tagline: editEvent?.tagline || '',
   description: editEvent?.description || '',
+  highlights: Array.isArray(editEvent?.highlights) ? editEvent.highlights : [],
   images: Array.isArray(editEvent?.images)
     ? editEvent.images.filter(Boolean)
     : editEvent?.image
@@ -275,7 +276,10 @@ const buildEventFormState = ({
         ),
         maxTotalUses: String(coupon.maxTotalUses ?? ''),
         maxUsesPerUser: String(coupon.maxUsesPerUser ?? ''),
-        expiryDate: coupon.expiryDate || '',
+        expiryDate: coupon.expiryDateTime ? coupon.expiryDateTime.split('T')[0] : '',
+        expiryTime: coupon.expiryDateTime
+          ? (coupon.expiryDateTime.split('T')[1] || '').substring(0, 5)
+          : '23:59',
         isActive: Boolean(coupon.isActive),
       }))
     : [
@@ -286,6 +290,7 @@ const buildEventFormState = ({
           maxTotalUses: '',
           maxUsesPerUser: '',
           expiryDate: '',
+          expiryTime: '23:59',
           isActive: true,
         },
       ],
@@ -603,7 +608,7 @@ const CreateEvent = ({ role = 'professional' }) => {
     }
 
     const profileUser = professionalProfileResponse?.data?.user;
- const isProfileComplete =
+    const isProfileComplete =
       profileUser?.profileComplete === true ||
       currentUser?.profileComplete === true ||
       Boolean(currentUser?.name && currentUser?.email && currentUser?.contact_no);
@@ -846,6 +851,30 @@ const CreateEvent = ({ role = 'professional' }) => {
     setFormData((prev) => ({
       ...prev,
       coupons: prev.coupons.filter((_, i) => i !== index),
+    }));
+  };
+
+  const updateHighlight = (index, value) => {
+    setHasManualEdits(true);
+    setFormData((prev) => ({
+      ...prev,
+      highlights: prev.highlights.map((item, i) => (i === index ? value : item)),
+    }));
+  };
+
+  const addHighlight = () => {
+    setHasManualEdits(true);
+    setFormData((prev) => ({
+      ...prev,
+      highlights: [...prev.highlights, ''],
+    }));
+  };
+
+  const removeHighlight = (index) => {
+    setHasManualEdits(true);
+    setFormData((prev) => ({
+      ...prev,
+      highlights: prev.highlights.filter((_, i) => i !== index),
     }));
   };
 
@@ -1166,7 +1195,9 @@ const CreateEvent = ({ role = 'professional' }) => {
           discountValue: Number(coupon.discountValue),
           maxTotalUses: Number(coupon.maxTotalUses),
           maxUsesPerUser: Number(coupon.maxUsesPerUser),
-          expiryDate: coupon.expiryDate,
+          expiryDateTime: coupon.expiryDate
+            ? `${coupon.expiryDate}T${coupon.expiryTime || '23:59'}:00`
+            : '',
           isActive: Boolean(coupon.isActive),
         }))
       : [];
@@ -1193,7 +1224,11 @@ const CreateEvent = ({ role = 'professional' }) => {
       pricingType: formData.pricingType,
       price: formData.pricingType === 'Free' ? 0 : normalizedPrice,
 
-      status: isEditMode ? editEvent.status || 'Pending Approval' : 'Pending Approval',
+      status: isEditMode
+        ? editEvent.status || 'Pending Approval'
+        : currentUser?.role === 'admin'
+          ? 'Approved'
+          : 'Pending Approval',
       joinedStatus: editEvent?.joinedStatus || '',
       rules: formData.rules.trim(),
       venueName:
@@ -1203,7 +1238,11 @@ const CreateEvent = ({ role = 'professional' }) => {
         'Selected Workspace',
       venueAddress: formData.fullAddress.trim(),
       hostId: editEvent?.hostId || currentUser?.id || currentUser?._id || 'host-temp',
-      hostName: editEvent?.hostName || currentUser?.name || 'Current User',
+      hostName:
+        currentUser?.role === 'admin' &&
+        (!isEditMode || editEvent?.hostId === (currentUser?.id || currentUser?._id))
+          ? 'Flagship Event'
+          : editEvent?.hostName || currentUser?.name || 'Current User',
       location: {
         search: formData.locationSearch.trim(),
         fullAddress: formData.fullAddress.trim(),
@@ -1214,6 +1253,7 @@ const CreateEvent = ({ role = 'professional' }) => {
       groupingOffers: normalizedGroupingOffers,
       questionnaire: formData.enableQuestionnaire ? formData.questionnaire.trim() : '',
       coupons: normalizedCoupons,
+      highlights: formData.highlights.map((h) => h.trim()).filter(Boolean),
       createdBy: currentUser?.id || currentUser?._id || editEvent?.createdBy || '',
       visibility: 'public',
     };
@@ -1318,13 +1358,13 @@ const CreateEvent = ({ role = 'professional' }) => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#e6fffb] via-white to-[#f0fdfa] px-4 py-4 sm:px-6 sm:py-6">
+    <div className="min-h-screen bg-gradient-to-br from-[#e6fffb] via-white to-[#f0fdfa] px-4 py-4 sm:px-2 sm:py-4">
       <div className="mx-auto max-w-7xl px-2 sm:px-4">
         <div className="mb-4">
           <button
             type="button"
             onClick={handleBackNavigation}
-            className="rounded-lg border border-[#0d9488]/20 bg-white px-4 py-2 md:py-2.5 text-sm sm:px-5 sm:py-2.5 sm:text-sm text-[#0d9488] shadow-sm hover:bg-[#f0fdfa]"
+            className="rounded-lg border border-[#0d9488]/20 px-4 py-2 md:py-2 text-sm sm:px-5 sm:py-2.5 sm:text-sm bg-[#0d9488] text-white shadow-sm hover:bg-[#0d9488]/90 focus:outline-none focus:ring-2 focus:ring-[#0d9488]/50 focus:ring-offset-2 transition"
           >
             ← Back
           </button>
@@ -1640,6 +1680,7 @@ const CreateEvent = ({ role = 'professional' }) => {
                   className={inputClass}
                 />
               </div>
+
               <OfferTierManager
                 pricingType={formData.pricingType}
                 price={formData.price}

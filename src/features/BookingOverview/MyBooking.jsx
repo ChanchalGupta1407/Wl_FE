@@ -374,7 +374,7 @@ const MyBooking = () => {
         You currently have no {tab} bookings
         {filter !== 'all' && ` for ${filter}`}.
       </p>
-      <Button className="bg-[#0d9488] px-6 py-1.5" onClick={() => navigate('/workspace')}>
+      <Button className="bg-[#0d9488] !text-white px-6 py-1.5" onClick={() => navigate('/workspace')}>
         Create a Booking
       </Button>
     </div>
@@ -431,7 +431,7 @@ const MyBooking = () => {
       <DashboardHeader title="My Bookings" />
       <div className="w-full bg-gray-50 min-h-screen pt-[0px] lg:pt-0">
         {/* Sticky Header for Mobile: Tabs and Filter */}
-        <div className="sticky top-[72px] z-[10] bg-white border-b border-gray-200 shadow-sm w-full">
+        <div className="sticky md:top-[60px] top-[10px] z-[10] bg-white border-b border-gray-200 shadow-sm w-full">
           <div className="p-2 sm:p-3 flex flex-col gap-2 sm:gap-3">
             {/* Top Row: Scrollable Tabs + Create Button */}
             <div className="flex flex-row justify-between items-center w-full gap-2">

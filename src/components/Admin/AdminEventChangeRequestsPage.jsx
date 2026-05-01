@@ -113,6 +113,7 @@ const AdminEventChangeRequestsPage = () => {
   const queryParams = useMemo(
     () => ({
       changeRequestStatus: 'pending',
+      dateFilter: 'active',
       ...(activeRole !== 'all' ? { requesterRole: activeRole } : {}),
       ...(searchTerm.trim() ? { search: searchTerm.trim() } : {}),
       page: currentPage,
@@ -206,7 +207,7 @@ const AdminEventChangeRequestsPage = () => {
               {roleTabs.map((tab) => (
                 <div
                   key={tab.value}
-                  className="rounded-2xl border border-white/20 bg-white/10 px-4 py-3 backdrop-blur-sm"
+                  className="rounded-lg border border-white/20 bg-white/10 px-4 py-3 backdrop-blur-sm"
                 >
                   <p className="text-xs font-semibold uppercase tracking-[0.18em] text-white/75">
                     {tab.label}
@@ -254,7 +255,7 @@ const AdminEventChangeRequestsPage = () => {
           </div>
         </div>
 
-        <div className="mt-4 overflow-hidden rounded-[24px] border border-slate-200 bg-white shadow-sm">
+        <div className="mt-4 overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
           <div className="overflow-x-auto max-h-[500px] overflow-y-auto">
             <table className="min-w-full text-left text-sm">
               <thead className="bg-[#0d9488] text-white">

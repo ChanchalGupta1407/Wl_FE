@@ -85,6 +85,11 @@ const MobileNav = () => {
             path: '/booking/subscription',
           },
           {
+            title: 'My Orders',
+            icon: <Icon name="FoodOrdersWebp" className="w-6 h-6" />,
+            path: '/booking/food-orders',
+          },
+          {
             title: 'Gift Vouchers',
             icon: <Icon name="GiftWhite" className="w-6 h-6" />,
             path: '/booking/gift',
@@ -305,8 +310,29 @@ const MobileNav = () => {
   const MAX_VISIBLE_ITEMS = 5;
   const shouldShowMore = allMenuItems.length > MAX_VISIBLE_ITEMS;
 
-  const visibleItems = shouldShowMore ? allMenuItems.slice(0, 4) : allMenuItems;
-  const hiddenItems = shouldShowMore ? allMenuItems.slice(4) : [];
+  const baseVisibleItems = shouldShowMore ? allMenuItems.slice(0, 4) : allMenuItems;
+  const baseHiddenItems = shouldShowMore ? allMenuItems.slice(4) : [];
+  const isTourActive =
+    typeof document !== 'undefined' && document.body.classList.contains('wl-tour-active');
+  const activeHiddenItem = baseHiddenItems.find((item) => isMenuItemActive(item));
+  const shouldPromoteTourItem = Boolean(isTourActive && activeHiddenItem);
+  const visibleItems = shouldPromoteTourItem
+    ? [...baseVisibleItems.slice(0, 3), activeHiddenItem]
+    : baseVisibleItems;
+  const hiddenItems = shouldPromoteTourItem
+    ? baseHiddenItems.filter((item) => item.path !== activeHiddenItem.path)
+    : baseHiddenItems;
+
+  useEffect(() => {
+    if (!shouldShowMore) {
+      setShowMoreMenu(false);
+      return;
+    }
+
+    if (shouldPromoteTourItem) {
+      setShowMoreMenu(false);
+    }
+  }, [shouldPromoteTourItem, shouldShowMore]);
 
   return (
     <>

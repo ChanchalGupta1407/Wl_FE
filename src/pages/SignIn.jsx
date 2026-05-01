@@ -10,6 +10,7 @@ import {
 import { motion } from 'framer-motion';
 import Icon from '../components/Icon/Icon';
 import { loginFulfilled, loginRejected } from '@/store/slices/authSlice';
+import { closeGatingModal } from '@/store/slices/uiSlice';
 import AuthLayout from '../components/AuthLayout';
 import toastService from '../utils/toastService';
 import { clearRedirectIntent, setPostLoginBooking } from '@/store/slices/bookingSlice';
@@ -128,6 +129,7 @@ const SignIn = () => {
                 if (response.success) {
                   toastService.success('Google Sign-In successful!');
                   dispatch(loginFulfilled(response));
+                  dispatch(closeGatingModal());
                 } else {
                   const errorMessage = response.message || 'Google Sign-In failed.';
                   dispatch(loginRejected({ message: errorMessage }));
@@ -273,11 +275,29 @@ const SignIn = () => {
     }
 
     setIsSendingOtp(true);
+
+    let currentRecaptchaToken;
+    try {
+      currentRecaptchaToken = await executeRecaptcha('send_otp');
+    } catch (error) {
+      console.error('reCAPTCHA execution error:', error);
+      toastService.error(error.message || 'Security verification failed. Please try again.');
+      setIsSendingOtp(false);
+      return;
+    }
+
+    if (!currentRecaptchaToken) {
+      toastService.error('Security verification failed. Please refresh the page and try again.');
+      setIsSendingOtp(false);
+      return;
+    }
+
     try {
       await sendEmailOtp({
         email: trimmedEmail,
         source: 'signin',
         action: 'sign in',
+        recaptchaToken: currentRecaptchaToken,
       }).unwrap();
 
       setOtpContact((prev) => ({ ...prev, email: trimmedEmail }));
@@ -324,6 +344,7 @@ const SignIn = () => {
       }).unwrap();
 
       dispatch(loginFulfilled(response));
+      dispatch(closeGatingModal());
       toastService.success(response?.message || 'Email verified successfully with OTP.');
       resetOtpState('email-otp');
     } catch (err) {
@@ -342,11 +363,29 @@ const SignIn = () => {
   const handleResendOtp = async () => {
     setOtpError('');
     setIsResendingOtp(true);
+
+    let currentRecaptchaToken;
+    try {
+      currentRecaptchaToken = await executeRecaptcha('resend_otp');
+    } catch (error) {
+      console.error('reCAPTCHA execution error:', error);
+      toastService.error(error.message || 'Security verification failed. Please try again.');
+      setIsResendingOtp(false);
+      return;
+    }
+
+    if (!currentRecaptchaToken) {
+      toastService.error('Security verification failed. Please refresh the page and try again.');
+      setIsResendingOtp(false);
+      return;
+    }
+
     try {
       await sendEmailOtp({
         email: otpContact.email.trim(),
         source: 'signin',
         action: 'sign in',
+        recaptchaToken: currentRecaptchaToken,
       }).unwrap();
 
       setOtpDigits(Array(OTP_LENGTH).fill(''));
@@ -473,6 +512,7 @@ const SignIn = () => {
       if (response.success) {
         toastService.success('Google Sign-In successful!');
         dispatch(loginFulfilled(response));
+        dispatch(closeGatingModal());
 
         // Register FCM device token via dedicated endpoint (fire-and-forget)
         if (response.accessToken) {
@@ -545,6 +585,7 @@ const SignIn = () => {
           }
 
           dispatch(loginFulfilled(responseData));
+          dispatch(closeGatingModal());
 
           // Register FCM device token via dedicated endpoint (fire-and-forget)
           if (responseData.accessToken) {

@@ -33,7 +33,6 @@ const AdminEventApprovalPage = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const [selectedCategory, setSelectedCategory] = useState('All');
-  const [dateFilter, setDateFilter] = useState('active');
   const [searchTerm, setSearchTerm] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const currentPath = `${location.pathname}${location.search}`;
@@ -42,12 +41,12 @@ const AdminEventApprovalPage = () => {
     () => ({
       status: 'Pending Approval',
       ...(selectedCategory !== 'All' ? { category: selectedCategory } : {}),
-      dateFilter,
+      dateFilter: 'active',
       ...(searchTerm.trim() ? { search: searchTerm.trim() } : {}),
       page: currentPage,
       limit: EVENTS_PER_PAGE,
     }),
-    [currentPage, dateFilter, searchTerm, selectedCategory],
+    [currentPage, searchTerm, selectedCategory],
   );
   const {
     data: adminEventsResponse,
@@ -67,14 +66,6 @@ const AdminEventApprovalPage = () => {
     page: 1,
     limit: 1,
   });
-  const { data: pastCountsResponse } = useGetAdminEventsQuery({
-    status: 'Pending Approval',
-    ...(selectedCategory !== 'All' ? { category: selectedCategory } : {}),
-    ...(searchTerm.trim() ? { search: searchTerm.trim() } : {}),
-    dateFilter: 'past',
-    page: 1,
-    limit: 1,
-  });
 
   const events = useMemo(() => adminEventsResponse?.data || [], [adminEventsResponse]);
   const totalCount = adminEventsResponse?.pagination?.total || 0;
@@ -90,14 +81,6 @@ const AdminEventApprovalPage = () => {
   const pendingEvents = useMemo(
     () => events.filter((event) => event.status === 'Pending Approval'),
     [events],
-  );
-
-  const dateCounts = useMemo(
-    () => ({
-      active: activeCountsResponse?.pagination?.total || 0,
-      past: pastCountsResponse?.pagination?.total || 0,
-    }),
-    [activeCountsResponse, pastCountsResponse],
   );
 
   const categories = useMemo(
@@ -166,19 +149,17 @@ const AdminEventApprovalPage = () => {
 
   const handleResetFilters = () => {
     setSelectedCategory('All');
-    setDateFilter('active');
     setSearchTerm('');
     setCurrentPage(1);
   };
 
-  const hasActiveFilters =
-    selectedCategory !== 'All' || dateFilter !== 'active' || Boolean(searchTerm.trim());
+  const hasActiveFilters = selectedCategory !== 'All' || Boolean(searchTerm.trim());
 
   return (
     <div>
       <AdminPortalHeader title="Event Approvals" />
       <div className="mx-auto max-w-7xl px-4 py-4">
-        <section className="overflow-hidden rounded-xl bg-[#0d9488] text-white shadow-[0_20px_60px_rgba(13,148,136,0.25)]">
+        <section className="overflow-hidden rounded-lg bg-[#0d9488] text-white shadow-[0_20px_60px_rgba(13,148,136,0.25)]">
           <div className="flex flex-col gap-4 px-6 py-6 md:flex-row md:items-center md:justify-between">
             <div>
               <h1 className="text-2xl font-bold">Pending Event Approvals</h1>
@@ -186,9 +167,7 @@ const AdminEventApprovalPage = () => {
                 Review host submissions, update notes, and control when events become public.
               </p>
               <div className="rounded-lg bg-[#0d9488] border border-white text-white px-3 py-1 text-center flex gap-3 items-center w-28 mt-3">
-                <p className="text-xs font-medium tracking-[0.16em] ">
-                  {dateFilter === 'past' ? 'Past' : 'Active'}
-                </p>
+                <p className="text-xs font-medium tracking-[0.16em] ">Active</p>
                 <p className="mt-0 text-2xl font-bold">{totalCount}</p>
               </div>
             </div>
@@ -216,7 +195,7 @@ const AdminEventApprovalPage = () => {
           </div>
         </section>
 
-        <div className="mt-4 rounded-[28px] border border-slate-200 bg-white p-4 shadow-sm">
+        <div className="mt-4 rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-[280px] flex-1">
               <input
@@ -230,29 +209,7 @@ const AdminEventApprovalPage = () => {
                 className="w-full rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm text-slate-900 outline-none transition focus:border-[#0d9488] focus:ring-4 focus:ring-[#0d9488]/15"
               />
             </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-sm font-semibold text-slate-700">Filter by date</span>
-              {[
-                ['active', 'Active'],
-                ['past', 'Past'],
-              ].map(([key, label]) => (
-                <button
-                  key={key}
-                  type="button"
-                  onClick={() => {
-                    setDateFilter(key);
-                    setCurrentPage(1);
-                  }}
-                  className={`rounded-lg px-4 py-1.5 text-sm font-medium ${
-                    dateFilter === key
-                      ? 'bg-[#0d9488] text-white'
-                      : 'border border-slate-200 bg-white text-slate-700 hover:border-slate-400'
-                  }`}
-                >
-                  {label} ({dateCounts[key] || 0})
-                </button>
-              ))}
-            </div>
+            {/* Date filter removed - showing only active events */}
             {hasActiveFilters && (
               <Button
                 type="button"
@@ -396,7 +353,7 @@ const AdminEventApprovalPage = () => {
                         type="button"
                         onClick={() => handleSaveNotes(event._id)}
                         disabled={isPastEvent || isSavingNotes}
-                        className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                        className="rounded-lg border border-slate-300 bg-[#0d9488] px-4 py-2 text-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         {isSavingNotes ? 'Saving...' : 'Save Notes'}
                       </Button>
@@ -412,7 +369,7 @@ const AdminEventApprovalPage = () => {
                             },
                           })
                         }
-                        className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-slate-700 hover:bg-slate-50"
+                        className="rounded-lg border border-slate-300 bg-[#0d9488] px-4 py-2 text-slate-700 "
                       >
                         View Details
                       </Button>
@@ -421,7 +378,7 @@ const AdminEventApprovalPage = () => {
                         type="button"
                         onClick={() => handleReview(event._id, 'Approved')}
                         disabled={isPastEvent || isApproving || isRejecting}
-                        className="rounded-lg bg-emerald-600 px-4 py-2 text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+                        className="rounded-lg bg-[#0d9488] px-4 py-2 text-white disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         <span className="inline-flex items-center gap-2">
                           <FaCheck className="h-4 w-4" />
@@ -454,14 +411,12 @@ const AdminEventApprovalPage = () => {
             })}
           </div>
         ) : (
-          <div className="mt-4 rounded-[28px] border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
+          <div className="mt-4 rounded-lg border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
             <h2 className="text-xl font-bold text-slate-900">
-              No {dateFilter === 'past' ? 'past' : 'active'} pending events
+              No active pending events
             </h2>
             <p className="mt-2 text-sm text-slate-500">
-              {dateFilter === 'past'
-                ? 'There are no past pending events to review.'
-                : 'Every current submitted event has already been reviewed.'}
+              Every current submitted event has already been reviewed.
             </p>
           </div>
         )}

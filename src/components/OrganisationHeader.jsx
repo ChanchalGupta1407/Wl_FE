@@ -1,4 +1,4 @@
-﻿import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import ConfirmationModal from './ConfirmationModal';
 // import { useDispatch } from 'react-redux';
@@ -6,13 +6,36 @@ import { useLogoutMutation } from '@/store/services/authApi';
 import NotificationMenu from './common/NotificationMenu';
 import Icon from './Icon/Icon';
 
-const OrganisationHeader = ({ title }) => {
+const OrganisationHeader = ({ title, backPath }) => {
   const navigate = useNavigate();
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   // const dispatch = useDispatch();
   const [logout] = useLogoutMutation();
+  const dropdownRef = useRef(null);
+
+  const handleBack = () => {
+    if (backPath) {
+      navigate(backPath);
+    } else {
+      navigate(-1);
+    }
+  };
+
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setDropdownOpen(false);
+      }
+    };
+
+    if (dropdownOpen) {
+      document.addEventListener('mousedown', handleClickOutside);
+      return () => document.removeEventListener('mousedown', handleClickOutside);
+    }
+  }, [dropdownOpen]);
 
   const handleSettingsClick = () => {
     setDropdownOpen(!dropdownOpen);
@@ -49,14 +72,24 @@ const OrganisationHeader = ({ title }) => {
   };
   return (
     <div className="border-b bg-white py-4 px-6 flex justify-between items-center shadow-sm">
-      <div></div>
+      <div className="flex items-center">
+        {backPath && (
+          <button
+            onClick={handleBack}
+            className="lg:hidden p-1 md:p-2 -ml-1 md:-ml-2 hover:bg-gray-100 rounded-full transition-colors flex-shrink-0 mr-2"
+            aria-label="Go back"
+          >
+            <Icon name="LeftArrow" className="w-5 h-5 md:w-6 md:h-6" />
+          </button>
+        )}
+      </div>
       <h1 className="text-lg md:text-xl lg:text-2xl font-bold text-gray-600"> {title}</h1>
 
       <div className="flex items-center space-x-4">
         <div className="flex items-center justify-center">
           <NotificationMenu />
         </div>
-        <div className="relative">
+        <div className="relative" ref={dropdownRef}>
           <div className="relative flex shrink-0 overflow-hidden rounded-full h-9 w-9 border-2 border-primary">
             <div
               className="flex h-full w-full items-center justify-center rounded-full bg-white/90 text-[#0d9488] cursor-pointer"

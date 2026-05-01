@@ -31,6 +31,7 @@ import {
   useGetAdminEventByIdQuery,
   useGetEventByIdQuery,
   useRequestEventChangeMutation,
+  useAddEventHighlightsMutation,
 } from '../../store/services/eventApi';
 import { useGetCurrentUserDetailsQuery } from '../../store/services/userApi';
 
@@ -57,9 +58,24 @@ const isAdminEventEditable = (event = {}) => {
   );
 };
 
-const formatCouponExpiryDate = (value) => {
-  if (!value) return '-';
-  return formatDate(value);
+const formatCouponExpiryDate = (dateTimeStr) => {
+  if (!dateTimeStr) return '-';
+  const dt = new Date(dateTimeStr);
+  if (isNaN(dt.getTime())) return dateTimeStr;
+
+  const dateStr = dt.toLocaleDateString('en-IN', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  });
+
+  const timeStr = dt.toLocaleTimeString('en-IN', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: true,
+  });
+
+  return `${dateStr} at ${timeStr}`;
 };
 const categoryOptions = EVENT_FORM_CATEGORY_OPTIONS.map((item) => ({
   label: item,
@@ -80,6 +96,7 @@ const DEFAULT_REQUEST_COUPONS = [
     maxTotalUses: '',
     maxUsesPerUser: '',
     expiryDate: '',
+    expiryTime: '23:59',
     isActive: true,
   },
 ];
@@ -392,6 +409,8 @@ const buildRequestedFieldPayload = (sections = [], requestedFields = {}) =>
             const maxTotalUses = String(coupon?.maxTotalUses || '').trim();
             const maxUsesPerUser = String(coupon?.maxUsesPerUser || '').trim();
             const expiryDate = String(coupon?.expiryDate || '').trim();
+            const expiryTime = String(coupon?.expiryTime || '').trim();
+            const formattedExpiry = formatCouponExpiryDate(expiryDate, expiryTime);
             const isActive = coupon?.isActive === false ? 'No' : 'Yes';
             if (!code && !discountValue) return '';
             return [
@@ -401,7 +420,7 @@ const buildRequestedFieldPayload = (sections = [], requestedFields = {}) =>
               discountValue ? `Discount Value: ${discountValue}` : '',
               maxTotalUses ? `Max Total Uses: ${maxTotalUses}` : '',
               maxUsesPerUser ? `Max Uses Per User: ${maxUsesPerUser}` : '',
-              expiryDate ? `Expiry Date: ${expiryDate}` : '',
+              expiryDate ? `Expiry: ${formattedExpiry}` : '',
               `Active: ${isActive}`,
             ]
               .filter(Boolean)
@@ -535,6 +554,9 @@ const EventDetailPage = ({ role = 'professional' }) => {
   const [changeRequestForm, setChangeRequestForm] = useState(() => createEmptyChangeRequestForm());
   const [requestEventChange, { isLoading: isRequestingChange }] = useRequestEventChangeMutation();
   const [uploadFile, { isLoading: isUploadingChangeImages }] = useUploadFileMutation();
+  const [addEventHighlights, { isLoading: isAddingHighlights }] = useAddEventHighlightsMutation();
+  const [highlightFiles, setHighlightFiles] = useState([]);
+  
   const selectedChangeSections = Array.isArray(changeRequestForm.sections)
     ? changeRequestForm.sections
     : [];
@@ -681,7 +703,13 @@ const EventDetailPage = ({ role = 'professional' }) => {
   const canViewFullCouponDetails = isAdminView || isHostedView || isEventCreator;
   const visibleCoupons = (event.coupons || []).filter((coupon) => {
     if (canViewFullCouponDetails) return true;
-    const isExpired = Boolean(coupon.expiryDate && coupon.expiryDate < today);
+    const isExpired = Boolean(
+      coupon.expiryDate &&
+      (coupon.expiryTime
+        ? new Date(`${coupon.expiryDate}T${coupon.expiryTime}:00+05:30`) < new Date()
+        : new Date(`${coupon.expiryDate}T23:59:59+05:30`) < new Date()
+      )
+    );
     return coupon.isActive && !isExpired;
   });
   const canRequestChange =
@@ -914,6 +942,47 @@ const EventDetailPage = ({ role = 'professional' }) => {
     navigate(fallbackBackPath, { replace: true });
   };
 
+  const handleUploadHighlights = async () => {
+    if (!highlightFiles || highlightFiles.length === 0) {
+      toastService.error('Please select at least one image to upload.');
+      return;
+    }
+
+    try {
+      const uploadPromises = highlightFiles.map(async (fileObj) => {
+        if (fileObj.url) return fileObj.url;
+        const formData = new FormData();
+        formData.append('file', fileObj.file);
+        const response = await uploadFile(formData).unwrap();
+        return response?.data?.fileUrl || response?.data?.imageUrl || response.data;
+      });
+      const uploadedImageUrls = await Promise.all(uploadPromises);
+
+      await addEventHighlights({ eventId: event._id, highlights: uploadedImageUrls }).unwrap();
+      toastService.success('Highlights added successfully.');
+      setHighlightFiles([]);
+    } catch (err) {
+      toastService.error(err?.data?.message || 'Failed to add highlights.');
+    }
+  };
+
+  const handleRemoveHighlightFile = (index) => {
+    setHighlightFiles((prev) => prev.filter((_, i) => i !== index));
+  };
+
+  const handleHighlightFilesSelect = (e) => {
+    const files = Array.from(e.target.files);
+    if (files.length === 0) return;
+
+    const newFiles = files.map((file) => ({
+      file,
+      preview: URL.createObjectURL(file),
+      name: file.name,
+    }));
+
+    setHighlightFiles((prev) => [...prev, ...newFiles]);
+  };
+
   const handleSubmitChangeRequest = async () => {
     if (!selectedChangeSections.length) {
       toastService.error('Please select at least one section you want to change.');
@@ -1015,43 +1084,50 @@ const EventDetailPage = ({ role = 'professional' }) => {
           </div>
 
           <section className="overflow-hidden rounded-[30px] border border-slate-200 bg-white shadow-[0_24px_70px_rgba(15,23,42,0.08)]">
-            <div className="grid gap-0 lg:grid-cols-[1.2fr_0.8fr]">
-              <div className="relative h-[320px] overflow-hidden sm:h-[380px] lg:h-[520px]">
+            <div className="grid gap-0 lg:grid-cols-[1.3fr_0.7fr]">
+              <div className="relative h-[300px] overflow-hidden sm:h-[360px] lg:h-[480px]">
                 <img
                   src={selectedImage || event.image}
                   alt={event.title}
-                  className="h-full w-full object-cover"
+                  className={`h-full w-full object-cover ${isPastEvent ? 'grayscale-[50%]' : ''}`}
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/30 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/20 to-transparent" />
+                
+                {isPastEvent && (
+                  <div className="absolute left-0 top-0 w-full bg-slate-900/80 px-4 py-2 text-center text-sm font-semibold tracking-widest text-white backdrop-blur-sm">
+                    THIS EVENT HAS ALREADY ENDED
+                  </div>
+                )}
+                
                 <div className="absolute inset-x-0 bottom-0 p-6 text-white">
                   <div className="mb-3 flex flex-wrap gap-2">
-                    <span className="rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-slate-900">
+                    <span className="rounded-full bg-white/90 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-900">
                       {formatCategoryLabel(event.category)}
                     </span>
                     <span
-                      className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                        statusClasses[eventStatus] || 'bg-white/90 text-slate-900'
+                      className={`rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-wider ${
+                        isPastEvent ? 'bg-slate-200 text-slate-700' : statusClasses[eventStatus] || 'bg-white/90 text-slate-900'
                       }`}
                     >
-                      {eventStatus}
+                      {isPastEvent ? 'Past Event' : eventStatus}
                     </span>
                   </div>
-                  <h1 className="max-w-3xl text-xl font-bold md:text-4xl">{event.title}</h1>
-                  <p className="mt-3 max-w-2xl text-sm text-white/85 md:text-base">
+                  <h1 className="max-w-3xl text-xl font-bold md:text-3xl lg:text-4xl leading-tight">{event.title}</h1>
+                  <p className="mt-2 max-w-2xl text-xs font-medium text-white/90 md:text-sm lg:text-base">
                     {event.tagline}
                   </p>
                 </div>
                 {eventImages.length > 1 && (
-                  <div className="absolute inset-x-0 top-0 flex gap-2 overflow-x-auto p-4">
+                  <div className="absolute inset-x-0 top-0 flex gap-2 overflow-x-auto p-4 no-scrollbar">
                     {eventImages.map((imageUrl, index) => (
                       <button
                         key={`${event._id}-image-${index + 1}`}
                         type="button"
                         onClick={() => setSelectedImage(imageUrl)}
-                        className={`h-14 w-20 shrink-0 overflow-hidden rounded-xl border-2 ${
+                        className={`h-12 w-16 shrink-0 overflow-hidden rounded-xl border-2 transition-all ${
                           selectedImage === imageUrl
-                            ? 'border-white shadow-lg'
-                            : 'border-white/30 opacity-85'
+                            ? 'border-white shadow-lg scale-105'
+                            : 'border-white/30 opacity-70 hover:opacity-100'
                         }`}
                       >
                         <img
@@ -1065,35 +1141,61 @@ const EventDetailPage = ({ role = 'professional' }) => {
                 )}
               </div>
 
-              <aside className="bg-[#f8fffe] p-6">
-                <div className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
-                  <div className="flex items-center justify-between gap-3">
-                    <div>
-                      <p className="text-xs uppercase tracking-[0.2em] text-slate-500">Seats</p>
-                      <p className="mt-1 md:text-2xl text-xl font-bold text-slate-900">
-                        {event.remainingSeats}/{event.capacity}
-                      </p>
+              <aside className="bg-[#f8fffe] p-5 lg:p-6">
+                <div className="h-full flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                  <div className="space-y-6">
+                    <div className="grid grid-cols-2 gap-4 border-b border-slate-100 pb-5">
+                      <div>
+                        <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">Available Seats</p>
+                        <p className="mt-1 text-xl font-extrabold text-slate-900">
+                          {event.remainingSeats} <span className="text-sm font-medium text-slate-400">/ {event.capacity}</span>
+                        </p>
+                      </div>
+                      <div className="text-right">
+                        <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">Ticket Price</p>
+                        <p className="mt-1 text-xl font-extrabold text-[#0d9488]">
+                          {event.pricingType === 'Free' ? 'Free' : formatCurrency(event.price)}
+                        </p>
+                      </div>
                     </div>
-                    <div>
-                      <p className="text-xs uppercase tracking-[0.2em] text-slate-500">Price</p>
-                      <p className="mt-1 md:text-2xl text-xl font-bold text-slate-900">
-                        {event.pricingType === 'Free' ? 'Free' : formatCurrency(event.price)}
-                      </p>
-                    </div>
-                  </div>
 
-                  <div className="mt-5 space-y-3 text-sm text-slate-600">
-                    <div className="flex items-center gap-3">
-                      <Icon name="CalenderIcon" className="h-7 w-7 text-[#0d9488]" />
-                      <span>{formatDate(schedule.date)}</span>
-                    </div>
-                    <div className="flex items-center gap-3">
-                      <Icon name="Clock" className="h-7 w-7 text-[#0d9488]" />
-                      <span>{formatTimeRange(schedule.startTime, schedule.endTime)}</span>
-                    </div>
-                    <div className="flex items-center gap-3 relative bottom-2">
-                      <Icon name="MapPin" className="h-12 w-12 text-[#0d9488] relative right-2" />
-                      <span className="relative -left-[18px]">{event.venueName}</span>
+                    <div className="space-y-4">
+                      <div className="flex items-center gap-3">
+                        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#f0fdfa]">
+                          <Icon name="CalenderIcon" className="h-12 w-12 text-[#0d9488]" />
+                        </div>
+                        <div>
+                          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Date</p>
+                          <p className="text-sm font-semibold text-slate-700">{formatDate(schedule.date)}</p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#f0fdfa]">
+                          <Icon name="Clock" className="h-12 w-12 text-[#0d9488]" />
+                        </div>
+                        <div>
+                          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Time</p>
+                          <p className="text-sm font-semibold text-slate-700">{formatTimeRange(schedule.startTime, schedule.endTime)}</p>
+                        </div>
+                      </div>
+                      <div className="flex items-start gap-3">
+                        <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#f0fdfa]">
+                          <Icon name="MapPin" className="h-14 w-14 text-[#0d9488]" />
+                        </div>
+                        <div>
+                          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Venue</p>
+                          <p className="text-sm font-semibold text-slate-700 leading-tight">{event.venueName}</p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#f0fdfa]">
+                          <Icon name="User" className="h-12 w-12 text-[#0d9488]" />
+                        </div>
+                        <div>
+                          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Hosted By</p>
+                          <p className="text-sm font-semibold text-slate-700">{event.hostName}</p>
+                        </div>
+                      </div>
                     </div>
                   </div>
 
@@ -1759,24 +1861,40 @@ const EventDetailPage = ({ role = 'professional' }) => {
                                               </div>
                                               <div className="md:col-span-2">
                                                 <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">
-                                                  Expiry Date
+                                                  Expiry Date & Time
                                                 </label>
-                                                <div className="rounded-2xl border border-slate-200 bg-white px-2 py-1 outline-none transition focus-within:border-[#0d9488] focus-within:ring-4 focus-within:ring-[#0d9488]/15">
-                                                  <CommonDatePicker
-                                                    value={coupon.expiryDate || null}
-                                                    minDate={today}
-                                                    maxDate={
-                                                      changeRequestForm.requestedFields?.date || null
-                                                    }
-                                                    theme="light"
-                                                    onChange={(value) =>
-                                                      updateRequestedCoupon(
-                                                        index,
-                                                        'expiryDate',
-                                                        value,
-                                                      )
-                                                    }
-                                                  />
+                                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                                  <div className="rounded-2xl border border-slate-200 bg-white px-2 py-1 outline-none transition focus-within:border-[#0d9488] focus-within:ring-4 focus-within:ring-[#0d9488]/15">
+                                                    <CommonDatePicker
+                                                      value={coupon.expiryDate || null}
+                                                      minDate={today}
+                                                      maxDate={
+                                                        changeRequestForm.requestedFields?.date || null
+                                                      }
+                                                      theme="light"
+                                                      onChange={(value) =>
+                                                        updateRequestedCoupon(
+                                                          index,
+                                                          'expiryDate',
+                                                          value,
+                                                        )
+                                                      }
+                                                    />
+                                                  </div>
+                                                  <div className="rounded-2xl border border-slate-200 bg-white px-2 py-1 outline-none transition focus-within:border-[#0d9488] focus-within:ring-4 focus-within:ring-[#0d9488]/15">
+                                                    <CommonTimePicker
+                                                      variant="v2"
+                                                      value={coupon.expiryTime || '23:59'}
+                                                      theme="light"
+                                                      onChange={(value) =>
+                                                        updateRequestedCoupon(
+                                                          index,
+                                                          'expiryTime',
+                                                          value,
+                                                        )
+                                                      }
+                                                    />
+                                                  </div>
                                                 </div>
                                               </div>
                                               <div className="md:col-span-2">
@@ -2072,271 +2190,303 @@ const EventDetailPage = ({ role = 'professional' }) => {
                 </div>
               </aside>
             </div>
-
-            <div className="grid gap-6 p-6 lg:grid-cols-[1fr_1fr]">
-              <div className="space-y-6">
-                <section className="rounded-lg border border-slate-200 bg-white p-6">
-                  <h2 className="text-xl font-bold text-slate-900">Description</h2>
-                  <p className="mt-3 whitespace-pre-line text-sm leading-7 text-slate-600">
+            <div className="grid gap-5 p-5 lg:p-8 lg:grid-cols-3">
+              {/* Left Column - Main Details (Span 2 on large screens) */}
+              <div className="lg:col-span-2 space-y-6">
+                <section className="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm">
+                  <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+                    <div className="w-1.5 h-6 bg-[#0d9488] rounded-full" />
+                    Description
+                  </h2>
+                  <p className="mt-4 whitespace-pre-line text-sm leading-relaxed text-slate-600">
                     {event.description}
                   </p>
                 </section>
 
                 {event.pricingType === 'Paid' && (
-                  <section className="rounded-lg border border-slate-200 bg-white p-6">
-                    <h2 className="text-xl font-bold text-slate-900">Ticketing And Offers</h2>
-                    <div className="mt-5 space-y-4">
+                  <section className="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm">
+                    <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+                      <div className="w-1.5 h-6 bg-[#0d9488] rounded-full" />
+                      Ticketing & Offers
+                    </h2>
+                    <div className="mt-5 space-y-5">
                       {event.groupingOffers?.length ? (
                         <div>
-                          <p className="text-sm font-medium text-slate-500">Grouping offers</p>
-                          <div className="mt-3 grid gap-3">
+                          <p className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Grouping offers</p>
+                          <div className="grid gap-3 sm:grid-cols-2">
                             {event.groupingOffers.map((offer) => (
                               <div
                                 key={offer.id || `${offer.people}-${offer.price}`}
-                                className="rounded-2xl border border-slate-200 bg-[#f8fffe] p-4 text-sm"
+                                className="rounded-xl border border-slate-100 bg-slate-50/50 p-4 transition-hover hover:border-[#0d9488]/20"
                               >
-                                <span className="font-semibold text-slate-900">
-                                  {offer.people} seats
-                                </span>
-                                <span className="ml-2 text-slate-600">
-                                  at {formatCurrency(offer.price)} per person
-                                </span>
+                                <div className="flex items-center justify-between">
+                                  <span className="font-bold text-slate-900">{offer.people} Seats</span>
+                                  <span className="text-[#0d9488] font-bold">{formatCurrency(offer.price)} <span className="text-[10px] text-slate-400">/pp</span></span>
+                                </div>
                               </div>
                             ))}
                           </div>
                         </div>
                       ) : (
-                        <p className="text-sm text-slate-600">No grouping offers added.</p>
+                        <p className="text-sm text-slate-500 italic">No grouping offers added.</p>
                       )}
 
                       {visibleCoupons.length ? (
-                        <div>
-                          <p className="text-sm font-medium text-slate-500">Available coupons</p>
-                          <div className="mt-3 grid gap-3">
+                        <div className="border-t border-slate-50 pt-5">
+                          <p className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Available coupons</p>
+                          <div className="grid gap-3">
                             {visibleCoupons.map((coupon) => {
-                              const isExpired = Boolean(coupon.expiryDate && coupon.expiryDate < today);
+                              const isExpired = Boolean(
+                                coupon.expiryDate &&
+                                (coupon.expiryTime
+                                  ? new Date(`${coupon.expiryDate}T${coupon.expiryTime}:00+05:30`) < new Date()
+                                  : new Date(`${coupon.expiryDate}T23:59:59+05:30`) < new Date()
+                                )
+                              );
                               
                               return (
-                              <div
-                                key={coupon.id || coupon.code}
-                                className={`rounded-2xl border ${!coupon.isActive || isExpired ? 'opacity-70 border-slate-200 bg-slate-50' : 'border-slate-200 bg-white'} px-4 py-4 text-sm`}
-                              >
-                                <div className="flex items-center gap-2 mb-1">
-                                  <p className="font-semibold text-slate-900">{coupon.code}</p>
-                                  {isExpired && (
-                                    <span className="rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-semibold text-red-600">
-                                      Expired
-                                    </span>
-                                  )}
-                                  {!coupon.isActive && (
-                                    <span className="rounded-full bg-slate-200 px-2 py-0.5 text-[10px] font-semibold text-slate-700">
-                                      Inactive
-                                    </span>
+                                <div
+                                  key={coupon.id || coupon.code}
+                                  className={`group rounded-xl border transition-all ${!coupon.isActive || isExpired ? 'opacity-60 border-slate-100 bg-slate-50' : 'border-slate-100 bg-white hover:border-[#0d9488]/30 hover:shadow-md'} p-4`}
+                                >
+                                  <div className="flex items-center justify-between">
+                                    <div className="flex items-center gap-3">
+                                      <div className="rounded-lg bg-[#f0fdfa] px-3 py-1 font-mono text-sm font-bold text-[#0d9488]">
+                                        {coupon.code}
+                                      </div>
+                                      <div className="flex gap-1">
+                                        {isExpired && (
+                                          <span className="rounded-full bg-red-50 px-2 py-0.5 text-[10px] font-bold text-red-500">Expired</span>
+                                        )}
+                                        {!coupon.isActive && (
+                                          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-500">Inactive</span>
+                                        )}
+                                      </div>
+                                    </div>
+                                    <p className="text-sm font-bold text-slate-900">
+                                      {coupon.discountType === 'Percentage'
+                                        ? `${coupon.discountValue}% OFF`
+                                        : `${formatCurrency(coupon.discountValue)} OFF`}
+                                    </p>
+                                  </div>
+                                  
+                                  {canViewFullCouponDetails ? (
+                                    <div className="mt-4 grid grid-cols-2 gap-y-3 border-t border-slate-50 pt-3 text-[11px]">
+                                      <div>
+                                        <p className="font-bold uppercase tracking-wider text-slate-400">Expiry</p>
+                                        <p className="mt-0.5 font-semibold text-slate-600">{formatCouponExpiryDate(coupon.expiryDateTime)}</p>
+                                      </div>
+                                      <div>
+                                        <p className="font-bold uppercase tracking-wider text-slate-400">Max Uses</p>
+                                        <p className="mt-0.5 font-semibold text-slate-600">{coupon.maxTotalUses ?? 'Unlimited'}</p>
+                                      </div>
+                                    </div>
+                                  ) : (
+                                    <p className="mt-2 text-sm">Valid until {formatCouponExpiryDate(coupon.expiryDateTime)}</p>
                                   )}
                                 </div>
-                                <p className="text-slate-600">
-                                  {coupon.discountType === 'Percentage'
-                                    ? `${coupon.discountValue}% off`
-                                    : `${formatCurrency(coupon.discountValue)} off`}
-                                </p>
-                                {canViewFullCouponDetails ? (
-                                  <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                                    <div>
-                                      <p className="text-xs font-medium uppercase tracking-[0.12em] text-slate-400">
-                                        Discount Type
-                                      </p>
-                                      <p className="mt-1 text-slate-700">
-                                        {coupon.discountType || '-'}
-                                      </p>
-                                    </div>
-                                    <div>
-                                      <p className="text-xs font-medium uppercase tracking-[0.12em] text-slate-400">
-                                        Expiry Date
-                                      </p>
-                                      <p className="mt-1 text-slate-700">
-                                        {formatCouponExpiryDate(coupon.expiryDate)}
-                                      </p>
-                                    </div>
-                                    <div>
-                                      <p className="text-xs font-medium uppercase tracking-[0.12em] text-slate-400">
-                                        Max Total Uses
-                                      </p>
-                                      <p className="mt-1 text-slate-700">
-                                        {coupon.maxTotalUses ?? '-'}
-                                      </p>
-                                    </div>
-                                    <div>
-                                      <p className="text-xs font-medium uppercase tracking-[0.12em] text-slate-400">
-                                        Max Uses Per User
-                                      </p>
-                                      <p className="mt-1 text-slate-700">
-                                        {coupon.maxUsesPerUser ?? '-'}
-                                      </p>
-                                    </div>
-                                    <div>
-                                      <p className="text-xs font-medium uppercase tracking-[0.12em] text-slate-400">
-                                        Active
-                                      </p>
-                                      <p className="mt-1 text-slate-700">
-                                        {coupon.isActive ? 'Yes' : 'No'}
-                                      </p>
-                                    </div>
-                                  </div>
-                                ) : (
-                                  <div className="mt-3 space-y-2 text-xs text-slate-500">
-                                    <div>
-                                      <p className="font-medium uppercase tracking-[0.12em] text-slate-400">
-                                        Expiry Date
-                                      </p>
-                                      <p className="mt-1 text-slate-700">
-                                        {coupon.expiryDate
-                                          ? formatCouponExpiryDate(coupon.expiryDate)
-                                          : 'NA'}
-                                      </p>
-                                    </div>
-                                    <p>Apply this coupon during booking to check availability.</p>
-                                  </div>
-                                )}
-                              </div>
-                            );
+                              );
                             })}
                           </div>
                         </div>
-                      ) : (
-                        <p className="text-sm text-slate-600">No active coupon codes available.</p>
-                      )}
+                      ) : null}
                     </div>
                   </section>
                 )}
 
                 {eventImages.length > 1 && (
-                  <section className="rounded-lg border border-slate-200 bg-white p-6">
-                    <h2 className="text-xl font-bold text-slate-900">Event Gallery</h2>
-                    <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                  <section className="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm">
+                    <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+                      <div className="w-1.5 h-6 bg-[#0d9488] rounded-full" />
+                      Event Gallery
+                    </h2>
+                    <div className="mt-5 grid grid-cols-2 sm:grid-cols-3 gap-3">
                       {eventImages.map((imageUrl, index) => (
                         <button
                           key={`${event._id}-gallery-${index + 1}`}
                           type="button"
                           onClick={() => setSelectedImage(imageUrl)}
-                          className="overflow-hidden rounded-2xl border border-slate-200"
+                          className="group relative aspect-video overflow-hidden rounded-xl border border-slate-100 bg-slate-50"
                         >
-                          <div className="aspect-[4/3] w-full overflow-hidden bg-slate-100">
-                            <img
-                              src={imageUrl}
-                              alt={`${event.title} gallery ${index + 1}`}
-                              className="h-full w-full object-cover"
-                            />
-                          </div>
+                          <img
+                            src={imageUrl}
+                            alt={`${event.title} gallery ${index + 1}`}
+                            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
+                          />
+                          <div className="absolute inset-0 bg-black/0 transition-colors group-hover:bg-black/10" />
                         </button>
                       ))}
                     </div>
                   </section>
                 )}
-
-                <section className="rounded-lg border border-slate-200 bg-white p-6">
-                  <h2 className="text-xl font-bold text-slate-900">Event Rules</h2>
-                  <p className="mt-3 whitespace-pre-line text-sm leading-7 text-slate-600">
-                    {event.rules || 'No rules added yet.'}
-                  </p>
-                </section>
-
-                <section className="rounded-lg border border-slate-200 bg-white p-6">
-                  <h2 className="text-xl font-bold text-slate-900">Participant FAQ</h2>
-                  {participantFaq.length ? (
-                    <>
-                      <div className="mt-4 grid gap-4 md:grid-cols-2">
-                        {participantFaq.slice(0, visibleFaqCount).map((item, index) => (
-                          <div
-                            key={`${event._id || 'faq'}-${index + 1}`}
-                            className="h-full rounded-2xl border border-slate-200 bg-[#f8fffe] p-4"
-                          >
-                            <p className="text-sm font-semibold text-slate-900">Question</p>
-                            <p className="mt-1 text-sm leading-7 text-slate-700">
-                              {index + 1}. {item.question}
-                            </p>
-                            <p className="mt-4 text-sm font-semibold text-slate-900">Answer</p>
-                            <p className="mt-1 whitespace-pre-line text-sm leading-7 text-slate-600">
-                              {item.answer}
-                            </p>
-                          </div>
-                        ))}
-                      </div>
-                      {participantFaq.length > INITIAL_FAQ_VISIBLE_COUNT && (
-                        <div className="mt-4 flex justify-center">
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setVisibleFaqCount((prev) =>
-                                prev >= participantFaq.length
-                                  ? INITIAL_FAQ_VISIBLE_COUNT
-                                  : participantFaq.length,
-                              )
-                            }
-                            className="rounded-full border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
-                          >
-                            {visibleFaqCount >= participantFaq.length ? 'Show less' : 'Load more'}
-                          </button>
-                        </div>
-                      )}
-                    </>
-                  ) : (
-                    <p className="mt-3 whitespace-pre-line text-sm leading-7 text-slate-600">
-                      {event.questionnaire || 'No participant FAQ added yet.'}
-                    </p>
-                  )}
-                </section>
               </div>
 
+              {/* Right Column - Rules, FAQ, and Info (Span 1) */}
               <div className="space-y-6">
-                <section className="rounded-lg border border-slate-200 bg-white p-6">
-                  <h2 className="text-xl font-bold text-slate-900">Event Information</h2>
-                  <div className="mt-5 grid gap-4 sm:grid-cols-2">
-                    <div>
-                      <p className="text-sm font-medium text-slate-500">Status</p>
-                      <p className="mt-1 font-semibold text-slate-900">{event.status || '-'}</p>
+                <section className="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm">
+                  <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2 mb-5">
+                    <div className="w-1.5 h-6 bg-[#0d9488] rounded-full" />
+                    Information
+                  </h2>
+                  <div className="grid grid-cols-1 gap-4">
+                    <div className="flex justify-between items-center rounded-xl bg-slate-50/50 p-3">
+                      <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Status</span>
+                      <span className={`rounded-full px-3 py-1 text-[10px] font-bold uppercase ${statusClasses[event.status] || 'bg-slate-200 text-slate-700'}`}>
+                        {event.status || 'Pending'}
+                      </span>
                     </div>
-                    <div>
-                      <p className="text-sm font-medium text-slate-500">Host name</p>
-                      <p className="mt-1 font-semibold text-slate-900">{event.hostName}</p>
+                    <div className="space-y-3 px-1">
+                      <div>
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Pricing Type</p>
+                        <p className="text-sm font-semibold text-slate-700">{event.pricingType}</p>
+                      </div>
+                      <div>
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Full Address</p>
+                        <p className="text-sm font-semibold text-slate-700 leading-relaxed">
+                          {event.location?.fullAddress || event.venueAddress || '-'}
+                        </p>
+                      </div>
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">City</p>
+                        <p className="text-sm font-semibold text-slate-700">{event.location?.city || '-'}</p>
+                      </div>
+                      <div>
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">State</p>
+                        <p className="text-sm font-semibold text-slate-700">{event.location?.state || '-'}</p>
+                      </div>
                     </div>
-                    <div>
-                      <p className="text-sm font-medium text-slate-500">Pricing type</p>
-                      <p className="mt-1 font-semibold text-slate-900">{event.pricingType}</p>
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Postal Code</p>
+                        <p className="text-sm font-semibold text-slate-700">{event.location?.postalCode || '-'}</p>
+                      </div>
+                      <div>
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Location</p>
+                        <p className="text-sm font-semibold text-slate-700">{event.location?.search || '-'}</p>
+                      </div>
                     </div>
-
-                    <div>
-                      <p className="text-sm font-medium text-slate-500">Address</p>
-                      <p className="mt-1 font-semibold text-slate-900">
-                        {event.location?.fullAddress || event.venueAddress || '-'}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-sm font-medium text-slate-500">Location</p>
-                      <p className="mt-1 font-semibold text-slate-900">
-                        {event.location?.search || '-'}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-sm font-medium text-slate-500">City</p>
-                      <p className="mt-1 font-semibold text-slate-900">
-                        {event.location?.city || '-'}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-sm font-medium text-slate-500">State</p>
-                      <p className="mt-1 font-semibold text-slate-900">
-                        {event.location?.state || '-'}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-sm font-medium text-slate-500">Postal code</p>
-                      <p className="mt-1 font-semibold text-slate-900">
-                        {event.location?.postalCode || '-'}
-                      </p>
                     </div>
                   </div>
                 </section>
 
+                <section className="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm">
+                  <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+                    <div className="w-1.5 h-6 bg-[#0d9488] rounded-full" />
+                    Rules
+                  </h2>
+                  <div className="mt-4 p-4 rounded-xl bg-amber-50/30 border border-amber-100/50">
+                    <p className="whitespace-pre-line text-sm leading-relaxed text-slate-600 italic">
+                      {event.rules || 'No specific rules provided for this event.'}
+                    </p>
+                  </div>
+                </section>
+
+                <section className="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm">
+                  <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+                    <div className="w-1.5 h-6 bg-[#0d9488] rounded-full" />
+                    FAQ
+                  </h2>
+                  {participantFaq.length ? (
+                    <div className="mt-4 space-y-4">
+                      {participantFaq.slice(0, visibleFaqCount).map((item, index) => (
+                        <div
+                          key={`${event._id || 'faq'}-${index + 1}`}
+                          className="rounded-xl border border-slate-50 bg-slate-50/30 p-4"
+                        >
+                          <p className="text-xs font-bold text-[#0d9488] uppercase tracking-wider mb-1">Q{index + 1}</p>
+                          <p className="text-sm font-bold text-slate-900 mb-3">{item.question}</p>
+                          <div className="h-px bg-slate-100 mb-3" />
+                          <p className="text-xs leading-relaxed text-slate-600">{item.answer}</p>
+                        </div>
+                      ))}
+                      {participantFaq.length > INITIAL_FAQ_VISIBLE_COUNT && (
+                        <button
+                          type="button"
+                          onClick={() => setVisibleFaqCount(prev => prev >= participantFaq.length ? INITIAL_FAQ_VISIBLE_COUNT : participantFaq.length)}
+                          className="w-full rounded-xl border border-slate-200 py-2 text-[10px] font-bold uppercase tracking-widest text-slate-400 hover:bg-slate-50 hover:text-slate-600 transition-colors"
+                        >
+                          {visibleFaqCount >= participantFaq.length ? 'Show Less' : `+ ${participantFaq.length - visibleFaqCount} More Questions`}
+                        </button>
+                      )}
+                    </div>
+                  ) : (
+                    <p className="mt-4 text-sm text-slate-500 italic">No FAQ added yet.</p>
+                  )}
+                </section>
+
+                {((event.highlights && event.highlights.length > 0) || ((isHostedView || isAdminView) && getEventDateStatus(event) === 'past')) && (
+                  <section className="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm">
+                    <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2 mb-5">
+                      <div className="w-1.5 h-6 bg-[#0d9488] rounded-full" />
+                      Highlights
+                    </h2>
+                    
+                    {event.highlights && event.highlights.length > 0 && (
+                      <div className="grid grid-cols-2 gap-3 mb-4">
+                        {event.highlights.map((imageUrl, index) => (
+                          <button
+                            key={`highlight-${index}`}
+                            type="button"
+                            onClick={() => setSelectedImage(imageUrl)}
+                            className="group relative aspect-square overflow-hidden rounded-xl border border-slate-100"
+                          >
+                            <img
+                              src={imageUrl}
+                              alt={`${event.title} highlight ${index + 1}`}
+                              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
+                            />
+                          </button>
+                        ))}
+                      </div>
+                    )}
+
+                    {(isHostedView || isAdminView) && getEventDateStatus(event) === 'past' && (
+                      <div className={`mt-4 ${event.highlights?.length ? 'border-t border-slate-50 pt-4' : ''}`}>
+                        <label className="flex flex-col items-center justify-center w-full h-24 border-2 border-slate-100 border-dashed rounded-xl cursor-pointer bg-slate-50/50 hover:bg-slate-50 transition-colors">
+                          <div className="flex flex-col items-center justify-center">
+                            <Icon name="Plus" className="w-5 h-5 text-slate-300 mb-1" />
+                            <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Add Highlights</p>
+                          </div>
+                          <input 
+                            type="file" 
+                            className="hidden" 
+                            multiple 
+                            accept="image/*"
+                            onChange={handleHighlightFilesSelect} 
+                          />
+                        </label>
+
+                        {highlightFiles.length > 0 && (
+                          <div className="mt-4 space-y-3">
+                            <div className="grid grid-cols-4 gap-2">
+                              {highlightFiles.map((file, index) => (
+                                <div key={index} className="relative group rounded-lg overflow-hidden aspect-square border border-slate-100">
+                                  <img src={file.preview} alt="Preview" className="w-full h-full object-cover" />
+                                  <button
+                                    type="button"
+                                    onClick={() => handleRemoveHighlightFile(index)}
+                                    className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity"
+                                  >
+                                    <Icon name="Cross" className="w-4 h-4 text-white" />
+                                  </button>
+                                </div>
+                              ))}
+                            </div>
+                            
+                            <Button 
+                              onClick={handleUploadHighlights}
+                              disabled={isAddingHighlights || isUploadingChangeImages}
+                              className="w-full rounded-xl bg-[#0d9488] text-white text-[10px] font-bold uppercase tracking-widest py-2"
+                            >
+                              {isAddingHighlights ? 'Saving...' : 'Save Photos'}
+                            </Button>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </section>
+                )}
               </div>
             </div>
           </section>

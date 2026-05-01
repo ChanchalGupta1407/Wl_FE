@@ -144,11 +144,11 @@ const WorkspaceFilter = ({
           <div className="absolute left-0">
             {canGoBack && (
               <Button
-                className="flex items-center justify-center gap-2 bg-white text-gray-700 text-sm sm:text-base font-medium px-2 py-1 md:px-4 md:py-1.5 rounded-md shadow-sm border border-gray-200 hover:bg-gray-50 transition-colors"
+                className="flex items-center justify-center gap-2 bg-[#0d9488] text-white text-sm sm:text-base font-medium px-2 py-1 md:px-4 md:py-1.5 rounded-md shadow-sm border border-gray-200 hover:bg-gray-50 transition-colors"
                 onClick={() => navigate(-1)}
                 title="Back"
               >
-                <Icon name="LeftArrow" className="w-5 h-5" />
+                <Icon name="LeftArrowWhite" className="w-5 h-5" />
                 {/* <span>Back</span> */}
               </Button>
             )}

@@ -1,4 +1,4 @@
-﻿import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { Button } from '../../features/BookingOverview/ui/button';
 import { useGetEventsQuery } from '../../store/services/eventApi';
 import EventPreviewCard from './EventPreviewCard';
@@ -8,7 +8,7 @@ const WorkspaceEventsPage = () => {
   const location = useLocation();
   const workspace = location.state?.workspace;
   const { data: workspaceEventsResponse } = useGetEventsQuery(
-    { venueId: workspace?._id },
+    { venueId: workspace?._id, limit: 1000 },
     { skip: !workspace?._id },
   );
   const events = workspaceEventsResponse?.data || [];

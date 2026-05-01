@@ -70,6 +70,9 @@ const FoodOrderModal = () => {
   const [foodTypeFilter, setFoodTypeFilter] = useState('all');
   const [creditsToUse, setCreditsToUse] = useState(0);
 
+  const [customizingItem, setCustomizingItem] = useState(null);
+  const [tempCustomizations, setTempCustomizations] = useState([]);
+
   const { data: menuData, isLoading: menuLoading } = useGetEntityMenuQuery(
     { entityId: selectedEntityId, ...(foodTypeFilter !== 'all' && { foodType: foodTypeFilter }) },
     { skip: !selectedEntityId || !isModalOpen },
@@ -157,11 +160,74 @@ const FoodOrderModal = () => {
 
   const handleAddToCart = useCallback(
     (menuItem) => {
+      if (menuItem.customizations?.length > 0) {
+        setCustomizingItem(menuItem);
+        // Initialize temp customizations with defaults from schema
+        setTempCustomizations(
+          menuItem.customizations.map((g) => ({
+            name: g.name,
+            isRequired: g.isRequired,
+            minSelections: g.minSelections || 0,
+            maxSelections: g.maxSelections || 1,
+            options: g.options,
+            selected: [],
+          })),
+        );
+        return;
+      }
       dispatch(addToCart({ menuItem, quantity: 1, customizations: [] }));
       toastService.success(`${menuItem.name} added to cart`, { autoClose: 1000 });
     },
     [dispatch],
   );
+
+  const handleToggleOption = (groupName, option) => {
+    setTempCustomizations((prev) =>
+      prev.map((g) => {
+        if (g.name !== groupName) return g;
+        const isSelected = g.selected.some((s) => s.label === option.label);
+        let newSelected = [...g.selected];
+
+        if (isSelected) {
+          newSelected = newSelected.filter((s) => s.label !== option.label);
+        } else {
+          if (g.maxSelections === 1) {
+            newSelected = [option];
+          } else if (g.selected.length < g.maxSelections) {
+            newSelected.push(option);
+          } else {
+            toastService.error(`Maximum ${g.maxSelections} selections allowed for ${g.name}`);
+            return g;
+          }
+        }
+        return { ...g, selected: newSelected };
+      }),
+    );
+  };
+
+  const handleConfirmCustomization = () => {
+    // Validate rules
+    for (const group of tempCustomizations) {
+      if (group.selected.length < group.minSelections) {
+        toastService.error(`Please select at least ${group.minSelections} for ${group.name}`);
+        return;
+      }
+    }
+
+    dispatch(
+      addToCart({
+        menuItem: customizingItem,
+        quantity: 1,
+        customizations: tempCustomizations.map((c) => ({
+          name: c.name,
+          selected: c.selected,
+        })),
+      }),
+    );
+    toastService.success(`${customizingItem.name} added to cart`, { autoClose: 1000 });
+    setCustomizingItem(null);
+    setTempCustomizations([]);
+  };
 
   const getItemCartQty = useCallback(
     (itemId) => {
@@ -763,6 +829,99 @@ const FoodOrderModal = () => {
             >
               {isPlacing ? 'Processing...' : `Pay ₹${finalAmount} & Place Order`}
             </button>
+          </div>
+        )}
+
+        {/* Customization Overlay */}
+        {customizingItem && (
+          <div className="absolute inset-0 z-[100] flex items-end sm:items-center justify-center bg-black/40 backdrop-blur-sm animate-fadeIn">
+            <div className="bg-white w-full max-w-lg rounded-t-[32px] sm:rounded-[32px] overflow-hidden flex flex-col max-h-[85vh] shadow-2xl animate-slideUp">
+              {/* Header */}
+              <div className="p-6 border-b flex justify-between items-center">
+                <div>
+                  <h4 className="font-bold text-gray-800 tracking-tight">Customize Item</h4>
+                  <p className="text-xs text-gray-400 font-medium">{customizingItem.name}</p>
+                </div>
+                <button
+                  onClick={() => setCustomizingItem(null)}
+                  className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-full transition"
+                >
+                  <IoClose size={20} />
+                </button>
+              </div>
+
+              {/* Options Scrollable */}
+              <div className="flex-1 overflow-y-auto p-6 space-y-8">
+                {tempCustomizations.map((group) => (
+                  <div key={group.name} className="space-y-4">
+                    <div className="flex justify-between items-end">
+                      <div>
+                        <h5 className="font-bold text-gray-800 text-sm">{group.name}</h5>
+                        {group.isRequired && (
+                          <span className="text-[10px] font-bold text-red-500 uppercase tracking-widest">
+                            Required • Min {group.minSelections}
+                          </span>
+                        )}
+                      </div>
+                      <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest bg-gray-100 px-2 py-0.5 rounded">
+                        Max {group.maxSelections}
+                      </span>
+                    </div>
+
+                    <div className="space-y-2">
+                      {group.options.map((opt) => {
+                        const isSelected = group.selected.some((s) => s.label === opt.label);
+                        return (
+                          <button
+                            key={opt.label}
+                            onClick={() => handleToggleOption(group.name, opt)}
+                            className={`w-full flex items-center justify-between p-4 rounded-2xl border transition-all ${
+                              isSelected
+                                ? 'border-[#20B08E] bg-[#20B08E]/5 ring-1 ring-[#20B08E]'
+                                : 'border-gray-100 hover:border-gray-200 bg-gray-50/50'
+                            }`}
+                          >
+                            <div className="flex items-center gap-3">
+                              <div
+                                className={`w-5 h-5 rounded-full border-2 flex items-center justify-center transition-all ${
+                                  isSelected
+                                    ? 'border-[#20B08E] bg-[#20B08E]'
+                                    : 'border-gray-300 bg-white'
+                                }`}
+                              >
+                                {isSelected && <IoAdd className="text-white" size={12} />}
+                              </div>
+                              <span
+                                className={`text-sm font-semibold ${
+                                  isSelected ? 'text-gray-800' : 'text-gray-600'
+                                }`}
+                              >
+                                {opt.label}
+                              </span>
+                            </div>
+                            {opt.extraPrice > 0 && (
+                              <span className="text-xs font-bold text-[#20B08E]">
+                                + ₹{opt.extraPrice}
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Footer */}
+              <div className="p-6 bg-gray-50 border-t">
+                <button
+                  onClick={handleConfirmCustomization}
+                  className="w-full py-4 bg-[#20B08E] text-white font-bold rounded-2xl shadow-lg shadow-[#20B08E]/20 hover:shadow-xl transition-all"
+                >
+                  Confirm & Add to Cart
+                </button>
+              </div>
+            </div>
           </div>
         )}
       </div>

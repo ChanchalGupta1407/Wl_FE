@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import PropTypes from 'prop-types';
 
 export default function TablePagination({
@@ -19,21 +19,31 @@ export default function TablePagination({
   };
 
   const getVisiblePages = () => {
-    if (totalPages <= 5) {
+    if (totalPages <= 7) {
       return Array.from({ length: totalPages }, (_, i) => i + 1);
     }
 
-    const pages = [1, 2];
+    const pages = new Set([1, totalPages]);
 
-    if (currentPage > 3 && currentPage < totalPages - 2) {
-      pages.push('start-ellipsis', currentPage, 'end-ellipsis');
-    } else if (currentPage >= totalPages - 2) {
-      pages.push('start-ellipsis');
+    // Always show current page and 1 neighbour on each side
+    for (let i = Math.max(2, currentPage - 1); i <= Math.min(totalPages - 1, currentPage + 1); i++) {
+      pages.add(i);
     }
 
-    pages.push(totalPages - 1, totalPages);
+    const sorted = Array.from(pages).sort((a, b) => a - b);
+    const result = [];
 
-    return pages;
+    for (let i = 0; i < sorted.length; i++) {
+      if (i > 0 && sorted[i] - sorted[i - 1] === 2) {
+        // Gap of exactly 1 — fill it in (avoids pointless ellipsis)
+        result.push(sorted[i] - 1);
+      } else if (i > 0 && sorted[i] - sorted[i - 1] > 2) {
+        result.push('ellipsis-' + i);
+      }
+      result.push(sorted[i]);
+    }
+
+    return result;
   };
 
   const pages = getVisiblePages();
@@ -43,7 +53,7 @@ export default function TablePagination({
       className={
         variant === 'workspace'
           ? 'flex items-center justify-center gap-3 py-6'
-          : 'flex flex-wrap items-center justify-center gap-2 p-2'
+          : 'flex flex-wrap items-center justify-end mr-2 gap-2 p-2'
       }
     >
       <button
@@ -52,7 +62,7 @@ export default function TablePagination({
         className={
           variant === 'workspace'
             ? 'px-4 py-2 rounded-lg border border-gray-200 bg-white hover:bg-gray-100 transition disabled:opacity-40'
-            : 'px-3 py-1 rounded-md border bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed bg-white text-black hover:bg-[var(--teal-hover)]'
+            : 'px-3 py-1 rounded-md border disabled:opacity-50 disabled:cursor-not-allowed bg-white text-black hover:bg-[var(--teal-hover)]'
         }
       >
         Prev
@@ -60,7 +70,7 @@ export default function TablePagination({
 
       {pages.map((p, idx) =>
         typeof p === 'string' ? (
-          <span key={p + idx} className="px-2 text-gray-600 select-none">
+          <span key={p} className="px-2 text-gray-400 select-none text-sm">
             …
           </span>
         ) : (

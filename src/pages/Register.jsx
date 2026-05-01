@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { useRegisterMutation } from '@/store/services/authApi';
@@ -10,6 +10,7 @@ import {
   registerRejected,
   resetState as authResetState,
 } from '@/store/slices/authSlice';
+import { closeGatingModal } from '@/store/slices/uiSlice';
 import { addRole } from '@/store/slices/currentUserSlice';
 import AuthLayout from '../components/AuthLayout';
 import Icon from '../components/Icon/Icon';
@@ -423,6 +424,7 @@ const Register = () => {
     try {
       const result = await register(formReqBody).unwrap();
       dispatch(registerFulfilled(result));
+      dispatch(closeGatingModal());
       toastService.success('Registration successful!');
       toastService.info('Please verify your email to activate your account.');
 

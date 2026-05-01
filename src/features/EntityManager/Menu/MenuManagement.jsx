@@ -126,7 +126,7 @@ const MenuManagement = () => {
   return (
     <>
       <DashboardHeader title="Menu Management" />
-      <div className="w-full min-h-screen bg-gray-100 p-3 lg:p-6">
+      <div className="w-full min-h-screen bg-gray-100 p-3 lg:p-4">
         <div className="max-w-[1400px] mx-auto mb-6">
           <div className="flex flex-col gap-4 mb-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -136,7 +136,7 @@ const MenuManagement = () => {
                   {items.length} Total Items
                 </span>
               </div>
-              <div className="flex flex-col sm:flex-roaw sm:items-center gap-3">
+              <div className="flex items-center gap-3">
                 <button
                   onClick={() => setShowUploadModal(true)}
                   className="flex items-center gap-2 px-3 py-2 text-sm sm:text-base font-medium text-[#0d9488] border border-primary rounded-lg hover:bg-[#0d9488]/5 transition"
@@ -146,7 +146,7 @@ const MenuManagement = () => {
                 </button>
                 <button
                   onClick={() => setMenuModal({ isOpen: true, item: null })}
-                  className="flex items-center gap-2 px-4 py-2 text-sm sm:px-5 sm:py-2.5 sm:text-base font-bold text-white bg-[#0d9488] rounded-lg hover:shadow-lg transition-all shadow-md"
+                  className="flex items-center gap-2 px-4 py-2 text-sm sm:px-5 sm:py-2.5 sm:text-base font-semibold text-white bg-[#0d9488] rounded-lg hover:shadow-lg transition-all shadow-md"
                 >
                   <IoAddCircleOutline className="text-lg sm:text-xl" />
                   Add Item
@@ -155,15 +155,15 @@ const MenuManagement = () => {
             </div>
 
             {/* Search and Food Type Filter Row */}
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-4">
-              <div className="relative flex-1 min-w-0 max-w-full sm:max-w-md">
-                <Icon name="Search" className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
+            <div className="flex flex-wrap items-center gap-3 mb-4">
+              <div className="relative flex-1 min-w-0">
+                <Icon name="Search" className="absolute left-2 top-1/2 -translate-y-1/2 text-gray-400 w-6 h-6" />
                 <input
                   type="text"
                   placeholder="Search items, tags..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2.5 text-sm sm:text-base bg-white/50 backdrop-blur-md border border-white/60 rounded-lg focus:outline-none focus:ring-4 focus:ring-[#20B08E]/10 focus:border-[#20B08E] transition-all shadow-sm"
+                  className="w-full pl-10 pr-4 py-1.5 text-sm sm:text-base bg-white/50 border border-white/60 rounded-lg focus:outline-none focus:ring-4 focus:ring-[#20B08E]/10 focus:border-[#20B08E] transition-all shadow-sm"
                 />
               </div>
               <div className="flex flex-wrap items-center gap-2 justify-start sm:justify-end">
@@ -171,7 +171,7 @@ const MenuManagement = () => {
                   <button
                     key={ft}
                     onClick={() => setFoodTypeFilter(ft)}
-                    className={`px-3 py-2 text-[11px] sm:text-xs font-bold rounded-lg border transition-all duration-300 ${
+                    className={`px-3 py-2 text-[11px] sm:text-xs font-semibold rounded-lg border transition-all duration-300 ${
                       foodTypeFilter === ft
                         ? ft === 'all'
                           ? 'bg-[#0d9488] text-white border-primary shadow-lg'
@@ -196,7 +196,7 @@ const MenuManagement = () => {
                 <button
                   key={cat}
                   onClick={() => setActiveCategory(cat)}
-                  className={`px-4 py-2 text-xs sm:text-sm font-bold rounded-lg whitespace-nowrap transition-all duration-300 ${
+                  className={`px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg whitespace-nowrap transition-all duration-300 ${
                     activeCategory === cat
                       ? 'bg-gradient-to-r from-[#20B08E] to-[#128a6d] text-white shadow-lg shadow-[#20B08E]/20'
                       : 'bg-white/50 backdrop-blur-md text-gray-600 border border-white/60 hover:border-[#20B08E] hover:text-[#20B08E] hover:bg-white/80'
@@ -221,7 +221,7 @@ const MenuManagement = () => {
             {filteredItems.map((item) => (
               <div
                 key={item._id}
-                className={`bg-white/70 backdrop-blur-xl rounded-lg overflow-hidden shadow-sm border border-white/60 hover:shadow-[0_20px_40px_-15px_rgba(32,176,142,0.15)] hover:-translate-y-1.5 transition-all duration-300 group ${
+                className={`bg-white/70 backdrop-blur-xl rounded-lg overflow-hidden shadow-lg shadow-gray-900/20 border border-white/60 hover:shadow-[0_20px_40px_-15px_rgba(32,176,142,0.15)] hover:-translate-y-1.5 transition-all duration-300 group ${
                   !item.isAvailable ? 'opacity-70 grayscale-[0.5]' : ''
                 }`}
               >
@@ -241,7 +241,7 @@ const MenuManagement = () => {
 
                   {/* Food Type Badge */}
                   <span
-                    className="absolute top-3 left-3 px-2 py-0.5 text-[10px] sm:text-xs font-bold text-white rounded"
+                    className="absolute top-3 left-3 px-2 py-0.5 text-[10px] sm:text-xs font-semibold text-white rounded"
                     style={{ backgroundColor: FOOD_TYPE_COLORS[item.foodType] || '#6b7280' }}
                   >
                     {FOOD_TYPE_LABELS[item.foodType] || 'Veg'}
@@ -249,15 +249,22 @@ const MenuManagement = () => {
 
                   {/* Recommended Badge */}
                   {item.isRecommended && (
-                    <span className="absolute top-3 right-3 px-3 py-1 text-[10px] font-bold tracking-widest uppercase text-amber-900 bg-amber-100/80 backdrop-blur-md rounded-full shadow-sm border border-amber-200/50">
+                    <span className="absolute top-3 right-3 px-3 py-1 text-[10px] font-semibold tracking-widest uppercase text-amber-900 bg-amber-100/80 backdrop-blur-md rounded-full shadow-sm border border-amber-200/50">
                       ⭐ Featured
+                    </span>
+                  )}
+
+                  {/* Customizations Badge */}
+                  {item.customizations?.length > 0 && (
+                    <span className="absolute top-3 left-3 px-3 py-1 text-[10px] font-semibold tracking-widest uppercase text-teal-900 bg-teal-100/80 backdrop-blur-md rounded-full shadow-sm border border-teal-200/50">
+                      🛠 Customizable
                     </span>
                   )}
 
                   {/* Availability Toggle */}
                   <button
                     onClick={() => handleToggle(item._id)}
-                    className={`absolute bottom-3 right-3 px-3 py-1 text-[10px] font-bold tracking-widest uppercase rounded-full backdrop-blur-md border transition-all duration-300 ${
+                    className={`absolute bottom-3 right-3 px-3 py-1 text-[10px] font-semibold tracking-widest uppercase rounded-full backdrop-blur-md border transition-all duration-300 ${
                       item.isAvailable
                         ? 'bg-green-100/80 text-green-700 border-green-200/50'
                         : 'bg-red-100/80 text-red-700 border-red-200/50'
@@ -270,10 +277,10 @@ const MenuManagement = () => {
                 {/* Content */}
                 <div className="p-4">
                   <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 mb-2">
-                    <h3 className="font-bold text-gray-800 text-base sm:text-lg leading-tight line-clamp-1 group-hover:text-[#20B08E] transition-colors min-w-0">
+                    <h3 className="font-semibold text-gray-800 text-base sm:text-lg leading-tight line-clamp-1 group-hover:text-[#20B08E] transition-colors min-w-0">
                       {item.name}
                     </h3>
-                    <span className="font-bold text-[#20B08E] text-base sm:text-lg whitespace-nowrap ml-0 sm:ml-2">
+                    <span className="font-semibold text-[#20B08E] text-base sm:text-lg whitespace-nowrap ml-0 sm:ml-2">
                       ₹{item.price}
                     </span>
                   </div>
@@ -283,11 +290,11 @@ const MenuManagement = () => {
                   )}
 
                   <div className="flex flex-wrap items-center gap-2 mb-4">
-                    <span className="px-2.5 py-1 text-[10px] sm:text-xs font-bold uppercase tracking-wider bg-white/50 text-gray-500 rounded-lg border border-gray-100">
+                    <span className="px-2.5 py-1 text-[10px] sm:text-xs font-semibold uppercase tracking-wider bg-white/50 text-gray-500 rounded-lg border border-gray-100">
                       {item.buyingCategory || item.category}
                     </span>
                     {item.preparationTime && (
-                      <span className="text-[10px] sm:text-xs font-bold text-gray-400 uppercase tracking-wider flex items-center gap-1">
+                      <span className="text-[10px] sm:text-xs font-semibold text-gray-400 uppercase tracking-wider flex items-center gap-1">
                         ⏱ {item.preparationTime} min
                       </span>
                     )}

@@ -59,6 +59,7 @@ const AdminAllEventsPage = () => {
     () => ({
       ...(activeStatus !== 'All' && activeStatus !== 'Past Events' ? { status: activeStatus } : {}),
       dateFilter: activeStatus === 'Past Events' ? 'past' : 'active',
+      // When activeStatus === 'All', no dateFilter is sent → backend returns ALL events
       ...(searchTerm.trim() ? { search: searchTerm.trim() } : {}),
       page: currentPage,
       limit: EVENTS_PER_PAGE,
@@ -142,7 +143,8 @@ const AdminAllEventsPage = () => {
           <div className="px-6 py-6">
             <h1 className="text-2xl font-bold">All Event Records</h1>
             <p className="mt-1 text-sm text-white/85">
-              Review current event records by status, or switch to Past Events for events already gone by current date and time.
+              Review current event records by status, or switch to Past Events for events already
+              gone by current date and time.
             </p>
           </div>
         </section>
@@ -182,9 +184,9 @@ const AdminAllEventsPage = () => {
             </div>
             {hasActiveFilters && (
               <Button
-                type="button"
+                // type="button"
                 onClick={handleResetFilters}
-                className="rounded-lg border border-slate-200 bg-white px-4 py-1.5 text-slate-700 hover:bg-slate-50"
+                className="rounded-lg border border-slate-200 px-4 py-1.5 text-[#0d9488]"
               >
                 Reset Filters
               </Button>
@@ -192,7 +194,7 @@ const AdminAllEventsPage = () => {
           </div>
         </div>
 
-        <div className="mt-4 overflow-hidden rounded-[28px] border border-slate-200 bg-white shadow-sm">
+        <div className="mt-4 overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
           <div className="overflow-x-auto max-h-[500px] overflow-y-auto">
             <table className="min-w-full text-left text-sm">
               <thead className="bg-[#0d9488] text-white ">
@@ -207,9 +209,6 @@ const AdminAllEventsPage = () => {
                   <th className="sticky top-0 z-10 bg-[#0d9488] px-5 py-4 font-semibold">Time</th>
                   <th className="sticky top-0 z-10 bg-[#0d9488] px-5 py-4 font-semibold">Price</th>
                   <th className="sticky top-0 z-10 bg-[#0d9488] px-5 py-4 font-semibold">Status</th>
-                  <th className="sticky top-0 z-10 bg-[#0d9488] px-5 py-4 font-semibold">
-                    Actions
-                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -247,11 +246,24 @@ const AdminAllEventsPage = () => {
                   ];
 
                   return (
-                    <tr key={event._id} className="border-t border-slate-100">
-                      <td className="px-5 py-4 font-semibold text-slate-900">
+                    <tr
+                      key={event._id}
+                      className="border-t border-slate-100 hover:bg-slate-50 transition-colors"
+                    >
+                      <td className="px-5 py-4 font-semibold text-[#0d9488]">
                         <div
                           title={event.title || '-'}
-                          className="max-w-[220px] truncate text-nowrap"
+                          className="max-w-[220px] truncate text-nowrap cursor-pointer hover:underline"
+                          onClick={() =>
+                            navigate(`/admin/events/detail?eventId=${event._id}`, {
+                              state: {
+                                from: currentPath,
+                                eventType: 'admin',
+                                isAdminView: true,
+                                eventId: event._id,
+                              },
+                            })
+                          }
                         >
                           {event.title || '-'}
                         </div>
@@ -259,13 +271,15 @@ const AdminAllEventsPage = () => {
                       <td className="px-5 py-4 text-slate-700">
                         <div
                           title={formatCategoryLabel(event.category) || '-'}
-                          className="max-w-[180px] truncate text-nowrap"
+                          className="max-w-[120px] truncate text-nowrap"
                         >
                           {formatCategoryLabel(event.category) || '-'}
                         </div>
                       </td>
                       <td className="px-5 py-4 text-slate-700 text-nowrap">{event.hostName}</td>
-                      <td className="px-5 py-4 text-slate-700 text-nowrap">{event.venueName}</td>
+                      <td className="px-5 py-4 text-slate-700 text-nowrap max-w-[140px] truncate ">
+                        {event.venueName}
+                      </td>
                       <td className="px-5 py-4 text-slate-700 text-nowrap">
                         {formatDate(schedule.date)}
                       </td>
@@ -279,9 +293,6 @@ const AdminAllEventsPage = () => {
                         >
                           {event.status}
                         </span>
-                      </td>
-                      <td className="px-5 py-2">
-                        <ActionMenu row={event} actions={actionItems} />
                       </td>
                     </tr>
                   );

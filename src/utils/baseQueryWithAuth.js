@@ -1,6 +1,7 @@
 import { fetchBaseQuery } from '@reduxjs/toolkit/query';
 import { getBaseurl } from './Constant';
 import { setAccessToken, logout } from '@/store/slices/authSlice';
+import { openGatingModal } from '@/store/slices/uiSlice';
 
 // creating a function instead of a constant
 const createBaseQuery = () => {
@@ -61,6 +62,8 @@ export const baseQueryWithAuth = async (args, api, extraOptions) => {
       'forgot-password',
       'reset-password',
       'verify_user_and_login',
+      'change_password',
+      'set_password',
     ].some((authEndpoint) => args.url === authEndpoint || args.url?.includes(authEndpoint));
 
     if (isLogoutRequest || isAuthRequest) {
@@ -75,7 +78,15 @@ export const baseQueryWithAuth = async (args, api, extraOptions) => {
     if (!refreshToken) {
       // No refresh token available, logout directly
       api.dispatch(logout());
-      window.location.href = '/signin';
+      
+      const isAuthPage = ['/signin', '/register', '/forgot-password', '/reset-password', '/otp-login'].some(path => window.location.pathname.startsWith(path));
+      const isAlreadyLoggedOut = !api.getState().auth?.isAuthenticated;
+      if (!isAuthPage && !isAlreadyLoggedOut) {
+        api.dispatch(openGatingModal({
+          gatingType: 'auth',
+          message: 'Please login to access this feature.',
+        }));
+      }
       return result;
     }
 
@@ -99,8 +110,25 @@ export const baseQueryWithAuth = async (args, api, extraOptions) => {
     } else {
       // Refresh token failed, log out the user
       api.dispatch(logout());
-      window.location.href = '/signin';
+      const isAuthPage = ['/signin', '/register', '/forgot-password', '/reset-password', '/otp-login'].some(path => window.location.pathname.startsWith(path));
+      const isAlreadyLoggedOut = !api.getState().auth?.isAuthenticated;
+      if (!isAuthPage && !isAlreadyLoggedOut) {
+        api.dispatch(openGatingModal({
+          gatingType: 'auth',
+          message: 'Your session has expired. Please login again to continue.',
+        }));
+      }
     }
+  }
+
+  // Handle 403 Gating errors
+  if (result.error && result.error.status === 403 && result.error.data?.neededTier) {
+    api.dispatch(openGatingModal({
+      neededTier: result.error.data.neededTier,
+      currentTier: result.error.data.currentTier,
+      message: result.error.data.message,
+      venueId: result.error.data.venueId || args.params?.venueId || args.url?.split('/').find(p => p.length === 24), // Attempt to extract venueId
+    }));
   }
 
   return result;

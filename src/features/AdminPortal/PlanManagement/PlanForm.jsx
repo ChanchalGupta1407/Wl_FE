@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useCreatePlanMutation, useUpdatePlanMutation } from '../../../store/services/planApi';
 import Icon from '../../../components/Icon/Icon';
 import {
@@ -22,7 +22,13 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
     isRecommended: false,
     displayColor: '#FFFFFF',
     isActive: true,
-    isCustomPricing: false, // New field
+    isCustomPricing: false,
+    tier: 1,
+    config: {
+      isMultiCity: false,
+      canAccessPremiumVenues: false,
+      waiveMandatoryFood: false,
+    },
   });
 
   const [createPlan, { isLoading: isCreating, error: createError }] = useCreatePlanMutation();
@@ -50,8 +56,14 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
         features: plan.features || [],
         isRecommended: plan.isRecommended || false,
         displayColor: plan.displayColor || '#FFFFFF',
-        isActive: plan.isActive || true,
-        isCustomPricing: plan.isCustomPricing || false, // New field
+        isActive: plan.isActive ?? true,
+        isCustomPricing: plan.isCustomPricing || false,
+        tier: plan.tier || 1,
+        config: plan.config || {
+          isMultiCity: false,
+          canAccessPremiumVenues: false,
+          waiveMandatoryFood: false,
+        },
         razorpay_plan_id: plan.razorpay_plan_id || '',
       });
     } else {
@@ -67,6 +79,17 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
     setFormData((prev) => ({
       ...prev,
       [name]: type === 'checkbox' ? checked : value,
+    }));
+  };
+
+  const handleConfigChange = (e) => {
+    const { name, type, checked, value } = e.target;
+    setFormData((prev) => ({
+      ...prev,
+      config: {
+        ...prev.config,
+        [name]: type === 'checkbox' ? checked : value,
+      },
     }));
   };
 
@@ -95,6 +118,7 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
     e.preventDefault();
     const planData = {
       ...formData,
+      tier: parseInt(formData.tier, 10),
       planPrice: parseFloat(formData.planPrice), // Replaced minPrice and maxPrice
       features: formData.features.filter((f) => f.trim() !== ''), // Ensure empty features are not sent
     };
@@ -351,6 +375,71 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
           Is Custom Pricing (Quote Based)
         </label>
       </div>
+
+      <div className="border-t border-gray-200 pt-4 mt-4">
+        <h3 className="text-lg font-medium text-gray-900 mb-4">Plan Rules & Constraints</h3>
+        
+        <div className="mb-4">
+          <label htmlFor="tier" className="block text-sm font-medium text-gray-700">
+            Plan Tier (1 = Day, 2 = Pro, 3 = Elite)
+          </label>
+          <input
+            type="number"
+            id="tier"
+            name="tier"
+            min="1"
+            value={formData.tier}
+            onChange={handleChange}
+            className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm"
+            required
+          />
+        </div>
+
+        <div className="flex flex-col space-y-3">
+          <div className="flex items-center">
+            <input
+              id="isMultiCity"
+              name="isMultiCity"
+              type="checkbox"
+              checked={formData.config.isMultiCity}
+              onChange={handleConfigChange}
+              className="h-4 w-4 text-teal-600 focus:ring-teal-500 border-gray-300 rounded"
+            />
+            <label htmlFor="isMultiCity" className="ml-2 block text-sm font-medium text-gray-700">
+              Multi-City Access
+            </label>
+          </div>
+
+          <div className="flex items-center">
+            <input
+              id="canAccessPremiumVenues"
+              name="canAccessPremiumVenues"
+              type="checkbox"
+              checked={formData.config.canAccessPremiumVenues}
+              onChange={handleConfigChange}
+              className="h-4 w-4 text-teal-600 focus:ring-teal-500 border-gray-300 rounded"
+            />
+            <label htmlFor="canAccessPremiumVenues" className="ml-2 block text-sm font-medium text-gray-700">
+              Access Premium Venues
+            </label>
+          </div>
+
+          <div className="flex items-center">
+            <input
+              id="waiveMandatoryFood"
+              name="waiveMandatoryFood"
+              type="checkbox"
+              checked={formData.config.waiveMandatoryFood}
+              onChange={handleConfigChange}
+              className="h-4 w-4 text-teal-600 focus:ring-teal-500 border-gray-300 rounded"
+            />
+            <label htmlFor="waiveMandatoryFood" className="ml-2 block text-sm font-medium text-gray-700">
+              Waive Mandatory F&B Orders
+            </label>
+          </div>
+        </div>
+      </div>
+
       <div className="mt-6 flex justify-end space-x-3">
         <button
           type="button"

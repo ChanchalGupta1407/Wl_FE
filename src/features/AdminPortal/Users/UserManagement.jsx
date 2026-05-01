@@ -1,4 +1,4 @@
-﻿import React, { useState } from 'react';
+import React, { useState } from 'react';
 import AdminPortalHeader from '../../../components/AdminPortalHeader';
 import Icon from '../../../components/Icon/Icon';
 import {
@@ -11,7 +11,7 @@ import {
 import DataTable from '../../../components/DataTable';
 import Loading from '../../../components/Loading';
 
-import AdminUserEditForm from './AdminUserEditForm';
+
 import ConfirmationModal from '../../../components/common/ConfirmationModal';
 import toastService from '../../../utils/toastService';
 
@@ -45,19 +45,7 @@ function AdminUserManagement() {
   const itemsPerPage = 10;
   const navigate = useNavigate();
 
-  const [showEditModal, setShowEditModal] = useState(false);
-  const [userToEditId, setUserToEditId] = useState(null);
 
-  const handleEditUser = (userId) => {
-    setUserToEditId(userId);
-    setShowEditModal(true);
-  };
-
-  const handleCloseEditModal = () => {
-    setShowEditModal(false);
-    setUserToEditId(null);
-    refetch(); // Refetch users after closing the edit modal to show updated data
-  };
 
   const handleViewUser = (user) => {
     navigate(`/admin/users-management/${user.id}`);
@@ -264,11 +252,7 @@ function AdminUserManagement() {
               icon: <Icon name="EyeVisible" className="w-10 h-10" />,
               onClick: () => handleViewUser(row),
             },
-            {
-              label: 'Edit',
-              icon: <Icon name="Edit" className="w-10 h-10" />,
-              onClick: () => handleEditUser(row.id),
-            },
+
             {
               label: row.isBlocked ? 'Unblock' : 'Block',
               icon: row.isBlocked ? (
@@ -374,6 +358,13 @@ function AdminUserManagement() {
   /**
    * Resets all filter selections and re-fetches the user data.
    */
+  const hasActiveFilters =
+    search.trim() !== '' ||
+    Boolean(role) ||
+    Boolean(status) ||
+    includeDeleted ||
+    onlyDeleted;
+
   const handleClearFilters = () => {
     setSearchValue('');
     setRole(null);
@@ -383,7 +374,7 @@ function AdminUserManagement() {
     setIncludeDeleted(false);
     setOnlyDeleted(false);
     setPage(1); // Reset to first page after clearing filters
-    refetch();
+    // No explicit refetch needed; RTK Query will update automatically when state changes.
   };
 
   return (
@@ -396,14 +387,14 @@ function AdminUserManagement() {
           data={userManagementData} // Now directly using the paginated data from backend
           keyField="id"
           filters={filters}
-          onResetFilters={handleClearFilters} // Pass the clear filters function
+          onResetFilters={hasActiveFilters ? handleClearFilters : undefined}
           page={page}
           itemsPerPage={itemsPerPage}
           totalCount={userManagement?.totalUsers || 0} // Use totalUsers from backend response
           onPageChange={(newPage) => setPage(newPage)}
         />
       </div>
-      {showEditModal && <AdminUserEditForm userId={userToEditId} onClose={handleCloseEditModal} />}
+
 
       {showConfirmationModal && (
         <ConfirmationModal

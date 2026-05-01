@@ -78,6 +78,8 @@ function AdminPortalDashboard() {
     confirmed_bookings,
     completed_bookings,
     cancelled_bookings,
+    pending_bookings,
+    rejected_bookings,
     pending_audit_entities,
     rejected_audit_entities,
     top_workspaces,
@@ -164,9 +166,11 @@ function AdminPortalDashboard() {
       label: 'Total Bookings',
       accentColor: 'bg-gradient-to-br from-emerald-400 to-teal-500 shadow-emerald-500/30',
       breakdown: [
+        { label: 'Pending', value: pending_bookings || 0 },
         { label: 'Confirmed', value: confirmed_bookings || 0 },
         { label: 'Ongoing (Live)', value: ongoing_bookings || 0 },
         { label: 'Completed', value: completed_bookings || 0 },
+        { label: 'Cancelled / Rejected', value: (cancelled_bookings || 0) + (rejected_bookings || 0) },
       ],
       tooltipText:
         'Cumulative count of all workspace bookings ever created by users, regardless of current status (completed, ongoing, or confirmed).',

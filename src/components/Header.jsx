@@ -1,5 +1,5 @@
 ﻿import useCanGoBack from '../hooks/useCanGoBack';
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import ConfirmationModal from './ConfirmationModal';
 import { useDispatch } from 'react-redux';
@@ -13,6 +13,21 @@ const Header = ({ title, sticky = true, zIndex = 20, className = 'font-extrabold
   const dispatch = useDispatch();
   const handleLogout = useHandleLogout();
   const canGoBack = useCanGoBack();
+  const dropdownRef = useRef(null);
+
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setDropdownOpen(false);
+      }
+    };
+
+    if (dropdownOpen) {
+      document.addEventListener('mousedown', handleClickOutside);
+      return () => document.removeEventListener('mousedown', handleClickOutside);
+    }
+  }, [dropdownOpen]);
 
   const handleSettingsClick = () => {
     setDropdownOpen(!dropdownOpen);
@@ -51,7 +66,7 @@ const Header = ({ title, sticky = true, zIndex = 20, className = 'font-extrabold
         {/* Spacer for desktop to balance the layout */}
         <div className="hidden lg:block w-10" />
         <h2 className="text-3xl font-bold pt-3 mb-4 flex-grow text-center">{title}</h2>
-        <div className="relative">
+        <div className="relative" ref={dropdownRef}>
           <div className="cursor-pointer mr-4" onClick={handleSettingsClick}>
             <Icon name="Setting" className="w-7 h-7" />
           </div>

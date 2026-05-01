@@ -1,4 +1,4 @@
-﻿import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import ConfirmationModal from './ConfirmationModal';
 import { useSelector } from 'react-redux';
@@ -7,19 +7,37 @@ import NotificationMenu from './common/NotificationMenu';
 import Button from './common/Button';
 import Icon from './Icon/Icon';
 import QRScannerModal from './common/QRScannerModal';
-
 import useCanGoBack from '../hooks/useCanGoBack';
 
-const DashboardHeader = ({ title }) => {
+const DashboardHeader = ({ title, backPath }) => {
   const navigate = useNavigate();
   const authUser = useSelector((store) => store.auth.user);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [isQRScannerOpen, setIsQRScannerOpen] = useState(false);
-  // const dispatch = useDispatch();
+  const dropdownRef = useRef(null);
   const handleLogout = useHandleLogout();
   const canGoBack = useCanGoBack();
+
+  const handleBack = () => {
+    if (backPath) {
+      navigate(backPath);
+    } else {
+      navigate(-1);
+    }
+  };
+
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
+        setDropdownOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   const handleSettingsClick = () => {
     setDropdownOpen(!dropdownOpen);
@@ -39,7 +57,6 @@ const DashboardHeader = ({ title }) => {
   };
 
   const handleQRScanClick = () => {
-    // Check if running in full native mode via flutter
     const isWebView = navigator.userAgent.includes('WorkLisureMobile');
     if (isWebView && window.FlutterScanner) {
       window.FlutterScanner.postMessage('scan_qr');
@@ -48,11 +65,9 @@ const DashboardHeader = ({ title }) => {
     }
   };
 
-  // Setup the global callback for Flutter scanner
   useState(() => {
     window.onQRCodeScanned = (scannedUrl) => {
       if (scannedUrl) {
-        // If it's a URL in our domain, navigate to it
         try {
           const url = new URL(scannedUrl);
           if (url.pathname.includes('/send-money/')) {
@@ -61,7 +76,6 @@ const DashboardHeader = ({ title }) => {
             window.location.href = scannedUrl;
           }
         } catch (e) {
-          // If not a valid URL, just log or show error
           console.error('Invalid QR Code scanned', scannedUrl);
         }
       }
@@ -91,22 +105,21 @@ const DashboardHeader = ({ title }) => {
     setTimeout(async () => {
       try {
         await handleLogout();
-
         setIsModalOpen(false);
         setDropdownOpen(false);
-
         navigate('/signin', { replace: true });
       } catch (e) {
         setIsLoggingOut(false);
       }
     }, 300);
   };
+
   return (
-    <div className="fixed top-0 left-0 right-0 lg:sticky lg:left-auto lg:right-auto z-30 border-b bg-white py-3 md:py-4 px-3 md:px-6 flex justify-between items-center shadow-sm">
+    <div className="wl-tour-header-shell fixed top-0 left-0 right-0 lg:sticky lg:left-auto lg:right-auto z-30 border-b bg-white py-3 md:py-4 px-3 md:px-6 flex justify-between items-center shadow-sm">
       {/* Mobile Back Button */}
-      {canGoBack && (
+      {(canGoBack || backPath) && (
         <button
-          onClick={() => navigate(-1)}
+          onClick={handleBack}
           className="lg:hidden p-1 md:p-2 -ml-1 md:-ml-2 hover:bg-gray-100 rounded-full transition-colors flex-shrink-0"
           aria-label="Go back"
         >
@@ -130,7 +143,55 @@ const DashboardHeader = ({ title }) => {
         <div className="flex items-center justify-center flex-shrink-0">
           <NotificationMenu />
         </div>
-        <div className="relative flex-shrink-0">
+
+        {(['entity_manager', 'professional'].includes(
+          authUser?.role?.toLowerCase().replace(/\s+/g, '_'),
+        )) && (
+          <>
+            <style>{`
+              @keyframes wl-tour-pulse {
+                0%, 100% { box-shadow: 0 0 0 0 rgba(13,148,136,0.6); }
+                60%       { box-shadow: 0 0 0 9px rgba(13,148,136,0); }
+              }
+              @keyframes wl-tour-ring {
+                0%   { transform:scale(1);   opacity:0.65; }
+                100% { transform:scale(2.1); opacity:0; }
+              }
+              #tour-help-button {
+                animation: wl-tour-pulse 2.2s ease-in-out infinite;
+              }
+              #tour-help-button:hover { animation:none; }
+              #tour-help-button-wrap .wl-ring {
+                animation: wl-tour-ring 2.2s ease-out infinite;
+              }
+              .wl-tour-tip {
+                visibility:hidden; opacity:0;
+                transition: opacity 0.18s, visibility 0.18s;
+                pointer-events:none;
+              }
+              #tour-help-button-wrap:hover .wl-tour-tip {
+                visibility:visible; opacity:1;
+              }
+            `}</style>
+
+            <div id="tour-help-button-wrap" className="relative flex-shrink-0">
+              <span className="wl-ring absolute inset-0 rounded-full bg-[#0d9488] pointer-events-none" />
+              <button
+                id="tour-help-button"
+                onClick={() =>
+                  window.dispatchEvent(new CustomEvent('start-user-tour', { detail: { tourKey: 'dashboard' } }))
+                }
+                className="relative flex items-center justify-center cursor-pointer rounded-full h-8 w-8 md:h-9 md:w-9 border-2 border-[#2dd4bf] bg-[#0d9488] flex-shrink-0 transition-all duration-200"
+                title="Take a Tour"
+              >
+                <Icon name="QuestionMark" className="w-4 h-4 md:w-5 md:h-5 text-white" />
+              </button>
+            </div>
+          </>
+        )}
+
+        {/* 👇 ref added here */}
+        <div className="relative flex-shrink-0" ref={dropdownRef}>
           <div className="relative flex shrink-0 overflow-hidden rounded-full h-8 w-8 md:h-9 md:w-9 border-2 border-primary">
             <div
               className="flex h-full w-full items-center justify-center rounded-full bg-white/90 text-[#0d9488] cursor-pointer"
@@ -156,9 +217,10 @@ const DashboardHeader = ({ title }) => {
                 </li>
               </ul>
             </div>
-          )}{' '}
+          )}
         </div>
       </div>
+
       <ConfirmationModal
         text="Are you sure you want to log out?"
         isOpen={isModalOpen}

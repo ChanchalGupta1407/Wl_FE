@@ -122,76 +122,6 @@ const DayScheduleEditor = ({ day, schedule, onChange, onCopyTo, allDays }) => {
         </div>
 
         <div className="flex items-center gap-2">
-          {/* 24 Hours Quick Toggle */}
-          {isOpen && (
-            <button
-              onClick={() => {
-                if (is24Hours) {
-                  onChange(day, 'shifts', [{ open: '09:00', close: '18:00' }]);
-                } else {
-                  onChange(day, 'shifts', [{ open: '00:00', close: '23:59' }]);
-                }
-              }}
-              className={`text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded-lg transition-colors ${
-                is24Hours
-                  ? 'bg-[#0d9488]/10 text-[#0d9488]'
-                  : 'text-slate-400 hover:text-[#0d9488] hover:bg-[#0d9488]/5'
-              }`}
-              title={is24Hours ? "Set to default hours" : "Set to open 24 hours"}
-            >
-              24H
-            </button>
-          )}
-
-          {/* Copy Button */}
-          <div className="relative">
-            <button
-              ref={copyBtnRef}
-              onClick={() => setShowCopyMenu(!showCopyMenu)}
-              className="text-[10px] font-semibold text-slate-400 hover:text-[#0d9488] px-2 py-1 rounded-lg hover:bg-[#0d9488]/5 transition-colors"
-              title="Copy schedule to other days"
-            >
-              Copy to...
-            </button>
-
-            {showCopyMenu && (
-              <div
-                ref={copyMenuRef}
-                className="absolute right-0 bottom-full mb-1 bg-white rounded-xl shadow-xl border border-gray-100 p-3 min-w-[180px] z-30"
-              >
-                <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-2">
-                  Apply to:
-                </p>
-                {DAYS_OF_WEEK.filter((d) => d !== day).map((d) => (
-                  <label key={d} className="flex items-center gap-2 py-1 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={selectedDays.includes(d)}
-                      onChange={() => handleDayToggle(d)}
-                      className="w-3.5 h-3.5 text-[#0d9488] rounded border-gray-300 focus:ring-[#0d9488] cursor-pointer"
-                    />
-                    <span className="text-xs text-slate-600">{d}</span>
-                  </label>
-                ))}
-                <div className="flex gap-2 mt-2 pt-2 border-t border-gray-100">
-                  <button
-                    onClick={() => { setShowCopyMenu(false); setSelectedDays([]); }}
-                    className="flex-1 text-[10px] font-semibold text-slate-500 py-1.5 rounded-lg hover:bg-gray-100 transition-colors"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    onClick={handleCopySubmit}
-                    disabled={selectedDays.length === 0}
-                    className="flex-1 text-[10px] font-semibold text-white bg-[#0d9488] py-1.5 rounded-lg disabled:opacity-40 transition-colors"
-                  >
-                    Apply
-                  </button>
-                </div>
-              </div>
-            )}
-          </div>
-
           {/* Status Toggle */}
           <button
             onClick={handleStatusToggle}
@@ -217,13 +147,26 @@ const DayScheduleEditor = ({ day, schedule, onChange, onCopyTo, allDays }) => {
       {isOpen && (
         <>
           <div className="space-y-4">
-          {activeShifts.map((shift, idx) => (
-            <div key={idx} className="flex items-center gap-3">
-              <div className="flex-1">
-                <label className="block text-[10px] font-bold uppercase tracking-[0.15em] text-slate-400 mb-1.5">
+          {is24Hours ? (
+            <div className="flex flex-col items-center justify-center py-6 bg-teal-50/50 border border-teal-100 rounded-2xl relative overflow-hidden shadow-sm">
+              <div className="absolute -right-4 -top-4 w-24 h-24 bg-teal-500/5 rounded-full blur-xl"></div>
+              <div className="absolute -left-4 -bottom-4 w-24 h-24 bg-teal-500/5 rounded-full blur-xl"></div>
+              <div className="w-10 h-10 rounded-full bg-teal-100 flex items-center justify-center text-teal-600 mb-2 relative z-10">
+                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+              <span className="text-sm font-bold text-teal-800 relative z-10">Open 24 Hours</span>
+              <span className="text-[10px] text-teal-600/70 uppercase tracking-widest font-bold mt-0.5 relative z-10">Around the clock</span>
+            </div>
+          ) : (
+            activeShifts.map((shift, idx) => (
+              <div key={idx} className="flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-2 relative bg-gray-50/50 sm:bg-transparent p-3 sm:p-0 rounded-xl sm:rounded-none">
+              <div className="w-full sm:flex-1 sm:min-w-0">
+                <label className="block text-[9px] font-bold uppercase tracking-[0.15em] text-slate-400 mb-1.5 truncate">
                   {activeShifts.length > 1 ? `Shift ${idx + 1} Opens at` : 'Opens at'}
                 </label>
-                <div className="w-full px-3 py-2 text-sm font-medium text-slate-700 bg-white border border-gray-200 rounded-xl focus-within:ring-2 focus-within:ring-[#0d9488]/20 focus-within:border-[#0d9488] transition-all cursor-pointer shadow-sm">
+                <div className="w-full px-2 py-1.5 text-xs font-medium text-slate-700 bg-white border border-gray-200 rounded-xl focus-within:ring-2 focus-within:ring-[#0d9488]/20 focus-within:border-[#0d9488] transition-all cursor-pointer shadow-sm">
                   <CommonTimePicker
                     variant="v2"
                     value={shift.open}
@@ -234,17 +177,17 @@ const DayScheduleEditor = ({ day, schedule, onChange, onCopyTo, allDays }) => {
                 </div>
               </div>
 
-              <div className="pt-6">
-                <svg className="w-5 h-5 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <div className="hidden sm:block pt-5 shrink-0">
+                <svg className="w-4 h-4 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
                 </svg>
               </div>
 
-              <div className="flex-1">
-                <label className="block text-[10px] font-bold uppercase tracking-[0.15em] text-slate-400 mb-1.5">
+              <div className="w-full sm:flex-1 sm:min-w-0">
+                <label className="block text-[9px] font-bold uppercase tracking-[0.15em] text-slate-400 mb-1.5 truncate">
                   {activeShifts.length > 1 ? `Shift ${idx + 1} Closes at` : 'Closes at'}
                 </label>
-                <div className="w-full px-3 py-2 text-sm font-medium text-slate-700 bg-white border border-gray-200 rounded-xl focus-within:ring-2 focus-within:ring-[#0d9488]/20 focus-within:border-[#0d9488] transition-all cursor-pointer shadow-sm">
+                <div className="w-full px-2 py-1.5 text-xs font-medium text-slate-700 bg-white border border-gray-200 rounded-xl focus-within:ring-2 focus-within:ring-[#0d9488]/20 focus-within:border-[#0d9488] transition-all cursor-pointer shadow-sm">
                   <CommonTimePicker
                     variant="v2"
                     value={shift.close}
@@ -256,76 +199,169 @@ const DayScheduleEditor = ({ day, schedule, onChange, onCopyTo, allDays }) => {
               </div>
               
               {activeShifts.length > 1 && (
-                <div className="pt-6">
+                <div className="absolute top-2 right-2 sm:static sm:pt-5 shrink-0">
                    <button
                      onClick={() => handleRemoveShift(idx)}
                      className="text-red-400 hover:text-red-500 hover:bg-red-50 p-1.5 rounded-lg transition-colors"
                      title="Remove shift"
                    >
-                     <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                     <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                      </svg>
                    </button>
                 </div>
               )}
             </div>
-          ))}
+          )))}
 
-          {/* Add Shift Action */}
-          <div className="flex items-center gap-3">
-             <button
-                onClick={() => handleAddShift()}
-                className="text-[11px] font-bold uppercase tracking-wider text-[#0d9488] flex items-center gap-1 hover:bg-[#0d9488]/5 px-2 py-1.5 rounded-lg transition-colors"
-             >
-                <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-                </svg>
-                Add Shift
-             </button>
-
-             <div className="relative group">
-                <button className="text-[11px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1 hover:bg-slate-100 px-2 py-1.5 rounded-lg transition-colors">
-                   From Template
-                   <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                   </svg>
-                </button>
-                <div className="absolute left-0 top-full mt-1 hidden group-hover:block bg-white border border-gray-100 shadow-xl rounded-xl min-w-[200px] z-20">
-                   <div className="py-1">
-                      {shiftTemplates.length > 0 ? (
-                         shiftTemplates.map(template => (
-                            <button
-                               key={template._id}
-                               onClick={() => handleAddShift(template)}
-                               className="block w-full text-left px-4 py-2 text-xs font-medium text-slate-700 hover:bg-gray-50 hover:text-[#0d9488]"
-                            >
-                               {template.name} ({template.shifts.length} shifts)
-                            </button>
-                         ))
-                      ) : (
-                         <div className="px-4 py-3 text-xs text-slate-500 text-center italic">
-                            No templates found
-                         </div>
-                      )}
-                   </div>
-                </div>
-             </div>
           </div>
-        </div>
 
-        {/* Overnight indicator */}
-        {isOvernight && (
-          <div className="flex items-center gap-2 mt-3 px-3 py-2 bg-amber-50 border border-amber-200/60 rounded-xl">
-            <svg className="w-4 h-4 text-amber-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
-            </svg>
-            <span className="text-[11px] font-medium text-amber-700">
-              Overnight hours — closes the next day
-            </span>
-          </div>
-        )}
+          {/* Overnight indicator */}
+          {isOvernight && (
+            <div className="flex items-center gap-2 mt-4 px-4 py-2.5 bg-amber-50 border border-amber-200/60 rounded-xl shadow-sm">
+              <svg className="w-4 h-4 text-amber-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+              </svg>
+              <span className="text-[11px] font-medium text-amber-700">
+                Overnight hours — closes the next day
+              </span>
+            </div>
+          )}
         </>
       )}
+
+      {/* Footer Actions */}
+      <div className={`flex flex-wrap items-center justify-between gap-3 ${isOpen ? 'mt-5 pt-4 border-t border-gray-100/60' : 'mt-4'}`}>
+        <div className="flex flex-wrap items-center gap-2">
+          {isOpen && !is24Hours && (
+            <>
+              <button
+                onClick={() => handleAddShift()}
+                className="text-[11px] font-bold uppercase tracking-wider text-[#0d9488] flex items-center gap-1.5 hover:bg-[#0d9488]/10 px-3 py-2 rounded-xl transition-colors"
+              >
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                </svg>
+                Add Shift
+              </button>
+
+              <div className="relative group">
+                <button className="text-[11px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5 hover:bg-slate-100 px-3 py-2 rounded-xl transition-colors">
+                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h7" />
+                  </svg>
+                  Template
+                  <svg className="w-3.5 h-3.5 ml-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                  </svg>
+                </button>
+                <div className="absolute left-0 bottom-full mb-2 hidden group-hover:block bg-white border border-gray-100 shadow-xl rounded-2xl min-w-[200px] z-20">
+                  <div className="py-2 max-h-[200px] overflow-y-auto">
+                    {shiftTemplates.length > 0 ? (
+                      shiftTemplates.map(template => (
+                        <button
+                          key={template._id}
+                          onClick={() => handleAddShift(template)}
+                          className="block w-full text-left px-4 py-2.5 text-xs font-medium text-slate-700 hover:bg-gray-50 hover:text-[#0d9488] transition-colors"
+                        >
+                          {template.name} <span className="text-slate-400 text-[10px]">({template.shifts.length} shifts)</span>
+                        </button>
+                      ))
+                    ) : (
+                      <div className="px-4 py-3 text-xs text-slate-500 text-center italic">
+                        No templates found
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </>
+          )}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          {isOpen && (
+            <button
+              onClick={() => {
+                if (is24Hours) {
+                  onChange(day, 'shifts', [{ open: '09:00', close: '18:00' }]);
+                } else {
+                  onChange(day, 'shifts', [{ open: '00:00', close: '23:59' }]);
+                }
+              }}
+              className={`text-[11px] font-bold uppercase tracking-wider flex items-center gap-1.5 px-3 py-2 rounded-xl transition-colors ${
+                is24Hours
+                  ? 'bg-[#0d9488] text-white shadow-md shadow-[#0d9488]/20'
+                  : 'bg-white border border-gray-200 text-slate-600 hover:text-[#0d9488] hover:border-[#0d9488]/30 hover:bg-[#0d9488]/5 shadow-sm'
+              }`}
+              title={is24Hours ? "Set to default hours" : "Set to open 24 hours"}
+            >
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              24H
+            </button>
+          )}
+
+          {/* Copy Button */}
+          <div className="relative">
+            <button
+              ref={copyBtnRef}
+              onClick={() => setShowCopyMenu(!showCopyMenu)}
+              className={`text-[11px] font-bold uppercase tracking-wider flex items-center gap-1.5 px-3 py-2 rounded-xl transition-colors shadow-sm border ${
+                showCopyMenu 
+                  ? 'bg-[#0d9488] text-white border-[#0d9488] shadow-md shadow-[#0d9488]/20' 
+                  : 'bg-white border-gray-200 text-slate-600 hover:text-[#0d9488] hover:border-[#0d9488]/30 hover:bg-[#0d9488]/5'
+              }`}
+              title="Copy schedule to other days"
+            >
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7v8a2 2 0 002 2h6M8 7V5a2 2 0 012-2h4.586a1 1 0 01.707.293l4.414 4.414a1 1 0 01.293.707V15a2 2 0 01-2 2h-2M8 7H6a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2v-2" />
+              </svg>
+              Copy To...
+            </button>
+
+            {showCopyMenu && (
+              <div
+                ref={copyMenuRef}
+                className="absolute right-0 bottom-full mb-2 bg-white rounded-2xl shadow-xl border border-gray-100 p-4 min-w-[200px] z-30"
+              >
+                <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-3 px-1">
+                  Apply to:
+                </p>
+                <div className="space-y-1.5 max-h-[200px] overflow-y-auto">
+                  {DAYS_OF_WEEK.filter((d) => d !== day).map((d) => (
+                    <label key={d} className="flex items-center gap-3 p-2 hover:bg-gray-50 rounded-lg cursor-pointer transition-colors">
+                      <input
+                        type="checkbox"
+                        checked={selectedDays.includes(d)}
+                        onChange={() => handleDayToggle(d)}
+                        className="w-4 h-4 text-[#0d9488] rounded border-gray-300 focus:ring-[#0d9488] cursor-pointer"
+                      />
+                      <span className="text-sm font-medium text-slate-600">{d}</span>
+                    </label>
+                  ))}
+                </div>
+                <div className="flex gap-2 mt-3 pt-3 border-t border-gray-100">
+                  <button
+                    onClick={() => { setShowCopyMenu(false); setSelectedDays([]); }}
+                    className="flex-1 text-[11px] font-bold uppercase tracking-wider text-slate-500 py-2 rounded-xl hover:bg-gray-100 transition-colors"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    onClick={handleCopySubmit}
+                    disabled={selectedDays.length === 0}
+                    className="flex-1 text-[11px] font-bold uppercase tracking-wider text-white bg-[#0d9488] py-2 rounded-xl disabled:opacity-40 hover:bg-[#0f766e] transition-colors shadow-md shadow-[#0d9488]/20"
+                  >
+                    Apply
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
     </div>
   );
 };

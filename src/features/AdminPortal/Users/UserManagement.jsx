@@ -1,4 +1,4 @@
-﻿import React, { useState } from 'react';
+import React, { useState } from 'react';
 import AdminPortalHeader from '../../../components/AdminPortalHeader';
 import Icon from '../../../components/Icon/Icon';
 import {
@@ -11,7 +11,7 @@ import {
 import DataTable from '../../../components/DataTable';
 import Loading from '../../../components/Loading';
 
-import AdminUserEditForm from './AdminUserEditForm';
+
 import ConfirmationModal from '../../../components/common/ConfirmationModal';
 import toastService from '../../../utils/toastService';
 
@@ -45,19 +45,7 @@ function AdminUserManagement() {
   const itemsPerPage = 10;
   const navigate = useNavigate();
 
-  const [showEditModal, setShowEditModal] = useState(false);
-  const [userToEditId, setUserToEditId] = useState(null);
 
-  const handleEditUser = (userId) => {
-    setUserToEditId(userId);
-    setShowEditModal(true);
-  };
-
-  const handleCloseEditModal = () => {
-    setShowEditModal(false);
-    setUserToEditId(null);
-    refetch(); // Refetch users after closing the edit modal to show updated data
-  };
 
   const handleViewUser = (user) => {
     navigate(`/admin/users-management/${user.id}`);
@@ -264,11 +252,7 @@ function AdminUserManagement() {
               icon: <Icon name="EyeVisible" className="w-10 h-10" />,
               onClick: () => handleViewUser(row),
             },
-            {
-              label: 'Edit',
-              icon: <Icon name="Edit" className="w-10 h-10" />,
-              onClick: () => handleEditUser(row.id),
-            },
+
             {
               label: row.isBlocked ? 'Unblock' : 'Block',
               icon: row.isBlocked ? (
@@ -410,7 +394,7 @@ function AdminUserManagement() {
           onPageChange={(newPage) => setPage(newPage)}
         />
       </div>
-      {showEditModal && <AdminUserEditForm userId={userToEditId} onClose={handleCloseEditModal} />}
+
 
       {showConfirmationModal && (
         <ConfirmationModal

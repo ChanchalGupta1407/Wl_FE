@@ -77,6 +77,20 @@ const formatCouponExpiryDate = (dateTimeStr) => {
 
   return `${dateStr} at ${timeStr}`;
 };
+
+const getCouponExpiryDateTime = (coupon) => {
+  if (!coupon) return null;
+  // Handle new API format with valid_until
+  if (coupon.valid_until) return coupon.valid_until;
+  // Handle legacy format with expiryDateTime
+  if (coupon.expiryDateTime) return coupon.expiryDateTime;
+  // Handle legacy format with expiryDate and expiryTime
+  if (coupon.expiryDate) {
+    const timeStr = coupon.expiryTime || '23:59';
+    return `${coupon.expiryDate}T${timeStr}:00`;
+  }
+  return null;
+};
 const categoryOptions = EVENT_FORM_CATEGORY_OPTIONS.map((item) => ({
   label: item,
   value: item,
@@ -703,12 +717,10 @@ const EventDetailPage = ({ role = 'professional' }) => {
   const canViewFullCouponDetails = isAdminView || isHostedView || isEventCreator;
   const visibleCoupons = (event.coupons || []).filter((coupon) => {
     if (canViewFullCouponDetails) return true;
+    const expiryDateTime = getCouponExpiryDateTime(coupon);
     const isExpired = Boolean(
-      coupon.expiryDate &&
-      (coupon.expiryTime
-        ? new Date(`${coupon.expiryDate}T${coupon.expiryTime}:00+05:30`) < new Date()
-        : new Date(`${coupon.expiryDate}T23:59:59+05:30`) < new Date()
-      )
+      expiryDateTime &&
+      new Date(expiryDateTime) < new Date()
     );
     return coupon.isActive && !isExpired;
   });
@@ -1146,10 +1158,10 @@ const EventDetailPage = ({ role = 'professional' }) => {
                   <div className="space-y-6">
                     <div className="grid grid-cols-2 gap-4 border-b border-slate-100 pb-5">
                       <div>
-                        <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">Available Seats</p>
-                        <p className="mt-1 text-xl font-extrabold text-slate-900">
+                        <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400"> Limited Seats Left</p>
+                        {/* <p className="mt-1 text-xl font-extrabold text-slate-900">
                           {event.remainingSeats} <span className="text-sm font-medium text-slate-400">/ {event.capacity}</span>
-                        </p>
+                        </p> */}
                       </div>
                       <div className="text-right">
                         <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">Ticket Price</p>
@@ -1193,7 +1205,8 @@ const EventDetailPage = ({ role = 'professional' }) => {
                         </div>
                         <div>
                           <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Hosted By</p>
-                          <p className="text-sm font-semibold text-slate-700">{event.hostName}</p>
+                          {/* <p className="text-sm font-semibold text-slate-700">{event.hostName}</p> */}
+                          <p className="text-sm font-semibold text-slate-700">Workleisure</p>
                         </div>
                       </div>
                     </div>
@@ -2236,12 +2249,10 @@ const EventDetailPage = ({ role = 'professional' }) => {
                           <p className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Available coupons</p>
                           <div className="grid gap-3">
                             {visibleCoupons.map((coupon) => {
+                              const expiryDateTime = getCouponExpiryDateTime(coupon);
                               const isExpired = Boolean(
-                                coupon.expiryDate &&
-                                (coupon.expiryTime
-                                  ? new Date(`${coupon.expiryDate}T${coupon.expiryTime}:00+05:30`) < new Date()
-                                  : new Date(`${coupon.expiryDate}T23:59:59+05:30`) < new Date()
-                                )
+                                expiryDateTime &&
+                                new Date(expiryDateTime) < new Date()
                               );
                               
                               return (
@@ -2274,7 +2285,7 @@ const EventDetailPage = ({ role = 'professional' }) => {
                                     <div className="mt-4 grid grid-cols-2 gap-y-3 border-t border-slate-50 pt-3 text-[11px]">
                                       <div>
                                         <p className="font-bold uppercase tracking-wider text-slate-400">Expiry</p>
-                                        <p className="mt-0.5 font-semibold text-slate-600">{formatCouponExpiryDate(coupon.expiryDateTime)}</p>
+                                        <p className="mt-0.5 font-semibold text-slate-600">{formatCouponExpiryDate(getCouponExpiryDateTime(coupon))}</p>
                                       </div>
                                       <div>
                                         <p className="font-bold uppercase tracking-wider text-slate-400">Max Uses</p>
@@ -2282,7 +2293,7 @@ const EventDetailPage = ({ role = 'professional' }) => {
                                       </div>
                                     </div>
                                   ) : (
-                                    <p className="mt-2 text-sm">Valid until {formatCouponExpiryDate(coupon.expiryDateTime)}</p>
+                                    <p className="mt-2 text-sm">Valid until {formatCouponExpiryDate(getCouponExpiryDateTime(coupon))}</p>
                                   )}
                                 </div>
                               );

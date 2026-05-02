@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useVerifyEmailMutation } from '@/store/services/authApi';
 import AuthLayout from '../components/AuthLayout'; // Assuming you have a layout
@@ -50,7 +50,11 @@ const EmailVerificationPage = () => {
   return (
     <AuthLayout title="Email Verification" subtitle={verificationStatus}>
       <div className="text-center">
-        {isLoading && <p><Loading/></p>}
+        {isLoading && (
+          <p>
+            <Loading />
+          </p>
+        )}
         {!isLoading && (
           <Link
             to="/signin"

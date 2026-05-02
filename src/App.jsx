@@ -1,23 +1,30 @@
 import React, { Suspense, lazy, useEffect } from 'react';
-import { createBrowserRouter, RouterProvider, Navigate } from 'react-router-dom';
+import { createBrowserRouter, RouterProvider, Navigate, Outlet } from 'react-router-dom';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
-import './styles/_main.scss';
-import './styles/_theme.scss';
+// Styles loaded via src/index.css → src/styles/globals.css
 import Loading from './components/Loading';
-import WorkspaceListingPage from './features/BookingOverview/WorkspaceListingPage.jsx';
-import WorkspaceDetailPage from './features/BookingOverview/WorkspaceDetailPage.jsx';
-import BookingDashboard from './features/BookingOverview/BookingDashboard.jsx';
-import BookingLayout from './features/BookingOverview/BookingLayout.jsx';
-import MyBooking from './features/BookingOverview/MyBooking.jsx';
-import BookingCredits from './features/BookingOverview/BookingCredits.jsx';
-import BookingSubscription from './features/BookingOverview/BookingSubscription.jsx';
-import WPHome from './components/common/WPHome.jsx';
-import EntityHome from './components/common/EntityHome.jsx';
-import OrganisationHome from './components/common/OrganisationHome.jsx';
-import ChatWidget from './components/ChatWidget'; // Import ChatWidget
+const WorkspaceListingPage = lazy(
+  () => import('./features/BookingOverview/WorkspaceListingPage.jsx'),
+);
+const WorkspaceDetailPage = lazy(
+  () => import('./features/BookingOverview/WorkspaceDetailPage.jsx'),
+);
+const BookingDashboard = lazy(() => import('./features/BookingOverview/BookingDashboard.jsx'));
+const BookingLayout = lazy(() => import('./features/BookingOverview/BookingLayout.jsx'));
+const MyBooking = lazy(() => import('./features/BookingOverview/MyBooking.jsx'));
+const BookingCredits = lazy(() => import('./features/BookingOverview/BookingCredits.jsx'));
+const BookingSubscription = lazy(
+  () => import('./features/BookingOverview/BookingSubscription.jsx'),
+);
+const WPHome = lazy(() => import('./components/common/WPHome.jsx'));
+const Gift = lazy(() => import('./components/common/Gift.jsx'));
+const EntityHome = lazy(() => import('./components/common/EntityHome.jsx'));
+const OrganisationHome = lazy(() => import('./components/common/OrganisationHome.jsx'));
+const ChatWidget = lazy(() => import('./components/ChatWidget')); // Import ChatWidget
 import { useDispatch, useSelector, shallowEqual } from 'react-redux';
-import { connectSocket, disconnectSocket, getSocket } from './utils/socketService';
+// Socket service load deferred until authenticated
+const PromoCode = lazy(() => import('./components/Admin/PromoCode.jsx'));
 import {
   addMessage,
   setConversations,
@@ -27,6 +34,8 @@ import {
 import { addNotification } from './store/slices/notificationSlice'; // Import addNotification
 import toastService from './utils/toastService'; // Corrected import for toastService
 // import NotificationMenu from './components/common/NotificationMenu'; // Import NotificationMenu
+const Support = lazy(() => import('./features/AdminPortal/Entity/Support.jsx'));
+import ShadowWrapper from './dev-tools/ShadowWrapper';
 
 const NOTIFICATION_TYPES = {
   INVITATION: 'INVITATION',
@@ -38,7 +47,6 @@ const Register = lazy(() => import('./pages/Register'));
 const OtpLogin = lazy(() => import('./pages/OtpLogin.jsx'));
 const SignIn = lazy(() => import('./pages/SignIn'));
 const AboutUs = lazy(() => import('./pages/AboutUs'));
-const CreateMenuItem = lazy(() => import('./features/EntityManager/Menu/CreateMenuItem'));
 const MenuItemsDetails = lazy(() => import('./features/EntityManager/Menu/MenuItemsDetails'));
 const MenuManagement = lazy(() => import('./features/EntityManager/Menu/MenuManagement'));
 const AmenitiesManagement = lazy(
@@ -47,6 +55,7 @@ const AmenitiesManagement = lazy(
 const SpacesManagement = lazy(() => import('./features/EntityManager/Spacetype/SpacesManagement'));
 const Dashboard_UI = lazy(() => import('./pages/Dashboard_UI'));
 const Profile = lazy(() => import('./features/EntityManager/Profile/Profile'));
+const OperatingHours = lazy(() => import('./features/EntityManager/OperatingHours/OperatingHours'));
 const Tables = lazy(() => import('./pages/Tables'));
 const Audit = lazy(() => import('./pages/Audit'));
 const AdminPortalDashboard = lazy(
@@ -54,10 +63,19 @@ const AdminPortalDashboard = lazy(
 );
 const AdminPortalLayout = lazy(() => import('./pages/AdminPortalAppLayout'));
 const EntityAudits = lazy(() => import('./features/AdminPortal/Audit/EntitiesAudits.jsx'));
+const CommunityModeration = lazy(
+  () => import('./features/AdminPortal/Community/CommunityModeration'),
+);
 const UserManagement = lazy(() => import('./features/AdminPortal/Users/UserManagement'));
 const AdminPortalEntity = lazy(() => import('./features/AdminPortal/Entity/AdminPortalEntity.jsx'));
 const AdminEntityDetail = lazy(() => import('./features/AdminPortal/Entity/AdminEntityDetail.jsx'));
-const ErrorPage = lazy(() => import('./pages/Error'));
+const AdminSubscription = lazy(
+  () => import('./features/AdminPortal/Subscription/AdminSubscriptionManagement.jsx'),
+);
+const AdminSubscriptionDetail = lazy(
+  () => import('./features/AdminPortal/Subscription/AdminSubscriptionDetail.jsx'),
+);
+import ErrorPage from './pages/Error';
 const ComingSoon = lazy(() => import('./pages/ComingSoon'));
 const RPLayout = lazy(() => import('./pages/ReferralPartnerLayout'));
 const RefDashboard = lazy(() => import('./pages/referral_partner/RPDashboard'));
@@ -77,7 +95,6 @@ const AdminVisitors = lazy(() => import('./features/AdminPortal/Visitors/AdminVi
 const AdminReservations = lazy(
   () => import('./features/AdminPortal/Reservations/AdminReservations.jsx'),
 );
-const PaymentSuccess = lazy(() => import('./pages/PaymentSuccess.jsx'));
 const ContactUs = lazy(() => import('./pages/ContactUs.jsx'));
 const AllBookings = lazy(() => import('./features/EntityManager/Bookings/AllBookings'));
 const EmailVerificationPage = lazy(() => import('./pages/EmailVerificationPage.jsx'));
@@ -94,8 +111,44 @@ const AdminAuditPage = lazy(() => import('./pages/AdminAuditPage.jsx')); // New 
 const BookingOverview = lazy(
   () => import('./features/AdminPortal/Reservations/BookingOverview.jsx'),
 );
+const AdminSupportTickets = lazy(
+  () => import('./features/AdminPortal/SupportTickets/AdminSupportTickets.jsx'),
+);
+const AdminCashoutRequests = lazy(
+  () => import('./features/AdminPortal/Wallet/AdminCashoutRequests.jsx'),
+);
+const AdminTransactions = lazy(
+  () => import('./features/AdminPortal/Transactions/AdminTransactions.jsx'),
+);
+const MyTickets = lazy(() => import('./features/BookingOverview/MyTickets.jsx'));
+const CronManagement = lazy(() => import('./features/AdminPortal/Cron/CronManagement.jsx'));
+const AdminMenuManagement = lazy(
+  () => import('./features/AdminPortal/Menu/AdminMenuManagement.jsx'),
+);
+const AdminFoodOrders = lazy(() => import('./features/AdminPortal/Menu/AdminFoodOrders.jsx'));
+
+const AdminLeadsManagement = lazy(
+  () => import('./features/AdminPortal/Leads/AdminLeadsManagement.jsx'),
+);
+const AdminLeadDetail = lazy(() => import('./features/AdminPortal/Leads/AdminLeadDetail.jsx'));
+
+const AdminCampaignHistory = lazy(
+  () => import('./features/AdminPortal/EmailCampaigns/AdminCampaignHistory.jsx'),
+);
+const AdminCampaignCreate = lazy(
+  () => import('./features/AdminPortal/EmailCampaigns/AdminCampaignCreate.jsx'),
+);
+
 const ProfessionalProfile = lazy(() => import('./features/BookingOverview/Profile.jsx'));
+const MyFoodOrders = lazy(() => import('./features/BookingOverview/MyFoodOrders.jsx'));
+const NetworkingDashboard = lazy(() => import('./features/Community/NetworkingDashboard.jsx'));
 const Feedback = lazy(() => import('./pages/Feedback.jsx'));
+const GlobalFeedbackModal = lazy(() => import('./components/GlobalFeedbackModal.jsx'));
+const FoodOrderModal = lazy(() => import('./components/FoodOrderModal.jsx'));
+const GatingModal = lazy(() => import('./components/GatingModal.jsx'));
+const FoodOrdersDashboard = lazy(
+  () => import('./features/EntityManager/FoodOrders/FoodOrdersDashboard.jsx'),
+);
 const OrganisationLayout = lazy(() => import('./pages/OrganisationLayout.jsx'));
 const OrganisationDashboard = lazy(
   () => import('./features/Organisation/Dashboard/OrganisationDashboard.jsx'),
@@ -116,6 +169,8 @@ const AddEmployeeForm = lazy(
   () => import('./features/Organisation/EmployeeManagement/AddEmployeeForm.jsx'),
 );
 const ProtectedRoute = lazy(() => import('./components/common/ProtectedRoute.jsx'));
+const ProfileCompletionGuard = lazy(() => import('./components/common/ProfileCompletionGuard.jsx'));
+const EntityOnboardingStepper = lazy(() => import('./components/EntityOnboardingStepper.jsx'));
 const Unauthorized = lazy(() => import('./pages/Unauthorized.jsx'));
 const PlanManagementPage = lazy(
   () => import('./features/AdminPortal/PlanManagement/PlanManagementPage'),
@@ -133,301 +188,457 @@ const InvitationHandler = lazy(() => import('./pages/InvitationHandler.jsx'));
 const EmployeeOverview = lazy(() => import('./pages/EmployeeOverview.jsx'));
 const EmployeeLayout = lazy(() => import('./pages/EmployeeLayout.jsx'));
 const SendMoneyPage = lazy(() => import('./pages/SendMoneyPage.jsx')); // New import
+const PromoCodePage = lazy(() => import('./components/Admin/PromoCode.jsx'));
+const EntityWalletPage = lazy(() => import('./pages/EntityWalletPage.jsx')); // New import
+const AppLayout = lazy(() => import('./components/common/AppLayout.jsx'));
+const WorkspaceLayout = lazy(() => import('./components/WorkspaceLayout.jsx'));
+const PublicLayout = lazy(() => import('./components/common/PublicLayout.jsx'));
+const UserDetailsPage = lazy(() => import('./features/AdminPortal/Users/UserDetailsPage.jsx'));
+import CreateEvent from './pages/EventPage/CreateEvent.jsx';
+import EventSubmitted from './pages/EventPage/EventSubmitted.jsx';
+import EventDetailPage from './pages/EventPage/EventDetailPage.jsx';
+import MyEventsPage from './pages/EventPage/MyEventsPage.jsx';
+import AdminEventApprovalPage from './components/Admin/AdminEventApprovalPage.jsx';
+import AdminAllEventsPage from './components/Admin/AdminAllEventsPage.jsx';
+import AdminEventChangeRequestsPage from './components/Admin/AdminEventChangeRequestsPage.jsx';
+import EventBookingConfirmPage from './pages/EventPage/EventBookingConfirmPage.jsx';
+import EventPaymentPage from './pages/EventPage/EventPaymentPage.jsx';
+import WorkspaceEventsPage from './pages/EventPage/WorkspaceEventsPage';
+import EntityEvent from './features/AdminPortal/Entity/EntityEvent.jsx';
+import PublicEventsPage from './pages/EventPage/PublicEventPage.jsx';
+import PastEventsPage from './pages/EventPage/PastEventsPage.jsx';
+
+const GlobalWrapper = () => {
+  const { user } = useSelector((state) => state.auth);
+  return (
+    <>
+      <Outlet />
+      {user && (
+        <Suspense fallback={null}>
+          <GlobalFeedbackModal />
+        </Suspense>
+      )}
+      {user?.role === 'professional' && (
+        <Suspense fallback={null}>
+          <FoodOrderModal />
+        </Suspense>
+      )}
+      <Suspense fallback={null}>
+        <GatingModal />
+      </Suspense>
+    </>
+  );
+};
 
 const router = createBrowserRouter([
   {
-    path: '/',
-    element: <Home />,
-    errorElement: <ErrorPage />,
-  },
-  {
-    path: '/send-money/:entityId', // New route
-    element: <SendMoneyPage />,
-    errorElement: <ErrorPage />,
-  },
-  {
-    path: '/contact-us',
-    element: <ContactUs />,
-    errorElement: <ErrorPage />,
-  },
-  {
-    path: '/error',
-    element: <ErrorPage />,
-  },
-  {
-    path: '/about',
-    element: <AboutUs />,
-    errorElement: <ErrorPage />,
-  },
-  {
-    path: '/register',
-    element: <Register />,
-    errorElement: <ErrorPage />,
-  },
-  {
-    path: '/otp-login',
-    element: <OtpLogin />,
-    errorElement: <ErrorPage />,
-  },
-  {
-    path: '/subscription-plans',
-    element: <SubscriptionLanding />,
-    errorElement: <ErrorPage />,
-  },
-  {
-    path: '/forgot-password',
-    element: <ForgotPassword />,
-    errorElement: <ErrorPage />,
-  },
-  {
-    path: '/reset-password',
-    element: <ResetPassword />,
-    errorElement: <ErrorPage />,
-  },
-  {
-    path: '/signin',
-    element: <SignIn />,
-    errorElement: <ErrorPage />,
-  },
-  {
-    path: '/verify-email/:token', // Add this route
-    element: <EmailVerificationPage />,
-    errorElement: <ErrorPage />,
-  },
-  {
-    path: '/invitations/:token',
-    element: <InvitationHandler />,
-    errorElement: <ErrorPage />,
-  },
-  {
-    path: '/change-profile-password',
-    element: <ChangeProfilePassword />,
-    errorElement: <ErrorPage />,
-  },
+    element: <GlobalWrapper />,
+    children: [
+      {
+        element: <PublicLayout />,
+        errorElement: <ErrorPage />,
+        children: [
+          {
+            index: true,
+            element: <Home />,
+          },
+          {
+            path: 'send-money/:entityId',
+            element: <SendMoneyPage />,
+          },
+          {
+            path: 'contact-us',
+            element: <ContactUs />,
+          },
+          {
+            path: 'error',
+            element: <ErrorPage />,
+          },
+          {
+            path: 'about',
+            element: <AboutUs />,
+          },
+          {
+            path: 'register',
+            element: <Register />,
+          },
+          {
+            path: 'otp-login',
+            element: <OtpLogin />,
+          },
+          {
+            path: 'subscription-plans',
+            element: <SubscriptionLanding />,
+          },
+          {
+            path: 'forgot-password',
+            element: <ForgotPassword />,
+          },
+          {
+            path: 'reset-password',
+            element: <ResetPassword />,
+          },
+          {
+            path: 'signin',
+            element: <SignIn />,
+          },
+          {
+            path: 'verify-email/:token',
+            element: <EmailVerificationPage />,
+          },
+          {
+            path: 'invitations/:token',
+            element: <InvitationHandler />,
+          },
+          {
+            path: 'change-profile-password',
+            element: <ChangeProfilePassword />,
+          },
+          {
+            path: 'coming-soon',
+            element: <ComingSoon />,
+          },
+          {
+            path: 'referral-partner-home',
+            element: <RefHome />,
+          },
+          {
+            path: 'working-professional',
+            element: <WPHome />,
+          },
+          {
+            path: 'working-professional/subscription-plans',
+            element: <SubscriptionLanding userType="individual" />,
+          },
+          {
+            path: 'entity',
+            element: <EntityHome />,
+          },
+          {
+            path: 'entity/subscription-plans',
+            element: <SubscriptionLanding userType="entity" />,
+          },
+          {
+            path: 'organisation',
+            element: <OrganisationHome />,
+          },
+          {
+            path: 'organisation/subscription-plans',
+            element: <SubscriptionLanding userType="corporate" />,
+          },
+          {
+            path: 'privacy-policy',
+            element: <PrivacyPolicy />,
+          },
+          {
+            path: 'terms-conditions',
+            element: <TermsConditions />,
+          },
+          {
+            path: 'unauthorized',
+            element: <Unauthorized />,
+          },
+          {
+            path: 'events',
+            element: <PublicEventsPage />,
+          },
+          {
+            path: 'events/past',
+            element: <PastEventsPage />,
+          },
+          {
+            path: 'events/:eventId',
+            element: <EventDetailPage role="public" />,
+          },
+          {
+            path: 'events/payment',
+            element: <EventPaymentPage />,
+          },
+          {
+            element: <WorkspaceLayout />,
+            children: [
+              { path: 'workspace', element: <WorkspaceListingPage /> },
+              { path: 'workspace/:id', element: <WorkspaceDetailPage /> },
+              { path: 'events/create', element: <CreateEvent /> },
+              { path: 'events/detail', element: <EventDetailPage /> },
+              { path: 'my-events', element: <MyEventsPage /> },
+              {
+                path: 'event-submitted',
+                element: <EventSubmitted />,
+              },
+              {
+                path: 'events/confirm-booking',
+                element: <EventBookingConfirmPage />,
+              },
+              {
+                path: 'workspace-events',
+                element: <WorkspaceEventsPage />,
+              },
+            ],
+          },
+        ],
+      },
+      {
+        element: <AppLayout />,
+        errorElement: <ErrorPage />,
+        children: [
+          {
+            path: '/employee',
+            children: [
+              {
+                element: <ProtectedRoute allowedRoles={['employee']} />,
+                children: [
+                  {
+                    path: 'dashboard',
+                    element: <EmployeeOverview />,
+                  },
+                ],
+              },
+            ],
+          },
+          {
+            path: '/entity-manager',
+            children: [
+              {
+                element: <ProtectedRoute allowedRoles={['entity_manager']} />,
+                children: [
+                  {
+                    // Stepper wraps all entity routes — shows during onboarding
+                    element: <EntityOnboardingStepper />,
+                    children: [
+                      // Profile is always accessible (outside the guard)
+                      {
+                        path: 'entity-events',
+                        element: <EntityEvent />,
+                      },
+                      {
+                        path: 'events/detail',
+                        element: <EventDetailPage role="entity_manager" />,
+                      },
+                      {
+                        path: 'events/create',
+                        element: <CreateEvent role="entity_manager" />,
+                      },
+                      {
+                        path: 'events/submitted',
+                        element: <EventSubmitted role="entity_manager" />,
+                      },
 
-  {
-    path: '/coming-soon',
-    element: <ComingSoon />,
-    errorElement: <ErrorPage />,
-  },
-  {
-    path: '/referral-partner-home',
-    element: <RefHome />,
-    errorElement: <ErrorPage />,
-  },
-  {
-    path: '/working-professional',
-    element: <WPHome />,
-    errorElement: <ErrorPage />,
-  },
-  {
-    path: '/working-professional/subscription-plans',
-    element: <SubscriptionLanding userType="individual" />,
-    errorElement: <ErrorPage />,
-  },
-  {
-    path: '/entity',
-    element: <EntityHome />,
-    errorElement: <ErrorPage />,
-  },
-  {
-    path: '/entity/subscription-plans',
-    element: <SubscriptionLanding userType="entity" />,
-    errorElement: <ErrorPage />,
-  },
-  {
-    path: '/organisation',
-    element: <OrganisationHome />,
-    errorElement: <ErrorPage />,
-  },
-  {
-    path: '/organisation/subscription-plans',
-    element: <SubscriptionLanding userType="corporate" />,
-    errorElement: <ErrorPage />,
-  },
-  {
-    path: '/privacy-policy',
-    element: <PrivacyPolicy />,
-  },
-  {
-    path: '/terms-conditions',
-    element: <TermsConditions />,
-  },
-  {
-    path: '/payment-success',
-    element: <PaymentSuccess />,
-  },
-  {
-    path: '/unauthorized',
-    element: <Unauthorized />,
-  },
-  { path: '/workspace', element: <WorkspaceListingPage /> },
-  { path: '/workspace/:id', element: <WorkspaceDetailPage /> },
-  {
-    path: '/employee',
-    element: <EmployeeLayout />,
-    errorElement: <ErrorPage />,
-    children: [
-      {
-        element: <ProtectedRoute allowedRoles={['employee']} />,
-        children: [
-          {
-            path: 'dashboard',
-            element: <EmployeeOverview />,
-          },
-        ],
-      },
-    ],
-  },
-  {
-    path: '/entity-manager',
-    element: <EntityManagerLayout />,
-    errorElement: <ErrorPage />,
-    children: [
-      {
-        element: <ProtectedRoute allowedRoles={['entity_manager']} />,
-        children: [
-          {
-            path: '',
-            element: <Dashboard_UI />,
+                      {
+                        path: 'profile',
+                        element: <Profile />,
+                      },
+                      // All other routes are guarded by ProfileCompletionGuard
+                      {
+                        element: (
+                          <ProfileCompletionGuard
+                            role="entity_manager"
+                            profilePath="/entity-manager/profile"
+                          />
+                        ),
+                        children: [
+                          {
+                            path: '',
+                            element: <Dashboard_UI />,
+                          },
+                          {
+                            path: 'menu',
+                            element: <MenuManagement />,
+                          },
+                          {
+                            path: 'menu-items-details/:id',
+                            element: <MenuItemsDetails />,
+                          },
+                          {
+                            path: 'amenity',
+                            element: <AmenitiesManagement />,
+                          },
+                          {
+                            path: 'space',
+                            element: <SpacesManagement />,
+                          },
+                          {
+                            path: 'all-bookings',
+                            element: <AllBookings />,
+                          },
+                          {
+                            path: 'subscriptions',
+                            element: <SubscriptionDashboard />,
+                          },
+                          {
+                            path: 'wallet',
+                            element: <EntityWalletPage />,
+                          },
+                          {
+                            path: 'table-management',
+                            element: <Tables />,
+                          },
+                          {
+                            path: 'audit',
+                            element: <Audit />,
+                          },
+                          {
+                            path: 'feedbacks',
+                            element: <Feedback />,
+                          },
+                          {
+                            path: 'support',
+                            element: <Support />,
+                          },
+                          {
+                            path: 'food-orders',
+                            element: <FoodOrdersDashboard />,
+                          },
+                          {
+                            path: 'operating-hours',
+                            element: <OperatingHours />,
+                          },
+                        ],
+                      },
+                    ],
+                  },
+                ],
+              },
+            ],
           },
           {
-            path: 'profile',
-            element: <Profile />,
-          },
-          {
-            path: 'menu',
-            element: <MenuManagement />,
-          },
-          {
-            path: 'create-menu-item',
-            element: <CreateMenuItem />,
-          },
-          {
-            path: 'menu-items-details/:id',
-            element: <MenuItemsDetails />,
-          },
-          {
-            path: 'amenity',
-            element: <AmenitiesManagement />,
-          },
+            path: '/admin',
+            children: [
+              {
+                element: <ProtectedRoute allowedRoles={['admin']} />,
+                children: [
+                  { path: '', element: <Navigate to="/admin/dashboard" /> },
+                  { path: 'promo-codes', element: <PromoCodePage /> },
+                  { path: 'dashboard', element: <AdminPortalDashboard /> },
+                  { path: 'entity-audit', element: <EntityAudits /> },
+                  { path: 'users-management', element: <UserManagement /> },
+                  { path: 'users-management/:id', element: <UserDetailsPage /> },
+                  { path: 'event-approvals', element: <AdminEventApprovalPage /> },
+                  { path: 'all-events', element: <AdminAllEventsPage /> },
+                  { path: 'change-requests', element: <AdminEventChangeRequestsPage /> },
+                  { path: 'events/detail', element: <EventDetailPage role="admin" /> },
+                  { path: 'events/create', element: <CreateEvent role="admin" /> },
+                  { path: 'events/edit', element: <CreateEvent role="admin" /> },
+                  { path: 'entities', element: <AdminPortalEntity /> },
+                  { path: 'entities/:id', element: <AdminEntityDetail /> }, // New route for entity details
+                  { path: 'community-moderation', element: <CommunityModeration /> },
+                  { path: 'master-data', element: <AdminMasterData /> },
+                  { path: 'visitors', element: <AdminVisitors /> },
+                  { path: 'bookings', element: <AdminReservations /> },
+                  { path: 'referral-management', element: <AdminReferralManageData /> },
+                  {
+                    path: 'referral-management-detail',
+                    element: <ReferralEntityDetail />,
+                  },
+                  { path: 'leads', element: <AdminLeadsManagement /> },
+                  { path: 'leads/:id', element: <AdminLeadDetail /> },
+                  { path: 'email-campaigns', element: <AdminCampaignHistory /> },
+                  { path: 'email-campaigns/create', element: <AdminCampaignCreate /> },
+                  { path: 'AuditDetail/:entityId/:auditType/:auditItemId', element: <AuditDetail /> },
+                  { path: 'audit-management', element: <AdminAuditPage /> }, // New Admin Audit Management Route
+                  { path: 'bookings-overview', element: <BookingOverview /> },
+                  { path: 'plans', element: <PlanManagementPage /> },
+                  { path: 'organisations', element: <OrganisationManagement /> },
+                  { path: 'organisations/:organisationId', element: <OrganisationDetail /> },
+                  {
+                    path: 'subscriptions',
+                    element: <AdminSubscription />,
+                  },
+                  {
+                    path: 'subscriptions/:id',
+                    element: <AdminSubscriptionDetail />,
+                  },
+                  { path: 'support-tickets', element: <AdminSupportTickets /> },
 
-          {
-            path: 'space',
-            element: <SpacesManagement />,
+                  { path: 'cashout-requests', element: <AdminCashoutRequests /> },
+                  { path: 'transactions', element: <AdminTransactions /> },
+                  { path: 'cron-management', element: <CronManagement /> },
+                  { path: 'menu-management', element: <AdminMenuManagement /> },
+                  { path: 'food-orders', element: <AdminFoodOrders /> },
+                ],
+              },
+            ],
           },
           {
-            path: 'all-bookings',
-            element: <AllBookings />,
+            path: '/referral-partner',
+            children: [
+              {
+                element: <ProtectedRoute allowedRoles={['referral_partner']} />,
+                children: [
+                  { path: '', element: <Navigate to="/referral-partner/dashboard" /> },
+                  { path: 'dashboard', element: <RefDashboard /> },
+                  // { path: "profile", element: <RefProfile /> },
+                  { path: 'referrals', element: <Referrals /> },
+                  { path: 'add-entity', element: <EntityRegistration /> },
+                  { path: 'subscriptions', element: <RefSubscription /> },
+                  { path: 'wallet', element: <RefWallet /> },
+                ],
+              },
+            ],
           },
           {
-            path: 'subscriptions',
-            element: <SubscriptionDashboard />,
+            path: '/org',
+            children: [
+              {
+                element: <ProtectedRoute allowedRoles={['organisation']} />,
+                children: [
+                  { path: '', element: <Navigate to="/org/dashboard" /> },
+                  { path: 'dashboard', element: <OrganisationDashboard /> },
+                  { path: 'profile', element: <OrganisationProfile /> },
+                  { path: 'employee', element: <OrganisationEmployee /> },
+                  { path: 'my-organisation', element: <OrganisationPage /> },
+                  { path: 'employee/details', element: <EmployeeDetails /> },
+                  { path: 'employee/add', element: <AddEmployeeForm /> },
+                  { path: 'subscription', element: <OrganisationSubscription /> },
+                ],
+              },
+            ],
           },
           {
-            path: 'table-management',
-            element: <Tables />,
-          },
-          {
-            path: 'audit',
-            element: <Audit />,
-          },
-          {
-            path: 'feedbacks',
-            element: <Feedback />,
+            path: '/booking',
+            children: [
+              // Profile is always accessible (outside the guard)
+              { path: 'profile', element: <ProfessionalProfile /> },
+              // All other routes are guarded by ProfileCompletionGuard
+              {
+                element: <ProfileCompletionGuard role="professional" profilePath="/booking/profile" />,
+                children: [
+                  { path: '', element: <Navigate to="/booking/dashboard" /> },
+                  { path: 'dashboard', element: <BookingDashboard /> },
+                  { path: 'my-bookings', element: <MyBooking /> },
+                  { path: 'gift', element: <Gift /> },
+                  { path: 'credits', element: <BookingCredits /> },
+                  { path: 'my-events', element: <MyEventsPage /> },
+                  { path: 'events/detail', element: <EventDetailPage role="professional" /> },
+                  { path: 'events/create', element: <CreateEvent role="professional" /> },
+                  { path: 'events/submitted', element: <EventSubmitted role="professional" /> },
+                  { path: 'subscription', element: <BookingSubscription /> },
+                  { path: 'support', element: <MyTickets /> },
+                  { path: 'food-orders', element: <MyFoodOrders /> },
+                  { path: 'networking', element: <NetworkingDashboard /> },
+                ],
+              },
+            ],
           },
         ],
       },
-    ],
-  },
-  {
-    path: '/admin',
-    element: <AdminPortalLayout />,
-    errorElement: <ErrorPage />,
-    children: [
-      {
-        element: <ProtectedRoute allowedRoles={['admin']} />,
-        children: [
-          { path: '', element: <Navigate to="/admin/dashboard" /> },
-          { path: 'dashboard', element: <AdminPortalDashboard /> },
-          { path: 'entity-audit', element: <EntityAudits /> },
-          { path: 'users-management', element: <UserManagement /> },
-          { path: 'entities', element: <AdminPortalEntity /> },
-          { path: 'entities/:id', element: <AdminEntityDetail /> }, // New route for entity details
-          { path: 'master-data', element: <AdminMasterData /> },
-          { path: 'visitors', element: <AdminVisitors /> },
-          { path: 'reservations', element: <AdminReservations /> },
-          { path: 'referral-management', element: <AdminReferralManageData /> },
-          {
-            path: 'referral-management-detail',
-            element: <ReferralEntityDetail />,
-          },
-          { path: 'AuditDetail/:entityId/:auditType/:auditItemId', element: <AuditDetail /> },
-          { path: 'audit-management', element: <AdminAuditPage /> }, // New Admin Audit Management Route
-          { path: 'bookings-overview', element: <BookingOverview /> },
-          { path: 'plans', element: <PlanManagementPage /> },
-          { path: 'organisations', element: <OrganisationManagement /> },
-          { path: 'organisations/:organisationId', element: <OrganisationDetail /> },
-        ],
-      },
-    ],
-  },
-  {
-    path: '/referral-partner',
-    element: <RPLayout />,
-    errorElement: <ErrorPage />,
-    children: [
-      {
-        element: <ProtectedRoute allowedRoles={['referral_partner']} />,
-        children: [
-          { path: '', element: <Navigate to="/referral-partner/dashboard" /> },
-          { path: 'dashboard', element: <RefDashboard /> },
-          // { path: "profile", element: <RefProfile /> },
-          { path: 'referrals', element: <Referrals /> },
-          { path: 'add-entity', element: <EntityRegistration /> },
-          { path: 'subscriptions', element: <RefSubscription /> },
-          { path: 'wallet', element: <RefWallet /> },
-        ],
-      },
-    ],
-  },
-  {
-    path: '/org',
-    element: <OrganisationLayout />,
-    errorElement: <ErrorPage />,
-    children: [
-      {
-        element: <ProtectedRoute allowedRoles={['organisation']} />,
-        children: [
-          { path: '', element: <Navigate to="/org/dashboard" /> },
-          { path: 'dashboard', element: <OrganisationDashboard /> },
-          { path: 'profile', element: <OrganisationProfile /> },
-          { path: 'employee', element: <OrganisationEmployee /> },
-          { path: 'my-organisation', element: <OrganisationPage /> },
-          { path: 'employee/details', element: <EmployeeDetails /> },
-          { path: 'employee/add', element: <AddEmployeeForm /> },
-          { path: 'subscription', element: <OrganisationSubscription /> },
-        ],
-      },
-    ],
-  },
-  {
-    path: '/booking',
-    element: <BookingLayout />,
-    errorElement: <ErrorPage />,
-    children: [
-      { path: '', element: <Navigate to="/booking/dashboard" /> },
-      { path: 'dashboard', element: <BookingDashboard /> },
-      { path: '/booking/my-bookings', element: <MyBooking /> },
-      { path: '/booking/profile', element: <ProfessionalProfile /> },
-      { path: '/booking/credits', element: <BookingCredits /> },
-      { path: '/booking/subscription', element: <BookingSubscription /> },
     ],
   },
 ]);
 
 export default function App() {
   const dispatch = useDispatch();
+
+  useEffect(() => {
+    // Delay pixel import to prevent main-thread blocking during initial paint
+    const timer = setTimeout(() => {
+      import('react-facebook-pixel').then((m) => {
+        m.default.init('806112052515198');
+        m.default.pageView();
+      });
+    }, 2500);
+    return () => clearTimeout(timer);
+  }, []);
   const { token, user, isAuthenticated } = useSelector((state) => state.auth);
   const user_id = user?.id; // Get user_id from auth.user
   const { isWidgetOpen, activeConversationId } = useSelector(
@@ -439,95 +650,132 @@ export default function App() {
   );
 
   useEffect(() => {
-    if (token && user_id && isAuthenticated) {
-      const socket = connectSocket(token);
+    let activeSocket = null;
+    let localDisconnect = null;
 
-      socket.on('connect', () => {});
+    const initSocket = async () => {
+      try {
+        const { connectSocket, disconnectSocket } = await import('./utils/socketService');
+        localDisconnect = disconnectSocket;
+        const socket = connectSocket(token);
+        activeSocket = socket;
 
-      socket.on('receiveMessage', (message) => {
-        const { conversation: messageConversationId } = message;
-        if (message.clientId) {
-          // This is a confirmation for an optimistically sent message
-          dispatch(addMessage(message)); // Update the message in chatSlice
-        } else if (
-          !isWidgetOpen ||
-          (isWidgetOpen && activeConversationId !== messageConversationId)
-        ) {
-          // If chat widget is not open, or message is for a different conversation,
-          // add a notification and show a toast.
-          dispatch(
-            addNotification({
-              type: 'message',
-              message: `New message from ${message.sender.name}: ${message.content}`,
-              conversationId: messageConversationId,
-              senderId: message.sender._id,
-            }),
-          );
-          toastService.info(`New message from ${message.sender.name}`);
-        } else {
-          // If chat widget is open and message is for the active conversation, just add to chat
-          dispatch(addMessage(message));
-        }
-      });
+        socket.on('connect', () => {});
 
-      socket.on('userConversations', (conversations) => {
-        dispatch(setConversations(conversations));
-      });
-
-      socket.on('conversationHistory', (messages) => {
-        dispatch(setMessages(messages));
-      });
-
-      socket.on('connect_error', (err) => {
-        console.error('Socket connection error:', err);
-      });
-
-      socket.on('messageError', (data) => {
-        console.error('Message error from socket:', data);
-        toastService.error(`Message error: ${data.message}`);
-      });
-
-      socket.on('notification', (data) => {
-        const { type, message, data: notificationData } = data; // Destructure data and rename inner data to notificationData
-        if (type === NOTIFICATION_TYPES.INVITATION) {
-          dispatch(addNotification({ type, message, ...notificationData }));
-        } else {
-          switch (type) {
-            case 'success':
-              toastService.success(message);
-              break;
-            case 'error':
-              toastService.error(message);
-              break;
-            case 'info':
-              toastService.info(message);
-              break;
-            case 'warning':
-              toastService.warn(message);
-              break;
-            default:
-              toastService.info(message);
+        socket.on('receiveMessage', (message) => {
+          const { conversation: messageConversationId } = message;
+          if (message.clientId) {
+            // This is a confirmation for an optimistically sent message
+            dispatch(addMessage(message)); // Update the message in chatSlice
+          } else if (
+            !isWidgetOpen ||
+            (isWidgetOpen && activeConversationId !== messageConversationId)
+          ) {
+            // If chat widget is not open, or message is for a different conversation,
+            // add a notification and show a toast.
+            dispatch(
+              addNotification({
+                type: 'message',
+                message: `New message from ${message.sender.name}: ${message.content}`,
+                conversationId: messageConversationId,
+                senderId: message.sender._id,
+              }),
+            );
+            toastService.info(`New message from ${message.sender.name}`);
+          } else {
+            // If chat widget is open and message is for the active conversation, just add to chat
+            dispatch(addMessage(message));
           }
-        }
-      });
+        });
 
-      return () => {
-        disconnectSocket();
-        dispatch(resetChatState());
-      };
+        socket.on('userConversations', (conversations) => {
+          dispatch(setConversations(conversations));
+        });
+
+        socket.on('conversationHistory', (messages) => {
+          dispatch(setMessages(messages));
+        });
+
+        socket.on('connect_error', (err) => {
+          console.warn('Socket connection error:', err);
+        });
+
+        socket.on('messageError', (data) => {
+          console.warn('Message error from socket:', data);
+          toastService.error(`Message error: ${data.message}`);
+        });
+
+        socket.on('notification', (data) => {
+          const { type, message, data: notificationData } = data; // Destructure data and rename inner data to notificationData
+          if (type === NOTIFICATION_TYPES.INVITATION) {
+            dispatch(
+              addNotification({
+                _id: notificationData?.notificationId,
+                id: notificationData?.notificationId,
+                type,
+                message,
+                ...notificationData,
+              }),
+            );
+          } else {
+            switch (type) {
+              case 'success':
+                toastService.success(message);
+                break;
+              case 'error':
+                toastService.error(message);
+                break;
+              case 'info':
+                toastService.info(message);
+                break;
+              case 'warning':
+                toastService.warn(message);
+                break;
+              default:
+                dispatch(
+                  addNotification({
+                    _id: notificationData?.notificationId,
+                    id: notificationData?.notificationId,
+                    type,
+                    message,
+                    ...notificationData,
+                  }),
+                );
+                toastService.info(message);
+            }
+          }
+        });
+      } catch (err) {
+        console.error('Failed to load socket service:', err);
+      }
+    };
+
+    if (token && user_id && isAuthenticated) {
+      initSocket();
     } else {
-      disconnectSocket();
+      if (localDisconnect) localDisconnect();
       dispatch(resetChatState());
     }
-  }, [token, user_id, dispatch]);
+
+    return () => {
+      if (localDisconnect) localDisconnect();
+      dispatch(resetChatState());
+    };
+  }, [token, user_id, dispatch, isAuthenticated]);
 
   return (
-    <>
+    <ShadowWrapper>
       <Suspense fallback={<Loading />}>
         <RouterProvider router={router} />
       </Suspense>
 
-      {(user?.role === 'organisation' || user?.role === 'employee') && <ChatWidget />}
+      {(user?.role === 'organisation' ||
+        user?.role === 'employee' ||
+        user?.role === 'professional') && (
+        <Suspense fallback={null}>
+          <ChatWidget />
+        </Suspense>
+      )}
 
       <ToastContainer
         position="top-right"
@@ -539,6 +787,6 @@ export default function App() {
         draggable
         pauseOnHover
       />
-    </>
+    </ShadowWrapper>
   );
 }

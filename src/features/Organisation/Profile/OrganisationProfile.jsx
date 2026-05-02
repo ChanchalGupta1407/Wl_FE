@@ -4,17 +4,36 @@ import {
   useUpdateMyOrganisationMutation,
 } from '@/store/services/organisationApi';
 import OrganisationHeader from '../../../components/OrganisationHeader';
-import { toast } from 'react-toastify';
+import toastService from '@/utils/toastService';
 import useDocumentUpload from '@/hooks/useDocumentUpload';
 import Loading from '../../../components/Loading';
 
 import { useNavigate } from 'react-router-dom';
+import {
+  RequiredLabel,
+  isValidUrl,
+  isLinkedInUrl,
+  isInstagramUrl,
+} from '../../../utils/helperFunctions';
 import Icon from '../../../components/Icon/Icon';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '../../BookingOverview/ui/select';
+import CountryPhoneInput from '@/components/common/CountryPhoneInput';
 
 const OrganisationProfile = () => {
   const navigate = useNavigate();
   const [isEditMode, setIsEditMode] = useState(false);
   const [profileImage, setProfileImage] = useState(null);
+  const [errors, setErrors] = useState({
+    website: '',
+    linkedin: '',
+    instagram: '',
+  });
   const [formData, setFormData] = useState({
     name: '',
     companyName: '',
@@ -62,7 +81,6 @@ const OrganisationProfile = () => {
       setProfileImage(organisation.profileImage);
     }
   }, [organisation]);
-
   const handleImageUpload = async (event) => {
     const file = event.target.files[0];
     if (file) {
@@ -78,9 +96,9 @@ const OrganisationProfile = () => {
         try {
           const payload = { ...formData, profileImage: imageUrl };
           await updateMyOrganisation({ organisationId: organisation._id, ...payload }).unwrap();
-          toast.success('Profile updated successfully');
+          toastService.success('Profile updated successfully');
         } catch (err) {
-          toast.error('Failed to update profile');
+          toastService.error('Failed to update profile');
         }
       }
     }
@@ -88,27 +106,67 @@ const OrganisationProfile = () => {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
+
+    // Handle nested address
     if (name.startsWith('address.')) {
       const addressField = name.split('.')[1];
-      setFormData({
-        ...formData,
+      setFormData((prev) => ({
+        ...prev,
         address: {
-          ...formData.address,
+          ...prev.address,
           [addressField]: value,
         },
-      });
-    } else {
-      setFormData({ ...formData, [name]: value });
+      }));
+      return;
+    }
+
+    setFormData((prev) => ({ ...prev, [name]: value }));
+
+    if (name === 'website') {
+      setErrors((prev) => ({
+        ...prev,
+        website: isValidUrl(value) ? '' : 'Please enter a valid website URL',
+      }));
+    }
+
+    if (name === 'linkedin') {
+      setErrors((prev) => ({
+        ...prev,
+        linkedin: isLinkedInUrl(value) ? '' : 'Please enter a valid LinkedIn profile URL',
+      }));
+    }
+
+    if (name === 'instagram') {
+      setErrors((prev) => ({
+        ...prev,
+        instagram: isInstagramUrl(value) ? '' : 'Please enter a valid Instagram profile URL',
+      }));
     }
   };
 
   const handleSave = async () => {
+    const newErrors = {
+      website: isValidUrl(formData.website) ? '' : 'Please enter a valid website URL',
+      linkedin: isLinkedInUrl(formData.linkedin) ? '' : 'Please enter a valid LinkedIn profile URL',
+      instagram: isInstagramUrl(formData.instagram)
+        ? ''
+        : 'Please enter a valid Instagram profile URL',
+    };
+    setErrors(newErrors);
+    // Stop submission if any URL is invalid
+    if (Object.values(newErrors).some((msg) => msg)) {
+      toastService.error('Please fix the invalid URLs in the form');
+      return;
+    }
     try {
-      await updateMyOrganisation({ organisationId: organisation._id, ...formData }).unwrap();
-      toast.success('Profile updated successfully');
+      await updateMyOrganisation({
+        organisationId: organisation._id,
+        ...formData,
+      }).unwrap();
+      toastService.success('Profile updated successfully');
       setIsEditMode(false);
     } catch (error) {
-      toast.error('Failed to update profile');
+      toastService.error('Failed to update profile');
     }
   };
 
@@ -118,14 +176,18 @@ const OrganisationProfile = () => {
     try {
       const payload = { ...formData, profileImage: '' };
       await updateMyOrganisation({ organisationId: organisation._id, ...payload }).unwrap();
-      toast.success('Profile image removed successfully');
+      toastService.success('Profile image removed successfully');
     } catch (err) {
-      toast.error('Failed to remove profile image');
+      toastService.error('Failed to remove profile image');
     }
   };
 
   if (isLoading) {
-    return <div className="text-center py-8"><Loading /></div>;
+    return (
+      <div className="text-center py-8">
+        <Loading />
+      </div>
+    );
   }
 
   if (isError) {
@@ -136,16 +198,16 @@ const OrganisationProfile = () => {
 
   return (
     <>
-      <OrganisationHeader title="Profile" />
+      <OrganisationHeader title="Profile" backPath="/org/dashboard" />
       <div className="pb-8  min-h-screen">
-        <div className=" p-3 md:p-6 rounded-md shadow-md max-w-6xl mx-auto">
+        <div className=" p-3 md:px-4 md:py-4 rounded-md shadow-md max-w-6xl mx-auto">
           <h2 className="text-xl font-semibold mb-4 md:ml-2 text-center md:text-left">
             Organisation Profile
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div className="flex flex-col items-center border rounded-md p-4 pt-16 md:h-[89%] bg-white">
               <div className="relative">
-                <div className="w-20 h-20 md:w-24 md:h-24 xl:w-36 xl:h-36 rounded-full overflow-hidden bg-gray-200 flex items-center justify-center">
+                <div className="w-20 h-20 md:w-24 md:h-24 xl:w-36 xl:h-36 rounded-full overflow-hidden bg-gray-50 flex items-center justify-center">
                   {profileImage ? (
                     <img
                       src={profileImage}
@@ -153,15 +215,18 @@ const OrganisationProfile = () => {
                       className="w-full h-full object-cover"
                     />
                   ) : (
-                    <Icon name="Profile" className="w-20 h-20 md:w-24 md:h-24 xl:w-36 xl:h-36 text-teal-600" />
+                    <Icon
+                      name="Profile"
+                      className="w-20 h-20 md:w-24 md:h-24 xl:w-36 xl:h-36 text-[#0d9488]"
+                    />
                   )}
                 </div>
 
                 <label
                   htmlFor="profile-upload"
-                  className="absolute -bottom-3 md:-bottom-4 -right-4 md:-right-2 bg-teal-500 p-2 rounded-full cursor-pointer border shadow-md"
+                  className="absolute -bottom-3 md:-bottom-4 -right-4 md:-right-2 bg-[#0d9488] p-2 rounded-full cursor-pointer border shadow-md"
                 >
-                  <Icon name="CameraWhite" className="w-6 h-6" />
+                  <Icon name="CameraWhite" className="w-8 h-8" />
                 </label>
                 <input
                   id="profile-upload"
@@ -174,8 +239,10 @@ const OrganisationProfile = () => {
               </div>
               <div className="mt-4 text-center ">
                 <p className="font-semibold">{organisation.owner?.name}</p>
-                <p className="text-sm text-gray-500 break-words">{organisation?.companyName}</p>
-                <p className="text-sm text-gray-500 break-all whitespace-normal w-full text-center">{organisation?.email}</p>
+                <p className="text-sm text-gray-600 break-words">{organisation?.companyName}</p>
+                <p className="text-sm text-gray-600 break-all whitespace-normal w-full text-center">
+                  {organisation?.email}
+                </p>
               </div>
 
               {profileImage && (
@@ -189,7 +256,7 @@ const OrganisationProfile = () => {
 
               <button
                 onClick={() => navigate('/change-profile-password')}
-                className="mt-20 text-teal-600 font-medium hover:underline"
+                className="mt-20 text-[#0d9488] font-medium hover:underline"
               >
                 Change Password
               </button>
@@ -199,98 +266,131 @@ const OrganisationProfile = () => {
                 <h3 className="md:text-lg font-medium">Organisation Information</h3>
                 <button
                   onClick={() => setIsEditMode(!isEditMode)}
-                  className="text-base hover:underline text-teal-600 "
+                  className="text-base hover:underline text-[#0d9488] "
                 >
                   <span className="flex items-center gap-1">
-                    <Icon name="Edit" className="w-7 h-7" /> Edit
+                    <Icon name="Edit" className="w-12 h-12" /> Edit
                   </span>
                 </button>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="text-sm mb-1 block px-2">Owner's Name</label>
+                  <label className="text-sm mb-1 block px-2">
+                    Owner's Name <RequiredLabel />
+                  </label>
                   <input
                     type="text"
                     name="name"
                     value={formData.name}
                     onChange={handleChange}
                     disabled={!isEditMode}
-                    className={`border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500 ${!isEditMode ? 'bg-gray-100 text-gray-500' : ''
-                      }`}
+                    className={`border text-sm border-gray-100 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-[var(--focus-color)] ${
+                      !isEditMode ? 'bg-gray-50 text-gray-600' : ''
+                    }`}
                   />
                 </div>
                 <div>
-                  <label className="text-sm  mb-1 block px-2">Company Name</label>
+                  <label className="text-sm  mb-1 block px-2">
+                    Company Name <RequiredLabel />
+                  </label>
                   <input
                     type="text"
                     name="companyName"
                     value={formData.companyName}
                     onChange={handleChange}
                     disabled={!isEditMode}
-                    className={`border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500 ${!isEditMode ? 'bg-gray-100 text-gray-500' : ''
-                      }`}
+                    className={`border text-sm border-gray-100 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-[var(--focus-color)] ${
+                      !isEditMode ? 'bg-gray-50 text-gray-600' : ''
+                    }`}
                   />
                 </div>
                 <div>
-                  <label className="text-sm  mb-1 block px-2">Company Type</label>
-                  <select
-                    name="companyType"
-                    value={formData.companyType}
-                    onChange={handleChange}
-                    disabled={!isEditMode}
-                    className={`border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500 ${!isEditMode ? 'bg-gray-100 text-gray-500' : ''
-                      }`}
+                  <label className="text-sm  mb-1 block px-2">
+                    Company Type <RequiredLabel />
+                  </label>
+
+                  <Select
+                    variant="modern"
+                    value={formData.companyType || ''}
+                    onValueChange={(val) =>
+                      handleChange({
+                        target: { name: 'companyType', value: val },
+                      })
+                    }
                   >
-                    <option>Pvt. Ltd.</option>
-                    <option>LLP</option>
-                    <option>OPC</option>
-                  </select>
+                    <SelectTrigger
+                      disabled={!isEditMode}
+                      className={`
+      w-full px-3 py-2 text-sm border border-gray-100 rounded-md
+      focus:ring-2 focus:ring-[var(--focus-color)]
+      ${!isEditMode ? 'bg-gray-50 text-gray-600 cursor-not-allowed opacity-70' : ''}
+    `}
+                    >
+                      <SelectValue placeholder="Select Company Type" />
+                    </SelectTrigger>
+
+                    <SelectContent>
+                      <SelectItem value="Pvt. Ltd.">Pvt. Ltd.</SelectItem>
+                      <SelectItem value="LLP">LLP</SelectItem>
+                      <SelectItem value="OPC">OPC</SelectItem>
+                    </SelectContent>
+                  </Select>
                 </div>
                 <div>
-                  <label className="text-sm  mb-1 block px-2">Company Email</label>
+                  <label className="text-sm  mb-1 block px-2">
+                    Company Email <RequiredLabel />
+                  </label>
                   <input
                     type="email"
                     name="email"
                     value={formData.email}
                     readOnly
                     tabIndex={-1}
-                    className="border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500 bg-gray-100 text-gray-500 cursor-not-allowed"
+                    className="border text-sm border-gray-100 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-[var(--focus-color)] bg-gray-50 text-gray-600 cursor-not-allowed"
                   />
                 </div>
                 <div>
-                  <label className="text-sm  mb-1 block px-2">Mobile Number</label>
-                  <input
-                    type="text"
-                    name="contact_no"
-                    value={formData.contact_no}
-                    onChange={handleChange}
-                    disabled={!isEditMode}
-                    className={`border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500 ${!isEditMode ? 'bg-gray-100 text-gray-500' : ''
-                      }`}
-                  />
+                  <label className="text-sm  mb-1 block px-2">
+                    Mobile Number <RequiredLabel />
+                  </label>
+                  <div className={!isEditMode ? 'opacity-70 pointer-events-none' : ''}>
+                    <CountryPhoneInput
+                      value={formData.contact_no}
+                      onChange={(value) =>
+                        handleChange({ target: { name: 'contact_no', value } })
+                      }
+                      disabled={!isEditMode}
+                    />
+                  </div>
                 </div>
                 <div>
-                  <label className="text-sm  mb-1 block px-2">Company GST Number</label>
+                  <label className="text-sm  mb-1 block px-2">
+                    Company GST Number <RequiredLabel />
+                  </label>
                   <input
                     type="text"
                     name="gstNumber"
                     value={formData.gstNumber}
                     onChange={handleChange}
                     disabled={!isEditMode}
-                    className={`border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500 ${!isEditMode ? 'bg-gray-100 text-gray-500' : ''
-                      }`}
+                    className={`border text-sm border-gray-100 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-[var(--focus-color)] ${
+                      !isEditMode ? 'bg-gray-50 text-gray-600' : ''
+                    }`}
                   />
                 </div>
                 <div>
-                  <label className="text-sm  mb-1 block px-2">Website</label>
+                  <label className="text-sm  mb-1 block px-2">
+                    Website <RequiredLabel />
+                  </label>
                   <input
                     type="text"
                     name="website"
                     value={formData.website}
                     onChange={handleChange}
                     disabled={!isEditMode}
-                    className={`border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500 ${!isEditMode ? 'bg-gray-100 text-gray-500' : ''
-                      }`}
+                    className={`border text-sm border-gray-100 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-[var(--focus-color)] ${
+                      !isEditMode ? 'bg-gray-50 text-gray-600' : ''
+                    }`}
                   />
                 </div>
                 <div>
@@ -301,8 +401,9 @@ const OrganisationProfile = () => {
                     value={formData.linkedin}
                     onChange={handleChange}
                     disabled={!isEditMode}
-                    className={`border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500 ${!isEditMode ? 'bg-gray-100 text-gray-500' : ''
-                      }`}
+                    className={`border text-sm border-gray-100 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-[var(--focus-color)] ${
+                      !isEditMode ? 'bg-gray-50 text-gray-600' : ''
+                    }`}
                   />
                 </div>
                 <div>
@@ -313,14 +414,17 @@ const OrganisationProfile = () => {
                     value={formData.instagram}
                     onChange={handleChange}
                     disabled={!isEditMode}
-                    className={`border text-sm md:pb-12 border-gray-300 rounded-md px-3 py-2 md:h-[73%] w-full focus:ring-2 focus:ring-teal-500 ${!isEditMode ? 'bg-gray-100 text-gray-500' : ''
-                      }`}
+                    className={`border text-sm md:pb-12 border-gray-100 rounded-md px-3 py-2 md:h-[73%] w-full focus:ring-2 focus:ring-[var(--focus-color)] ${
+                      !isEditMode ? 'bg-gray-50 text-gray-600' : ''
+                    }`}
                   />
                 </div>
               </div>
 
               <div className="mt-4">
-                <h3 className="md:text-lg font-medium">Address</h3>
+                <h3 className="md:text-lg font-medium">
+                  Address <RequiredLabel />
+                </h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
                   <div>
                     <label className="text-sm mb-1 block px-2">Street</label>
@@ -330,44 +434,54 @@ const OrganisationProfile = () => {
                       value={formData.address.street}
                       onChange={handleChange}
                       disabled={!isEditMode}
-                      className={`border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500 ${!isEditMode ? 'bg-gray-100 text-gray-500' : ''
-                        }`}
+                      className={`border text-sm border-gray-100 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-[var(--focus-color)] ${
+                        !isEditMode ? 'bg-gray-50 text-gray-600' : ''
+                      }`}
                     />
                   </div>
                   <div>
-                    <label className="text-sm mb-1 block px-2">City</label>
+                    <label className="text-sm mb-1 block px-2">
+                      City <RequiredLabel />
+                    </label>
                     <input
                       type="text"
                       name="address.city"
                       value={formData.address.city}
                       onChange={handleChange}
                       disabled={!isEditMode}
-                      className={`border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500 ${!isEditMode ? 'bg-gray-100 text-gray-500' : ''
-                        }`}
+                      className={`border text-sm border-gray-100 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-[var(--focus-color)] ${
+                        !isEditMode ? 'bg-gray-50 text-gray-600' : ''
+                      }`}
                     />
                   </div>
                   <div>
-                    <label className="text-sm mb-1 block px-2">State</label>
+                    <label className="text-sm mb-1 block px-2">
+                      State <RequiredLabel />
+                    </label>
                     <input
                       type="text"
                       name="address.state"
                       value={formData.address.state}
                       onChange={handleChange}
                       disabled={!isEditMode}
-                      className={`border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500 ${!isEditMode ? 'bg-gray-100 text-gray-500' : ''
-                        }`}
+                      className={`border text-sm border-gray-100 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-[var(--focus-color)] ${
+                        !isEditMode ? 'bg-gray-50 text-gray-600' : ''
+                      }`}
                     />
                   </div>
                   <div>
-                    <label className="text-sm mb-1 block px-2">Pincode</label>
+                    <label className="text-sm mb-1 block px-2">
+                      Pincode <RequiredLabel />
+                    </label>
                     <input
                       type="text"
                       name="address.pincode"
                       value={formData.address.pincode}
                       onChange={handleChange}
                       disabled={!isEditMode}
-                      className={`border text-sm border-gray-300 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-teal-500 ${!isEditMode ? 'bg-gray-100 text-gray-500' : ''
-                        }`}
+                      className={`border text-sm border-gray-100 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-[var(--focus-color)] ${
+                        !isEditMode ? 'bg-gray-50 text-gray-600' : ''
+                      }`}
                     />
                   </div>
                 </div>
@@ -376,8 +490,9 @@ const OrganisationProfile = () => {
               <div className="flex justify-end mt-4">
                 <button
                   onClick={handleSave}
-                  className={`bg-teal-600 text-white px-6 py-2 rounded-md hover:bg-teal-700 ${!isEditMode || isUpdating ? 'opacity-50 cursor-not-allowed' : ''
-                    }`}
+                  className={`bg-[#0d9488] text-white px-6 py-2 rounded-md  ${
+                    !isEditMode || isUpdating ? 'opacity-50 cursor-not-allowed' : ''
+                  }`}
                   disabled={!isEditMode || isUpdating}
                 >
                   {isUpdating ? 'Saving...' : 'Save'}

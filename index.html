@@ -4,13 +4,42 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/png" href="/Wl bg rem fav.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- SEO Meta Tags for preventing indexing for stage and dev urls-->   
+     <!--<meta name="robots" content="noindex">
+    <meta name="googlebot" content="noindex"> -->
+     <!-- END-->   
     <title>Workleisure</title>
+    <link
+      rel="preload"
+      as="image"
+      href="/Slider1.webp"
+      fetchpriority="high"
+    />
+    <link rel="preconnect" href="https://www.google.com" />
+    <link rel="preconnect" href="https://www.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://checkout.razorpay.com" />
+    <script>
+      // Force scroll to top on page reload (disables browser's automatic scroll restoration)
+      if ('scrollRestoration' in history) {
+        history.scrollRestoration = 'manual';
+      }
+      window.onbeforeunload = function () {
+        window.scrollTo(0, 0);
+      };
+    </script>
   </head>
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
-  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  <!-- 
+    PERFORMANCE NOTE: These third-party scripts use 'defer' to prevent render-blocking.
+    This means they load after HTML parsing, improving initial page load.
+    Trade-off: Payment modal or reCAPTCHA may have a slight delay on first interaction.
+    If this causes UX issues, consider preloading these scripts or removing defer.
+  -->
+  <script defer src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  <script defer src="https://www.google.com/recaptcha/enterprise.js?render=6LcE3BgsAAAAAPBEJivy7lGj9-Lhf8aV5ZUzxft9"></script>
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-Z5T4MRC9QH"></script>
   <script>
     const trackingId = '%VITE_GA_TRACKING_ID%';
@@ -165,6 +194,8 @@
           "inLanguage": "en-IN"
         }
       ]
-    }
-  </script>
+      }
+    </script>
+    <!-- Meta Pixel loaded lazily via App.jsx for performance -->
+  </body>
 </html>

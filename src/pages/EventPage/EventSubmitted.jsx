@@ -1,0 +1,332 @@
+import { useEffect, useMemo, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { Button } from '../../features/BookingOverview/ui/button';
+import {
+  formatCategoryLabel,
+  formatCurrency,
+  formatDate,
+  formatPrice,
+  formatTimeRange,
+  getEventSchedule,
+  parseParticipantFaq,
+} from './eventPageUtils';
+
+const INITIAL_FAQ_VISIBLE_COUNT = 4;
+
+const EventSubmitted = ({ role = 'professional' }) => {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const eventData = location.state?.eventData;
+  const schedule = getEventSchedule(eventData || {});
+  const participantFaq = useMemo(
+    () => parseParticipantFaq(eventData?.questionnaire),
+    [eventData?.questionnaire],
+  );
+  const [visibleFaqCount, setVisibleFaqCount] = useState(INITIAL_FAQ_VISIBLE_COUNT);
+  const eventImages = Array.isArray(eventData?.images)
+    ? eventData.images.filter(Boolean)
+    : eventData?.image
+      ? [eventData.image]
+      : [];
+
+  useEffect(() => {
+    setVisibleFaqCount(INITIAL_FAQ_VISIBLE_COUNT);
+  }, [eventData?.questionnaire]);
+
+  const rolePaths = {
+    create:
+      role === 'entity_manager'
+        ? '/entity-manager/events/create'
+        : role === 'admin'
+          ? '/admin/events/edit'
+          : '/booking/events/create',
+    myEvents:
+      role === 'entity_manager'
+        ? '/entity-manager/entity-events'
+        : role === 'admin'
+          ? '/admin/all-events'
+          : '/booking/my-events',
+  };
+  const backState =
+    role === 'admin'
+      ? undefined
+      : {
+          hostedEvent: eventData,
+          activeTab: 'hosted',
+          hostedFilter: 'pending',
+        };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-[#e6fffb] via-white to-[#f0fdfa] px-4 py-4">
+      <div className="mx-auto max-w-6xl px-1">
+        <div className="mb-4">
+          <Button
+            type="button"
+            onClick={() =>
+              navigate(rolePaths.myEvents, {
+                replace: true,
+                ...(backState ? { state: backState } : {}),
+              })
+            }
+            className="rounded-2xl border border-[#0d9488]/20 bg-[#0d9488] px-5 py-1.5 text-[#fff] shadow-sm"
+          >
+            Back
+          </Button>
+        </div>
+
+        <section className="overflow-hidden rounded-[30px] border border-slate-200 bg-white shadow-sm">
+          <div className="bg-[#0d9488] px-6 py-8 text-center text-white">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-white/15">
+              <svg
+                className="h-7 w-7"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M20 6 9 17l-5-5" />
+              </svg>
+            </div>
+            <p className="mt-4 text-sm font-semibold uppercase tracking-[0.2em] text-white/75">
+              Event Submitted
+            </p>
+            <h1 className="mt-2 md:text-3xl text-xl font-bold">
+              Your event is now pending approval
+            </h1>
+            <p className="mx-auto mt-2 max-w-2xl text-sm text-white/85">
+              Once approved, it will appear on the venue page and the public events list.
+            </p>
+          </div>
+
+          <div className="grid gap-6 p-6 lg:grid-cols-[1fr_0.85fr]">
+            <section className="rounded-[28px] border border-slate-200 bg-white p-6">
+              <h2 className="text-xl font-bold text-slate-900">Submission Summary</h2>
+              {eventImages.length > 0 && (
+                <div className="mt-5 grid gap-3 sm:grid-cols-2">
+                  {eventImages.map((imageUrl, index) => (
+                    <div
+                      key={`${eventData?._id || 'event'}-submitted-image-${index + 1}`}
+                      className="mx-auto w-full max-w-[280px] overflow-hidden rounded-2xl border border-slate-200 bg-slate-100"
+                    >
+                      <div className="aspect-[4/3] w-full overflow-hidden bg-slate-100">
+                        <img
+                          src={imageUrl}
+                          alt={`${eventData?.title || 'Event'} ${index + 1}`}
+                          className="h-full w-full object-cover"
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+              <div className="mt-5 grid gap-4 sm:grid-cols-2">
+                <div>
+                  <p className="text-sm text-slate-500">Event title</p>
+                  <p className="mt-1 font-semibold text-slate-900">{eventData?.title || '-'}</p>
+                </div>
+                <div>
+                  <p className="text-sm text-slate-500">Tagline</p>
+                  <p className="mt-1 font-semibold text-slate-900">{eventData?.tagline || '-'}</p>
+                </div>
+                <div>
+                  <p className="text-sm text-slate-500">Category</p>
+                  <p className="mt-1 font-semibold text-slate-900">
+                    {formatCategoryLabel(eventData?.category)}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-sm text-slate-500">Pricing</p>
+                  <p className="mt-1 font-semibold text-slate-900">
+                    {formatPrice(eventData || {})}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-sm text-slate-500">Host name</p>
+                  <p className="mt-1 font-semibold text-slate-900">{eventData?.hostName || '-'}</p>
+                </div>
+                <div>
+                  <p className="text-sm text-slate-500">Venue</p>
+                  <p className="mt-1 font-semibold text-slate-900">{eventData?.venueName || '-'}</p>
+                </div>
+                <div>
+                  <p className="text-sm text-slate-500">Address</p>
+                  <p className="mt-1 font-semibold text-slate-900">
+                    {eventData?.location?.fullAddress || eventData?.venueAddress || '-'}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-sm text-slate-500">Date</p>
+                  <p className="mt-1 font-semibold text-slate-900">{formatDate(schedule.date)}</p>
+                </div>
+                <div>
+                  <p className="text-sm text-slate-500">Time</p>
+                  <p className="mt-1 font-semibold text-slate-900">
+                    {formatTimeRange(schedule.startTime, schedule.endTime)}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-sm text-slate-500">Capacity</p>
+                  <p className="mt-1 font-semibold text-slate-900">{eventData?.capacity || '-'}</p>
+                </div>
+                <div>
+                  <p className="text-sm text-slate-500">Remaining seats</p>
+                  <p className="mt-1 font-semibold text-slate-900">
+                    {eventData?.remainingSeats ?? '-'}
+                  </p>
+                </div>
+                <div className="sm:col-span-2">
+                  <p className="text-sm text-slate-500">Description</p>
+                  <p className="mt-1 whitespace-pre-line text-slate-700">
+                    {eventData?.description || '-'}
+                  </p>
+                </div>
+                <div className="sm:col-span-2">
+                  <p className="text-sm text-slate-500">Rules</p>
+                  <p className="mt-1 whitespace-pre-line text-slate-700">
+                    {eventData?.rules || '-'}
+                  </p>
+                </div>
+                <div className="sm:col-span-2">
+                  <p className="text-sm text-slate-500">Participant FAQ</p>
+                  {participantFaq.length ? (
+                    <>
+                      <div className="mt-3 grid gap-4 md:grid-cols-2">
+                        {participantFaq.slice(0, visibleFaqCount).map((item, index) => (
+                          <div
+                            key={`${eventData?._id || 'submitted-faq'}-${index + 1}`}
+                            className="h-full rounded-2xl border border-slate-200 bg-[#f8fffe] p-4"
+                          >
+                            <p className="text-sm font-semibold text-slate-900">Question</p>
+                            <p className="mt-1 text-sm leading-7 text-slate-700">
+                              {index + 1}. {item.question}
+                            </p>
+                            <p className="mt-4 text-sm font-semibold text-slate-900">Answer</p>
+                            <p className="mt-1 whitespace-pre-line text-sm leading-7 text-slate-600">
+                              {item.answer}
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+                      {participantFaq.length > INITIAL_FAQ_VISIBLE_COUNT && (
+                        <div className="mt-4 flex justify-center">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setVisibleFaqCount((prev) =>
+                                prev >= participantFaq.length
+                                  ? INITIAL_FAQ_VISIBLE_COUNT
+                                  : participantFaq.length,
+                              )
+                            }
+                            className="rounded-full border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+                          >
+                            {visibleFaqCount >= participantFaq.length ? 'Show less' : 'Load more'}
+                          </button>
+                        </div>
+                      )}
+                    </>
+                  ) : (
+                    <p className="mt-1 whitespace-pre-line text-slate-700">
+                      {eventData?.questionnaire || '-'}
+                    </p>
+                  )}
+                </div>
+                {eventData?.pricingType === 'Paid' && (
+                  <div className="sm:col-span-2 rounded-2xl border border-slate-200 bg-[#f8fffe] p-4">
+                    <p className="text-sm font-semibold text-slate-900">Ticketing details</p>
+                    <p className="mt-2 text-sm text-slate-700">
+                      Base price: {formatCurrency(eventData?.price)}
+                    </p>
+                    <p className="mt-3 text-sm font-medium text-slate-500">Grouping offers</p>
+                    {eventData?.groupingOffers?.length ? (
+                      <div className="mt-2 grid gap-2">
+                        {eventData.groupingOffers.map((offer) => (
+                          <div
+                            key={offer.id || `${offer.people}-${offer.price}`}
+                            className="rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700"
+                          >
+                            {offer.people} seats at {formatCurrency(offer.price)} per person
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="mt-2 text-sm text-slate-700">No grouping offers added.</p>
+                    )}
+
+                    <p className="mt-4 text-sm font-medium text-slate-500">Coupons</p>
+                    {eventData?.coupons?.length ? (
+                      <div className="mt-2 grid gap-2">
+                        {eventData.coupons.map((coupon) => (
+                          <div
+                            key={coupon.id || coupon.code}
+                            className="rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700"
+                          >
+                            <span className="font-semibold text-slate-900">{coupon.code}</span>{' '}
+                            {coupon.discountType === 'Percentage'
+                              ? `(${coupon.discountValue}% off)`
+                              : `(${formatCurrency(coupon.discountValue)} off)`}
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="mt-2 text-sm text-slate-700">No coupons added.</p>
+                    )}
+                  </div>
+                )}
+              </div>
+            </section>
+
+            <aside className="space-y-6">
+              <section className="rounded-[28px] border border-slate-200 bg-[#f8fffe] p-6">
+                <h2 className="text-xl font-bold text-slate-900">Workflow Status</h2>
+                <div className="mt-4 space-y-3 text-sm text-slate-600">
+                  <div className="rounded-2xl bg-white p-4">
+                    <p className="font-semibold text-slate-900">Current status</p>
+                    <p className="mt-1 text-[#0d9488]">Pending Approval</p>
+                  </div>
+                  <div className="rounded-2xl bg-white p-4">
+                    <p className="font-semibold text-slate-900">Notifications</p>
+                    <p className="mt-1">Venue owner notified</p>
+                    <p className="mt-1">WorkLeisure admin notified</p>
+                  </div>
+                  <div className="rounded-2xl bg-white p-4">
+                    <p className="font-semibold text-slate-900">Next step</p>
+                    <p className="mt-1">
+                      Once approved, the event will appear in the venue upcoming-events section and
+                      public events listing.
+                    </p>
+                  </div>
+                </div>
+              </section>
+
+              <div className="flex flex-col gap-3">
+                <Button
+                  type="button"
+                  onClick={() =>
+                    navigate(rolePaths.myEvents, {
+                      ...(backState ? { state: backState } : {}),
+                    })
+                  }
+                  className="rounded-2xl bg-[#0d9488] px-6 py-3 text-white hover:bg-[#0f766e]"
+                >
+                  Go To My Events
+                </Button>
+                <Button
+                  type="button"
+                  onClick={() => navigate(rolePaths.create)}
+                  className="rounded-2xl border border-slate-300 bg-[#0d9488] px-6 py-3 text-slate-700"
+                >
+                  Create Another Event
+                </Button>
+              </div>
+            </aside>
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+};
+
+export default EventSubmitted;

@@ -1,57 +1,136 @@
-import * as React from 'react';
-import Pagination from '@mui/material/Pagination';
-import Stack from '@mui/material/Stack';
-import { styled } from '@mui/material/styles';
+import React from 'react';
 import PropTypes from 'prop-types';
-
-const CustomPagination = styled(Pagination)(({ theme }) => ({
-  '& .MuiPaginationItem-root': {
-    border: '1px solid #D9D9D999',
-    margin: '0 10px',
-  },
-  '& .Mui-selected': {
-    border: '1px solid #13D8AA',
-    color: '#13D8AA',
-    fontWeight: 'bold',
-  },
-  '& .MuiPaginationItem-previousNext': {
-    color: 'black',
-    backgroundColor: '#D9D9D9',
-  },
-}));
 
 export default function TablePagination({
   page = 1,
   totalCount = 0,
   itemsPerPage = 10,
   onPageChange = () => {},
+  variant = 'default',
 }) {
-  const safePage = Math.max(1, Number(page) || 1);
-  const safeItemsPerPage = Math.max(1, Number(itemsPerPage) || 10);
-  const safeTotalCount = Math.max(0, Number(totalCount) || 0);
-  const totalPages = Math.max(1, Math.ceil(safeTotalCount / safeItemsPerPage));
-  const currentPage = Math.min(safePage, totalPages);
+  const totalPages = Math.max(1, Math.ceil(totalCount / itemsPerPage));
+  const currentPage = Math.min(Math.max(1, page), totalPages);
+
+  const changePage = (p) => {
+    if (p >= 1 && p <= totalPages && p !== currentPage) {
+      onPageChange(p);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
+  const getVisiblePages = () => {
+    if (totalPages <= 7) {
+      return Array.from({ length: totalPages }, (_, i) => i + 1);
+    }
+
+    const pages = new Set([1, totalPages]);
+
+    // Always show current page and 1 neighbour on each side
+    for (let i = Math.max(2, currentPage - 1); i <= Math.min(totalPages - 1, currentPage + 1); i++) {
+      pages.add(i);
+    }
+
+    const sorted = Array.from(pages).sort((a, b) => a - b);
+    const result = [];
+
+    for (let i = 0; i < sorted.length; i++) {
+      if (i > 0 && sorted[i] - sorted[i - 1] === 2) {
+        // Gap of exactly 1 — fill it in (avoids pointless ellipsis)
+        result.push(sorted[i] - 1);
+      } else if (i > 0 && sorted[i] - sorted[i - 1] > 2) {
+        result.push('ellipsis-' + i);
+      }
+      result.push(sorted[i]);
+    }
+
+    return result;
+  };
+
+  const pages = getVisiblePages();
 
   return (
-    <Stack
-      spacing={2}
-      sx={{
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: '2px',
-      }}
+    <div
+      className={
+        variant === 'workspace'
+          ? 'flex items-center justify-center gap-3 py-6'
+          : 'flex flex-wrap items-center justify-end mr-2 gap-2 p-2'
+      }
     >
-      <CustomPagination
-        count={totalPages}
-        page={currentPage}
-        onChange={(_, newPage) => onPageChange(newPage)}
-        variant="outlined"
-        shape="rounded"
-        siblingCount={0}
-        boundaryCount={2}
-      />
-    </Stack>
+      <button
+        onClick={() => changePage(currentPage - 1)}
+        disabled={currentPage === 1}
+        className={
+          variant === 'workspace'
+            ? 'px-4 py-2 rounded-lg border border-gray-200 bg-white hover:bg-gray-100 transition disabled:opacity-40'
+            : 'px-3 py-1 rounded-md border disabled:opacity-50 disabled:cursor-not-allowed bg-white text-black hover:bg-[var(--teal-hover)]'
+        }
+      >
+        Prev
+      </button>
+
+      {pages.map((p, idx) =>
+        typeof p === 'string' ? (
+          <span key={p} className="px-2 text-gray-400 select-none text-sm">
+            …
+          </span>
+        ) : (
+          <PageButton
+            key={p}
+            page={p}
+            currentPage={currentPage}
+            onClick={changePage}
+            variant={variant}
+          />
+        ),
+      )}
+
+      <button
+        onClick={() => changePage(currentPage + 1)}
+        disabled={currentPage === totalPages}
+        className={
+          variant === 'workspace'
+            ? 'px-4 py-2 rounded-lg border border-gray-200 bg-white hover:bg-gray-100 transition disabled:opacity-40'
+            : 'px-3 py-1 rounded-md border bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed bg-white text-black hover:bg-[var(--teal-hover)]'
+        }
+      >
+        Next
+      </button>
+    </div>
+  );
+}
+
+function PageButton({ page, currentPage, onClick, variant }) {
+  const isActive = page === currentPage;
+
+  if (variant === 'workspace') {
+    return (
+      <button
+        onClick={() => onClick(page)}
+        className={`w-8 h-8 rounded-lg border text-sm font-medium transition
+      ${
+        isActive
+          ? 'bg-[#0d9488] text-white border-primary shadow-md'
+          : 'bg-white border-gray-200 hover:bg-gray-100'
+      }`}
+      >
+        {page}
+      </button>
+    );
+  }
+
+  return (
+    <button
+      onClick={() => onClick(page)}
+      aria-current={isActive ? 'page' : undefined}
+      className={`px-3 py-1 rounded-md border border-primary
+      ${
+        isActive
+          ? 'font-bold text-[#0d9488] bg-gray-50'
+          : 'bg-white text-black hover:bg-[var(--teal-hover)]'
+      }`}
+    >
+      {page}
+    </button>
   );
 }
 

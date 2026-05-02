@@ -3,22 +3,24 @@ import { persistStore, persistReducer } from 'redux-persist';
 import storage from 'redux-persist/lib/storage';
 import entitysReducer from './slices/entityAdminSlice';
 import currentUserReducer from './slices/currentUserSlice';
-import authReducer from './slices/authSlice';
+import authReducer, { logout } from './slices/authSlice';
 import bookingReducer from './slices/bookingSlice';
 import chatReducer from './slices/chatSlice'; // Import chatReducer
 import notificationReducer from './slices/notificationSlice';
 import workspaceFilterReducer from './slices/workspaceFilterSlice';
 import employeeFormReducer from './slices/employeeFormSlice';
+import foodOrderReducer from './slices/foodOrderSlice';
+import uiReducer from './slices/uiSlice';
 
 import { api } from './services/api';
 
 const persistConfig = {
   key: 'root',
   storage,
-  whitelist: ['auth', 'currentUserData', 'workspaceFilter', 'employeeForm'], // Persist both auth and currentUserData
+  whitelist: ['auth', 'currentUserData', 'workspaceFilter', 'employeeForm', 'foodOrder'],
 };
 
-const rootReducer = combineReducers({
+const appReducer = combineReducers({
   entities: entitysReducer,
   auth: authReducer,
   booking: bookingReducer,
@@ -27,8 +29,18 @@ const rootReducer = combineReducers({
   notifications: notificationReducer, // Add notificationReducer
   workspaceFilter: workspaceFilterReducer, // Add workspaceFilterReducer
   employeeForm: employeeFormReducer,
+  foodOrder: foodOrderReducer,
+  ui: uiReducer,
   [api.reducerPath]: api.reducer,
 });
+
+const rootReducer = (state, action) => {
+  if (action.type === logout.type) {
+    // eslint-disable-next-line no-param-reassign
+    state = undefined;
+  }
+  return appReducer(state, action);
+};
 
 const persistedReducer = persistReducer(persistConfig, rootReducer);
 

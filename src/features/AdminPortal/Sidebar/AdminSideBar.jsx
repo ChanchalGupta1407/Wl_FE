@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
+import toastService from '../../../utils/toastService';
 import { IoHome } from 'react-icons/io5';
 import { BiSolidFoodMenu } from 'react-icons/bi';
 import { BiSolidCool } from 'react-icons/bi';
@@ -10,7 +11,13 @@ import { IoCalendarSharp } from 'react-icons/io5';
 import { SiTablecheck } from 'react-icons/si';
 import { FiEdit } from 'react-icons/fi';
 import { FaRegSave } from 'react-icons/fa';
-import { MdOutlineEdit } from 'react-icons/md';
+import {
+  MdOutlineEdit,
+  MdRestaurantMenu,
+  MdDeliveryDining,
+  MdPayment,
+  MdShield,
+} from 'react-icons/md';
 
 const AdminSidebar = ({ open, setOpen }) => {
   const location = useLocation();
@@ -35,11 +42,9 @@ const AdminSidebar = ({ open, setOpen }) => {
   };
 
   const handleLogout = () => {
-    if (window.confirm('Are you sure you want to logout?')) {
-      localStorage.removeItem('token');
-      // For now, this functionality is disabled.
-      // navigate("/signin");
-    }
+    localStorage.removeItem('token');
+    toastService.info('You have been logged out.');
+    // navigate("/signin");
   };
 
   const Menus = [
@@ -50,6 +55,8 @@ const AdminSidebar = ({ open, setOpen }) => {
       icon: <BiSolidFoodMenu />,
       path: '/admin/entities',
     },
+    { title: 'Menus', icon: <MdRestaurantMenu />, path: '/admin/menu-management' },
+    { title: 'Food Orders', icon: <MdDeliveryDining />, path: '/admin/food-orders' },
     { title: 'Users', icon: <FaCircleUser />, path: '/admin/users-management' },
     { title: 'Master Data', icon: <BiSolidCool />, path: '/admin/masterdata' },
     { title: 'Visitors', icon: <TbSpaces />, path: '/admin/referral-management' },
@@ -58,20 +65,40 @@ const AdminSidebar = ({ open, setOpen }) => {
       icon: <IoCalendarSharp />,
       path: '/admin/bookings',
     },
+    {
+      title: 'Events',
+      icon: <MdOutlineEdit />,
+      path: '/admin/all-events',
+    },
+    {
+      title: 'Change Requests',
+      icon: <MdOutlineEdit />,
+      path: '/admin/change-requests',
+    },
+    {
+      title: 'Transactions',
+      icon: <MdPayment />,
+      path: '/admin/transactions',
+    },
+    {
+      title: 'Community',
+      icon: <MdShield />,
+      path: '/admin/community-moderation',
+    },
   ];
 
   const Logout = [{ title: 'Logout', icon: <CiLogout />, gap: true }];
 
   return (
     <div
-      className={`grid-flow-col fixed overflow-scroll z-50 border-r-2 min-h-screen sidebar-background ${
+      className={`grid-flow-col fixed h-screen top-0 left-0 z-50 border-r-2 sidebar-background ${
         open ? 'transition-all duration-300 ease-in-out' : ''
       }`}
     >
       <div
         className={`${
           open ? 'w-[225px]' : 'w-14 sm:w-20 lg:w-24'
-        } h-full p-5 pt-8 relative duration-300 transition-all ease-in-out`}
+        } h-full p-5 pt-8 relative duration-300 transition-all ease-in-out flex flex-col`}
       >
         {/* Toggle Button */}
         <img
@@ -129,40 +156,43 @@ const AdminSidebar = ({ open, setOpen }) => {
           </div>
         </div>
 
-        {/* Sidebar Menu */}
-        <ul className="pt-6">
-          {Menus.map((menu, index) => (
-            <NavLink
-              to={menu.path}
-              key={index}
-              className={`${
-                location.pathname === menu.path ? 'sidebar-text' : ''
-              } text-white flex items-center gap-x-4 p-2 rounded-md mt-2 cursor-pointer`}
-              activeClassName="bg-gray-800"
-            >
-              <span className="text-xl">{menu.icon}</span>
-              <span className={`${open ? 'block' : 'hidden'} origin-left duration-200`}>
-                {menu.title}
-              </span>
-            </NavLink>
-          ))}
-        </ul>
+        {/* Scrollable Menu Section */}
+        <div className="overflow-y-auto flex-grow">
+          {/* Sidebar Menu */}
+          <ul className="pt-6">
+            {Menus.map((menu, index) => (
+              <NavLink
+                to={menu.path}
+                key={index}
+                className={`${
+                  location.pathname === menu.path ? 'sidebar-text' : ''
+                } text-white flex items-center gap-x-4 p-2 rounded-md mt-2 cursor-pointer`}
+                activeClassName="bg-gray-800"
+              >
+                <span className="text-xl">{menu.icon}</span>
+                <span className={`${open ? 'block' : 'hidden'} origin-left duration-200`}>
+                  {menu.title}
+                </span>
+              </NavLink>
+            ))}
+          </ul>
 
-        {/* Logout Section */}
-        <ul className="pt-6">
-          {Logout.map((menu, index) => (
-            <div
-              key={index}
-              className="text-white flex items-center gap-x-4 p-2 rounded-md mt-2 cursor-pointer"
-              onClick={handleLogout}
-            >
-              <span className="text-xl">{menu.icon}</span>
-              <span className={`${open ? 'block' : 'hidden'} origin-left duration-200`}>
-                {menu.title}
-              </span>
-            </div>
-          ))}
-        </ul>
+          {/* Logout Section */}
+          <ul className="pt-6">
+            {Logout.map((menu, index) => (
+              <div
+                key={index}
+                className="text-white flex items-center gap-x-4 p-2 rounded-md mt-2 cursor-pointer"
+                onClick={handleLogout}
+              >
+                <span className="text-xl">{menu.icon}</span>
+                <span className={`${open ? 'block' : 'hidden'} origin-left duration-200`}>
+                  {menu.title}
+                </span>
+              </div>
+            ))}
+          </ul>
+        </div>
       </div>
     </div>
   );

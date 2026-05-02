@@ -1,37 +1,104 @@
-import React, { useState, useRef, useEffect, useLayoutEffect } from 'react';
+﻿import React, { useState, useRef, useEffect, useLayoutEffect, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 
 const SelectContext = React.createContext();
 
-const Select = ({ children, value, onValueChange, defaultValue, className = '' }) => {
+const Select = ({
+  children,
+  value,
+  onValueChange,
+  defaultValue,
+  closeOnSelect = true,
+  className = '',
+  variant = 'modern',
+}) => {
   const [isOpen, setIsOpen] = useState(false);
   const [selectedValue, setSelectedValue] = useState(value ?? defaultValue);
+  const [selectedLabel, setSelectedLabel] = useState('');
+
+  // Allow SelectItem children to register their label on mount
+  const registerLabel = useCallback(
+    (itemValue, label) => {
+      if (itemValue === (value ?? selectedValue)) {
+        setSelectedLabel(label);
+      }
+    },
+    [value, selectedValue],
+  );
   const selectRef = useRef(null);
+  const contentRef = useRef(null);
   const [rect, setRect] = useState(null);
+  const triggerRef = useRef(null);
 
+  // Sync controlled value — only clear label if value actually changes
   useEffect(() => {
-    if (value !== undefined) setSelectedValue(value);
-  }, [value]);
+    if (value !== undefined && value !== selectedValue) {
+      setSelectedValue(value);
+      setSelectedLabel('');
+    }
+  }, [value, selectedValue]);
 
+  // Measure trigger width and position
   useLayoutEffect(() => {
-    if (isOpen && selectRef.current) {
-      setRect(selectRef.current.getBoundingClientRect());
+    if (isOpen && triggerRef.current) {
+      setRect(triggerRef.current.getBoundingClientRect());
     }
   }, [isOpen]);
 
   useEffect(() => {
+    if (!isOpen) return undefined;
+
+    const updateRect = () => {
+      if (triggerRef.current) {
+        setRect(triggerRef.current.getBoundingClientRect());
+      }
+    };
+
+    updateRect();
+    window.addEventListener('resize', updateRect);
+    window.addEventListener('scroll', updateRect, true);
+
+    return () => {
+      window.removeEventListener('resize', updateRect);
+      window.removeEventListener('scroll', updateRect, true);
+    };
+  }, [isOpen]);
+
+  // Close on outside click
+  useEffect(() => {
     const handleClickOutside = (event) => {
-      if (selectRef.current && !selectRef.current.contains(event.target)) {
+      const clickedTriggerArea = selectRef.current?.contains(event.target);
+      const clickedPortalContent = contentRef.current?.contains(event.target);
+
+      if (!clickedTriggerArea && !clickedPortalContent) {
         setIsOpen(false);
       }
     };
+
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const handleValueChange = (newValue) => {
+  // Close on ESC
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === 'Escape') setIsOpen(false);
+    };
+
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, []);
+
+  const handleValueChange = (newValue, label) => {
     setSelectedValue(newValue);
+
+    if (variant === 'modern') {
+      setSelectedLabel(label ?? '');
+    }
+
     onValueChange?.(newValue);
-    setIsOpen(false);
+
+    if (closeOnSelect) setIsOpen(false);
   };
 
   return (
@@ -40,95 +107,167 @@ const Select = ({ children, value, onValueChange, defaultValue, className = '' }
         isOpen,
         setIsOpen,
         selectedValue,
+        selectedLabel,
         onValueChange: handleValueChange,
+        registerLabel,
         selectRef,
+        contentRef,
         rect,
+        variant,
+        triggerRef,
       }}
     >
-      <div ref={selectRef} className={`relative inline-block ${className}`}>
+      <div ref={selectRef} className={`relative w-full ${className}`}>
         {children}
       </div>
     </SelectContext.Provider>
   );
 };
 
-const SelectTrigger = React.forwardRef(({ className = '', children, ...props }, ref) => {
-  const { isOpen, setIsOpen } = React.useContext(SelectContext);
+const SelectTrigger = React.forwardRef(({ className = '', disabled, children, ...props }, ref) => {
+  const { isOpen, setIsOpen, variant, triggerRef } = React.useContext(SelectContext);
+
+  const legacyStyle = `
+    flex h-10 w-full md:w-56 items-center justify-between
+    border border-primary rounded-lg bg-white px-6 text-xs md:text-sm
+  `;
+
+  const modernStyle = `
+    mt-1 w-full px-3 py-2 flex justify-between items-center
+    border border-primary rounded-lg text-xs md:text-sm
+    hover:border-[var(--color-primary)]
+  `;
+
   return (
     <button
-      ref={ref}
       type="button"
+      ref={(node) => {
+        // forward ref (important for parent refs)
+        if (ref) {
+          if (typeof ref === 'function') ref(node);
+          else ref.current = node;
+        }
+
+        // store trigger DOM for width measurement
+        triggerRef.current = node;
+      }}
+      disabled={disabled}
+      onClick={() => !disabled && setIsOpen(!isOpen)}
+      {...props}
       className={`
-        flex h-10 items-center justify-between rounded-md border border-gray-300 bg-white px-3 text-sm
-        focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2
-        disabled:cursor-not-allowed disabled:opacity-50
+        ${variant === 'legacy' ? legacyStyle : modernStyle}
+        ${isOpen ? 'ring-2 ring-[var(--color-primary)] border-[var(--color-primary)]' : ''}
+        ${disabled ? 'opacity-50 cursor-not-allowed' : ''}
         ${className}
       `}
-      onClick={() => setIsOpen(!isOpen)}
-      {...props}
     >
       {children}
+
       <svg
-        className={`h-4 w-4 opacity-50 transition-transform ${isOpen ? 'rotate-180' : ''}`}
-        viewBox="0 0 24 24"
+        className={`w-5 h-5 ml-2 transition-transform ${isOpen ? 'rotate-180' : ''}`}
         fill="none"
         stroke="currentColor"
+        viewBox="0 0 24 24"
       >
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
+        <path strokeWidth="2" d="M19 9l-7 7-7-7" />
       </svg>
     </button>
   );
 });
 SelectTrigger.displayName = 'SelectTrigger';
 
-const SelectValue = ({ placeholder = 'Select an option...' }) => {
-  const { selectedValue } = React.useContext(SelectContext);
+const SelectValue = ({ placeholder = 'Select' }) => {
+  const { selectedValue, selectedLabel, variant } = React.useContext(SelectContext);
+
+  if (variant === 'legacy') {
+    return (
+      <span className={selectedValue ? '' : 'text-gray-400'}>{selectedValue || placeholder}</span>
+    );
+  }
+
   return (
-    <span className={selectedValue ? 'text-gray-900' : 'text-gray-400'}>
-      {selectedValue || placeholder}
-    </span>
+    <span className={!selectedValue ? 'text-gray-400' : ''}>{selectedLabel || placeholder}</span>
   );
 };
 
 const SelectContent = ({ className = '', children, ...props }) => {
-  const { isOpen } = React.useContext(SelectContext);
-  if (!isOpen) return null;
+  const { isOpen, rect, contentRef } = React.useContext(SelectContext);
 
-  return (
+  // Always render children so SelectItem can register labels on mount.
+  // When closed, render in a hidden container to keep items mounted.
+  if (!isOpen) {
+    return <div className="hidden">{children}</div>;
+  }
+
+  if (typeof document === 'undefined' || !rect) {
+    return null;
+  }
+
+  return createPortal(
     <div
+      ref={contentRef}
       className={`
-        absolute left-0 top-full mt-1 w-full z-50
-        max-h-80 overflow-auto rounded-md border border-gray-200 bg-white text-gray-900 shadow-lg
-        ${className}
-      `}
+    fixed z-[1000]
+    bg-white border border-gray-200 text-slate-900
+    rounded-lg shadow-lg
+    max-h-60 overflow-auto
+    ${className}
+  `}
+      style={{
+        top: rect.bottom + 8,
+        left: rect.left,
+        width: rect.width || 220,
+      }}
       {...props}
     >
-      <div className="p-1">{children}</div>
-    </div>
+      {children}
+    </div>,
+    document.body,
   );
 };
 
-const SelectItem = React.forwardRef(({ className = '', children, value, ...props }, ref) => {
-  const { selectedValue, onValueChange } = React.useContext(SelectContext);
+const SelectItem = ({ children, value, className = '' }) => {
+  const { selectedValue, onValueChange, variant, registerLabel } = React.useContext(SelectContext);
+
+  // Register display label on mount if this item matches the current value
+  useEffect(() => {
+    if (value === selectedValue && typeof children === 'string') {
+      registerLabel(value, children);
+    }
+  }, [value, selectedValue, registerLabel, children]);
+
+  const isSelected = selectedValue === value;
+
+  const handleSelect = () => {
+    if (variant === 'modern') {
+      onValueChange(value, children);
+    } else {
+      onValueChange(value);
+    }
+  };
+
   return (
     <div
-      ref={ref}
+      role="option"
+      tabIndex={0}
+      aria-selected={isSelected}
+      onClick={handleSelect}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          handleSelect();
+        }
+      }}
       className={`
-        relative flex w-full cursor-pointer select-none items-center rounded-sm py-1.5 pl-8 pr-2 text-sm
-        hover:bg-teal-50 hover:text-teal-700
-        ${selectedValue === value ? 'bg-teal-100 text-teal-700' : ''}
-        ${className}
-      `}
-      onClick={() => onValueChange(value)}
-      {...props}
+  px-3 py-2 text-xs md:text-sm cursor-pointer text-slate-900
+  ${isSelected ? 'bg-[#effbff] text-[var(--color-primary)] font-medium' : ''}
+  hover:bg-[var(--color-primary)] hover:text-white
+  ${className}
+`}
     >
-      <span className="absolute left-2 flex h-3.5 w-3.5 items-center justify-center">
-        {selectedValue === value && <div className="h-2 w-2 rounded-full bg-current" />}
-      </span>
       {children}
     </div>
   );
-});
-SelectItem.displayName = 'SelectItem';
+};
 
 export { Select, SelectContent, SelectItem, SelectTrigger, SelectValue };

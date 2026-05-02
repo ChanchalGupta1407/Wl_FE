@@ -3,7 +3,9 @@ import { api } from '@/store/services/api';
 export const adminApi = api.injectEndpoints({
   endpoints: (builder) => ({
     getDashBoardDataAdmin: builder.query({
-      query: () => '/dashboard/admin',
+      query: ({ forceRefresh = false } = {}) =>
+        forceRefresh ? '/dashboard/admin?forceRefresh=true' : '/dashboard/admin',
+      providesTags: ['AdminDashboard'],
     }),
     getVisitorsByDate: builder.query({
       query: ({ startDate, endDate } = {}) => {
@@ -42,6 +44,8 @@ export const adminApi = api.injectEndpoints({
         status,
         activity_status,
         audit_status,
+        includeDeleted,
+        onlyDeleted,
       } = {}) => {
         const params = new URLSearchParams({
           page,
@@ -54,6 +58,8 @@ export const adminApi = api.injectEndpoints({
         if (status) params.append('status', status);
         if (activity_status) params.append('activity_status', activity_status);
         if (audit_status) params.append('audit_status', audit_status);
+        if (includeDeleted) params.append('includeDeleted', includeDeleted);
+        if (onlyDeleted) params.append('onlyDeleted', onlyDeleted);
 
         return `/admin/entities?${params.toString()}`;
       },
@@ -124,18 +130,137 @@ export const adminApi = api.injectEndpoints({
         url: `highlights/${entityId}/${highlightId}`,
         method: 'DELETE',
       }),
+      invalidatesTags: ['KeyHighlights'],
     }),
     getAllUsers: builder.query({
-      query: ({ page = 1, limit = 10, role, search, status } = {}) => {
+      query: ({ page = 1, limit = 10, role, search, status, includeDeleted, onlyDeleted } = {}) => {
         const params = new URLSearchParams({ page, limit });
 
         if (role) params.append('role', role);
         if (search) params.append('search', search);
         if (status) params.append('status', status);
+        if (includeDeleted) params.append('includeDeleted', includeDeleted);
+        if (onlyDeleted) params.append('onlyDeleted', onlyDeleted);
 
         return `/admin/users?${params.toString()}`;
       },
-      providesTags: ['Users'],
+      providesTags: (result) =>
+        result
+          ? [...result.data.map(({ id }) => ({ type: 'User', id })), { type: 'Users', id: 'LIST' }]
+          : [{ type: 'Users', id: 'LIST' }],
+    }),
+    getAdminLeads: builder.query({
+      query: () => '/admin/leads',
+      providesTags: (result) =>
+        result
+          ? [
+              ...(result?.data?.map((lead) => ({ type: 'Leads', id: lead._id })) || []),
+              { type: 'Leads', id: 'LIST' },
+            ]
+          : [{ type: 'Leads', id: 'LIST' }],
+    }),
+    createAdminLead: builder.mutation({
+      query: (body) => ({
+        url: '/admin/leads',
+        method: 'POST',
+        body,
+      }),
+      invalidatesTags: [{ type: 'Leads', id: 'LIST' }],
+    }),
+    getAdminLeadById: builder.query({
+      query: (leadId) => `/admin/leads/${leadId}`,
+      providesTags: (result, error, leadId) => [{ type: 'Leads', id: leadId }],
+    }),
+    updateAdminLead: builder.mutation({
+      query: ({ leadId, ...body }) => ({
+        url: `/admin/leads/${leadId}`,
+        method: 'PUT',
+        body,
+      }),
+      invalidatesTags: (result, error, { leadId }) => [
+        { type: 'Leads', id: leadId },
+        { type: 'Leads', id: 'LIST' },
+      ],
+    }),
+    addAdminLeadActivity: builder.mutation({
+      query: ({ leadId, ...body }) => ({
+        url: `/admin/leads/${leadId}/activities`,
+        method: 'POST',
+        body,
+      }),
+      invalidatesTags: (result, error, { leadId }) => [
+        { type: 'Leads', id: leadId },
+        { type: 'Leads', id: 'LIST' },
+      ],
+    }),
+    deleteAdminLead: builder.mutation({
+      query: (leadId) => ({
+        url: `/admin/leads/${leadId}`,
+        method: 'DELETE',
+      }),
+      invalidatesTags: (result, error, leadId) => [
+        { type: 'Leads', id: leadId },
+        { type: 'Leads', id: 'LIST' },
+      ],
+    }),
+
+    // --- Campaign Endpoints ---
+    getAdminCampaigns: builder.query({
+      query: (params) => ({
+        url: '/admin/email-campaigns',
+        params,
+      }),
+      providesTags: (result) =>
+        result
+          ? [
+              ...(result?.data?.map((c) => ({ type: 'Campaigns', id: c._id })) || []),
+              { type: 'Campaigns', id: 'LIST' },
+            ]
+          : [{ type: 'Campaigns', id: 'LIST' }],
+    }),
+    createAdminCampaign: builder.mutation({
+      query: (body) => ({
+        url: '/admin/email-campaigns',
+        method: 'POST',
+        body,
+      }),
+      invalidatesTags: [{ type: 'Campaigns', id: 'LIST' }],
+    }),
+    sendAdminCampaign: builder.mutation({
+      query: (campaignId) => ({
+        url: `/admin/email-campaigns/${campaignId}/send`,
+        method: 'POST',
+      }),
+      invalidatesTags: (result, error, campaignId) => [
+        { type: 'Campaigns', id: campaignId },
+        { type: 'Campaigns', id: 'LIST' },
+      ],
+    }),
+    getCampaignAudienceEstimate: builder.mutation({
+      query: (audienceFilter) => ({
+        url: '/admin/email-campaigns/audience-estimate',
+        method: 'POST',
+        body: { audienceFilter },
+      }),
+    }),
+    deleteAdminCampaign: builder.mutation({
+      query: (campaignId) => ({
+        url: `/admin/email-campaigns/${campaignId}`,
+        method: 'DELETE',
+      }),
+      invalidatesTags: [{ type: 'Campaigns', id: 'LIST' }],
+    }),
+
+    updateAdminUser: builder.mutation({
+      query: ({ userId, ...data }) => ({
+        url: `/admin/users/${userId}`,
+        method: 'PUT',
+        body: { userId, ...data },
+      }),
+      invalidatesTags: (result, error, { userId }) => [
+        'Users',
+        { type: 'User', id: userId },
+      ],
     }),
     blockUser: builder.mutation({
       query: ({ userId, isBlocked }) => ({
@@ -143,7 +268,7 @@ export const adminApi = api.injectEndpoints({
         method: 'PUT',
         body: { isBlocked },
       }),
-      invalidatesTags: ['Users'],
+      invalidatesTags: (result, error, { userId }) => ['Users', { type: 'User', id: userId }],
     }),
     changeUserRole: builder.mutation({
       query: ({ userId, role }) => ({
@@ -151,14 +276,21 @@ export const adminApi = api.injectEndpoints({
         method: 'PUT',
         body: { role },
       }),
-      invalidatesTags: ['Users'],
+      invalidatesTags: (result, error, { userId }) => ['Users', { type: 'User', id: userId }],
     }),
     deleteUser: builder.mutation({
       query: (userId) => ({
         url: `/admin/users/${userId}`,
         method: 'DELETE',
       }),
-      invalidatesTags: ['Users'],
+      invalidatesTags: (result, error, userId) => ['Users', { type: 'User', id: userId }],
+    }),
+    restoreUser: builder.mutation({
+      query: (userId) => ({
+        url: `/admin/users/${userId}/restore`,
+        method: 'PATCH',
+      }),
+      invalidatesTags: (result, error, userId) => ['Users', { type: 'User', id: userId }],
     }),
 
     approveRejectEntity: builder.mutation({
@@ -176,14 +308,20 @@ export const adminApi = api.injectEndpoints({
       }),
       invalidatesTags: ['Entities'],
     }),
+    restoreEntity: builder.mutation({
+      query: (entityId) => ({
+        url: `/admin/entity/${entityId}/restore`,
+        method: 'PATCH',
+      }),
+      invalidatesTags: ['Entities'],
+    }),
     getAllBookings: builder.query({
-      query: ({ page = 1, limit = 10, userId, entityId, status, startDate, endDate }) => {
+      query: ({ page = 1, limit = 10, search, status, startDate, endDate }) => {
         const params = new URLSearchParams({
           page,
           limit,
         });
-        if (userId) params.append('userId', userId);
-        if (entityId) params.append('entityId', entityId);
+        if (search) params.append('search', search);
         if (status) params.append('status', status);
         if (startDate) params.append('startDate', startDate);
         if (endDate) params.append('endDate', endDate);
@@ -235,7 +373,7 @@ export const adminApi = api.injectEndpoints({
         url: `/masterdata/${id}`,
         method: 'DELETE',
       }),
-      invalidatesTags: (result, error, id) => ['MasterData'],
+      invalidatesTags: (_result, _error, _id) => ['MasterData'],
     }),
     getReferrals: builder.query({
       query: ({ referrerId, status, fromDate, toDate, entity_name } = {}) => {
@@ -389,6 +527,124 @@ export const adminApi = api.injectEndpoints({
         body,
       }),
     }),
+    getAllAdminSubscriptions: builder.query({
+      query: ({ page = 1, limit = 10, status, subscriberType, planId, sortBy, sortOrder }) => ({
+        url: '/admin/subscriptions',
+        params: {
+          page,
+          limit,
+          status,
+          subscriberType,
+          planId,
+          sortBy,
+          sortOrder,
+        },
+      }),
+      providesTags: ['AdminSubscriptions'],
+    }),
+
+    getAdminSubscriptionById: builder.query({
+      query: (subscriptionId) => ({
+        url: `/admin/subscriptions/${subscriptionId}`,
+      }),
+      transformResponse: (response) => response._doc,
+    }),
+
+    // Support Ticket Management
+    getAdminSupportTickets: builder.query({
+      query: ({ page = 1, limit = 10, status, priority, category, search } = {}) => {
+        const params = new URLSearchParams({ page, limit });
+        if (status) params.append('status', status);
+        if (priority) params.append('priority', priority);
+        if (category) params.append('category', category);
+        if (search) params.append('search', search);
+        return `/admin/support-tickets?${params.toString()}`;
+      },
+      providesTags: ['SupportTickets'],
+    }),
+
+    getAdminSupportTicketById: builder.query({
+      query: (ticketId) => `/admin/support-tickets/${ticketId}`,
+      providesTags: (result, error, ticketId) => [{ type: 'SupportTickets', id: ticketId }],
+    }),
+
+    updateSupportTicketStatus: builder.mutation({
+      query: ({ ticketId, status }) => ({
+        url: `/admin/support-tickets/${ticketId}/status`,
+        method: 'PUT',
+        body: { status },
+      }),
+      invalidatesTags: ['SupportTickets'],
+    }),
+
+    respondToSupportTicket: builder.mutation({
+      query: ({ ticketId, adminResponse, status }) => ({
+        url: `/admin/support-tickets/${ticketId}/respond`,
+        method: 'PUT',
+        body: { adminResponse, status },
+      }),
+      invalidatesTags: ['SupportTickets'],
+    }),
+
+    // Cron Management
+    getCrons: builder.query({
+      query: () => '/cron',
+      providesTags: ['Crons'],
+    }),
+    triggerCron: builder.mutation({
+      query: (cronId) => ({
+        url: '/cron/trigger',
+        method: 'POST',
+        body: { cronId },
+      }),
+    }),
+
+    // Transaction Management
+    getAdminPaymentTransactions: builder.query({
+      query: ({ page = 1, limit = 20, status, userId, startDate, endDate, search } = {}) => {
+        const params = new URLSearchParams({ page, limit });
+        if (status) params.append('status', status);
+        if (userId) params.append('userId', userId);
+        if (startDate) params.append('startDate', startDate);
+        if (endDate) params.append('endDate', endDate);
+        if (search) params.append('search', search);
+        return `/admin/transactions/payments?${params.toString()}`;
+      },
+      providesTags: ['PaymentTransactions'],
+    }),
+    getAdminWalletTransactions: builder.query({
+      query: ({
+        page = 1,
+        limit = 20,
+        status,
+        type,
+        entityId,
+        startDate,
+        endDate,
+        search,
+      } = {}) => {
+        const params = new URLSearchParams({ page, limit });
+        if (status) params.append('status', status);
+        if (type) params.append('type', type);
+        if (entityId) params.append('entityId', entityId);
+        if (startDate) params.append('startDate', startDate);
+        if (endDate) params.append('endDate', endDate);
+        if (search) params.append('search', search);
+        return `/admin/transactions/wallet?${params.toString()}`;
+      },
+      providesTags: ['WalletTransactions'],
+    }),
+    issueAdminRefund: builder.mutation({
+      query: ({ transactionId, reason }) => ({
+        url: `/admin/transactions/payments/${transactionId}/refund`,
+        method: 'POST',
+        body: { reason },
+      }),
+      invalidatesTags: ['PaymentTransactions'],
+    }),
+    getTransactionStats: builder.query({
+      query: () => '/admin/transactions/stats',
+    }),
   }),
 });
 
@@ -412,8 +668,20 @@ export const {
   useAddCustomHighlightMutation,
   useDeleteHighlightMutation,
   useGetAllUsersQuery,
+  useGetAdminLeadsQuery,
+  useCreateAdminLeadMutation,
+  useGetAdminLeadByIdQuery,
+  useUpdateAdminLeadMutation,
+  useAddAdminLeadActivityMutation,
+  useDeleteAdminLeadMutation,
+  useGetAdminCampaignsQuery,
+  useCreateAdminCampaignMutation,
+  useSendAdminCampaignMutation,
+  useGetCampaignAudienceEstimateMutation,
+  useDeleteAdminCampaignMutation,
   useApproveRejectEntityMutation,
   useDeleteEntityMutation,
+  useRestoreEntityMutation,
   useGetAllBookingsQuery,
   useUpdateBookingStatusMutation,
   useDeleteBookingMutation,
@@ -435,9 +703,23 @@ export const {
   useRejectGstAuditMutation,
   useSendNotificationToUserMutation,
   useSendNotificationToAllProfessionalsMutation,
+  useUpdateAdminUserMutation,
   useBlockUserMutation,
   useChangeUserRoleMutation,
   useDeleteUserMutation,
+  useRestoreUserMutation,
+  useGetAllAdminSubscriptionsQuery,
+  useGetAdminSubscriptionByIdQuery,
+  useGetAdminSupportTicketsQuery,
+  useGetAdminSupportTicketByIdQuery,
+  useUpdateSupportTicketStatusMutation,
+  useRespondToSupportTicketMutation,
+  useGetCronsQuery,
+  useTriggerCronMutation,
+  useGetAdminPaymentTransactionsQuery,
+  useGetAdminWalletTransactionsQuery,
+  useIssueAdminRefundMutation,
+  useGetTransactionStatsQuery,
 } = adminApi;
 
 export const useGetAllMasterDataQuery = adminApi.useGetAllMasterDataQuery;

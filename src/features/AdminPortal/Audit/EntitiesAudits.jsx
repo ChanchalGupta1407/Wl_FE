@@ -3,6 +3,7 @@ import DataTable from '../../../components/DataTable';
 import { useNavigate } from 'react-router-dom';
 import { useGetPendingAuditsQuery } from '@services/adminApi';
 import Loading from '../../../components/Loading';
+import AdminPortalHeader from '../../../components/AdminPortalHeader';
 
 function EntityAudits() {
   const [page, setPage] = useState(1);
@@ -152,25 +153,28 @@ function EntityAudits() {
   ];
 
   return (
-    <div className="w-full h-full min-h-screen">
-      {isLoading ? (
-        <Loading />
-      ) : (
-        <div className="lg:grid gap-6 px-2 py-4 md:p-6">
-          <DataTable
-            columns={columns}
-            data={entityAuditData}
-            keyField="_id"
-            actions={actions}
-            filters={filters}
-            page={page}
-            itemsPerPage={limit}
-            totalCount={totalCount}
-            onPageChange={setPage}
-          />
-        </div>
-      )}
-    </div>
+    <>
+      <AdminPortalHeader title="Entity Audits" />
+      <div className="w-full">
+        {isLoading ? (
+          <Loading />
+        ) : (
+          <div className="lg:grid gap-6 px-2 py-4 md:p-6">
+            <DataTable
+              columns={columns}
+              data={entityAuditData}
+              keyField="_id"
+              actions={actions}
+              filters={filters}
+              page={page}
+              itemsPerPage={limit}
+              totalCount={totalCount}
+              onPageChange={setPage}
+            />
+          </div>
+        )}
+      </div>
+    </>
   );
 }
 

@@ -1,6 +1,6 @@
-import React, { useState, useEffect, useRef } from 'react';
+﻿import React, { useState, useEffect, useRef } from 'react';
 import { HiDotsVertical } from 'react-icons/hi';
-import Icon from './Icon/Icon'; // Import the Icon component
+import Icon from './Icon/Icon';
 import Button from './common/Button';
 
 const DataTableRow = ({
@@ -19,14 +19,17 @@ const DataTableRow = ({
   const [openUpwards, setOpenUpwards] = useState(false);
 
   useEffect(() => {
-    if (openRowId === rowId && rowRef.current) {
+    if (openRowId !== rowId || !rowRef.current) {
+      setOpenUpwards(false);
+      return;
+    }
+
+    requestAnimationFrame(() => {
       const rect = rowRef.current.getBoundingClientRect();
       const viewportHeight = window.innerHeight || document.documentElement.clientHeight;
-      // Open upwards if there's less space below than above, or if it's too close to the bottom
-      setOpenUpwards(rect.bottom + 160 > viewportHeight && rect.top > 160); // 160px is an estimate for menu height
-    } else if (openRowId !== rowId) {
-      setOpenUpwards(false);
-    }
+
+      setOpenUpwards(rect.bottom + 160 > viewportHeight && rect.top > 160);
+    });
   }, [openRowId, rowId]);
 
   const toggleMenu = (e) => {
@@ -35,19 +38,21 @@ const DataTableRow = ({
   };
 
   const renderIcon = (icon) => {
+    const size = 'h-15 w-15';
+
     if (typeof icon === 'string') {
-      return <Icon name={icon} className="h-5 w-5" />;
+      return <Icon name={icon} className={size} />;
     }
-    // If it's not a string, it might be a pre-rendered component (legacy support)
-    return icon;
+
+    return React.cloneElement(icon, { className: size });
   };
 
   return (
     <tr
       ref={rowRef}
       key={rowId}
-      className={`hover:bg-gray-100 transition duration-300 ${
-        rowIndex % 2 === 0 ? 'bg-gray-100' : 'bg-white'
+      className={`hover:bg-[var(--bg-hover)] transition duration-300 ${
+        rowIndex % 2 === 0 ? 'bg-gray-50' : 'bg-white'
       } ${openRowId === rowId ? 'z-30' : ''}`}
       onClick={
         actions && actions.length > 0 ? undefined : () => onRowClick && onRowClick(row[keyField])
@@ -63,20 +68,23 @@ const DataTableRow = ({
       })}
 
       {actions && actions.length > 0 && (
-        <td className={`py-4 px-4 relative ${openRowId === rowId ? 'overflow-visible' : ''}`}>
+        <td className={`py-4 relative ${openRowId === rowId ? 'overflow-visible' : ''}`}>
           {actionsMenu ? (
-            <div className="relative">
-              <Button
+            <div className="relative justify-center items-center flex">
+              <button
                 type="button"
+                aria-label="more actions"
                 onClick={toggleMenu}
-                className="p-2 rounded-full hover:bg-gray-200 focus:outline-none"
+                className="rounded-full hover:bg-[var(--bg-hover)] focus:outline-none flex items-center justify-center"
               >
-                <HiDotsVertical className="h-5 w-5 text-gray-600" />
-              </Button>
+                <Icon name="MoreOptions" className="w-10 h-10" />
+              </button>
 
               {openRowId === rowId && (
                 <div
-                  className={`absolute left-0 mt-2 w-40 rounded-md bg-white shadow-lg border z-20 ${openUpwards ? 'bottom-full mb-2' : 'top-full mt-2'}`}
+                  className={`absolute left-4 top-4 w-28 rounded-md bg-white shadow-lg border z-20 ${
+                    openUpwards ? 'bottom-full mb-2' : 'top-full mt-2'
+                  }`}
                   onClick={(e) => e.stopPropagation()}
                 >
                   {actions.map((action, idx) => (
@@ -87,29 +95,33 @@ const DataTableRow = ({
                         action.onClick?.(row, e);
                         setOpenRowId(null);
                       }}
-                      className="flex items-center gap-2 w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                      className="flex items-center w-full text-gray-600 hover:bg-gray-50 justify-center gap-2 text-center py-3 text-sm "
                     >
-                      <span className="text-lg">{renderIcon(action.icon)}</span>
-                      <span>{action.tooltip || 'Action'}</span>
+                      <span className="flex items-center justify-center h-10 w-10">
+                        {renderIcon(action.icon)}
+                      </span>
+                      <span className="text-nowrap mr-3">{action.tooltip || 'Action'}</span>
                     </Button>
                   ))}
                 </div>
               )}
             </div>
           ) : (
-            <div className="flex items-center gap-2">
+            <div className="flex items-center justify-center">
               {actions.map((action, idx) => (
                 <Button
                   key={idx}
                   type="button"
                   title={action.tooltip || ''}
-                  className="p-1.5 rounded-md hover:bg-gray-200 focus:outline-none"
+                  className="rounded-md hover:bg-[var(--bg-hover)] focus:outline-none flex items-center justify-center p-2"
                   onClick={(e) => {
                     e.stopPropagation();
                     action.onClick?.(row, e);
                   }}
                 >
-                  {renderIcon(action.icon)}
+                  <span className="flex items-center justify-center h-10 w-10">
+                    {renderIcon(action.icon)}
+                  </span>
                 </Button>
               ))}
             </div>

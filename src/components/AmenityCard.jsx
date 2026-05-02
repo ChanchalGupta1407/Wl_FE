@@ -1,6 +1,11 @@
-import React, { useState, useEffect } from 'react';
-import { CircularProgress } from '@mui/material';
-import { getIconUrl } from '@deotech-solutions/icon-library';
+﻿import React, { useState, useEffect } from 'react';
+// import { getIconUrl } from '@deotech-solutions/icon-library'; // Removed eager import
+import { validateImageForUpload } from '../utils/imageValidator';
+import toastService from '../utils/toastService';
+import Icon from './Icon/Icon';
+
+import { getIconModule } from '../utils/iconLoader';
+
 const AmenityCard = ({
   title = '',
   uploaded = false,
@@ -25,25 +30,45 @@ const AmenityCard = ({
   const [imagesOutlineIconUrl, setImagesOutlineIconUrl] = useState('');
 
   useEffect(() => {
+    let mounted = true;
     const fetchIcons = async () => {
       setLoadingIcon(true);
       try {
-        if (icon) setDynamicIconUrl(await getIconUrl(icon));
-        setUploadIconUrl(await getIconUrl('Upload'));
-        setEyeIconUrl(await getIconUrl('Search'));
-        setCheckIconUrl(await getIconUrl('ApprovedBooking'));
-        setTimesIconUrl(await getIconUrl('RejectedReservation'));
-        setImagesOutlineIconUrl(await getIconUrl('ProfileUpload'));
+        const loadIcon = async (iconName, setter) => {
+          const url = await getIconModule(iconName);
+          if (mounted && url) setter(url);
+        };
+
+        if (mounted) {
+          if (icon) await loadIcon(icon, setDynamicIconUrl);
+          await loadIcon('Upload', setUploadIconUrl);
+          await loadIcon('EyeOutlineThemeColour', setEyeIconUrl);
+          await loadIcon('ApprovedBooking', setCheckIconUrl);
+          await loadIcon('RejectedReservation', setTimesIconUrl);
+          await loadIcon('ProfileUpload', setImagesOutlineIconUrl);
+        }
       } catch (error) {
         console.error('Error loading icons:', error);
       } finally {
-        setLoadingIcon(false);
+        if (mounted) setLoadingIcon(false);
       }
     };
     fetchIcons();
+    return () => {
+      mounted = false;
+    };
   }, [icon]);
-  const handleFileChange = (e) => {
-    if (e.target.files.length > 0 && !isUploading) {
+
+  const handleFileChange = async (e) => {
+    const file = e.target.files[0];
+    if (file && !isUploading) {
+      const validationResult = await validateImageForUpload(file);
+      if (!validationResult.isValid) {
+        toastService.error(validationResult.reason);
+        // Optionally clear the file input here if needed
+        e.target.value = ''; // Clear the selected file
+        return;
+      }
       onUpload(e, amenityId);
     }
   };
@@ -91,7 +116,7 @@ const AmenityCard = ({
       </div>
       <div className="p-4">
         <div className="flex items-center flex-col justify-between">
-          <div className="flex items-center pb-4 gap-4">
+          <div className="flex items-center md:pb-4 pb-0 gap-4">
             <div className="relative w-full h-32 mb-4 rounded-lg overflow-hidden">
               {imageUrl ? (
                 <img
@@ -104,16 +129,12 @@ const AmenityCard = ({
                   // }}
                 />
               ) : (
-                <div className="w-full h-full bg-gray-200 flex items-center justify-center">
+                <div className="w-full h-full bg-gray-50 flex items-center justify-center">
                   {imagesOutlineIconUrl ? (
-                    <img
-                      src={imagesOutlineIconUrl}
-                      alt="Images"
-                      className="h-16 w-16 text-gray-400"
-                    />
+                    <img src={imagesOutlineIconUrl} alt="Images" className="h-16 w-16 text-gray-600" />
                   ) : (
                     <svg
-                      className="h-16 w-16 text-gray-400"
+                      className="h-16 w-16 text-gray-600"
                       fill="none"
                       viewBox="0 0 24 24"
                       stroke="currentColor"
@@ -130,36 +151,31 @@ const AmenityCard = ({
               )}
               <div className="absolute top-1 left-1 p-0 rounded-lg bg-white text-white">
                 {dynamicIconUrl ? (
-                  <img src={dynamicIconUrl} alt={icon} className="h-14 w-16" />
+                  <img src={dynamicIconUrl} alt={icon} className="md:h-14 md:w-16 h-12 w-12" />
                 ) : (
-                  <img src="/placeholder-icon.png" className="h-14 w-16" alt="Placeholder" />
+                  <img src="/placeholder-icon.png" className="md:h-14 md:w-16 h-12 w-12" alt="Placeholder" />
                 )}
               </div>
             </div>
             <div className="space-y-1">
-              <h3 className="font-semibold text-lg text-gray-900">{title}</h3>
+              <h3 className="font-semibold  text-sm md:text-lg ">{title}</h3>
               {auditStatus?.toLowerCase() !== 'approved' && (
-                <p className="text-sm text-gray-600">Upload a valid image for verification</p>
+                <p className="md:text-sm text-xs text-gray-600">Upload a valid image for verification</p>
               )}
             </div>
           </div>
 
           {auditStatus?.toLowerCase() !== 'approved' && (
-            <div className="flex items-center justify-between pt-4 border-t border-gray-300 w-full">
+            <div className="flex items-center justify-between pt-0 md:pt-4 border-t border-gray-100 w-full">
               <label
                 className={`flex items-center gap-2 text-sm ${isUploading ? 'text-gray-400 cursor-not-allowed' : 'text-gray-600 cursor-pointer'}`}
               >
                 {isUploading ? (
-                  <CircularProgress size={20} />
+                  <span className="h-5 w-5 border-2 border-gray-100 border-t-transparent rounded-full animate-spin" />
                 ) : uploadIconUrl ? (
-                  <img src={uploadIconUrl} alt="Upload" className="h-5 w-5 md:size-24px" />
+                  <img src={uploadIconUrl} alt="Upload" className="h-10 w-10" />
                 ) : (
-                  <svg
-                    className="h-5 w-5 md:size-24px"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                  >
+                  <svg className="h-10 w-10" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path
                       strokeLinecap="round"
                       strokeLinejoin="round"
@@ -180,9 +196,9 @@ const AmenityCard = ({
                 />
               </label>
               <div className="flex flex-col items-end">
-                {auditStatus === 'approved' && (
+                {auditStatus?.toLowerCase() === 'approved' && (
                   <div className="text-center">
-                    <div className="text-xs md:text-sm text-green-600 font-semibold flex items-center gap-1">
+                    <div className="text-xs md:text-sm text-green-500 font-semibold flex items-center gap-1">
                       {checkIconUrl ? (
                         <img src={checkIconUrl} alt="Check" className="h-5 w-5" />
                       ) : (
@@ -207,35 +223,19 @@ const AmenityCard = ({
 
                 {auditStatus?.toLowerCase() === 'rejected' && (
                   <div className="text-left w-full">
-                    <div className="text-xs md:text-sm text-red-600 font-semibold flex items-center gap-1">
-                      {timesIconUrl ? (
-                        <img src={timesIconUrl} alt="Times" className="h-5 w-5" />
-                      ) : (
-                        <svg
-                          className="h-5 w-5"
-                          fill="none"
-                          viewBox="0 0 24 24"
-                          stroke="currentColor"
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth="2"
-                            d="M6 18L18 6M6 6l12 12"
-                          />
-                        </svg>
-                      )}
+                    <div className="text-xs md:text-sm text-red-500 font-semibold flex items-center gap-1">
+                      {/* Removed Times Icon */}
                       <button
                         type="button"
-                        className="ml-1 text-red-500 hover:text-red-800"
+                        className="ml-1 text-red-500 hover:text-[var(--color-red)]"
                         onClick={() => setShowRejectionPopup(true)}
                         title="View rejection reason"
                       >
                         {eyeIconUrl ? (
-                          <img src={eyeIconUrl} alt="Eye" className="w-5 h-5" />
+                          <img src={eyeIconUrl} alt="Eye" className="w-10 h-10" />
                         ) : (
                           <svg
-                            className="w-5 h-5"
+                            className="w-10 h-10"
                             fill="none"
                             viewBox="0 0 24 24"
                             stroke="currentColor"
@@ -260,14 +260,14 @@ const AmenityCard = ({
                       <div className="fixed inset-0 z-50 flex items-center justify-center bg-blur-smoke">
                         <div className="bg-white rounded-lg shadow-lg p-6 max-w-xs w-full relative">
                           <button
-                            className="absolute top-2 right-2 text-gray-400 hover:text-gray-700 text-xl"
+                            className="absolute top-2 right-2 text-gray-600 hover:bg-gray-50 text-xl"
                             onClick={() => setShowRejectionPopup(false)}
                             aria-label="Close"
                           >
                             &times;
                           </button>
-                          <h3 className="text-lg font-bold mb-2 text-red-600">Rejection Reason</h3>
-                          <p className="text-gray-700 text-sm">
+                          <h3 className="text-lg font-bold mb-2 text-red-500">Rejection Reason</h3>
+                          <p className="text-gray-600 text-sm">
                             {rejectionReason || 'Rejected. Please upload a valid image.'}
                           </p>
                         </div>
@@ -278,9 +278,7 @@ const AmenityCard = ({
 
                 {auditStatus === 'pending' && isUploading && (
                   <div className="text-center">
-                    <div className="text-xs md:text-sm text-gray-600 font-semibold">
-                      Uploading...
-                    </div>
+                    <div className="text-xs md:text-sm text-gray-600 font-semibold">Uploading...</div>
                   </div>
                 )}
 
@@ -289,18 +287,18 @@ const AmenityCard = ({
                     <div className="text-xs md:text-sm font-semibold text-gray-600 truncate max-w-32">
                       {fileName}
                     </div>
-                    <div className="text-xs md:text-sm text-yellow-600 font-semibold">
+                    <div className="text-xs md:text-sm text-yellow-500 font-semibold">
                       Pending verification
                     </div>
                     {bedrockResponse && (
-                      <p className="text-xs text-gray-500 mt-1">Analysis: {bedrockResponse}</p>
+                      <p className="text-xs text-gray-600 mt-1">Analysis: {bedrockResponse}</p>
                     )}
                   </div>
                 )}
 
                 {!uploaded && !isUploading && (
                   <div className="text-center">
-                    <div className="text-xs md:text-sm text-gray-500">No file uploaded</div>
+                    <div className="text-xs md:text-sm text-gray-600">No file uploaded</div>
                   </div>
                 )}
               </div>

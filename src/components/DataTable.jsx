@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import FilterComponent from './FilterComponent';
 import TablePagination from './Pagination';
 import DataTableRow from './DataTableRow.jsx';
@@ -11,7 +11,7 @@ const DataTable = ({
   keyField = 'id',
   filters = [],
   onApplyFilters,
-  onResetFilters, // Add this prop
+  onResetFilters,
   page = 1,
   itemsPerPage = 10,
   totalCount = 0,
@@ -25,25 +25,27 @@ const DataTable = ({
 
   return (
     <>
-      <div className="w-full h-full">
+      <div className="w-full">
         <div className="justify-between items-center pb-3 w-full h-fit">
           <FilterComponent
             filters={filters}
             onApply={onApplyFilters}
-            onReset={onResetFilters} // Add this prop
+            onReset={onResetFilters}
           />
         </div>
 
-        <div className="w-full overflow-auto rounded-lg border animate-fade-in">
-          <table className="min-w-full text-left text-sm bg-[#f5f8fc] table-fixed">
-            <thead className="background text-[#047857] uppercase text-xs border-b">
+        <div className="w-full overflow-x-auto rounded-lg border border-gray-100 shadow-sm animate-fade-in custom-scrollbar">
+          <table className="min-w-full text-left text-sm bg-white/90 table-fixed">
+            <thead className="background text-[#0d9488] uppercase text-xs border-b">
               <tr>
                 {columns.map((col, index) => (
-                  <th key={index} className="py-3 px-6 text-wrap-nowrap">
+                  <th key={index} className="py-3 px-6 text-nowrap">
                     {col.label}
                   </th>
                 ))}
-                {actions && actions.length > 0 && <th className="py-3 px-4">Actions</th>}
+                {actions && actions.length > 0 && (
+                  <th className="py-3 px-20 text-center">Actions</th>
+                )}
               </tr>
             </thead>
 
@@ -52,7 +54,7 @@ const DataTable = ({
                 <tr>
                   <td
                     colSpan={columns.length + (actions && actions.length > 0 ? 1 : 0)}
-                    className="text-center py-4 text-gray-500"
+                    className="text-center py-4 text-gray-600"
                   >
                     No records found.
                   </td>
@@ -78,7 +80,7 @@ const DataTable = ({
         </div>
       </div>
 
-      <div className="mt-4">
+      <div className="mt-4 mb-4">
         <TablePagination
           page={Number(page) || 1}
           totalCount={totalCountNum}

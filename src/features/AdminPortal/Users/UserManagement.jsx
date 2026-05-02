@@ -6,25 +6,18 @@ import {
   useBlockUserMutation,
   useChangeUserRoleMutation,
   useDeleteUserMutation,
+  useRestoreUserMutation,
 } from '@services/adminApi';
 import DataTable from '../../../components/DataTable';
 import Loading from '../../../components/Loading';
-import {
-  IconButton,
-  Modal,
-  Box,
-  Typography,
-  Menu,
-  MenuItem,
-  ListItemIcon,
-  ListItemText,
-} from '@mui/material';
 
-import AdminUserEditForm from './AdminUserEditForm';
+
 import ConfirmationModal from '../../../components/common/ConfirmationModal';
 import toastService from '../../../utils/toastService';
 
 import ChangeRoleForm from './ChangeRoleForm'; // Import the new component
+import ActionMenu from '../../../components/common/ActionMenu';
+import { useNavigate } from 'react-router-dom';
 
 const style = {
   position: 'absolute',
@@ -40,113 +33,22 @@ const style = {
   overflowY: 'auto',
 };
 
-const RowActionsMenu = ({ row, onEdit, onBlock, onChangeRole, onDelete }) => {
-  const [anchorEl, setAnchorEl] = useState(null);
-  const open = Boolean(anchorEl);
-
-  const handleOpen = (e) => {
-    e.stopPropagation();
-    setAnchorEl(e.currentTarget);
-  };
-
-  const handleClose = (e) => {
-    if (e) e.stopPropagation();
-    setAnchorEl(null);
-  };
-
-  return (
-    <>
-      <IconButton aria-label="more actions" onClick={handleOpen}>
-        <Icon name="MoreOptions" className="w-12 h-12" />
-      </IconButton>
-      <Menu
-        anchorEl={anchorEl}
-        open={open}
-        onClose={handleClose}
-        anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
-        transformOrigin={{ vertical: 'top', horizontal: 'right' }}
-      >
-        <MenuItem
-          onClick={(e) => {
-            e.stopPropagation();
-            onEdit(row.id);
-            handleClose(e);
-          }}
-        >
-          <ListItemIcon>
-            <Icon name="Edit" className="w-12 h-12" />
-          </ListItemIcon>
-          <ListItemText primary="Edit" />
-        </MenuItem>
-
-        <MenuItem
-          onClick={(e) => {
-            e.stopPropagation();
-            onBlock(row.id, row.isBlocked);
-            handleClose(e);
-          }}
-        >
-          <ListItemIcon>
-            {row.isBlocked ? (
-              <Icon name="User" className="w-12 h-12" />
-            ) : (
-              <Icon name="Lock" className="w-12 h-12" />
-            )}
-          </ListItemIcon>
-          <ListItemText primary={row.isBlocked ? 'Unblock' : 'Block'} />
-        </MenuItem>
-
-        <MenuItem
-          onClick={(e) => {
-            e.stopPropagation();
-            onChangeRole(row.id, row.role);
-            handleClose(e);
-          }}
-        >
-          <ListItemIcon>
-            <Icon name="UserGroup" className="w-12 h-12" />
-          </ListItemIcon>
-          <ListItemText primary="Change Role" />
-        </MenuItem>
-
-        <MenuItem
-          onClick={(e) => {
-            e.stopPropagation();
-            onDelete(row.id);
-            handleClose(e);
-          }}
-        >
-          <ListItemIcon>
-            <Icon name="Delete" className="w-12 h-12" />
-          </ListItemIcon>
-          <ListItemText primary="Delete" />
-        </MenuItem>
-      </Menu>
-    </>
-  );
-};
-
 function AdminUserManagement() {
   const [fromDate, setFromDate] = useState(null);
   const [toDate, setToDate] = useState(null);
   const [status, setStatus] = useState(null);
   const [search, setSearchValue] = useState('');
   const [role, setRole] = useState(null);
+  const [includeDeleted, setIncludeDeleted] = useState(false);
+  const [onlyDeleted, setOnlyDeleted] = useState(false);
   const [page, setPage] = useState(1);
   const itemsPerPage = 10;
+  const navigate = useNavigate();
 
-  const [showEditModal, setShowEditModal] = useState(false);
-  const [userToEditId, setUserToEditId] = useState(null);
 
-  const handleEditUser = (userId) => {
-    setUserToEditId(userId);
-    setShowEditModal(true);
-  };
 
-  const handleCloseEditModal = () => {
-    setShowEditModal(false);
-    setUserToEditId(null);
-    refetch(); // Refetch users after closing the edit modal to show updated data
+  const handleViewUser = (user) => {
+    navigate(`/admin/users-management/${user.id}`);
   };
 
   // State for confirmation modal
@@ -174,12 +76,15 @@ function AdminUserManagement() {
     role,
     search,
     status, // Added status filter
+    includeDeleted: includeDeleted ? 'true' : 'false',
+    onlyDeleted: onlyDeleted ? 'true' : 'false',
   });
 
   const userManagementData = userManagement && userManagement.data ? userManagement.data : [];
   const [blockUser] = useBlockUserMutation();
   const [changeUserRole] = useChangeUserRoleMutation();
   const [deleteUser] = useDeleteUserMutation();
+  const [restoreUser] = useRestoreUserMutation();
 
   if (isLoading) return <Loading />;
 
@@ -231,7 +136,7 @@ function AdminUserManagement() {
       title: 'Change User Role',
       message: `Select a new role for the user (current role: ${currentRole}):`,
       confirmButtonText: 'Change Role',
-      confirmButtonClass: 'bg-blue-600 hover:bg-blue-700',
+      confirmButtonClass: 'bg-[#0d9488]',
       type: 'changeRole', // Add a type to identify the action
       action: () => {}, // Placeholder, actual action will be in handleConfirmAction
       customContent: (
@@ -258,9 +163,31 @@ function AdminUserManagement() {
     setShowConfirmationModal(true);
   };
 
+  const handleRestoreUser = (userId) => {
+    setActionUserId(userId);
+    setModalContent({
+      title: 'Restore User',
+      message: 'Are you sure you want to restore this user?',
+      confirmButtonText: 'Restore',
+      confirmButtonClass: 'bg-green-600 hover:bg-green-700',
+      action: async () => {
+        await restoreUser(userId).unwrap();
+      },
+    });
+    setShowConfirmationModal(true);
+  };
+
   const columns = [
     { label: 'User Name', field: 'name' },
-    { label: 'Email', field: 'email' },
+    {
+      label: 'Email',
+      field: 'email',
+      render: (value) => (
+        <span className="block max-w-[220px] truncate" title={value}>
+          {value}
+        </span>
+      ),
+    },
     {
       label: 'Referred By',
       field: 'referredBy',
@@ -282,7 +209,7 @@ function AdminUserManagement() {
               ? 'bg-green-100 text-green-600'
               : 'bg-gray-100 text-gray-600';
         return (
-          <span className={`px-0 py-1 rounded-full text-sm font-semibold ${badgeStyles}`}>
+          <span className={`px-1.5 py-1 rounded-full text-sm font-semibold ${badgeStyles}`}>
             {formattedRole}
           </span>
         );
@@ -291,35 +218,70 @@ function AdminUserManagement() {
     {
       label: 'Status',
       field: 'isBlocked',
-      render: (value, row) => (
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            handleBlockUser(row.id, value);
-          }}
-          className={`px-2 py-0.5 rounded-full text-sm font-semibold underline-offset-4 ${
-            value ? 'text-red-600 hover:underline' : 'text-green-600 hover:underline'
-          }`}
-          title={value ? 'Click to Unblock' : 'Click to Block'}
-          aria-label={value ? 'Unblock user' : 'Block user'}
-        >
-          {value ? 'Blocked' : 'Active'}
-        </button>
-      ),
+      render: (value, row) => {
+        if (row.isDeleted) {
+          return <span className="font-bold px-3 text-red-600">Deleted</span>;
+        }
+        return (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              handleBlockUser(row.id, value);
+            }}
+            className={`px-2 py-0.5 rounded-full text-sm font-semibold underline-offset-4 ${
+              value ? 'text-red-500 hover:underline' : 'text-green-500 hover:underline'
+            }`}
+            title={value ? 'Click to Unblock' : 'Click to Block'}
+            aria-label={value ? 'Unblock user' : 'Block user'}
+          >
+            {value ? 'Blocked' : 'Active'}
+          </button>
+        );
+      },
     },
     {
       label: 'Actions',
       field: 'action',
-      render: (value, row) => (
-        <RowActionsMenu
-          row={row}
-          onEdit={handleEditUser}
-          onBlock={handleBlockUser}
-          onChangeRole={handleChangeUserRole}
-          onDelete={handleDeleteUser}
-        />
-      ),
+      render: (_, row) => {
+        const actions = [];
+        if (!row.isDeleted) {
+          actions.push(
+            {
+              label: 'View Details',
+              icon: <Icon name="EyeVisible" className="w-10 h-10" />,
+              onClick: () => handleViewUser(row),
+            },
+
+            {
+              label: row.isBlocked ? 'Unblock' : 'Block',
+              icon: row.isBlocked ? (
+                <Icon name="User" className="w-10 h-10" />
+              ) : (
+                <Icon name="Lock" className="w-10 h-10" />
+              ),
+              onClick: () => handleBlockUser(row.id, row.isBlocked),
+            },
+            {
+              label: 'Change Role',
+              icon: <Icon name="UserGroup" className="w-10 h-10" />,
+              onClick: () => handleChangeUserRole(row.id, row.role),
+            },
+            {
+              label: 'Delete',
+              icon: <Icon name="Delete" className="w-10 h-10" />,
+              onClick: () => handleDeleteUser(row.id),
+            },
+          );
+        } else {
+          actions.push({
+            label: 'Restore',
+            icon: <Icon name="Refresh" className="w-10 h-10" />,
+            onClick: () => handleRestoreUser(row.id),
+          });
+        }
+        return <ActionMenu row={row} actions={actions} />;
+      },
     },
   ];
 
@@ -373,32 +335,59 @@ function AdminUserManagement() {
       placeholder: 'Filter By Status',
       options: statusOptions,
     },
+    {
+      type: 'checkbox',
+      label: 'Include Deleted',
+      value: includeDeleted,
+      onChange: (val) => {
+        setIncludeDeleted(val);
+        if (!val) setOnlyDeleted(false);
+      },
+    },
+    {
+      type: 'checkbox',
+      label: 'Only Deleted',
+      value: onlyDeleted,
+      onChange: (val) => {
+        setOnlyDeleted(val);
+        if (val) setIncludeDeleted(true);
+      },
+    },
   ];
 
   /**
    * Resets all filter selections and re-fetches the user data.
    */
+  const hasActiveFilters =
+    search.trim() !== '' ||
+    Boolean(role) ||
+    Boolean(status) ||
+    includeDeleted ||
+    onlyDeleted;
+
   const handleClearFilters = () => {
     setSearchValue('');
     setRole(null);
     setStatus(null);
     setFromDate(null); // Also clear unused date filters for completeness
     setToDate(null); // Also clear unused date filters for completeness
+    setIncludeDeleted(false);
+    setOnlyDeleted(false);
     setPage(1); // Reset to first page after clearing filters
-    refetch();
+    // No explicit refetch needed; RTK Query will update automatically when state changes.
   };
 
   return (
-    <div className="w-full h-full min-h-screen">
-      <AdminPortalHeader title="User" />
+    <div className="w-full h-full">
+      <AdminPortalHeader title="Users" />
 
-      <div className="lg:grid gap-6 px-2 py-4 md:p-6 h-full w-full ">
+      <div className="lg:grid gap-6 px-2 py-4 md:p-6  ">
         <DataTable
           columns={columns}
           data={userManagementData} // Now directly using the paginated data from backend
           keyField="id"
           filters={filters}
-          onResetFilters={handleClearFilters} // Pass the clear filters function
+          onResetFilters={hasActiveFilters ? handleClearFilters : undefined}
           page={page}
           itemsPerPage={itemsPerPage}
           totalCount={userManagement?.totalUsers || 0} // Use totalUsers from backend response
@@ -406,19 +395,6 @@ function AdminUserManagement() {
         />
       </div>
 
-      <Modal
-        open={showEditModal}
-        onClose={handleCloseEditModal}
-        aria-labelledby="user-edit-modal-title"
-        aria-describedby="user-edit-modal-description"
-      >
-        <Box sx={style}>
-          <Typography id="user-edit-modal-title" variant="h6" component="h2">
-            Edit User
-          </Typography>
-          <AdminUserEditForm userId={userToEditId} onClose={handleCloseEditModal} />
-        </Box>
-      </Modal>
 
       {showConfirmationModal && (
         <ConfirmationModal

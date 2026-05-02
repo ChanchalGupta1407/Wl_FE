@@ -1,4 +1,4 @@
-import { useRef, useEffect, useState } from 'react';
+﻿import { useRef, useEffect, useState } from 'react';
 import NotificationIcon from './NotificationIcon';
 import NotificationItem from './NotificationItem';
 
@@ -76,12 +76,12 @@ const Notifications = () => {
                 name={n.user_id?.name || 'Unknown'}
                 table={n.table_no}
                 persons={n.no_of_guests}
-                time={new Date(n.booking_start_time).toLocaleTimeString([], {
+                time={new Date(n.starts_at).toLocaleTimeString([], {
                   hour: '2-digit',
                   minute: '2-digit',
                 })}
-                date={new Date(n.booking_start_time).getDate()}
-                month={new Date(n.booking_start_time).toLocaleString('default', { month: 'short' })}
+                date={new Date(n.starts_at).getDate()}
+                month={new Date(n.starts_at).toLocaleString('default', { month: 'short' })}
                 imgSrc={n.user_id?.img || '/default-avatar.png'}
               />
             ))}

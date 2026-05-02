@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+﻿import { Link } from 'react-router-dom';
 import { useState } from 'react';
 import { FiArrowLeft } from 'react-icons/fi';
 import AdminPortalHeader from '../../../components/AdminPortalHeader';
@@ -38,7 +38,7 @@ const ReferralEntityDetail = () => {
   };
 
   return (
-    <div className="w-full h-full min-h-screen">
+    <div className="w-full">
       <AdminPortalHeader title="Referral Entity Detail" />
       <Link
         to="/admin/referral-management"
@@ -123,7 +123,7 @@ const ReferralEntityDetail = () => {
 
           {/* Amenities */}
           <div className="mb-8">
-            <h3 className="text-lg font-semibold text-gray-900 mb-4">Amenities</h3>
+            <h3 className="text-lg font-semibold  mb-4">Amenities</h3>
             <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
               {[
                 'Free Wi-Fi',
@@ -151,7 +151,7 @@ const ReferralEntityDetail = () => {
 
           {/* Space Types */}
           <div className="mb-8">
-            <h3 className="text-lg font-semibold text-gray-900 mb-4">Space Types</h3>
+            <h3 className="text-lg font-semibold  mb-4">Space Types</h3>
             <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
               {['Meeting Room', 'Cafeteria', 'Cafe', 'Food', 'Types 4', 'Types 5'].map((space) => (
                 <label key={space} className="flex items-center space-x-2 cursor-pointer">

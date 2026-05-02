@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
-
 import EntityManagerSpaceCard from './EntityManagerSpaceCard';
 import SaveAndNextButton from '../../../components/SaveAndNextButton';
 import {
   useGetEntityDetailsQuery,
   useAddRemoveSpaceTypeMutation,
+  useUpdateEntityDetailsMutation,
 } from '@services/entityManagerApi';
 import { useGetSpaceMasterDataQuery } from '@/store/services/entityManagerApi';
 import ConfirmationModal from '../../../components/ConfirmationModal';
@@ -25,7 +25,10 @@ const SpaceTypeManagement = () => {
     spaceType: null,
   });
   const { entity_id } = useSelector((store) => store.auth.user);
+  const { ...auth } = useSelector((store) => store.auth || {});
+
   const [addRemoveSpaceType, { isLoading: isUpdatingSpaceType }] = useAddRemoveSpaceTypeMutation();
+  const [updateEntityDetails] = useUpdateEntityDetailsMutation();
   const {
     data: fetchedResData = {},
     isLoading: isEntityDetailsLoading,
@@ -68,26 +71,28 @@ const SpaceTypeManagement = () => {
   };
 
   const handleFinishClick = async () => {
-    if (selectedSpaceTypesForSave.length === 0) {
-      navigate('/entity-manager/audit', { state: { fromSave: true } });
-      return;
-    }
-
     try {
-      // Process all selected space types
-      const promises = selectedSpaceTypesForSave.map((spaceType) =>
-        addRemoveSpaceType({
-          entityId: entity_id,
-          spaceTypeId: spaceType._id,
-        }).unwrap(),
-      );
-      await Promise.all(promises);
+      if (selectedSpaceTypesForSave.length > 0) {
+        const promises = selectedSpaceTypesForSave.map((spaceType) =>
+          addRemoveSpaceType({
+            entityId: entity_id,
+            spaceTypeId: spaceType._id,
+          }).unwrap(),
+        );
 
-      toastService.success('Space Types saved successfully!');
-      refetch(); // Refetch entity details to update both sections
-      navigate('/entity-manager/audit', { state: { fromSave: true } });
+        await Promise.all(promises);
+        toastService.success('Space Types saved successfully!');
+        refetch();
+      }
+
+      // After spaces, navigate to audit (next onboarding step)
+      if (auth?.user?.isNewUser) {
+        navigate('/entity-manager/audit');
+      } else {
+        navigate('/entity-manager', { state: { fromSave: true } });
+      }
     } catch (error) {
-      toastService.error('Failed to save space types. Please try again later.');
+      toastService.error('Failed to save space types.');
     }
   };
 
@@ -144,10 +149,10 @@ const SpaceTypeManagement = () => {
     <>
       <DashboardHeader title="Space Types" />
 
-      <div className="w-full min-h-screen p-6">
+      <div className="w-full min-h-screen p-4">
         <div>
           {/* Available Space Types Section */}
-          <h2 className="text-xl font-bold mb-4">Available Space Types</h2>
+          <h2 className="text-lg md:text-xl font-bold mb-4">Available Space Types</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
             {availableSpaceTypes.map((spaceType, index) => {
               const uniqueKey = `${spaceType._id || 'new'}-${index}`;
@@ -167,10 +172,13 @@ const SpaceTypeManagement = () => {
             })}
           </div>
 
-          <SaveAndNextButton label="Save" navigationHandler={handleFinishClick} />
+          <SaveAndNextButton
+            label={auth?.user?.isNewUser ? 'Save & Next' : 'Save'}
+            navigationHandler={handleFinishClick}
+          />
 
           {/* Added Space Types Section */}
-          <h2 className="text-xl font-bold mb-4 mt-8">Added Space Types</h2>
+          <h2 className="text-lg md:text-xl font-bold mb-4 font-bold mb-4 mt-0 md:mt-8">Added Space Types</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
             {(fetchedResData.data.spacetypes || []).map((item, index) => {
               const spaceType = item.spacetype || item; // Handle cases where spaceType might be nested

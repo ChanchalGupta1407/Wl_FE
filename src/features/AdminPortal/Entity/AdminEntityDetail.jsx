@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import {
   useGetEntityDetailsQuery,
   useUpdateEntityDetailsMutation,
+  useDownloadEntityQRCodeMutation,
 } from '@/store/services/entityManagerApi';
 import {
   useGetAdminAmenityMasterDataQuery,
@@ -17,6 +18,7 @@ import GSTCard from '@/components/GSTCard';
 import {
   useUploadDocumentMutation,
   useGetVerifiedMutation,
+  useWaiveOnboardingPaymentMutation,
 } from '@/store/services/entityManagerApi';
 import {
   useApproveAmenityAuditMutation,
@@ -27,9 +29,21 @@ import {
   useRejectGstAuditMutation,
 } from '@/store/services/adminApi';
 import { processEntityData } from '@/utils/auditHelpers';
-import { FaArrowLeft } from 'react-icons/fa'; // Import FaArrowLeft
+import { FaArrowLeft, FaDownload } from 'react-icons/fa'; // Import FaArrowLeft and FaDownload
 import ConfirmationModal from '@/components/common/ConfirmationModal';
 import Button from '../../../components/common/Button';
+import AdminPortalHeader from '@/components/AdminPortalHeader';
+import Icon from '../../../components/Icon/Icon';
+import { Label } from '../../BookingOverview/ui/label';
+import { downloadBase64File } from '@/utils/helperFunctions';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '../../BookingOverview/ui/select';
+import CountryPhoneInput from '@/components/common/CountryPhoneInput';
 
 const AdminEntityDetail = () => {
   const { id: entityId } = useParams();
@@ -46,6 +60,7 @@ const AdminEntityDetail = () => {
   const { data: masterDataSpaceTypes = {} } = useGetAdminSpaceMasterDataQuery();
 
   const [updateEntityDetails] = useUpdateEntityDetailsMutation();
+  const [downloadEntityQRCode, { isLoading: isDownloadingQR }] = useDownloadEntityQRCodeMutation();
 
   // Audit states
   const [isAmenitiesOpen, setIsAmenitiesOpen] = useState(true);
@@ -61,6 +76,8 @@ const AdminEntityDetail = () => {
   const [displayAmenities, setDisplayAmenities] = useState([]);
   const [displaySpaceTypes, setDisplaySpaceTypes] = useState([]);
   const [gstNumber, setGstNumber] = useState('');
+  const [originalData, setOriginalData] = useState(null);
+  const [isSubmittingVerification, setIsSubmittingVerification] = useState(false);
 
   // Modal states for rejection reason
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -79,6 +96,25 @@ const AdminEntityDetail = () => {
   const [rejectSpaceTypeAudit] = useRejectSpaceTypeAuditMutation();
   const [approveGstAudit] = useApproveGstAuditMutation();
   const [rejectGstAudit] = useRejectGstAuditMutation();
+
+  const handleDownloadQRCode = async () => {
+    try {
+      const blob = await downloadEntityQRCode(entityId).unwrap();
+      const reader = new FileReader();
+      reader.readAsDataURL(blob);
+      reader.onloadend = () => {
+        const base64data = reader.result;
+        downloadBase64File(
+          base64data,
+          `qr-code-${entityData?.data?.name?.replace(/\s+/g, '-').toLowerCase() || 'entity'}.png`,
+        );
+        toastService.success('QR Code downloaded successfully');
+      };
+    } catch (err) {
+      console.error('Download error:', err);
+      toastService.error('Failed to download QR Code');
+    }
+  };
 
   const handleManualVerifyAmenity = async (amenityId, status) => {
     if (status === 'Approved') {
@@ -210,13 +246,18 @@ const AdminEntityDetail = () => {
       verificationResult: '',
     },
     keyHighlights: [],
+    venueTier: 'standard',
+    isFoodOrderingMandatory: false,
+    minimumFoodSpend: 0,
     // Add other fields as needed
   });
+
+  const isChanged = originalData && JSON.stringify(formData) !== JSON.stringify(originalData);
 
   useEffect(() => {
     if (entityData?.data) {
       const entity = entityData.data;
-      setFormData({
+      const mappedData = {
         name: entity.name || '',
         email: entity.email || '',
         contact_no: entity.contact_no || '',
@@ -230,7 +271,9 @@ const AdminEntityDetail = () => {
         opening_time: entity.opening_time || '',
         closing_time: entity.closing_time || '',
         status: entity.status || '',
-        activity_status: entity.activity_status || '',
+        activity_status: ['Active', 'Deactive'].includes(entity.activity_status)
+          ? entity.activity_status
+          : 'Active',
         audit_status: entity.audit_status || '',
         images: entity.images || [],
         amenities: entity.amenities?.map((a) => ({ amenity: a._id, status: a.status })) || [],
@@ -243,8 +286,15 @@ const AdminEntityDetail = () => {
           verificationResult: entity.gst?.verificationResult || '',
         },
         keyHighlights: entity.keyHighlights || [],
-        // Populate other fields
-      });
+        pricePerHour: entity.pricePerHour ?? '',
+        pricePerDay: entity.pricePerDay ?? '',
+        pricePerMonth: entity.pricePerMonth ?? '',
+        venueTier: entity.venueTier || 'standard',
+        isFoodOrderingMandatory: entity.isFoodOrderingMandatory || false,
+        minimumFoodSpend: entity.minimumFoodSpend || 0,
+      };
+      setFormData(mappedData);
+      setOriginalData(mappedData);
 
       // Populate audit-related states
       if (entity.gst?.gstNumber) {
@@ -276,8 +326,8 @@ const AdminEntityDetail = () => {
   }, [entityData?.data?.entity_id]);
 
   const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
+    const { name, value, type, checked } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: type === 'checkbox' ? checked : value }));
   };
 
   const handleAddressChange = (e) => {
@@ -293,9 +343,20 @@ const AdminEntityDetail = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    let finalContactNo = formData.contact_no;
+    if (formData.contact_no && /^\d{10}$/.test(formData.contact_no.trim())) {
+      finalContactNo = '+91' + formData.contact_no.trim();
+    }
+
+    const body = {
+      ...formData,
+      contact_no: finalContactNo,
+    };
+
     const toastId = toastService.loading('Updating entity...');
     try {
-      await updateEntityDetails({ entityID: entityId, body: formData }).unwrap();
+      await updateEntityDetails({ entityID: entityId, body }).unwrap();
       toastService.update(toastId, {
         render: 'Entity updated successfully!',
         type: 'success',
@@ -426,49 +487,53 @@ const AdminEntityDetail = () => {
 
   // Submit for verification
   const handleSubmitAudit = async () => {
-    const requestBody = createRequestBody();
+    if (isSubmittingVerification) return;
 
-    const gstVerification = requestBody.verifications.find((v) => v.type === 'gst');
-
-    if (gstVerification) {
-      if (!gstVerification.gstNumber || !gstVerification.gstNumber.trim()) {
-        toastService.error('Please enter GST number.');
-        return;
-      }
-
-      const gstRegex = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/;
-      if (!gstRegex.test(gstVerification.gstNumber)) {
-        toastService.error('Invalid GST number format.');
-        return;
-      }
-
-      if (!gstVerification.imageUrl) {
-        toastService.error('Please upload GST certificate.');
-        return;
-      }
-    }
-
-    const missingAmenityImage = requestBody.verifications.find(
-      (v) => v.type === 'amenity' && !v.imageUrl,
-    );
-    if (missingAmenityImage) {
-      const amenityName =
-        displayAmenities.find((a) => a.id === missingAmenityImage.id)?.title || 'an amenity';
-      toastService.error(`Please upload an image for amenity: ${amenityName}`);
-      return;
-    }
-
-    const missingSpaceTypeImage = requestBody.verifications.find(
-      (v) => v.type === 'spaceType' && !v.imageUrl,
-    );
-    if (missingSpaceTypeImage) {
-      const spaceTypeName =
-        displaySpaceTypes.find((s) => s.id === missingSpaceTypeImage.id)?.title || 'a space type';
-      toastService.error(`Please upload an image for space type: ${spaceTypeName}`);
-      return;
-    }
+    setIsSubmittingVerification(true);
 
     try {
+      const requestBody = createRequestBody();
+
+      const gstVerification = requestBody.verifications.find((v) => v.type === 'gst');
+
+      if (gstVerification) {
+        if (!gstVerification.gstNumber || !gstVerification.gstNumber.trim()) {
+          toastService.error('Please enter GST number.');
+          return;
+        }
+
+        const gstRegex = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/;
+        if (!gstRegex.test(gstVerification.gstNumber)) {
+          toastService.error('Invalid GST number format.');
+          return;
+        }
+
+        if (!gstVerification.imageUrl) {
+          toastService.error('Please upload GST certificate.');
+          return;
+        }
+      }
+
+      const missingAmenityImage = requestBody.verifications.find(
+        (v) => v.type === 'amenity' && !v.imageUrl,
+      );
+      if (missingAmenityImage) {
+        const amenityName =
+          displayAmenities.find((a) => a.id === missingAmenityImage.id)?.title || 'an amenity';
+        toastService.error(`Please upload an image for amenity: ${amenityName}`);
+        return;
+      }
+
+      const missingSpaceTypeImage = requestBody.verifications.find(
+        (v) => v.type === 'spaceType' && !v.imageUrl,
+      );
+      if (missingSpaceTypeImage) {
+        const spaceTypeName =
+          displaySpaceTypes.find((s) => s.id === missingSpaceTypeImage.id)?.title || 'a space type';
+        toastService.error(`Please upload an image for space type: ${spaceTypeName}`);
+        return;
+      }
+
       const response = await getVerified(requestBody).unwrap();
       const processedResponse = {
         verifiedAmenities: [],
@@ -481,27 +546,43 @@ const AdminEntityDetail = () => {
           processedResponse.verifiedAmenities.push({
             id: item.id,
             status: item.status.toUpperCase(),
-            description: item.verificationDetails, // Corrected from verificationResults
+            description: item.verificationDetails,
           });
         } else if (item.type === 'spaceType') {
           processedResponse.verifiedSpaceType.push({
             id: item.id,
             status: item.status.toUpperCase(),
-            description: item.verificationDetails, // Corrected from verificationResults
+            description: item.verificationDetails,
           });
         } else if (item.type === 'gst') {
           processedResponse.gst_verification = {
             status: item.status.toUpperCase(),
-            statusReason: item.verificationDetails, // Corrected from verificationResults
+            statusReason: item.verificationDetails,
           };
         }
       });
 
       setVerificationResponse(processedResponse);
+
       toastService.success('Verification request submitted successfully!');
     } catch (error) {
       console.error('Verification error:', error);
       toastService.error('Failed to submit verification request. Please try again.');
+    } finally {
+      setIsSubmittingVerification(false);
+    }
+  };
+
+  const [waivePayment, { isLoading: isWaivingPayment }] = useWaiveOnboardingPaymentMutation();
+
+  const handleWaivePayment = async () => {
+    try {
+      await waivePayment(entityId).unwrap();
+      toastService.success('Onboarding payment waived successfully.');
+      refetch();
+    } catch (err) {
+      console.error('Failed to waive payment:', err);
+      toastService.error(err?.data?.message || 'Failed to waive payment.');
     }
   };
 
@@ -512,410 +593,640 @@ const AdminEntityDetail = () => {
     );
 
   return (
-    <div className="min-h-screen bg-gray-50 p-4 sm:p-6 lg:p-8">
-      <div className="max-w-7xl mx-auto">
-        <Button
-          onClick={() => navigate(-1)}
-          className="mb-6 inline-flex items-center text-gray-600 hover:text-gray-800 text-sm font-medium transition-colors duration-200"
-          title="Back"
-        >
-          <FaArrowLeft className="mr-2" /> Back to Entities
-        </Button>
-        <h1 className="text-3xl sm:text-4xl font-extrabold text-gray-900 mb-8">Entity Details</h1>
+    <>
+      <AdminPortalHeader title="Entity Details" />
+      <div className="min-h-screen bg-gray-50 p-4 sm:p-6 lg:px-4 lg:py-4">
+        <div className="max-w-7xl mx-auto">
+          <Button
+            onClick={() => navigate(-1)}
+            className="mb-6 inline-flex items-center bg-[#0d9488] py-1.5 px-4 text-sm font-medium transition-colors duration-200 text-white"
+            title="Back"
+          >
+            <FaArrowLeft className="mr-2" /> Back to Entities
+          </Button>
+          <div className="flex flex-col md:flex-row justify-between items-center mb-6">
+            <h1 className="text-2xl md:text-3xl font-extrabold text-center md:text-left">
+              Entity Details
+            </h1>
+            <Button
+              onClick={handleDownloadQRCode}
+              disabled={isDownloadingQR}
+              className="mt-4 md:mt-0 inline-flex items-center text-white bg-[#0d9488] py-1.5 px-4 text-sm font-medium transition-colors duration-200"
+              title="Download QR Code"
+            >
+              <FaDownload className="mr-2" />
+              {isDownloadingQR ? 'Downloading...' : 'Download QR Code'}
+            </Button>
+          </div>
 
-        <form onSubmit={handleSubmit} className="space-y-8">
-          {/* Basic Information Card */}
-          <div className="bg-white rounded-xl shadow-md p-6 sm:p-8">
-            <h2 className="text-2xl font-bold text-gray-800 mb-6 border-b pb-3">
-              Basic Information
-            </h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {/* Onboarding Payment Status Card */}
+          <div className="bg-white rounded-xl shadow-md p-6 sm:p-8 mb-6">
+            <div className="flex justify-between items-center mb-4 border-b pb-2">
+              <h2 className="text-2xl font-bold text-gray-600">Onboarding Payment</h2>
+              <span
+                className={`px-3 py-1 rounded-full text-sm font-semibold capitalize ${
+                  entityData?.data?.onboardingPayment?.status === 'completed'
+                    ? 'bg-green-100 text-green-800'
+                    : entityData?.data?.onboardingPayment?.status === 'waived'
+                      ? 'bg-blue-100 text-blue-800'
+                      : 'bg-yellow-100 text-yellow-800'
+                }`}
+              >
+                {entityData?.data?.onboardingPayment?.status || 'Pending'}
+              </span>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Name</label>
-                <input
-                  type="text"
-                  name="name"
-                  value={formData.name}
-                  onChange={handleChange}
-                  className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                />
+                <p className="text-sm text-gray-500">Amount</p>
+                <p className="font-semibold text-lg">
+                  ₹{(entityData?.data?.onboardingPayment?.amount || 100000) / 100}
+                </p>
               </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
-                <input
-                  type="email"
-                  name="email"
-                  value={formData.email}
-                  onChange={handleChange}
-                  className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                />
+              {entityData?.data?.onboardingPayment?.paidAt && (
+                <div>
+                  <p className="text-sm text-gray-500">Paid At</p>
+                  <p className="font-semibold">
+                    {new Date(entityData?.data?.onboardingPayment?.paidAt).toLocaleString()}
+                  </p>
+                </div>
+              )}
+              {entityData?.data?.onboardingPayment?.orderId && (
+                <div>
+                  <p className="text-sm text-gray-500">Order ID</p>
+                  <p className="font-mono text-sm">
+                    {entityData?.data?.onboardingPayment?.orderId}
+                  </p>
+                </div>
+              )}
+            </div>
+            {entityData?.data?.onboardingPayment?.status === 'pending' && (
+              <div className="mt-4">
+                <Button
+                  onClick={handleWaivePayment}
+                  disabled={isWaivingPayment}
+                  className="bg-[#0d9488] text-white px-2"
+                >
+                  {isWaivingPayment ? 'Waiving...' : 'Waive Payment Fee'}
+                </Button>
               </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Contact No.</label>
-                <input
-                  type="text"
-                  name="contact_no"
-                  value={formData.contact_no}
-                  onChange={handleChange}
-                  className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Opening Time</label>
+            )}
+          </div>
+
+          <form onSubmit={handleSubmit} className="space-y-6">
+            {/* Basic Information Card */}
+            <div className="bg-white rounded-xl shadow-md p-6 sm:p-8 lg:px-4 lg:py-4">
+              <h2 className="text-2xl font-bold text-gray-600 mb-6 border-b pb-3">Basic Information</h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                  <Label className="block text-sm font-medium text-gray-600 mb-1">Name</Label>
+                  <input
+                    type="text"
+                    name="name"
+                    value={formData.name}
+                    onChange={handleChange}
+                    className="mt-1 block w-full px-3 py-2 border border-gray-100 rounded-md shadow-sm focus:outline-none focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)]  sm:text-sm"
+                  />
+                </div>
+                <div>
+                  <Label className="block text-sm font-medium text-gray-600 mb-1">Email</Label>
+                  <input
+                    type="email"
+                    name="email"
+                    value={formData.email}
+                    onChange={handleChange}
+                    className="mt-1 block w-full px-3 py-2 border border-gray-100 rounded-md shadow-sm focus:outline-none focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)]  sm:text-sm"
+                  />
+                </div>
+                <div>
+                  <Label className="block text-sm font-medium text-gray-600 mb-1">Contact No.</Label>
+                  <CountryPhoneInput
+                    value={formData.contact_no}
+                    onChange={(value) =>
+                      handleChange({ target: { name: 'contact_no', value } })
+                    }
+                  />
+                </div>
+                {/* <div>
+                <Label className="block text-sm font-medium text-gray-600 mb-1">Opening Time</Label>
                 <input
                   type="time"
                   name="opening_time"
                   value={formData.opening_time}
                   onChange={handleChange}
-                  className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                  className="mt-1 block w-full px-3 py-2 border border-gray-100 rounded-md shadow-sm focus:outline-none focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)]  sm:text-sm"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Closing Time</label>
+                <Label className="block text-sm font-medium text-gray-600 mb-1">Closing Time</Label>
                 <input
                   type="time"
                   name="closing_time"
                   value={formData.closing_time}
                   onChange={handleChange}
-                  className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                  className="mt-1 block w-full px-3 py-2 border border-gray-100 rounded-md shadow-sm focus:outline-none focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)]  sm:text-sm"
                 />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Status</label>
-                <select
-                  name="status"
-                  value={formData.status}
-                  onChange={handleChange}
-                  className="mt-1 block w-full pl-3 pr-10 py-2 text-base border border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
-                >
-                  <option value="Open">Open</option>
-                  <option value="Closed">Closed</option>
-                </select>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Activity Status
-                </label>
-                <select
-                  name="activity_status"
-                  value={formData.activity_status}
-                  onChange={handleChange}
-                  className="mt-1 block w-full pl-3 pr-10 py-2 text-base border border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
-                >
-                  <option value="Active">Active</option>
-                  <option value="Deactive">Deactive</option>
-                </select>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Audit Status</label>
-                <select
-                  name="audit_status"
-                  value={formData.audit_status}
-                  onChange={handleChange}
-                  className="mt-1 block w-full pl-3 pr-10 py-2 text-base border border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
-                >
-                  <option value="Pending">Pending</option>
-                  <option value="Approved">Approved</option>
-                  <option value="Rejected">Rejected</option>
-                </select>
-              </div>
-            </div>
-          </div>
-
-          {/* Address Information Card */}
-          <div className="bg-white rounded-xl shadow-md p-6 sm:p-8">
-            <h2 className="text-2xl font-bold text-gray-800 mb-6 border-b pb-3">
-              Address Information
-            </h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Street</label>
-                <input
-                  type="text"
-                  name="street"
-                  value={formData.address.street}
-                  onChange={handleAddressChange}
-                  className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">City</label>
-                <input
-                  type="text"
-                  name="city"
-                  value={formData.address.city}
-                  onChange={handleAddressChange}
-                  className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">State</label>
-                <input
-                  type="text"
-                  name="state"
-                  value={formData.address.state}
-                  onChange={handleAddressChange}
-                  className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Pincode</label>
-                <input
-                  type="text"
-                  name="pincode"
-                  value={formData.address.pincode}
-                  onChange={handleAddressChange}
-                  className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Country</label>
-                <input
-                  type="text"
-                  name="country"
-                  value={formData.address.country}
-                  onChange={handleAddressChange}
-                  className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Key Highlights Card */}
-          <div className="bg-white rounded-xl shadow-md p-6 sm:p-8">
-            <h2 className="text-2xl font-bold text-gray-800 mb-6 border-b pb-3">Key Highlights</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {formData.keyHighlights.map((highlight, index) => (
-                <div
-                  key={index}
-                  className="flex items-center p-3 border border-gray-200 rounded-md bg-gray-50"
-                >
-                  <span className="text-gray-700 font-medium">{highlight.name}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Images Card */}
-          <div className="bg-white rounded-xl shadow-md p-6 sm:p-8">
-            <h2 className="text-2xl font-bold text-gray-800 mb-6 border-b pb-3">Images</h2>
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-              {formData.images.map((imageUrl, index) => (
-                <div
-                  key={index}
-                  className="relative w-full h-32 rounded-lg overflow-hidden shadow-md group"
-                >
-                  <img
-                    src={imageUrl}
-                    alt={`Entity Image ${index + 1}`}
-                    className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-                  />
-                  <div className="absolute inset-0 bg-black bg-opacity-25 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                    <a
-                      href={imageUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-white text-xl"
-                    >
-                      &#x1F50D; {/* Magnifying Glass Icon */}
-                    </a>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Weekly Availability Card */}
-          <div className="bg-white rounded-xl shadow-md p-6 sm:p-8">
-            <h2 className="text-2xl font-bold text-gray-800 mb-6 border-b pb-3">
-              Weekly Availability
-            </h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {Object.entries(entityData?.data?.weeklyAvailability || {}).map(
-                ([day, availability]) => (
-                  <div
-                    key={day}
-                    className="flex justify-between items-center p-3 border border-gray-200 rounded-lg shadow-sm bg-gray-50"
+              </div> */}
+                <div>
+                  <Label className="block text-sm font-medium text-gray-600 mb-1">Status</Label>
+                  <Select
+                    variant="modern"
+                    value={formData.status || ''}
+                    onValueChange={(val) =>
+                      handleChange({
+                        target: { name: 'status', value: val },
+                      })
+                    }
                   >
-                    <span className="font-medium text-gray-700">{day}</span>
-                    <span
-                      className={`font-semibold ${availability.status === 'Open' ? 'text-green-600' : 'text-red-600'}`}
-                    >
-                      {availability.status === 'Open'
-                        ? `${availability.open} - ${availability.close}`
-                        : 'Closed'}
-                    </span>
-                  </div>
-                ),
-              )}
+                    <SelectTrigger className="mt-1 w-full pl-3 pr-10 py-2 text-sm border border-gray-100 rounded-md focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)]">
+                      <SelectValue placeholder="Select Status" />
+                    </SelectTrigger>
+
+                    <SelectContent>
+                      <SelectItem value="Open">Open</SelectItem>
+                      <SelectItem value="Closed">Closed</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <Label className="block text-sm font-medium text-gray-600 mb-1">
+                    Activity Status
+                  </Label>
+                  <Select
+                    variant="modern"
+                    value={formData.activity_status || 'Active'}
+                    onValueChange={(val) =>
+                      handleChange({
+                        target: { name: 'activity_status', value: val },
+                      })
+                    }
+                  >
+                    <SelectTrigger className="mt-1 w-full pl-3 pr-10 py-2 text-sm border border-gray-100 rounded-md focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)]">
+                      <SelectValue placeholder="Select Activity Status" />
+                    </SelectTrigger>
+
+                    <SelectContent>
+                      <SelectItem value="Active">Active</SelectItem>
+                      <SelectItem value="Deactive">Deactive</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <Label className="block text-sm font-medium text-gray-600 mb-1">Audit Status</Label>
+                  <Select
+                    variant="modern"
+                    value={formData.audit_status || 'Pending'}
+                    onValueChange={(val) =>
+                      handleChange({
+                        target: { name: 'audit_status', value: val },
+                      })
+                    }
+                  >
+                    <SelectTrigger className="mt-1 w-full pl-3 pr-10 py-2 text-sm border border-gray-100 rounded-md focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)]">
+                      <SelectValue placeholder="Select Audit Status" />
+                    </SelectTrigger>
+
+                    <SelectContent>
+                      <SelectItem value="Pending">Pending</SelectItem>
+                      <SelectItem value="Approved">Approved</SelectItem>
+                      <SelectItem value="Rejected">Rejected</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <Label className="block text-sm font-medium text-gray-600 mb-1">
+                    Price Per Hour (₹)
+                  </Label>
+                  <input
+                    type="number"
+                    name="pricePerHour"
+                    value={formData.pricePerHour ?? ''}
+                    onChange={handleChange}
+                    className="mt-1 block w-full px-3 py-2 border border-gray-100 rounded-md shadow-sm focus:outline-none focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)] sm:text-sm"
+                  />
+                </div>
+                <div>
+                  <Label className="block text-sm font-medium text-gray-600 mb-1">
+                    Price Per Day (₹)
+                  </Label>
+                  <input
+                    type="number"
+                    name="pricePerDay"
+                    value={formData.pricePerDay ?? ''}
+                    onChange={handleChange}
+                    className="mt-1 block w-full px-3 py-2 border border-gray-100 rounded-md shadow-sm focus:outline-none focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)] sm:text-sm"
+                  />
+                </div>
+                <div>
+                  <Label className="block text-sm font-medium text-gray-600 mb-1">
+                    Price Per Month (₹)
+                  </Label>
+                  <input
+                    type="number"
+                    name="pricePerMonth"
+                    value={formData.pricePerMonth ?? ''}
+                    onChange={handleChange}
+                    className="mt-1 block w-full px-3 py-2 border border-gray-100 rounded-md shadow-sm focus:outline-none focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)] sm:text-sm"
+                  />
+                </div>
+              </div>
             </div>
-          </div>
 
-          {/* Audit Verification Section Card */}
-          <div className="bg-white rounded-xl shadow-md p-6 sm:p-8">
-            <SectionHeader
-              title="Audit Verification"
-              isOpen={isAuditVerificationOpen}
-              onToggle={() => setIsAuditVerificationOpen(!isAuditVerificationOpen)}
-              infoText="Manage verification status of amenities, space types, and GST"
-            />
-            {isAuditVerificationOpen && (
-              <div className="space-y-6 mt-6">
-                {/* Amenities */}
-                <SectionHeader
-                  title="Amenities"
-                  isOpen={isAmenitiesOpen}
-                  onToggle={() => setIsAmenitiesOpen(!isAmenitiesOpen)}
-                  infoText="Upload valid images to get each of your selected amenities verified"
-                />
-                {isAmenitiesOpen && (
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
-                    {displayAmenities.map((amenity) => {
-                      const rejectionReason =
-                        amenity.status === 'Rejected' ? amenity.verificationResult : null;
-                      const approvalMessage =
-                        amenity.status === 'Approved' ? amenity.verificationResult : null;
-                      const uploaded =
-                        uploadedAmenities[amenity.id]?.uploaded || !!amenity.imageUrl;
-                      const fileName = uploadedAmenities[amenity.id]?.fileName;
-
-                      return (
-                        <AdminAmenityCard
-                          key={amenity.id}
-                          title={amenity.title}
-                          description={amenity.description} // Pass description
-                          uploaded={uploaded}
-                          icon={amenity.icon}
-                          imageUrl={amenity.imageUrl}
-                          fileName={fileName}
-                          rejectionReason={rejectionReason}
-                          approvalMessage={approvalMessage}
-                          auditStatus={amenity.status} // Pass the actual audit status
-                          amenityId={amenity.id}
-                          onManualVerify={handleManualVerifyAmenity} // Pass manual verification handler
-                        />
-                      );
-                    })}
+            {/* Venue Rules & Constraints Card */}
+            <div className="bg-white rounded-xl shadow-md p-6 sm:p-8">
+              <h2 className="text-2xl font-bold text-gray-600 mb-6 border-b pb-3">
+                Venue Rules & Constraints
+              </h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                  <Label className="block text-sm font-medium text-gray-600 mb-1">Venue Tier</Label>
+                  <Select
+                    variant="modern"
+                    value={formData.venueTier || 'standard'}
+                    onValueChange={(val) =>
+                      handleChange({
+                        target: { name: 'venueTier', value: val },
+                      })
+                    }
+                  >
+                    <SelectTrigger className="mt-1 w-full pl-3 pr-10 py-2 text-sm border border-gray-100 rounded-md focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)]">
+                      <SelectValue placeholder="Select Venue Tier" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="standard">Standard</SelectItem>
+                      <SelectItem value="premium">Premium</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                
+                <div className="flex flex-col justify-center">
+                  <div className="flex items-center mt-6">
+                    <input
+                      id="isFoodOrderingMandatory"
+                      name="isFoodOrderingMandatory"
+                      type="checkbox"
+                      checked={formData.isFoodOrderingMandatory}
+                      onChange={handleChange}
+                      className="h-4 w-4 text-teal-600 focus:ring-teal-500 border-gray-300 rounded"
+                    />
+                    <label htmlFor="isFoodOrderingMandatory" className="ml-2 block text-sm font-medium text-gray-700">
+                      Is Food Ordering Mandatory?
+                    </label>
                   </div>
-                )}
+                </div>
 
-                {/* Space Types */}
-                <SectionHeader
-                  title="Space Types"
-                  isOpen={isSpaceTypeOpen}
-                  onToggle={() => setIsSpaceTypeOpen(!isSpaceTypeOpen)}
-                  infoText="Upload valid images to get each of your selected space types verified"
-                />
-                {isSpaceTypeOpen && (
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
-                    {displaySpaceTypes.map((spaceType) => {
-                      const rejectionReason =
-                        spaceType.status === 'Rejected' ? spaceType.verificationResult : null;
-                      const approvalMessage =
-                        spaceType.status === 'Approved' ? spaceType.verificationResult : null;
-                      const uploaded =
-                        uploadedSpaceTypes[spaceType.id]?.uploaded || !!spaceType.imageUrl;
-                      const fileName = uploadedSpaceTypes[spaceType.id]?.fileName;
-
-                      return (
-                        <AdminSpaceTypeCard
-                          key={`spacetype-${spaceType.id}`}
-                          title={spaceType.title}
-                          description={spaceType.description} // Pass description
-                          uploaded={uploaded}
-                          fileName={fileName}
-                          rejectionReason={rejectionReason}
-                          approvalMessage={approvalMessage}
-                          icon={spaceType.icon}
-                          imageUrl={spaceType.imageUrl}
-                          auditStatus={spaceType.status} // Pass the actual audit status
-                          spaceTypeId={spaceType.id}
-                          onManualVerify={handleManualVerifySpaceType} // Pass manual verification handler
-                        />
-                      );
-                    })}
-                  </div>
-                )}
-                {/* GST Section */}
-                <SectionHeader
-                  title="GST Certificate"
-                  isOpen={isGSTOpen}
-                  onToggle={() => setIsGSTOpen(!isGSTOpen)}
-                  infoText="Upload your GST certificate for verification"
-                />
-                {isGSTOpen && (
-                  <div className="mb-8">
-                    <GSTCard
-                      handleGstUpload={handleGSTUpload}
-                      gstUploaded={uploadedGST}
-                      gstFileName={gstFileName}
-                      isUploading={isUploading}
-                      rejectionReason={
-                        entityData?.data?.gst?.status?.toLowerCase() === 'rejected'
-                          ? entityData?.data?.gst?.verificationResult
-                          : null
-                      }
-                      approvalMessage={
-                        entityData?.data?.gst?.status?.toLowerCase() === 'approved'
-                          ? 'Successfully approved'
-                          : null
-                      }
-                      setGstNumber={setGstNumber}
-                      gstNumber={gstNumber}
-                      onManualVerify={handleManualVerifyGst} // Pass manual verification handler
-                      auditStatus={entityData?.data?.gst?.status} // Pass GST audit status
-                      entityId={entityId} // Pass entityId
+                {formData.isFoodOrderingMandatory && (
+                  <div>
+                    <Label className="block text-sm font-medium text-gray-600 mb-1">
+                      Minimum Food Spend (₹)
+                    </Label>
+                    <input
+                      type="number"
+                      name="minimumFoodSpend"
+                      min="0"
+                      value={formData.minimumFoodSpend}
+                      onChange={handleChange}
+                      className="mt-1 block w-full px-3 py-2 border border-gray-100 rounded-md shadow-sm focus:outline-none focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)] sm:text-sm"
                     />
                   </div>
                 )}
-                <div className="flex items-center justify-center mt-8 md:mt-0 md:justify-end">
-                  <Button
-                    onClick={handleSubmitAudit}
-                    bgColor="bg-indigo-600 hover:bg-indigo-700"
-                    textColor="text-white"
-                    className="px-6 py-2 rounded font-semibold"
-                    disabled={isUploading}
-                    title="Submit for Verification"
-                  >
-                    {isUploading ? 'Uploading...' : 'Submit for Verification'}
-                  </Button>
+              </div>
+            </div>
+
+            {/* Address Information Card */}
+            <div className="bg-white rounded-xl shadow-md p-6 sm:p-8">
+              <h2 className="text-2xl font-bold text-gray-600 mb-6 border-b pb-3">
+                Address Information
+              </h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                  <Label className="block text-sm font-medium text-gray-600 mb-1">Street</Label>
+                  <input
+                    type="text"
+                    name="street"
+                    value={formData.address.street}
+                    onChange={handleAddressChange}
+                    className="mt-1 block w-full px-3 py-2 border border-gray-100 rounded-md shadow-sm focus:outline-none focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)]  sm:text-sm"
+                  />
+                </div>
+                <div>
+                  <Label className="block text-sm font-medium text-gray-600 mb-1">City</Label>
+                  <input
+                    type="text"
+                    name="city"
+                    value={formData.address.city}
+                    onChange={handleAddressChange}
+                    className="mt-1 block w-full px-3 py-2 border border-gray-100 rounded-md shadow-sm focus:outline-none focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)]  sm:text-sm"
+                  />
+                </div>
+                <div>
+                  <Label className="block text-sm font-medium text-gray-600 mb-1">State</Label>
+                  <input
+                    type="text"
+                    name="state"
+                    value={formData.address.state}
+                    onChange={handleAddressChange}
+                    className="mt-1 block w-full px-3 py-2 border border-gray-100 rounded-md shadow-sm focus:outline-none focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)]  sm:text-sm"
+                  />
+                </div>
+                <div>
+                  <Label className="block text-sm font-medium text-gray-600 mb-1">Pincode</Label>
+                  <input
+                    type="text"
+                    name="pincode"
+                    value={formData.address.pincode}
+                    onChange={handleAddressChange}
+                    className="mt-1 block w-full px-3 py-2 border border-gray-100 rounded-md shadow-sm focus:outline-none focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)]  sm:text-sm"
+                  />
+                </div>
+                <div>
+                  <Label className="block text-sm font-medium text-gray-600 mb-1">Country</Label>
+                  <input
+                    type="text"
+                    name="country"
+                    value={formData.address.country}
+                    onChange={handleAddressChange}
+                    className="mt-1 block w-full px-3 py-2 border border-gray-100 rounded-md shadow-sm focus:outline-none focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)]  sm:text-sm"
+                  />
                 </div>
               </div>
-            )}
-          </div>
+            </div>
 
-          <Button
-            type="submit"
-            bgColor="bg-emerald-500 hover:bg-emerald-600"
-            textColor="text-white"
-            className="w-full mt-4 py-2 text-lg font-bold rounded"
-            title="Save Changes"
+            {/* WiFi Details Card */}
+            <div className="bg-white rounded-xl shadow-md p-6 sm:p-8">
+              <h2 className="text-2xl font-bold text-gray-600 mb-6 border-b pb-3">WiFi Details</h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                  <Label className="block text-sm font-medium text-gray-600 mb-1">
+                    WiFi Name (SSID)
+                  </Label>
+                  <p className="mt-1 px-3 py-2 border border-gray-100 rounded-md bg-gray-50 sm:text-sm">
+                    {entityData?.data?.wifi?.ssid || 'Not configured'}
+                  </p>
+                </div>
+                <div>
+                  <Label className="block text-sm font-medium text-gray-600 mb-1">WiFi Password</Label>
+                  <p className="mt-1 px-3 py-2 border border-gray-100 rounded-md bg-gray-50 sm:text-sm text-gray-800">
+                    {entityData?.data?.wifi?.password || 'Not configured'}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Key Highlights Card */}
+            <div className="bg-white rounded-xl shadow-md p-6 sm:p-8">
+              <h2 className="text-2xl font-bold text-gray-600 mb-6 border-b pb-3">Key Highlights</h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {formData.keyHighlights.map((highlight, index) => (
+                  <div
+                    key={index}
+                    className="flex items-center p-3 border border-gray-100 rounded-md bg-gray-50"
+                  >
+                    <span className="text-gray-600 font-medium">{highlight.name}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Images Card */}
+            <div className="bg-white rounded-xl shadow-md p-6 sm:p-8">
+              <h2 className="text-2xl font-bold text-gray-600 mb-6 border-b pb-3">Images</h2>
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                {formData.images.map((imageUrl, index) => (
+                  <div
+                    key={index}
+                    className="relative w-full h-32 rounded-lg overflow-hidden shadow-md group"
+                  >
+                    <img
+                      src={imageUrl}
+                      alt={`Entity Image ${index + 1}`}
+                      className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                    />
+                    <div className="absolute inset-0 bg-black bg-opacity-25 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                      <a
+                        href={imageUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-white text-xl"
+                      >
+                        &#x1F50D; {/* Magnifying Glass Icon */}
+                      </a>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Weekly Availability Card */}
+            <div className="bg-white rounded-xl shadow-md p-6 sm:p-8">
+              <h2 className="text-2xl font-bold text-gray-600 mb-6 border-b pb-3">
+                Weekly Availability
+              </h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'].map((day) => {
+                  const availability = entityData?.data?.weeklyAvailability?.[day];
+                  if (!availability) return null;
+
+                  const shifts =
+                    (availability.shifts && availability.shifts.length > 0
+                      ? availability.shifts
+                      : availability.open && availability.close
+                      ? [{ open: availability.open, close: availability.close }]
+                      : []
+                    ).filter((s) => s.open && s.close);
+
+                  return (
+                    <div
+                      key={day}
+                      className="flex justify-between items-start p-3 border border-gray-100 rounded-lg shadow-sm bg-gray-50"
+                    >
+                      <span className="font-medium text-gray-600">{day}</span>
+                      <div className="flex flex-col items-end">
+                        {availability.status === 'Closed' || shifts.length === 0 ? (
+                          <span className="font-semibold text-red-500">Closed</span>
+                        ) : (
+                          shifts.map((shift, idx) => (
+                            <span key={idx} className="font-semibold text-green-500">
+                              {shift.open} - {shift.close}
+                            </span>
+                          ))
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Audit Verification Section Card */}
+            <div className="bg-white rounded-xl shadow-md p-6 sm:p-8">
+              <SectionHeader
+                title="Audit Verification"
+                isOpen={isAuditVerificationOpen}
+                onToggle={() => setIsAuditVerificationOpen(!isAuditVerificationOpen)}
+                infoText="Manage verification status of amenities, space types, and GST"
+              />
+              {isAuditVerificationOpen && (
+                <div className="space-y-6 mt-6">
+                  {/* Amenities */}
+                  <SectionHeader
+                    title="Amenities"
+                    isOpen={isAmenitiesOpen}
+                    onToggle={() => setIsAmenitiesOpen(!isAmenitiesOpen)}
+                    infoText="Upload valid images to get each of your selected amenities verified"
+                  />
+                  {isAmenitiesOpen && (
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+                      {displayAmenities.map((amenity) => {
+                        const rejectionReason =
+                          amenity.status === 'Rejected' ? amenity.verificationResult : null;
+                        const approvalMessage =
+                          amenity.status === 'Approved' ? amenity.verificationResult : null;
+                        const uploaded =
+                          uploadedAmenities[amenity.id]?.uploaded || !!amenity.imageUrl;
+                        const fileName = uploadedAmenities[amenity.id]?.fileName;
+
+                        return (
+                          <AdminAmenityCard
+                            key={amenity.id}
+                            title={amenity.title}
+                            description={amenity.description} // Pass description
+                            uploaded={uploaded}
+                            icon={amenity.icon}
+                            imageUrl={amenity.imageUrl}
+                            fileName={fileName}
+                            rejectionReason={rejectionReason}
+                            approvalMessage={approvalMessage}
+                            auditStatus={amenity.status} // Pass the actual audit status
+                            amenityId={amenity.id}
+                            onManualVerify={handleManualVerifyAmenity} // Pass manual verification handler
+                            bedrockResponse={amenity.verificationResult}
+                          />
+                        );
+                      })}
+                    </div>
+                  )}
+
+                  {/* Space Types */}
+                  <SectionHeader
+                    title="Space Types"
+                    isOpen={isSpaceTypeOpen}
+                    onToggle={() => setIsSpaceTypeOpen(!isSpaceTypeOpen)}
+                    infoText="Upload valid images to get each of your selected space types verified"
+                  />
+                  {isSpaceTypeOpen && (
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+                      {displaySpaceTypes.map((spaceType) => {
+                        const rejectionReason =
+                          spaceType.status === 'Rejected' ? spaceType.verificationResult : null;
+                        const approvalMessage =
+                          spaceType.status === 'Approved' ? spaceType.verificationResult : null;
+                        const uploaded =
+                          uploadedSpaceTypes[spaceType.id]?.uploaded || !!spaceType.imageUrl;
+                        const fileName = uploadedSpaceTypes[spaceType.id]?.fileName;
+
+                        return (
+                          <AdminSpaceTypeCard
+                            key={`spacetype-${spaceType.id}`}
+                            title={spaceType.title}
+                            description={spaceType.description} // Pass description
+                            uploaded={uploaded}
+                            fileName={fileName}
+                            rejectionReason={rejectionReason}
+                            approvalMessage={approvalMessage}
+                            icon={spaceType.icon}
+                            imageUrl={spaceType.imageUrl}
+                            auditStatus={spaceType.status} // Pass the actual audit status
+                            spaceTypeId={spaceType.id}
+                            onManualVerify={handleManualVerifySpaceType} // Pass manual verification handler
+                            bedrockResponse={spaceType.verificationResult}
+                          />
+                        );
+                      })}
+                    </div>
+                  )}
+                  {/* GST Section */}
+                  <SectionHeader
+                    title="GST Certificate"
+                    isOpen={isGSTOpen}
+                    onToggle={() => setIsGSTOpen(!isGSTOpen)}
+                    infoText="Upload your GST certificate for verification"
+                  />
+                  {isGSTOpen && (
+                    <div className="mb-8">
+                      <GSTCard
+                        handleGstUpload={handleGSTUpload}
+                        gstUploaded={uploadedGST}
+                        gstFileName={gstFileName}
+                        isUploading={isUploading}
+                        rejectionReason={
+                          entityData?.data?.gst?.status?.toLowerCase() === 'rejected'
+                            ? entityData?.data?.gst?.verificationResult
+                            : null
+                        }
+                        approvalMessage={
+                          entityData?.data?.gst?.status?.toLowerCase() === 'approved'
+                            ? 'Successfully approved'
+                            : null
+                        }
+                        setGstNumber={setGstNumber}
+                        gstNumber={gstNumber}
+                        onManualVerify={handleManualVerifyGst} // Pass manual verification handler
+                        auditStatus={entityData?.data?.gst?.status} // Pass GST audit status
+                        entityId={entityId} // Pass entityId
+                      />
+                    </div>
+                  )}
+                  <div className="flex items-center justify-center mt-8 md:mt-0 md:justify-end">
+                    <Button
+                      type="button"
+                      onClick={handleSubmitAudit}
+                      textColor="text-white"
+                      className="px-6 py-1.5 rounded font-semibold bg-[#0d9488] flex items-center gap-2"
+                      disabled={isUploading || isSubmittingVerification}
+                      title="Submit for Verification"
+                    >
+                      <Icon name="informationwhite" alt="Status" className="h-5 w-5" />
+                      <span>{isUploading ? 'Uploading...' : 'Submit for Verification'}</span>
+                    </Button>
+                  </div>
+                </div>
+              )}
+            </div>
+            <div className="flex justify-end">
+              <Button
+                type="submit"
+                disabled={!isChanged}
+                textColor="text-white"
+                className=" mt-4 py-1.5 px-6 rounded font-semibold bg-[#0d9488]"
+                title="Save Changes"
+              >
+                Save Changes
+              </Button>
+            </div>
+          </form>
+
+          <ConfirmationModal
+            isOpen={isModalOpen}
+            onClose={() => setIsModalOpen(false)}
+            onConfirm={() => {
+              modalConfirmAction(rejectionReasonInput);
+              setRejectionReasonInput(''); // Clear input after confirm
+            }}
+            title={modalTitle}
+            message={modalMessage}
+            confirmButtonText="Submit Reason"
           >
-            Save Changes
-          </Button>
-        </form>
-
-        <ConfirmationModal
-          isOpen={isModalOpen}
-          onClose={() => setIsModalOpen(false)}
-          onConfirm={() => {
-            modalConfirmAction(rejectionReasonInput);
-            setRejectionReasonInput(''); // Clear input after confirm
-          }}
-          title={modalTitle}
-          message={modalMessage}
-          confirmButtonText="Submit Reason"
-        >
-          <input
-            type="text"
-            className="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
-            placeholder="Enter rejection reason"
-            value={rejectionReasonInput}
-            onChange={(e) => setRejectionReasonInput(e.target.value)}
-          />
-        </ConfirmationModal>
+            <input
+              type="text"
+              className="w-full p-2 border border-gray-100 rounded-md focus:outline-none focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)] "
+              placeholder="Enter rejection reason"
+              value={rejectionReasonInput}
+              onChange={(e) => setRejectionReasonInput(e.target.value)}
+            />
+          </ConfirmationModal>
+        </div>
       </div>
-    </div>
+    </>
   );
 };
 

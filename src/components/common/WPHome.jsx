@@ -1,30 +1,38 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import Navbar from '../../components/Navbar';
 import { Link } from 'react-router-dom';
 import ReferralCard from '../../components/ref partner/ReferralCard';
 import { useDispatch } from 'react-redux';
 import { addRole } from '../../store/slices/currentUserSlice';
-import { getIconUrl } from '@deotech-solutions/icon-library';
+// import { getIconUrl } from '@deotech-solutions/icon-library'; // Removed eager import
 import WP from '/public/WorkingProfessional.webp';
 
 import { workingCards } from '../../../public/content';
 import SEO from './SEO';
+
+import { getIconModule } from '../../utils/iconLoader';
 
 const WPHome = () => {
   const dispatch = useDispatch();
   const [backgroundImageUrl, setBackgroundImageUrl] = useState('');
 
   useEffect(() => {
+    let mounted = true;
     const fetchImage = async () => {
       try {
-        const url = await getIconUrl('WorkingProfessional');
-        setBackgroundImageUrl(url);
+        const url = await getIconModule('WorkingProfessional');
+        if (mounted && url) {
+          setBackgroundImageUrl(url);
+        }
       } catch (error) {
         console.error('Failed to load background image', error);
       }
     };
 
     fetchImage();
+    return () => {
+      mounted = false;
+    };
   }, []);
 
   return (
@@ -71,7 +79,7 @@ work leisure venues"
 
         <div className="relative z-10 w-full">
           <div className="px-4 md:px-0 lg:px-0">
-            <div className="w-full md:bg-black/40 rounded md:rounded-[10px] px-2 py-2 md:px-2 md:py-4 lg:p-8 bg-[#00000080] mt-44 md:mt-60 lg:mt-0">
+            <div className="w-full md:bg-black/40 rounded md:rounded-[10px] px-2 py-2 md:px-2 md:py-4 lg:p-8 bg-black/50 mt-44 md:mt-60 lg:mt-0">
               <h1
                 className={`
                   text-white font-semibold md:font-bold leading-tight
@@ -85,7 +93,7 @@ work leisure venues"
 
               <p
                 className={`
-                  text-white/90 mt-3 md:mt-4 leading-relaxed
+                  text-white mt-3 md:mt-4 leading-relaxed
                   text-sm md:text-base lg:text-lg
                   text-center md:text-left lg:text-left
                   ml-0 md:ml-[72px] lg:ml-[54px] xl:ml-28
@@ -106,9 +114,9 @@ work leisure venues"
                 <Link to="/register" onClick={() => dispatch(addRole('professional'))}>
                   <button
                     className={`
-                      bg-[#20B08EB2] hover:bg-[#20B08E] text-white font-semibold
+                      bg-[#0d9488] text-white font-semibold
                       px-6 md:px-8 py-1 md:py-2 rounded-[20px]
-                      focus:outline-none focus:ring-2 focus:ring-teal-300 tracking-wider lg:text-lg
+                      focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)] tracking-wider lg:text-lg
                       mt-4
                       ml-0 lg:ml-[52px] xl:ml-28
                     `}
@@ -129,7 +137,7 @@ work leisure venues"
           <div className="border-t-2 border-black flex-grow mx-4"></div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 ml-0 lg:ml-5 xl:ml-0  gap-8 justify-items-center">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 ml-0 lg:ml-5 xl:ml-20  gap-8 justify-items-center">
           {workingCards.map((card, index) => {
             const isLast = index === workingCards.length - 1;
 
@@ -158,7 +166,7 @@ work leisure venues"
                     onClick={() => dispatch(addRole('professional'))}
                     className="pointer-events-auto"
                   >
-                    <button className="bg-emerald-600 hover:bg-[#20B08EB2] text-white font-semibold px-6 py-1 rounded-[20px] focus:outline-none focus:ring-2 focus:ring-teal-300 tracking-wider lg:text-lg">
+                    <button className="bg-[#0d9488] text-white font-semibold px-6 py-1 rounded-[20px] focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)] tracking-wider lg:text-lg">
                       Register Now
                     </button>
                   </Link>

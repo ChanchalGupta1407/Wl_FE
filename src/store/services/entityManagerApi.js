@@ -4,6 +4,21 @@ import { transformResponse, handleApiError } from '@/utils/responseHelpers';
 
 export const entityManagerApi = api.injectEndpoints({
   endpoints: (builder) => ({
+    getShiftTemplates: builder.query({
+      query: (params) => ({
+        url: 'shift-templates',
+        params,
+      }),
+      providesTags: ['ShiftTemplate'],
+    }),
+    createShiftTemplate: builder.mutation({
+      query: (body) => ({
+        url: 'shift-templates',
+        method: 'POST',
+        body,
+      }),
+      invalidatesTags: ['ShiftTemplate'],
+    }),
     uploadAmenityFile: builder.mutation({
       query: ({ file, amenityId }) => {
         const formData = new FormData();
@@ -166,6 +181,10 @@ export const entityManagerApi = api.injectEndpoints({
       },
       providesTags: (result, error, { id }) => [{ type: 'Entity', id }],
     }),
+    getEntityProfile: builder.query({
+      query: (entityID) => `entities/${entityID}/profile`,
+      providesTags: ['EntityDetails'],
+    }),
     updateEntityDetails: builder.mutation({
       query: ({ entityID, body }) => {
         return {
@@ -183,11 +202,11 @@ export const entityManagerApi = api.injectEndpoints({
         }
         return response;
       },
-      invalidatesTags: ['ResProfile'],
+      invalidatesTags: ['ResProfile', 'EntityDetails'],
     }),
     addEntity: builder.mutation({
       query: (formData) => ({
-        url: 'entities',
+        url: 'entity',
         method: 'POST',
         body: formData,
       }),
@@ -213,17 +232,6 @@ export const entityManagerApi = api.injectEndpoints({
         return `/plans${params}`;
       },
       providesTags: ['SubscriptionPlan'],
-    }),
-
-    // New endpoint to get the user's active subscription status
-    getSubscriptionStatus: builder.query({
-      queryFn: async (authStatus, _queryApi, _extraOptions, baseQuery) => {
-        if (!authStatus.isAuthenticated || !authStatus.token) {
-          return { data: null }; // Skip the query if not authenticated
-        }
-        return baseQuery('/subscriptions/status');
-      },
-      providesTags: ['SubscriptionStatus'],
     }),
 
     // New mutation to create/purchase a subscription
@@ -268,10 +276,12 @@ export const entityManagerApi = api.injectEndpoints({
       invalidatesTags: ['Tables'],
     }),
     editTable: builder.mutation({
-      query: ({ id, table_no, occupancy }) => ({
+      query: ({ id, ...updates }) => ({
         url: `tables/${id}`,
         method: 'PUT',
-        body: { table_no, occupancy },
+        body: Object.fromEntries(
+          Object.entries(updates).filter(([, v]) => v !== undefined),
+        ),
       }),
       invalidatesTags: ['Tables'],
     }),
@@ -287,6 +297,15 @@ export const entityManagerApi = api.injectEndpoints({
         url: `/tables/${entityId}`,
       }),
       providesTags: ['Tables'],
+    }),
+    getAvailableTables: builder.query({
+      query: ({ entityId, date, startTime, endTime, excludeBookingId }) => ({
+        url: `/entities/${entityId}/available-tables`,
+        params: { date, startTime, endTime, excludeBookingId },
+      }),
+      providesTags: (result, error, { entityId }) => [
+        { type: 'Tables', id: `AVAILABLE_${entityId}` },
+      ],
     }),
     getAmenityMasterData: builder.query({
       query: () => 'masterdata?type=Amenity',
@@ -305,18 +324,19 @@ export const entityManagerApi = api.injectEndpoints({
     // Menu Item Endpoints
     addMenuItem: builder.mutation({
       query: (menuItemData) => ({
-        url: '/menu',
+        url: 'menuitems',
         method: 'POST',
         body: menuItemData,
       }),
       invalidatesTags: ['MenuItem'],
     }),
     getMenuItems: builder.query({
-      query: () => '/menu',
+      query: () => 'menuitems',
       providesTags: ['MenuItem'],
     }),
     getMenuItemById: builder.query({
-      query: (id) => `/menu/${id}`,
+      query: (id) => `menuitems/${id}`,
+      transformResponse: (response) => response.menuItem,
       providesTags: (result, error, id) => [
         {
           type: 'MenuItem',
@@ -326,23 +346,33 @@ export const entityManagerApi = api.injectEndpoints({
     }),
     deleteMenuItem: builder.mutation({
       query: (id) => ({
-        url: `/menu/${id}`,
+        url: `menuitems/${id}`,
         method: 'DELETE',
       }),
       invalidatesTags: ['MenuItem'],
     }),
     editMenuItem: builder.mutation({
       query: ({ id, ...patch }) => ({
-        url: `/menu/${id}`,
+        url: `menuitems/${id}`,
         method: 'PUT',
         body: patch,
       }),
-      invalidatesTags: (result, error, { id }) => [
-        {
-          type: 'MenuItem',
-          id,
-        },
-      ],
+      invalidatesTags: (result, error, { id }) => ['MenuItem', { type: 'MenuItem', id }],
+    }),
+
+    generateMenuItemDescription: builder.mutation({
+      query: (body) => ({
+        url: 'menu/generate-description',
+        method: 'POST',
+        body,
+      }),
+    }),
+    generateMenuItemImage: builder.mutation({
+      query: (body) => ({
+        url: 'menu/generate-image',
+        method: 'POST',
+        body,
+      }),
     }),
     addRemoveAmenity: builder.mutation({
       query: ({ entityId, amenityId }) => ({
@@ -405,8 +435,40 @@ export const entityManagerApi = api.injectEndpoints({
       }),
       invalidatesTags: ['Booking'], // Invalidate relevant caches
     }),
+
+    // Onboarding Payment Endpoints
+    createOnboardingPaymentOrder: builder.mutation({
+      query: (entityId) => ({
+        url: `/entity/${entityId}/onboarding-payment/create`,
+        method: 'POST',
+      }),
+    }),
+    verifyOnboardingPayment: builder.mutation({
+      query: ({ entityId, ...body }) => ({
+        url: `/entity/${entityId}/onboarding-payment/verify`,
+        method: 'POST',
+        body,
+      }),
+      invalidatesTags: (result, error, { entityId }) => [{ type: 'Entity', id: entityId }],
+    }),
+    waiveOnboardingPayment: builder.mutation({
+      query: (entityId) => ({
+        url: `/admin/entity/${entityId}/onboarding-payment/waive`,
+        method: 'POST',
+      }),
+      invalidatesTags: (result, error, entityId) => [{ type: 'Entity', id: entityId }],
+    }),
+
     generateEntityQRCode: builder.query({
       query: (entityId) => `/entities/${entityId}/qrcode`,
+    }),
+    downloadEntityQRCode: builder.mutation({
+      query: (entityId) => ({
+        url: `/entities/${entityId}/qrcode/download`,
+        method: 'GET',
+        cache: 'no-cache',
+        responseHandler: (response) => response.blob(),
+      }),
     }),
   }),
 });
@@ -424,10 +486,11 @@ export const {
   useGetDashBoardDataEntityManagerQuery,
   useGetEntitysQuery,
   useGetEntityDetailsQuery,
+  useGetEntityProfileQuery,
   useUpdateEntityDetailsMutation,
   useAddEntityMutation,
   useGetSubscriptionPlansQuery,
-  useGetSubscriptionStatusQuery,
+
   useCreateSubscriptionMutation,
   useCancelSubscriptionMutation,
   useChangeSubscriptionMutation,
@@ -446,9 +509,18 @@ export const {
   useGetMenuItemByIdQuery,
   useDeleteMenuItemMutation,
   useEditMenuItemMutation,
+  useGenerateMenuItemDescriptionMutation,
+  useGenerateMenuItemImageMutation,
   useAddRemoveAmenityMutation,
   useAddRemoveSpaceTypeMutation,
   useGetVerifiedMutation,
   useUpdateBookingStatusMutation,
-  useGenerateEntityQRCodeQuery, // Export the new hook
+  useCreateOnboardingPaymentOrderMutation,
+  useVerifyOnboardingPaymentMutation,
+  useWaiveOnboardingPaymentMutation,
+  useGenerateEntityQRCodeQuery,
+  useDownloadEntityQRCodeMutation, // Export the new hook
+  useGetAvailableTablesQuery,
+  useGetShiftTemplatesQuery,
+  useCreateShiftTemplateMutation,
 } = entityManagerApi;

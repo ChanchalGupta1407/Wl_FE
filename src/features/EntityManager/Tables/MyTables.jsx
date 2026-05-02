@@ -1,554 +1,535 @@
-import { useEffect, useState } from 'react';
-import { Box, Button, Table, TableBody, TableCell, TableHead, TableRow } from '@material-ui/core';
-
-import Tooltip from '@mui/material/Tooltip';
-
-import Dialog from '@material-ui/core/Dialog';
-import DialogActions from '@material-ui/core/DialogActions';
-import DialogContent from '@material-ui/core/DialogContent';
-import DialogContentText from '@material-ui/core/DialogContentText';
-import DialogTitle from '@material-ui/core/DialogTitle';
-import Typography from '@mui/material/Typography';
-
+import { useEffect, useState, useMemo } from 'react';
 import { useSelector } from 'react-redux';
-import Icon from '../../../components/Icon/Icon';
-
 import {
   useGetTablesForEntityQuery,
   useSaveTablesMutation,
   useEditTableMutation,
   useDeleteTableMutation,
+  useGetEntityProfileQuery,
 } from '@/store/services/entityManagerApi';
 import Loading from '../../../components/Loading';
 import DashboardHeader from '../../../components/DashboardHeader';
+import ConfirmationModal from '../../../components/ConfirmationModal';
 import toastService from '../../../utils/toastService';
+import { useNavigate } from 'react-router-dom';
+import TableCard from './TableCard';
+import TableStats from './TableStats';
+import AddTableModal from './AddTableModal';
 
 export function TableDemo() {
   const currentUser = useSelector((state) => state.auth.user);
   const entityId = currentUser?.entity_id;
+  const navigate = useNavigate();
+
   const {
     data: tableData,
     refetch,
     isLoading,
     error,
-  } = useGetTablesForEntityQuery(entityId, {
-    skip: !entityId, // Skip the query if entityId is not available
-  });
+  } = useGetTablesForEntityQuery(entityId, { skip: !entityId });
+
+  const { data: entityProfile } = useGetEntityProfileQuery(entityId, { skip: !entityId });
+
+  const approvedZones = useMemo(() => {
+    const profileData = entityProfile?.data?.data || entityProfile?.data || {};
+    return (profileData?.spacetypes || [])
+      .filter((st) => st.status === 'Approved' && st._id)
+      .map((st) => ({
+        id: st._id,
+        name: st.value || st.name || 'Unknown Zone',
+      }));
+  }, [entityProfile]);
+
   const [saveTables] = useSaveTablesMutation();
   const [editTable] = useEditTableMutation();
   const [deleteTable] = useDeleteTableMutation();
-  const [rows, setRows] = useState([]);
-  const [open, setOpen] = useState(false);
-  const [isEdit, setEdit] = useState(false);
-  const [disable, setDisable] = useState(true);
-  const [showConfirm, setShowConfirm] = useState(false);
-  const [deleteIndex, setDeleteIndex] = useState(null);
-  const [showActions, setShowActions] = useState(false);
-  const [editableRowIndex, setEditableRowIndex] = useState(null);
-  const [editRow, setEditRow] = useState(false);
-  const [newTables, setNewTables] = useState([]);
-  const [apiError, setApiError] = useState(null);
 
-  const tableList = tableData?.data || [];
+  const [searchQuery, setSearchQuery] = useState('');
+  const [zoneFilter, setZoneFilter] = useState('all');
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [editingTable, setEditingTable] = useState(null);
+  const [deleteModal, setDeleteModal] = useState({ isOpen: false, table: null });
+  const [toggleModal, setToggleModal] = useState({ isOpen: false, table: null, newState: null });
+  const [isSaving, setIsSaving] = useState(false);
+  const [bulkMode, setBulkMode] = useState(false);
+  const [selectedIds, setSelectedIds] = useState(new Set());
+  const [loadingTableIds, setLoadingTableIds] = useState(new Set());
 
-  // Handle API errors
+  const tableList = useMemo(() => tableData?.data || [], [tableData?.data]);
+
   useEffect(() => {
-    if (error) {
-      console.error('Error fetching tables:', error);
-      setApiError('Failed to load tables. Please try again.');
-      if (error.status === 401) {
-        toastService.error('Your session has expired. Please log in again.');
-      }
-    } else {
-      setApiError(null);
-    }
+    if (error) toastService.error('Failed to load tables');
   }, [error]);
 
-  useEffect(() => {
-    if (!tableList) return;
+  // Filtered tables
+  const filteredTables = useMemo(() => {
+    return tableList.filter((table) => {
+      const matchesSearch =
+        !searchQuery ||
+        table.table_no?.toLowerCase().includes(searchQuery.toLowerCase());
 
-    const seen = new Set();
-    const unique = [];
-    for (const t of tableList) {
-      const key = t._id ? String(t._id) : `${String(t.table_no)}::${String(t.occupancy)}`;
-      if (!seen.has(key)) {
-        seen.add(key);
-        unique.push(t);
+      const tableZoneId = table.spaceType?._id || table.spaceType || '';
+      const matchesZone = zoneFilter === 'all' || tableZoneId === zoneFilter;
+
+      const isAvailable = table.isAvailable !== false;
+      const matchesStatus =
+        statusFilter === 'all' ||
+        (statusFilter === 'available' && isAvailable) ||
+        (statusFilter === 'disabled' && !isAvailable);
+
+      return matchesSearch && matchesZone && matchesStatus;
+    });
+  }, [tableList, searchQuery, zoneFilter, statusFilter]);
+
+  // Group tables by zone
+  const groupedTables = useMemo(() => {
+    const groups = {};
+    const noZone = { id: 'no-zone', name: 'Unassigned', tables: [] };
+
+    filteredTables.forEach((table) => {
+      const zoneId = table.spaceType?._id || table.spaceType || '';
+      if (!zoneId) {
+        noZone.tables.push(table);
+      } else {
+        if (!groups[zoneId]) {
+          const zone = approvedZones.find((z) => z.id === zoneId);
+          groups[zoneId] = {
+            id: zoneId,
+            name: zone?.name || 'Unknown Zone',
+            tables: [],
+          };
+        }
+        groups[zoneId].tables.push(table);
       }
-    }
-
-    const sameLength = unique.length === rows.length;
-    const sameContent =
-      sameLength &&
-      unique.every((u, i) => {
-        const r = rows[i];
-        if (!r) return false;
-        if (u._id && r._id) return String(u._id) === String(r._id);
-        return u.table_no === r.table_no && String(u.occupancy) === String(r.occupancy);
-      });
-
-    if (!sameContent) {
-      setRows(unique);
-      setNewTables((prevNew) =>
-        prevNew.filter((nt) => !unique.some((u) => String(u.table_no) === String(nt.table_no))),
-      );
-      setEditableRowIndex(null);
-    }
-  }, [tableList]);
-
-  const handleAdd = () => {
-    const lastRow = rows.length ? rows[rows.length - 1] : null;
-    if (lastRow && !lastRow._id && (!lastRow.table_no || !lastRow.occupancy)) {
-      toastService.warning('Please complete the existing empty table before adding a new one.');
-      return;
-    }
-
-    const tmpId = `tmp-${Date.now()}-${Math.floor(Math.random() * 10000)}`;
-    const newTable = { __tmpId: tmpId, table_no: '', occupancy: '' };
-
-    setRows((prev) => {
-      const newArr = [...prev, newTable];
-      setEditableRowIndex(newArr.length - 1);
-      return newArr;
     });
 
-    setNewTables((prev) => [...prev, newTable]);
-    setEdit(true);
-    setShowActions(false);
-    setDisable(false);
+    const result = Object.values(groups);
+    if (noZone.tables.length > 0) result.push(noZone);
+    return result;
+  }, [filteredTables, approvedZones]);
+
+  const getZoneName = (table) => {
+    const zoneId = table.spaceType?._id || table.spaceType || '';
+    return approvedZones.find((z) => z.id === zoneId)?.name || '—';
   };
 
-  const handleEdit = () => {
-    setShowActions(!showActions);
-    setEditableRowIndex(null);
-  };
-
-  const handleSave = async () => {
-    // Validation check to ensure no table has empty fields
-    const hasEmptyFields = rows.some((row) => !row.table_no || !row.occupancy);
-
-    if (hasEmptyFields) {
-      toastService.warning('All tables must have a table number and occupancy before saving.');
-      return;
-    }
-
-    if (!currentUser?.entity_id) {
-      toastService.error('No entity associated with this user. Please contact support.');
-      return;
-    }
-
-    setEdit(false);
-    setDisable(true);
-    setOpen(true);
-    setEditableRowIndex(null);
-
-    const formattedTables = newTables.map((row) => ({
-      table_no: row.table_no,
-      occupancy: parseInt(row.occupancy, 10),
-    }));
-
-    // check within table entries
-    const tableNumbersInNewTables = new Set();
-    const hasDuplicateInNewTables = formattedTables.some((table) => {
-      if (tableNumbersInNewTables.has(table.table_no)) {
-        return true;
-      }
-      tableNumbersInNewTables.add(table.table_no);
-      return false;
-    });
-
-    if (hasDuplicateInNewTables) {
-      toastService.error(
-        'Error: Duplicate table number detected within new entries. Please ensure each new table number is unique.',
-      );
-      setRows(tableList);
-      setNewTables([]);
-      return;
-    }
-
-    // check within existing Table
-    const existingTableNumbers = new Set(tableList.map((row) => String(row.table_no)));
-    const hasDuplicateInTableList = formattedTables.some((table) =>
-      existingTableNumbers.has(String(table.table_no)),
-    );
-
-    if (hasDuplicateInTableList) {
-      toastService.error(
-        'Error: Duplicate table number detected with existing tables. Please enter a unique table number.',
-      );
-      return;
-    }
-
-    // If no duplicates, proceed to save
+  // Handle save (new or edit)
+  const handleSaveTable = async (tableForm) => {
+    setIsSaving(true);
     try {
-      await saveTables({ tables: formattedTables, entity_id: entityId }).unwrap();
-
-      toastService.success('Tables saved successfully!');
-      setNewTables([]);
-      refetch();
-    } catch (error) {
-      console.error('Error saving tables:', error);
-      const errorMessage = error?.data?.message || 'Failed to save tables. Please try again.';
-      toastService.error(errorMessage);
-    }
-  };
-
-  const handleInputChange = (e, index) => {
-    const { name, value } = e.target;
-    setRows((prevRows) => {
-      const nextRows = prevRows.map((r, i) =>
-        i === index ? { ...r, [name]: name === 'table_no' ? value.toUpperCase() : value } : r,
-      );
-      return nextRows;
-    });
-
-    const row = rows[index];
-    const tmpId = row && row.__tmpId;
-    if (tmpId) {
-      setNewTables((prevNew) =>
-        prevNew.map((t) =>
-          t.__tmpId === tmpId
-            ? { ...t, [name]: name === 'table_no' ? value.toUpperCase() : value }
-            : t,
-        ),
-      );
-    }
-
-    if (name === 'table_no') {
-      const up = value.toUpperCase();
-      if (up.length > 2) {
-        const tableNoPattern = /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{2,3}$/;
-        if (!tableNoPattern.test(up)) {
-          toastService.warning(
-            'Table number must contain at least one letter, one digit, and be up to 3 alphanumeric characters only.',
-          );
+      if (tableForm._id) {
+        // Edit existing
+        await editTable({
+          id: tableForm._id,
+          table_no: tableForm.table_no,
+          occupancy: tableForm.occupancy,
+          spaceType: tableForm.spaceType || null,
+        }).unwrap();
+        toastService.success('Table updated successfully!');
+      } else {
+        // Check duplicates
+        const existingNos = new Set(tableList.map((t) => String(t.table_no)));
+        if (existingNos.has(String(tableForm.table_no))) {
+          toastService.error('A table with this number already exists.');
+          setIsSaving(false);
           return;
         }
+
+        await saveTables({
+          tables: [
+            {
+              table_no: tableForm.table_no,
+              occupancy: tableForm.occupancy,
+              spaceType: tableForm.spaceType || null,
+            },
+          ],
+          entity_id: entityId,
+        }).unwrap();
+        toastService.success('Table added successfully!');
       }
-      if (!showActions) setDisable(false);
-      return;
-    }
 
-    if (name === 'occupancy') {
-      const trimmed = value;
-      if (trimmed !== '' && trimmed.length > 2) {
-        toastService.warning('Seat count must be an even number (2,4,6,8 ...) up to 2 digits.');
-        return;
-      }
-      const seatCount = trimmed === '' ? '' : parseInt(trimmed, 10);
-      if (trimmed !== '' && (isNaN(seatCount) || seatCount % 2 !== 0 || seatCount === 0)) {
-        toastService.warning('Seat count must be an even number (2,4,6,8 ...).');
-        return;
-      }
-      if (!showActions) setDisable(false);
-      return;
-    }
-
-    if (!showActions) setDisable(false);
-  };
-
-  const handleDelete = async (index) => {
-    try {
-      const rowToDelete = rows[index];
-      if (rowToDelete && rowToDelete._id) {
-        await deleteTable(rowToDelete._id).unwrap();
-        const updatedRows = rows.filter((_, i) => i !== index);
-        setRows(updatedRows);
-        toastService.success('Table deleted successfully');
-      } else {
-        // For newly added rows that haven't been saved yet
-        const updatedRows = rows.filter((_, i) => i !== index);
-        setRows(updatedRows);
-        if (rowToDelete && rowToDelete.__tmpId) {
-          setNewTables((prev) => prev.filter((nt) => nt.__tmpId !== rowToDelete.__tmpId));
-        }
-      }
-      setShowConfirm(false);
-    } catch (error) {
-      console.error('Error deleting table:', error);
-      const errorMessage = error?.data?.message || 'Failed to delete table. Please try again.';
-      toastService.error(errorMessage);
-    }
-  };
-
-  const handleEditRow = (index) => {
-    if (rows[index] && rows[index]._id) {
-      setEditRow((prev) => !prev);
-      setEditableRowIndex(index);
-    } else {
-      console.error('Invalid row data at index:', index);
-      if (rows[index] && !rows[index]._id) {
-        setEditableRowIndex(index);
-      }
-    }
-  };
-
-  const handleSaveRow = async (index) => {
-    if (!rows[index] || !rows[index]._id) {
-      console.error('Invalid row data at index:', index);
-      toastService.error('Invalid table data. Please refresh and try again.');
-      return;
-    }
-
-    const { _id, table_no, occupancy } = rows[index];
-
-    if (!table_no || !occupancy) {
-      toastService.error('Table number and occupancy are required');
-      return;
-    }
-
-    // Create a copy of table numbers for validation
-    const otherTables = rows.filter((_, i) => i !== index);
-    const existingTableNumbers = new Set(
-      otherTables.map((row) => String(row.table_no).trim().toLowerCase()),
-    );
-    const isDuplicate = existingTableNumbers.has(String(table_no).trim().toLowerCase());
-
-    if (isDuplicate) {
-      toastService.error('Please enter a unique table number.');
-      return;
-    }
-
-    try {
-      await editTable({ id: _id, table_no, occupancy }).unwrap();
-      toastService.success('Row updated successfully!');
-      setEditableRowIndex(null);
+      setShowAddModal(false);
+      setEditingTable(null);
       refetch();
-      setEditRow((prev) => !prev);
-      setShowActions(false);
-    } catch (error) {
-      toastService.error('Failed to update row.');
+
+      if (currentUser?.isNewUser) {
+        navigate('/entity-manager/amenity');
+      }
+    } catch (err) {
+      const errorMessage = err?.data?.message || 'Failed to save table.';
+      toastService.error(errorMessage);
+    } finally {
+      setIsSaving(false);
     }
   };
 
-  const handleConfirm = (index) => {
-    setShowConfirm(true);
-    setDeleteIndex(index);
-  };
-
-  const handleRemoveClick = async () => {
-    if (deleteIndex !== null) {
-      await handleDelete(deleteIndex);
+  const handleDeleteConfirm = async () => {
+    const table = deleteModal.table;
+    if (!table?._id) return;
+    try {
+      await deleteTable(table._id).unwrap();
+      toastService.success('Table deleted successfully');
+      refetch();
+    } catch {
+      toastService.error('Failed to delete table');
+    } finally {
+      setDeleteModal({ isOpen: false, table: null });
     }
   };
 
-  const handleNo = () => {
-    setShowConfirm(false);
-    setDeleteIndex(null);
+  // Toggle availability — prompt confirmation first
+  const handleToggleAvailability = (table, newState) => {
+    setToggleModal({ isOpen: true, table, newState });
   };
+
+  const handleToggleConfirm = async () => {
+    const { table, newState } = toggleModal;
+    if (!table?._id) return;
+    setToggleModal({ isOpen: false, table: null, newState: null });
+
+    setLoadingTableIds((prev) => new Set(prev).add(table._id));
+    try {
+      await editTable({ id: table._id, isAvailable: newState }).unwrap();
+      toastService.success(`Table ${table.table_no} ${newState ? 'enabled' : 'disabled'}`);
+      refetch();
+    } catch {
+      toastService.error('Failed to update table status');
+    } finally {
+      setLoadingTableIds((prev) => {
+        const next = new Set(prev);
+        next.delete(table._id);
+        return next;
+      });
+    }
+  };
+
+  // Bulk actions
+  const handleSelectToggle = (id) => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const handleSelectAll = () => {
+    if (selectedIds.size === filteredTables.length) {
+      setSelectedIds(new Set());
+    } else {
+      setSelectedIds(new Set(filteredTables.map((t) => t._id)));
+    }
+  };
+
+  const handleBulkToggle = async (enable) => {
+    const ids = Array.from(selectedIds);
+    if (ids.length === 0) return;
+    setIsSaving(true);
+    try {
+      await Promise.all(
+        ids.map((id) => editTable({ id, isAvailable: enable }).unwrap()),
+      );
+      toastService.success(`${ids.length} table${ids.length > 1 ? 's' : ''} ${enable ? 'enabled' : 'disabled'}`);
+      setSelectedIds(new Set());
+      refetch();
+    } catch {
+      toastService.error('Some tables failed to update');
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleBulkDelete = () => {
+    // Show confirmation for bulk delete — we'll reuse the delete modal with a special flag
+    setDeleteModal({ isOpen: true, table: null, isBulk: true });
+  };
+
+  const handleDeleteConfirmBulk = async () => {
+    const ids = Array.from(selectedIds);
+    setIsSaving(true);
+    try {
+      await Promise.all(ids.map((id) => deleteTable(id).unwrap()));
+      toastService.success(`${ids.length} table${ids.length > 1 ? 's' : ''} deleted`);
+      setSelectedIds(new Set());
+      setBulkMode(false);
+      refetch();
+    } catch {
+      toastService.error('Some tables failed to delete');
+    } finally {
+      setIsSaving(false);
+      setDeleteModal({ isOpen: false, table: null });
+    }
+  };
+
+  if (isLoading) return <Loading />;
 
   return (
     <>
-      <DashboardHeader title="My Tables" />
-      <div className="p-2 xl:p-4 ">
-        {isLoading ? (
-          <Loading />
-        ) : (
-          <div className="border bg-card text-card-foreground bg-white shadow-lg rounded-lg">
-            <div className="flex flex-col md:flex-row items-center md:items-center justify-between border-b px-4 lg:px-6 py-4 bg-gray-50 gap-2">
-              <Button
-                onClick={handleAdd}
-                variant="contained"
-                className="bg-gradient-to-b from-emerald-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800 !text-white"
-                style={{
-                  background: 'linear-gradient(to bottom, #059669, #047857)',
-                  boxShadow: '0 2px 4px rgba(0,0,0,0.1)',
-                }}
-              >
-                <Icon name="PlusWhite" className="w-10 h-10 mr-2" /> Add Table
-              </Button>
+      <DashboardHeader title="Table Management" />
 
-              <div className="flex flex-wrap items-center gap-2">
-                {rows.length > 0 && (
-                  <Button
-                    disabled={disable}
-                    onClick={handleSave}
-                    className={`text-lg font-semibold ml-4 flex items-center space-x-2 ${
-                      disable ? 'text-gray-400' : 'text-green-500'
-                    }`}
-                  >
-                    <Icon
-                      name="Save"
-                      className={disable ? 'text-gray-400 mr-1 w-10 h-10' : 'text-green-500'}
-                    />
-                    <span>Save</span>
-                  </Button>
-                )}
-                <Button
-                  onClick={handleEdit}
-                  variant="outlined"
-                  className="text-lg font-semibold text flex items-center space-x-2"
-                >
-                  <Icon name="Edit" className="text-color w-10 h-10  mr-1" />
-                  <span>Edit</span>
-                </Button>
-              </div>
-            </div>
-
-            <div className="overflow-x-auto bg-gray-50  ">
-              <div className="min-w-full inline-block align-middle">
-                <div className="overflow-hidden border rounded-lg">
-                  <Table className="min-w-full divide-y divide-gray-200 ">
-                    <TableHead>
-                      <TableRow>
-                        <TableCell
-                          align="center"
-                          className="!text-white bg-gradient-to-b from-emerald-600 to-emerald-700 font-semibold"
-                          style={{ color: 'white !important' }}
-                        >
-                          Table Number
-                        </TableCell>
-                        <TableCell
-                          align="center"
-                          className="!text-white bg-gradient-to-b from-emerald-600 to-emerald-700 font-semibold"
-                          style={{ color: 'white !important' }}
-                        >
-                          Seat Count
-                        </TableCell>
-                        {showActions && (
-                          <TableCell
-                            align="center"
-                            className="!text-white bg-gradient-to-b from-emerald-600 to-emerald-700 font-semibold"
-                            style={{ color: 'white !important' }}
-                          >
-                            Actions
-                          </TableCell>
-                        )}
-                      </TableRow>
-                    </TableHead>
-                    <TableBody>
-                      {rows.map((row, index) => (
-                        <TableRow
-                          key={row._id || row.__tmpId || `new-${index}`}
-                          className="bg-gray-100 hover:bg-white"
-                        >
-                          <TableCell align="center">
-                            {editableRowIndex === index ? (
-                              <input
-                                value={row.table_no}
-                                name="table_no"
-                                onChange={(e) => handleInputChange(e, index)}
-                                className="w-full border border-gray-300 rounded p-2"
-                                disabled={editableRowIndex !== index}
-                                required
-                              />
-                            ) : (
-                              row.table_no
-                            )}
-                          </TableCell>
-                          <TableCell align="center">
-                            {editableRowIndex === index ? (
-                              <div className="flex items-center justify-center gap-2">
-                                <input
-                                  value={row.occupancy}
-                                  name="occupancy"
-                                  onChange={(e) => handleInputChange(e, index)}
-                                  disabled={editableRowIndex !== index}
-                                  type="number"
-                                  min="2"
-                                  required
-                                />
-                                <Tooltip
-                                  title="Seat count must be an even number greater than 0 (e.g., 2, 4, 6, etc.)"
-                                  arrow
-                                >
-                                  <Icon
-                                    name="Information"
-                                    className="w-12 h-12"
-                                    style={{ color: '#757575' }}
-                                  />
-                                </Tooltip>
-                              </div>
-                            ) : (
-                              row.occupancy
-                            )}
-                          </TableCell>
-                          {showActions && (
-                            <TableCell align="center">
-                              <div className="flex justify-center items-center gap-2 ">
-                                <Button
-                                  onClick={() => handleConfirm(index)}
-                                  className="h-8 w-8 hover:bg-red-50"
-                                  disabled={editableRowIndex !== null && editableRowIndex !== index}
-                                >
-                                  <Icon name="Delete" className="text-red-500 hover:text-red-600" />
-                                </Button>
-                                {editableRowIndex === index ? (
-                                  <Button
-                                    onClick={() => handleSaveRow(index)}
-                                    className="h-8 w-8  hover:bg-green-50"
-                                  >
-                                    <Icon
-                                      name="Checkmark"
-                                      className="w-12 h-12 text-green-500 hover:text-green-600"
-                                    />
-                                  </Button>
-                                ) : (
-                                  <Button
-                                    onClick={() => handleEditRow(index)}
-                                    className="h-8 w-8  hover:bg-blue-50"
-                                    disabled={
-                                      editableRowIndex !== null && editableRowIndex !== index
-                                    }
-                                  >
-                                    <Icon
-                                      name="Edit"
-                                      className="text-blue-500 hover:text-blue-600"
-                                    />
-                                  </Button>
-                                )}
-                              </div>
-                            </TableCell>
-                          )}
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                </div>
-              </div>
-            </div>
-
-            {/* Confirmation Dialog */}
-            <Dialog
-              open={showConfirm}
-              onClose={handleNo}
-              aria-labelledby="alert-dialog-title"
-              aria-describedby="alert-dialog-description"
-            >
-              <DialogTitle id="alert-dialog-title" className="flex items-center">
-                <Box display="flex" alignItems="center">
-                  <Icon name="Warning" style={{ color: '#ff9800', marginRight: '8px' }} />{' '}
-                  <span>{'Delete Table Confirmation'}</span>
-                </Box>
-              </DialogTitle>
-              <DialogContent>
-                <DialogContentText id="alert-dialog-description">
-                  <Typography variant="body1" color="textPrimary" style={{ marginBottom: '16px' }}>
-                    <strong>Are you sure you want to delete this table?</strong>
-                  </Typography>
-                  <Typography variant="body2" color="textSecondary">
-                    This action cannot be undone. Deleting this table may affect current or future
-                    bookings associated with it.
-                  </Typography>
-                </DialogContentText>
-              </DialogContent>
-              <DialogActions>
-                <Button onClick={handleNo} style={{ color: '#757575' }}>
-                  <Icon name="Close" className="w-12 h-12" style={{ marginRight: '4px' }} /> No
-                </Button>
-                <Button
-                  onClick={handleRemoveClick}
-                  style={{ backgroundColor: '#d32f2f', color: '#fff' }}
-                  autoFocus
-                >
-                  <Icon name="Delete" className="w-12 h-12" style={{ marginRight: '4px' }} />
-                  Yes
-                </Button>
-              </DialogActions>
-            </Dialog>
+      <div className="w-full min-h-screen bg-gray-50 p-3 lg:p-5">
+        <div className="max-w-[1400px] mx-auto">
+          {/* Stats */}
+          <div className="pt-3 md:pt-0">
+            <TableStats tables={tableList} />
           </div>
-        )}
+
+          {/* Toolbar */}
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 mb-6">
+            {/* Search */}
+            <div className="relative flex-1 min-w-0">
+              <svg
+                className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                />
+              </svg>
+              <input
+                type="text"
+                placeholder="Search tables..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full pl-10 pr-4 py-2.5 text-sm bg-white/60 backdrop-blur-md border border-white/60 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0d9488]/20 focus:border-[#0d9488] transition-all shadow-sm"
+              />
+            </div>
+
+            {/* Zone Filter */}
+            <select
+              value={zoneFilter}
+              onChange={(e) => setZoneFilter(e.target.value)}
+              className="px-4 py-2.5 text-sm bg-white/60 backdrop-blur-md border border-white/60 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0d9488]/20 focus:border-[#0d9488] transition-all shadow-sm cursor-pointer appearance-none min-w-[140px]"
+            >
+              <option value="all">All Zones</option>
+              {approvedZones.map((zone) => (
+                <option key={zone.id} value={zone.id}>
+                  {zone.name}
+                </option>
+              ))}
+            </select>
+
+            {/* Status Filter */}
+            <select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+              className="px-4 py-2.5 text-sm bg-white/60 backdrop-blur-md border border-white/60 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0d9488]/20 focus:border-[#0d9488] transition-all shadow-sm cursor-pointer appearance-none min-w-[140px]"
+            >
+              <option value="all">All Status</option>
+              <option value="available">Available</option>
+              <option value="disabled">Disabled</option>
+            </select>
+
+            {/* Bulk Select Toggle */}
+            {tableList.length > 0 && (
+              <button
+                onClick={() => {
+                  setBulkMode(!bulkMode);
+                  setSelectedIds(new Set());
+                }}
+                className={`flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-xl transition-all duration-300 whitespace-nowrap ${
+                  bulkMode
+                    ? 'text-[#0d9488] bg-[#0d9488]/10 border border-[#0d9488]/30'
+                    : 'text-slate-600 bg-white/60 backdrop-blur-md border border-white/60 shadow-sm hover:bg-gray-100'
+                }`}
+              >
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                </svg>
+                {bulkMode ? 'Cancel' : 'Bulk Edit'}
+              </button>
+            )}
+
+            {/* Add Button */}
+            <button
+              onClick={() => {
+                setEditingTable(null);
+                setShowAddModal(true);
+              }}
+              className="flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-gradient-to-r from-[#20b08e] to-[#0d9488] rounded-xl shadow-lg shadow-[#0d9488]/20 hover:shadow-xl hover:shadow-[#0d9488]/30 transition-all duration-300 whitespace-nowrap"
+            >
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M12 4v16m8-8H4"
+                />
+              </svg>
+              Add Table
+            </button>
+          </div>
+
+          {/* Bulk Action Bar */}
+          {bulkMode && selectedIds.size > 0 && (
+            <div className="flex items-center gap-3 mb-6 bg-white/80 backdrop-blur-xl border border-[#0d9488]/20 rounded-2xl p-4 shadow-lg shadow-slate-200/50 animate-fade-in-up">
+              <div className="flex items-center gap-2 mr-auto">
+                <input
+                  type="checkbox"
+                  checked={selectedIds.size === filteredTables.length}
+                  onChange={handleSelectAll}
+                  className="w-4 h-4 text-[#0d9488] rounded border-gray-300 focus:ring-[#0d9488] cursor-pointer"
+                />
+                <span className="text-sm font-semibold text-slate-700">
+                  {selectedIds.size} of {filteredTables.length} selected
+                </span>
+              </div>
+
+              <button
+                onClick={() => handleBulkToggle(true)}
+                disabled={isSaving}
+                className="flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-green-700 bg-green-50 rounded-xl hover:bg-green-100 transition-colors disabled:opacity-50"
+              >
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                Enable All
+              </button>
+
+              <button
+                onClick={() => handleBulkToggle(false)}
+                disabled={isSaving}
+                className="flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-amber-700 bg-amber-50 rounded-xl hover:bg-amber-100 transition-colors disabled:opacity-50"
+              >
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
+                </svg>
+                Disable All
+              </button>
+
+              <button
+                onClick={handleBulkDelete}
+                disabled={isSaving}
+                className="flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-red-600 bg-red-50 rounded-xl hover:bg-red-100 transition-colors disabled:opacity-50"
+              >
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                </svg>
+                Delete
+              </button>
+            </div>
+          )}
+
+          {/* Select All hint when in bulk mode but nothing selected */}
+          {bulkMode && selectedIds.size === 0 && filteredTables.length > 0 && (
+            <div className="flex items-center gap-3 mb-6 bg-[#0d9488]/5 border border-[#0d9488]/10 rounded-2xl p-4">
+              <input
+                type="checkbox"
+                checked={false}
+                onChange={handleSelectAll}
+                className="w-4 h-4 text-[#0d9488] rounded border-gray-300 focus:ring-[#0d9488] cursor-pointer"
+              />
+              <span className="text-sm text-slate-500">Select tables to enable, disable, or delete in bulk</span>
+            </div>
+          )}
+
+          {/* Content */}
+          {filteredTables.length === 0 ? (
+            <div className="flex flex-col items-center justify-center py-24 text-gray-400">
+              <svg className="w-20 h-20 mb-5 opacity-20" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z" />
+              </svg>
+              <p className="text-lg font-semibold text-gray-500 mb-1">No tables found</p>
+              <p className="text-sm text-gray-400 mb-6">
+                {tableList.length === 0
+                  ? 'Add your first table to get started.'
+                  : 'Try adjusting your search or filters.'}
+              </p>
+              {tableList.length === 0 && (
+                <button
+                  onClick={() => setShowAddModal(true)}
+                  className="px-6 py-2.5 text-sm font-semibold text-white bg-gradient-to-r from-[#20b08e] to-[#0d9488] rounded-xl shadow-lg shadow-[#0d9488]/20 transition-all duration-300"
+                >
+                  + Add Your First Table
+                </button>
+              )}
+            </div>
+          ) : (
+            <div className="space-y-8">
+              {groupedTables.map((group) => (
+                <div key={group.id}>
+                  {/* Zone Header */}
+                  <div className="flex items-center gap-3 mb-4">
+                    <h3 className="text-sm font-bold uppercase tracking-[0.15em] text-slate-500">
+                      {group.name}
+                    </h3>
+                    <span className="text-[10px] font-bold uppercase tracking-[0.15em] text-slate-400 bg-slate-100 px-2.5 py-0.5 rounded-full">
+                      {group.tables.length} {group.tables.length === 1 ? 'table' : 'tables'}
+                    </span>
+                    <div className="flex-1 h-px bg-gradient-to-r from-slate-200 to-transparent" />
+                  </div>
+
+                  {/* Cards Grid */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                    {group.tables.map((table) => (
+                      <TableCard
+                        key={table._id}
+                        table={table}
+                        zoneName={getZoneName(table)}
+                        onEdit={(t) => {
+                          setEditingTable(t);
+                          setShowAddModal(true);
+                        }}
+                        onDelete={(t) => setDeleteModal({ isOpen: true, table: t })}
+                        onToggleAvailability={handleToggleAvailability}
+                        isSelectable={bulkMode}
+                        isSelected={selectedIds.has(table._id)}
+                        onSelect={handleSelectToggle}
+                        isLoading={loadingTableIds.has(table._id)}
+                      />
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
+
+      {/* Add/Edit Modal */}
+      <AddTableModal
+        isOpen={showAddModal}
+        onClose={() => {
+          setShowAddModal(false);
+          setEditingTable(null);
+        }}
+        onSave={handleSaveTable}
+        editTable={editingTable}
+        approvedZones={approvedZones}
+        isSaving={isSaving}
+      />
+
+      {/* Delete Confirmation */}
+      <ConfirmationModal
+        isOpen={deleteModal.isOpen}
+        onClose={() => setDeleteModal({ isOpen: false, table: null })}
+        onConfirm={deleteModal.isBulk ? handleDeleteConfirmBulk : handleDeleteConfirm}
+        text={
+          deleteModal.isBulk
+            ? `Are you sure you want to permanently delete ${selectedIds.size} table${selectedIds.size > 1 ? 's' : ''}? This cannot be undone.`
+            : `Are you sure you want to delete table "${deleteModal.table?.table_no}"? This action cannot be undone and may affect existing bookings.`
+        }
+        confirmText="Delete"
+      />
+
+      {/* Toggle Availability Confirmation */}
+      <ConfirmationModal
+        isOpen={toggleModal.isOpen}
+        onClose={() => setToggleModal({ isOpen: false, table: null, newState: null })}
+        onConfirm={handleToggleConfirm}
+        text={
+          toggleModal.newState
+            ? `Enable table "${toggleModal.table?.table_no}"? It will become available for bookings.`
+            : `Disable table "${toggleModal.table?.table_no}"? It will be hidden from the booking flow and unavailable to customers.`
+        }
+        confirmText={toggleModal.newState ? 'Enable' : 'Disable'}
+      />
     </>
   );
 }

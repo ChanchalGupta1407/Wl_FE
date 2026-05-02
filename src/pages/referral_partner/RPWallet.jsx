@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 
 import {
   useGetPaymentMethodsQuery,
@@ -243,6 +243,7 @@ const RefWallet = () => {
   const statusFilters = ['All', 'Complete', 'Pending', 'Rejected'];
 
   const getStatusStyle = (status) => {
+    if (!status) return 'text-gray-600';
     switch (status.toLowerCase()) {
       case 'success':
         return 'text-green-600';
@@ -316,7 +317,7 @@ const RefWallet = () => {
                             </span>
                           </div>
                           <div>
-                            <p className="text-sm font-medium text-gray-900">
+                            <p className="text-sm font-medium ">
                               {card.cardType} ...{card.last4}
                             </p>
                             <p className="text-xs text-gray-500">
@@ -358,7 +359,7 @@ const RefWallet = () => {
                       <div className="w-8 h-8 bg-gray-100 rounded-lg flex items-center justify-center">
                         <span className="text-sm">💳</span>
                       </div>
-                      <span className="text-sm font-medium text-gray-900">Wallet</span>
+                      <span className="text-sm font-medium ">Wallet</span>
                     </div>
                   </div>
                 </div>
@@ -378,7 +379,7 @@ const RefWallet = () => {
                       ) : walletError ? (
                         <p className="text-red-500">Error</p>
                       ) : (
-                        <p className="text-lg font-bold text-gray-900">
+                        <p className="text-lg font-bold ">
                           ₹{walletDetails?.data?.creditBalance.toFixed(2) || '0.00'}
                         </p>
                       )}
@@ -447,13 +448,13 @@ const RefWallet = () => {
                               index % 2 === 0 ? 'bg-white' : 'bg-gray-50'
                             }`}
                           >
-                            <div className="font-medium text-gray-900">
+                            <div className="font-medium ">
                               {transaction.entityId?.entity_name || 'N/A'}
                             </div>
                             <div className="text-gray-600">
                               {new Date(transaction.createdAt).toLocaleDateString()}
                             </div>
-                            <div className="font-medium text-gray-900">
+                            <div className="font-medium ">
                               ₹{(transaction.amount / 100).toFixed(2)}
                             </div>
                             <div className="text-gray-600">{transaction.type}</div>

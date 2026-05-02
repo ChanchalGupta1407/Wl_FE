@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import toastService from '../../../utils/toastService';
 
 const AddressEditModal = ({ isOpen, onClose, onSave, initialAddress }) => {
@@ -48,16 +48,16 @@ const AddressEditModal = ({ isOpen, onClose, onSave, initialAddress }) => {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black/30 backdrop-blur-sm flex justify-center items-center z-50">
-      <div className="bg-white w-full max-w-md rounded-2xl shadow-xl p-6 relative max-h-[90vh] overflow-y-auto border-t-4 border-green-600">
+    <div className="fixed inset-0 bg-black/50 px-6 md:px-0 backdrop-blur-sm flex justify-center items-center z-50">
+      <div className="bg-white w-full max-w-md rounded-2xl shadow-xl p-6 relative max-h-[90vh] overflow-y-auto border-t-4 border-primary">
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 text-gray-500 hover:text-red-500 text-2xl"
+          className="absolute top-4 right-4 text-gray-600 hover:text-[var(--color-red)] text-2xl"
         >
           ✕
         </button>
 
-        <h2 className="text-2xl font-bold mb-6 text-green-700 text-center">Edit Address</h2>
+        <h2 className="text-2xl font-bold mb-6 text-[#0d9488] text-center">Edit Address</h2>
 
         <div className="space-y-4">
           <div>
@@ -67,7 +67,7 @@ const AddressEditModal = ({ isOpen, onClose, onSave, initialAddress }) => {
               name="street"
               value={addressFields.street || ''}
               onChange={handleChange}
-              className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-green-500"
+              className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
             />
           </div>
           <div>
@@ -77,7 +77,7 @@ const AddressEditModal = ({ isOpen, onClose, onSave, initialAddress }) => {
               name="city"
               value={addressFields.city || ''}
               onChange={handleChange}
-              className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-green-500"
+              className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
             />
           </div>
           <div>
@@ -87,7 +87,7 @@ const AddressEditModal = ({ isOpen, onClose, onSave, initialAddress }) => {
               name="state"
               value={addressFields.state || ''}
               onChange={handleChange}
-              className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-green-500"
+              className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
             />
           </div>
           <div>
@@ -97,7 +97,7 @@ const AddressEditModal = ({ isOpen, onClose, onSave, initialAddress }) => {
               name="pincode"
               value={addressFields.pincode || ''}
               onChange={handleChange}
-              className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-green-500"
+              className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
             />
           </div>
           <div>
@@ -107,7 +107,7 @@ const AddressEditModal = ({ isOpen, onClose, onSave, initialAddress }) => {
               name="country"
               value={addressFields.country || ''}
               onChange={handleChange}
-              className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-green-500"
+              className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
             />
           </div>
         </div>
@@ -115,13 +115,13 @@ const AddressEditModal = ({ isOpen, onClose, onSave, initialAddress }) => {
         <div className="flex justify-end mt-8 space-x-4">
           <button
             onClick={onClose}
-            className="px-5 py-2 rounded-lg bg-gray-100 text-gray-700 hover:bg-gray-200 transition"
+            className="px-5 py-2 rounded-lg bg-light-gray text-gray-600 border border-gra hover:bg-[var(--bg-light-gray)] transition"
           >
             Cancel
           </button>
           <button
             onClick={handleSave}
-            className="px-6 py-2 rounded-lg bg-gradient-to-r from-green-500 to-green-600 text-white font-semibold shadow-md hover:shadow-lg transition"
+            className="px-6 py-2 rounded-lg bg-[#0d9488] font-semibold shadow-md hover:shadow-lg transition"
           >
             Save Changes
           </button>

@@ -1,32 +1,32 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import ProfileImageSlider from './ProfileImageSlider';
 import EditImagesOverlay from './EditImagesOverlay';
 import ProfileImageBg from './ProfileImageBg';
 import { useDispatch, useSelector } from 'react-redux';
 import {
-  useGetEntityDetailsQuery,
+  useGetEntityProfileQuery,
   useUpdateEntityDetailsMutation,
-  useGenerateEntityQRCodeQuery, // Import the new hook
+  useGenerateEntityQRCodeQuery,
+  useDownloadEntityQRCodeMutation,
 } from '@/store/services/entityManagerApi';
 import { useUploadFileMutation } from '@/store/services/api';
+import { RequiredLabel, downloadBase64File } from '../../../../src/utils/helperFunctions';
 import Loading from '../../../components/Loading';
 import SaveAndNextButton from '../../../components/SaveAndNextButton';
 import DashboardHeader from '../../../components/DashboardHeader';
 import KeyHighlights from '../../EntityManager/Profile/KeyHighlight';
 import Icon from '../../../components/Icon/Icon';
 import toastService from '../../../utils/toastService';
-import AddressEditModal from './AddressEditModal'; // Import AddressEditModal
-
-// Default Weekly Availability
-const defaultWeeklyAvailability = {
-  Monday: { open: '09:00', close: '18:00', status: 'Open' },
-  Tuesday: { open: '09:00', close: '18:00', status: 'Open' },
-  Wednesday: { open: '09:00', close: '18:00', status: 'Open' },
-  Thursday: { open: '09:00', close: '18:00', status: 'Open' },
-  Friday: { open: '09:00', close: '18:00', status: 'Open' },
-  Saturday: { open: '09:00', close: '18:00', status: 'Closed' },
-  Sunday: { open: '09:00', close: '18:00', status: 'Closed' },
-};
+import AddressEditModal from './AddressEditModal';
+import { useNavigate, Link } from 'react-router-dom';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '../../BookingOverview/ui/select';
+import CountryPhoneInput from '@/components/common/CountryPhoneInput';
 
 const Profile = () => {
   const authUser = useSelector((store) => store.auth.user);
@@ -34,81 +34,72 @@ const Profile = () => {
   const [errorVibrate, setErrorVibrate] = useState(false);
   const [updateEntityDetails] = useUpdateEntityDetailsMutation();
   const [uploadFile, { isLoading: isUploading }] = useUploadFileMutation();
+  const [downloadEntityQRCode, { isLoading: isDownloadingQR }] = useDownloadEntityQRCodeMutation();
   const [noImages, setNoImages] = useState(true);
   const [isPopupVisible, setIsPopupVisible] = useState(false);
   const [fileName, setFileName] = useState('');
-  const [isAvailabilityModalOpen, setIsAvailabilityModalOpen] = useState(false);
   const [isEditingAddress, setIsEditingAddress] = useState(false);
-  const [showQrCodeModal, setShowQrCodeModal] = useState(false); // New state for QR code modal
-  const [qrCodeDataUrl, setQrCodeDataUrl] = useState(''); // New state for QR code data URL
-
-  const handleEditAddressClick = () => {
-    setIsEditingAddress(true);
-  };
-
-  const handleAddressModalClose = () => {
-    setIsEditingAddress(false);
-  };
-
-  const handleAddressModalSave = (updatedAddress) => {
-    setEntityData((prevEntityData) => ({
-      ...prevEntityData,
-      address: updatedAddress,
-    }));
-    setIsEditingAddress(false);
-    // For now, we'll rely on the main form submission (handleNextClick)
-  };
+  const [showQrCodeModal, setShowQrCodeModal] = useState(false);
+  const [qrCodeDataUrl, setQrCodeDataUrl] = useState('');
+  const [isProfileImageUploading, setIsProfileImageUploading] = useState(false);
+  const navigate = useNavigate();
+  const dispatch = useDispatch();
+  const user = useSelector((state) => state.auth.user);
+  const [wifi, setWifi] = useState({ ssid: '', password: '' });
+  const [showPassword, setShowPassword] = useState(false);
+  const [hasWifiPassword, setHasWifiPassword] = useState(false);
 
   const resId = authUser?.entity_id;
+
   const {
     data: fetchedResData,
     isLoading,
     isError: isEntityDetailsError,
     error: entityDetailsError,
     refetch,
-  } = useGetEntityDetailsQuery({ id: resId }, { skip: !resId });
+  } = useGetEntityProfileQuery(resId, { skip: !resId });
 
   const {
     data: qrCodeRes,
     isLoading: isQrCodeLoading,
     isError: isQrCodeError,
     error: qrCodeError,
-    refetch: refetchQrCode,
-  } = useGenerateEntityQRCodeQuery(resId, { skip: !resId || !showQrCodeModal }); // Only fetch when modal is open
+  } = useGenerateEntityQRCodeQuery(resId, { skip: !resId || !showQrCodeModal });
 
-  const [weeklyAvailability, setWeeklyAvailability] = useState(defaultWeeklyAvailability);
+
 
   useEffect(() => {
     if (isLoading || isEntityDetailsError) {
       if (isEntityDetailsError) console.error('Error fetching entity details:', entityDetailsError);
       return;
     }
-
     if (!fetchedResData) return;
 
     const responseData = fetchedResData.data || fetchedResData;
     const data = responseData?.data || responseData || {};
 
-    // Merge weekly availability with defaults
-    setWeeklyAvailability({
-      ...defaultWeeklyAvailability,
-      ...(responseData.weeklyAvailability || {}),
-    });
 
-    // Normalize keyHighlights
+
     const unifiedHighlights = (Array.isArray(data.keyHighlights) ? data.keyHighlights : []).map(
       (h) => ({
         _id: h?._id || '',
         id: h?._id || '',
         name: h?.name || h?.label || '',
         label: h?.label || h?.name || '',
-        icon: h?.icon || '',
-        color: h?.color || '',
+        icon: h?.icon || 'Star',
+        color: h?.color || '#000000',
         isCustom: Boolean(h?.isCustom),
+        image: h?.image || null,
+        text: h?.text || '',
       }),
     );
 
-    // Set entity data with defaults and unified highlights
+    console.log(
+      '%c[Profile] ✅ Syncing highlights from server',
+      'color: lightgreen',
+      unifiedHighlights,
+    );
+
     setEntityData({
       ...data,
       name: data?.name || '',
@@ -126,222 +117,171 @@ const Profile = () => {
       keyHighlights: unifiedHighlights,
     });
 
+    setWifi({ ssid: data?.wifi?.ssid || '', password: '' });
+    setHasWifiPassword(!!data?.wifi?.ssid);
     setNoImages(!(data?.images?.length > 0));
   }, [fetchedResData, isLoading, isEntityDetailsError, entityDetailsError]);
 
   useEffect(() => {
-    if (qrCodeRes?.data) {
-      setQrCodeDataUrl(qrCodeRes.data);
-    }
-    if (isQrCodeError) {
+    if (qrCodeRes?.data) setQrCodeDataUrl(qrCodeRes.data);
+    if (isQrCodeError)
       toastService.error(qrCodeError?.data?.message || 'Failed to generate QR code.');
-    }
   }, [qrCodeRes, isQrCodeError, qrCodeError]);
 
-  const handleNoImages = (areNoImages) => {
-    setNoImages(areNoImages);
+  const handleUpdateKeyHighlight = (newHighlights) => {
+    if (!Array.isArray(newHighlights)) return;
+
+    const normalized = newHighlights.map((hl) => ({
+      _id: hl._id || hl.id || '',
+      id: hl._id || hl.id || '',
+      name: hl.name || hl.label || '',
+      label: hl.label || hl.name || '',
+      icon: hl.icon || 'Star',
+      color: hl.color || '#000000',
+      isCustom: Boolean(hl.isCustom),
+      image: hl.image || null,
+      text: hl.text || '',
+    }));
+
+    setEntityData((prev) => ({ ...prev, keyHighlights: normalized }));
   };
-  // useEffect(() => {
-  //   dispatch(addUserData(entityData));
-  // }, [entityData]);
+
+  const handleDownloadQRCode = async () => {
+    try {
+      const blob = await downloadEntityQRCode(resId).unwrap();
+      const reader = new FileReader();
+      reader.readAsDataURL(blob);
+      reader.onloadend = () => {
+        const base64data = reader.result;
+        downloadBase64File(
+          base64data,
+          `qr-code-${entityData?.name?.replace(/\s+/g, '-').toLowerCase() || 'entity'}.png`,
+        );
+        toastService.success('QR Code downloaded successfully');
+      };
+    } catch (err) {
+      console.error('Download error:', err);
+      toastService.error('Failed to download QR Code');
+    }
+  };
+
+  const handleEditAddressClick = () => setIsEditingAddress(true);
+  const handleAddressModalClose = () => setIsEditingAddress(false);
+  const handleAddressModalSave = (updatedAddress) => {
+    setEntityData((prev) => ({ ...prev, address: updatedAddress }));
+    setIsEditingAddress(false);
+  };
+
+  const handleNoImages = (areNoImages) => setNoImages(areNoImages);
 
   const handleFileUpload = async (event) => {
     const file = event.target.files[0];
     if (!file) return;
-
+    setIsProfileImageUploading(true);
     setFileName(file.name);
-
-    const toastId = toastService.info('Uploading image...', {
-      position: 'top-right',
-      autoClose: false,
-      closeOnClick: false,
-      pauseOnHover: true,
-      draggable: false,
-    });
-
     try {
       const formData = new FormData();
       formData.append('file', file);
-
       const result = await uploadFile(formData).unwrap();
-
-      if (result && result.data && result.data.fileUrl) {
-        // ...
-        toastService.dismiss(toastId);
-        toastService.success('Image uploaded successfully!', { autoClose: 3000 });
-        return result.data.fileUrl; // Return the URL for EditImagesOverlay to handle
-      } else {
-        throw new Error('No URL returned from upload API');
+      if (result?.data?.fileUrl) {
+        toastService.success('Image uploaded successfully');
+        setTimeout(() => setIsProfileImageUploading(false), 300);
+        return {
+          fileUrl: result.data.fileUrl,
+          optimizedImageUrl: result.data.optimizedImageUrl,
+        };
       }
     } catch (error) {
-      console.error('Upload error:', error);
-      setFileName('');
-      toastService.dismiss(toastId);
-      if (error?.data?.message?.includes('file size')) {
-        toastService.error('File size exceeds 2MB limit. Please select a smaller file');
-      } else {
-        toastService.error('Image upload failed. Please try again');
-      }
+      setIsProfileImageUploading(false);
+      toastService.error('Image upload failed');
     }
   };
 
-  const togglePopup = () => {
-    setIsPopupVisible(!isPopupVisible);
-  };
-
-  const handleNameChange = (e) => {
-    setEntityData({
-      ...entityData,
-      name: e.target.value,
-    });
-  };
-
-  const handleAddressChange = (e) => {
-    setEntityData((prevEntityData) => ({
-      ...prevEntityData,
-      address: {
-        ...prevEntityData.address,
-        formattedAddress: e.target.value,
-      },
+  const togglePopup = () => setIsPopupVisible(!isPopupVisible);
+  const handleNameChange = (e) => setEntityData({ ...entityData, name: e.target.value });
+  const handleAddressChange = (e) =>
+    setEntityData((prev) => ({
+      ...prev,
+      address: { ...prev.address, formattedAddress: e.target.value },
     }));
-  };
-
-  const handleContactChange = (e) => {
-    setEntityData({
-      ...entityData,
-      contact_no: e.target.value,
-      contactError: '',
-    });
-  };
+  const handleContactChange = (e) =>
+    setEntityData({ ...entityData, contact_no: e.target.value, contactError: '' });
   const handlePricePerHourChange = (e) => {
     const value = e.target.value;
-    // Only allow numbers and one decimal point
     if (value === '' || /^\d*\.?\d*$/.test(value)) {
-      setEntityData({
-        ...entityData,
-        pricePerHour: value,
-      });
+      setEntityData({ ...entityData, pricePerHour: value });
     }
   };
-
   const validatePhoneNumber = () => {
     setErrorVibrate(false);
-    const contactPattern = /^\d{10}$/;
-    if (!contactPattern.test(entityData.contact_no)) {
-      setEntityData((prevData) => ({
-        ...prevData,
-        contactError: 'Please enter a valid mobile number',
-      }));
+    const formattedContact = entityData.contact_no ? String(entityData.contact_no).trim() : '';
+    // Relaxed regex: optional '+' followed by 7 to 20 digits, spaces, dashes
+    if (formattedContact && !/^\+?[\d\s\-\(\)]{7,20}$/.test(formattedContact)) {
+      setEntityData((prev) => ({ ...prev, contactError: 'Please enter a valid contact number (10 digits or with country code).' }));
+      return false;
     }
+    setEntityData((prev) => ({ ...prev, contactError: '' }));
+    return true;
   };
-
-  const handleEmailChange = (e) => {
-    setEntityData({
-      ...entityData,
-      email: e.target.value,
-      emailError: '',
-    });
-  };
-
+  const handleEmailChange = (e) =>
+    setEntityData({ ...entityData, email: e.target.value, emailError: '' });
   const validateEmail = () => {
     setErrorVibrate(false);
-    const emailRegex = /\S+@\S+\.\S+/;
-    if (!emailRegex.test(entityData.email)) {
-      setEntityData((prevData) => ({
-        ...prevData,
-        emailError: 'Please enter a valid email address',
-      }));
+    if (!/\S+@\S+\.\S+/.test(entityData.email)) {
+      setEntityData((prev) => ({ ...prev, emailError: 'Please enter a valid email address' }));
     }
   };
 
-  // Weekly Availability Handler
-  const handleAvailabilityChange = (day, field, value) => {
-    setWeeklyAvailability((prev) => ({
-      ...prev,
-      [day]: { ...prev[day], [field]: value },
-    }));
-  };
 
-  const handleUpdateKeyHighlight = async (newHighlights, closePopup) => {
-    try {
-      // Prepare the update payload
-      const updatePayload = {
-        entityID: resId,
-        body: {
-          keyHighlights: newHighlights.map((hl) => ({
-            _id: hl._id,
-            name: hl.name || hl.label,
-            label: hl.label || hl.name,
-            icon: hl.icon || 'Star',
-            color: hl.color || '#000000',
-            isCustom: Boolean(hl.isCustom),
-          })),
-        },
-      };
-
-      // Update local state immediately for better UX
-      setEntityData((prev) => ({
-        ...prev,
-        keyHighlights: updatePayload.body.keyHighlights,
-      }));
-
-      // Send to backend
-      const response = await updateEntityDetails(updatePayload).unwrap();
-
-      // If the backend returns the updated highlights, use them
-      if (response?.data?.keyHighlights) {
-        setEntityData((prev) => ({
-          ...prev,
-          keyHighlights: response.data.keyHighlights,
-        }));
-      }
-
-      toastService.success('Highlights updated successfully');
-
-      // Close the popup if provided
-      if (closePopup && typeof closePopup === 'function') {
-        closePopup();
-      }
-
-      return response?.data?.keyHighlights || updatePayload.body.keyHighlights;
-    } catch (error) {
-      console.error('Error updating highlights:', error);
-      toastService.error('Failed to update highlights');
-      // Revert to server state on error
-      await refetch();
-      throw error;
+  const validateWifi = () => {
+    if (!wifi.ssid && !wifi.password) return true;
+    if (!wifi.ssid) {
+      toastService.error('WiFi name required if password added');
+      return false;
     }
+    if (!wifi.password && !hasWifiPassword) {
+      toastService.error('WiFi password required if SSID added');
+      return false;
+    }
+    if (wifi.password && wifi.password !== '••••••••' && wifi.password.length < 8) {
+      toastService.error('WiFi password must be at least 8 characters');
+      return false;
+    }
+    return true;
   };
 
   const handleNextClick = async (e) => {
     if (e) e.preventDefault();
-
     if (!entityData) {
       toastService.error('Entity data not available');
       return;
     }
-
-    const contactPattern = /^\d{10}$/;
-    if (!contactPattern.test(entityData.contact_no)) {
-      setEntityData((prevData) => ({
-        ...prevData,
-        contactError: 'Please enter a valid mobile number',
-      }));
-      toastService.error('Invalid contact number. Please enter 10 digits.');
+    if (!validatePhoneNumber()) {
+      toastService.error('Please enter a valid contact number (10 digits or with country code).');
       return;
     }
-
-    // Validate pricePerHour if provided
     if (entityData.pricePerHour !== undefined && entityData.pricePerHour !== '') {
       const price = parseFloat(entityData.pricePerHour);
       if (isNaN(price) || price < 0) {
-        toastService.error('Please enter a valid price per hour (must be a positive number)');
+        toastService.error('Please enter a valid price per hour');
         return;
+      }
+    }
+    if (!validateWifi()) return;
+
+    let finalContactNo = entityData.contact_no;
+    if (entityData.contact_no) {
+      const strippedContact = String(entityData.contact_no).replace(/[\s\-\(\)]/g, '');
+      if (/^\d{10}$/.test(strippedContact)) {
+        finalContactNo = '+91' + strippedContact;
+      } else if (/^\d{11,15}$/.test(strippedContact)) {
+        finalContactNo = '+' + strippedContact;
+      } else {
+        finalContactNo = strippedContact.startsWith('+') ? strippedContact : '+' + strippedContact;
       }
     }
 
     try {
-      // Prepare highlights in consistent format
       const keyHighlights = entityData.keyHighlights.map((h) => ({
         _id: h._id,
         name: h.name,
@@ -349,103 +289,89 @@ const Profile = () => {
         icon: h.icon,
         color: h.color,
         isCustom: h.isCustom,
+        image: h.image || null,
+        text: h.text || '',
       }));
-
       const body = {
         name: entityData.name,
         description: entityData.description,
-        address: entityData.address, // Send the entire address object
-        contact_no: entityData.contact_no,
+        address: entityData.address,
+        contact_no: finalContactNo,
         images: entityData.images,
-        weeklyAvailability,
-        keyHighlights: keyHighlights,
+        keyHighlights,
         pricePerHour: entityData.pricePerHour ? parseFloat(entityData.pricePerHour) : 0,
+        bankDetails: entityData.bankDetails,
+        cashoutFrequency: entityData.cashoutFrequency || 'Manual',
+        allowEventHosting: Boolean(entityData.allowEventHosting),
+        ...(wifi.ssid || wifi.password ? { wifi } : {}),
       };
-
       await updateEntityDetails({ entityID: resId, body }).unwrap();
-
-      setEntityData((prev) => ({
-        ...prev,
-        ...body,
-      }));
-
       toastService.success('Profile updated successfully');
-
-      refetch();
+      setWifi((prev) => ({ ssid: prev.ssid, password: '' }));
+      setHasWifiPassword(true);
+      await refetch();
+      if (authUser?.isNewUser) navigate('/entity-manager/table-management');
     } catch (error) {
       toastService.error('Error updating profile');
       console.error('Error updating profile:', error);
     }
   };
-  // Handle saving availability changes
-  const handleSaveAvailability = async () => {
-    try {
-      await updateEntityDetails({
-        entityID: resId,
-        body: {
-          ...entityData,
-          weeklyAvailability,
-        },
-      }).unwrap();
 
-      setEntityData((prev) => ({
-        ...prev,
-        weeklyAvailability,
-      }));
 
-      toastService.success('Availability settings saved successfully');
-      setIsAvailabilityModalOpen(false);
-
-      refetch();
-    } catch (error) {
-      toastService.error('Error saving availability');
-      console.error('Error saving availability:', error);
-    }
-  };
 
   const handleGenerateQrCode = () => {
     if (!resId) {
       toastService.error('Entity ID not available.');
       return;
     }
-    setShowQrCodeModal(true); // This will trigger the RTK Query hook
+    setShowQrCodeModal(true);
   };
 
   let images = entityData?.images || [];
 
-  if (isLoading || !entityData) {
-    return <Loading />;
-  }
+  if (isLoading || !entityData) return <Loading />;
 
   return (
     <>
-      <DashboardHeader title="Profile" />
-
-      <div className="flex items-center justify-center min-h-screen bg-gradient-to-r from-gray-100 to-gray-200 xl:p-6 px-2 py-2">
+      <DashboardHeader title="Profile" backPath="/entity-manager" />
+      {authUser?.isNewUser && (
+        <div className="mx-2 xl:mx-4 mt-2 p-4 bg-amber-50 border border-amber-300 rounded-lg flex items-start gap-3">
+          <span className="text-amber-600 text-xl flex-shrink-0">⚠️</span>
+          <div>
+            <p className="text-amber-800 font-semibold text-sm">Complete Your Profile</p>
+            <p className="text-amber-700 text-xs mt-1">
+              Fill in all required fields and save to unlock all features.
+            </p>
+          </div>
+        </div>
+      )}
+      <div className="flex items-center justify-center min-h-screen p-2 md:px-4 md:py-4">
         <div className="bg-white shadow-lg rounded-lg overflow-hidden w-full transform transition-transform duration-300">
-          <div className="p-2 xl:p-4">
+          <div className="p-4 md:p-6 md:mt-0 mt-2">
             {noImages && <ProfileImageBg togglePopup={togglePopup} />}
             {!noImages && (
-              <div className="h-[306px]">
+              <div className="md:h-[306px] h-[200px]">
                 <ProfileImageSlider images={images} togglePopup={togglePopup} />
               </div>
             )}
-            <form onSubmit={handleNextClick}>
+            <form onSubmit={handleNextClick} autoComplete="off">
               <div className="grid md:grid-cols-2 grid-cols-1 gap-8 my-10">
                 <div className="space-y-5">
                   <div>
-                    <label className="text-sm font-medium text-gray-600">Entity Name</label>
+                    <label className="text-xs md:text-sm font-medium text-gray-600">Entity Name</label>
+                    <RequiredLabel />
                     <input
                       type="text"
                       name="entity_name"
                       value={entityData.name || ''}
                       onChange={handleNameChange}
                       required
-                      className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[#20B08E]"
+                      className="mt-1 block w-full p-2.5 text-sm md:text-base md:p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
                     />
                   </div>
                   <div>
-                    <label className="text-sm font-medium text-gray-600">Email</label>
+                    <label className="text-xs md:text-sm font-medium text-gray-600">Email</label>
+                    <RequiredLabel />
                     <input
                       type="text"
                       name="email"
@@ -454,12 +380,11 @@ const Profile = () => {
                       onChange={handleEmailChange}
                       onBlur={validateEmail}
                       required
-                      className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[#20B08E]"
+                      className="mt-1 block w-full p-2.5 md:p-3 text-sm md:text-base border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
                     />
                     {entityData.emailError && (
                       <p
-                        className={`text-red-500 text-sm font-semibold mt-1 ${errorVibrate ? 'animate-vibrate' : ''
-                          }`}
+                        className={`text-red-500 text-sm font-semibold mt-1 ${errorVibrate ? 'animate-vibrate' : ''}`}
                       >
                         {entityData.emailError}
                       </p>
@@ -468,208 +393,325 @@ const Profile = () => {
                 </div>
                 <div className="space-y-5">
                   <div>
-                    <label className="text-sm font-medium text-gray-600">Address</label>
+                    <label className="text-xs md:text-sm font-medium text-gray-600">Address</label>
+                    <RequiredLabel />
                     <div className="flex items-center space-x-2">
                       <input
                         type="text"
                         name="formattedAddress"
                         value={entityData.address.formattedAddress || ''}
                         readOnly
-                        className="mt-1 block w-full p-3 border rounded-md shadow-md bg-gray-100 focus:outline-none"
+                        className="mt-1 block w-full p-2.5 text-sm md:text-base md:p-3 border rounded-md shadow-md bg-gray-50 focus:outline-none"
                       />
                       <button
                         type="button"
                         onClick={handleEditAddressClick}
-                        className="mt-1 px-4 py-2 bg-[#20B08E] text-white rounded-md shadow-md hover:bg-[#1a8c70] focus:outline-none focus:ring-2 focus:ring-[#20B08E]"
+                        className="mt-1 px-4 py-2.5 md:py-3 bg-[#0d9488] text-white font-bold rounded-md shadow-md text-xs md:text-sm"
                       >
                         Edit
                       </button>
                     </div>
                   </div>
-                  <div>
-                    <label className="text-sm font-medium text-gray-600">
-                      Price Per Hour (₹)
-                      <span className="text-xs text-gray-500 ml-1">(optional)</span>
+                  {entityData.pricePerHour != 150 && (
+                    <div>
+                      <label className="text-xs md:text-sm font-medium text-gray-600">
+                        Price Per Hour (₹){' '}
+                        <span className="text-xs text-gray-600 ml-1">(optional)</span>
+                      </label>
+                      <input
+                        type="text"
+                        name="pricePerHour"
+                        value={entityData.pricePerHour ?? ''}
+                        onChange={handlePricePerHourChange}
+                        placeholder="e.g., 250.00"
+                        className="mt-1 block w-full p-2.5 md:p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
+                      />
+                    </div>
+                  )}
+                  <div className="w-full">
+                    <label className="text-xs md:text-sm font-medium text-gray-600 mb-1 flex items-center gap-1">
+                      Contact No. <RequiredLabel />
                     </label>
-                    <input
-                      type="text"
-                      name="pricePerHour"
-                      value={entityData.pricePerHour ?? ''}
-                      onChange={handlePricePerHourChange}
-                      placeholder="e.g., 250.00"
-                      className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[#20B08E]"
-                    />
-                    <p className="text-xs text-gray-500 mt-1">
-                      Leave empty if you don't want to charge per hour
-                    </p>
-                  </div>
-                  <div>
-                    <label className="text-sm font-medium text-gray-600">Contact No.</label>
-                    <input
-                      type="text"
-                      pattern="[0-9]{10}"
-                      name="contact"
+                    <CountryPhoneInput
                       value={entityData.contact_no || ''}
-                      onChange={handleContactChange}
+                      onChange={(value) => handleContactChange({ target: { value } })}
                       onBlur={validatePhoneNumber}
-                      required
-                      className="mt-1 block w-full p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[#20B08E]"
+                      className="mt-1"
                     />
-
                     {entityData.contactError && (
                       <p
-                        className={`text-red-500 text-sm font-semibold mt-1 ${errorVibrate ? 'animate-vibrate' : ''
-                          }`}
+                        className={`text-red-500 text-sm font-semibold mt-1 ${errorVibrate ? 'animate-vibrate' : ''}`}
                       >
                         {entityData.contactError}
                       </p>
                     )}
                   </div>
-                  {/* New QR Code Button */}
                   <div className="mt-5">
                     <button
                       type="button"
                       onClick={handleGenerateQrCode}
-                      className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-md focus:outline-none focus:shadow-outline flex items-center justify-center"
+                      className="w-full bg-teal-600 hover:bg-teal-700 text-white font-bold py-2.5 md:py-3 px-4 rounded-md flex items-center justify-center transition-colors text-xs md:text-sm"
                     >
-                      <Icon name="CameraWhite" className="mr-2 w-6 h-6" />{' '}
-                      Generate QR Code
+                      <Icon name="CameraWhite" className="mr-2 w-5 h-5 md:w-5 md:h-5" /> Generate QR Code
                     </button>
+                  </div>
+                </div>
+
+                {/* Bank Details Section */}
+                <div className="mt-0 md:mt-6 md:col-span-2 grid md:grid-cols-2 grid-cols-1 gap-8 items-start">
+                  <div className="mb-8">
+                    <h3 className="text-md md:text-xl font-semibold text-gray-800 mb-4">Bank Details</h3>
+                    <div className="grid md:grid-cols-2 grid-cols-1 gap-6 bg-gray-50 p-4 md:p-6 rounded-lg border border-gray-200">
+                      <div>
+                        <label className="text-xs md:text-sm font-medium text-gray-600">Account Number</label>
+                        <input
+                          type="text"
+                          value={entityData.bankDetails?.accountNumber || ''}
+                          onChange={(e) =>
+                            setEntityData({
+                              ...entityData,
+                              bankDetails: {
+                                ...entityData.bankDetails,
+                                accountNumber: e.target.value,
+                              },
+                            })
+                          }
+                          placeholder="Enter Account Number"
+                          className="mt-1 block w-full p-2.5 md:p-3 text-sm md:text-base border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="text-xs md:text-sm font-medium text-gray-600">IFSC Code</label>
+                        <input
+                          type="text"
+                          value={entityData.bankDetails?.ifsc || ''}
+                          onChange={(e) =>
+                            setEntityData({
+                              ...entityData,
+                              bankDetails: { ...entityData.bankDetails, ifsc: e.target.value },
+                            })
+                          }
+                          placeholder="Enter IFSC Code"
+                          className="mt-1 block w-full p-2.5 md:p-3 text-sm md:text-base border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
+                        />
+                      </div>
+
+                      <div className="md:col-span-2">
+                        <label className="text-xs md:text-sm font-medium text-gray-600">Beneficiary Name</label>
+                        <input
+                          type="text"
+                          value={entityData.bankDetails?.beneficiaryName || ''}
+                          onChange={(e) =>
+                            setEntityData({
+                              ...entityData,
+                              bankDetails: {
+                                ...entityData.bankDetails,
+                                beneficiaryName: e.target.value,
+                              },
+                            })
+                          }
+                          placeholder="Enter Beneficiary Name"
+                          className="mt-1 block w-full p-2.5 md:p-3 text-sm md:text-base border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="text-xs md:text-sm font-medium text-gray-600">Cashout Frequency</label>
+                        <Select
+                          variant="modern"
+                          value={entityData.cashoutFrequency || 'Manual'}
+                          onValueChange={(val) =>
+                            setEntityData({
+                              ...entityData,
+                              cashoutFrequency: val,
+                            })
+                          }
+                        >
+                          <SelectTrigger className="mt-1 w-full px-3 py-2 text-sm border border-gray-100 rounded-md focus:ring-2 focus:ring-[var(--focus-color)] bg-white text-gray-800">
+                            <SelectValue placeholder="Select Frequency" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem className="text-sm md:text-base" value="Manual">Manual</SelectItem>
+                            <SelectItem className="text-sm md:text-base" value="Weekly">Weekly</SelectItem>
+                            <SelectItem className="text-sm md:text-base" value="Biweekly">Bi-weekly</SelectItem>
+                            <SelectItem className="text-sm md:text-base" value="Monthly">Monthly</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <p className="text-xs text-gray-600 mt-1 flex items-center gap-1">
+                          <Icon name="Info" className="w-4 h-4" />
+                          How often you can request cashouts.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="space-y-6">
+                    <div>
+                      <h3 className="text-lg md:text-xl font-semibold text-gray-800 mb-4">WiFi Details</h3>
+                      <div className="grid md:grid-cols-2 grid-cols-1 gap-6 bg-gray-50 p-4 md:p-6 rounded-lg border">
+                        <div>
+                          <label className="text-xs md:text-sm font-medium text-gray-600">WiFi Name (SSID)</label>
+                          <input
+                            type="text"
+                            value={wifi.ssid}
+                            autoComplete="off"
+                            name="wifi-ssid"
+                            onChange={(e) => setWifi({ ...wifi, ssid: e.target.value })}
+                            placeholder="Enter WiFi Name"
+                            className="mt-1 block w-full text-sm md:text-base p-2.5 md:p-3 border rounded-md shadow-sm"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="text-xs md:text-sm font-medium text-gray-600">WiFi Password</label>
+                          <div className="relative">
+                            <input
+                              type={showPassword ? 'text' : 'password'}
+                              value={
+                                wifi.password !== ''
+                                  ? wifi.password
+                                  : hasWifiPassword
+                                    ? '••••••••'
+                                    : ''
+                              }
+                              autoComplete="new-password"
+                              name="wifi-password"
+                              onChange={(e) => {
+                                setWifi({ ...wifi, password: e.target.value });
+                                setHasWifiPassword(false);
+                              }}
+                              placeholder="Enter WiFi Password"
+                              className="mt-1 block text-sm md:text-base w-full p-2.5 md:p-3 pr-12 border rounded-md shadow-sm"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => setShowPassword(!showPassword)}
+                              className="absolute right-3 top-1/2 -translate-y-1/2"
+                            >
+                              {showPassword ? (
+                                <Icon name="EyeHidden" className="h-10 w-10" />
+                              ) : (
+                                <Icon name="EyeVisible" className="h-10 w-10" />
+                              )}
+                            </button>
+                          </div>
+                          <p className="text-xs text-gray-600 mt-1">Minimum 8 characters required</p>
+                          <p className="text-xs text-gray-600 mt-1">
+                            Password is saved securely and cannot be viewed again. You can reset it anytime.
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* ✅ FIXED: Event Hosting toggle — mobile responsive */}
+                    <div>
+                      <div className="rounded-xl border border-gray-200 bg-white px-5 py-4 shadow-sm overflow-hidden">
+                        <div className="flex items-start justify-between gap-4">
+                          <div className="min-w-0 flex-1">
+                            <h3 className="text-base font-semibold text-gray-900">Event Hosting</h3>
+                            <p className="mt-1 text-sm text-gray-500">
+                              Let users request to host events at your venue. You'll still approve
+                              every request.
+                            </p>
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setEntityData((prev) => ({
+                                ...prev,
+                                allowEventHosting: !prev.allowEventHosting,
+                              }))
+                            }
+                            className={`relative inline-flex h-6 w-11 flex-shrink-0 items-center rounded-full transition-all duration-300 mt-1 ${
+                              entityData?.allowEventHosting ? 'bg-teal-600' : 'bg-gray-300'
+                            }`}
+                          >
+                            <span
+                              className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition-all duration-300 ${
+                                entityData?.allowEventHosting ? 'translate-x-5' : 'translate-x-1'
+                              }`}
+                            />
+                          </button>
+                        </div>
+
+                        <div className="mt-4 text-xs">
+                          <span
+                            className={`inline-flex items-center gap-2 rounded-full px-3 py-1 ${
+                              entityData?.allowEventHosting
+                                ? 'bg-green-50 text-green-700'
+                                : 'bg-gray-100 text-gray-600'
+                            }`}
+                          >
+                            <span
+                              className={`h-2 w-2 rounded-full ${
+                                entityData?.allowEventHosting ? 'bg-green-500' : 'bg-gray-400'
+                              }`}
+                            />
+                            {entityData?.allowEventHosting ? 'Enabled' : 'Disabled'}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
 
-              {/* Key Highlights Section */}
-              <div className="mt-6">
+              {/* Key Highlights */}
+              <div className="mt-0 md:mt-6">
                 <KeyHighlights
                   entityId={resId}
-                  keyHighlights={entityData.keyHighlights || []}
+                  keyHighlights={entityData?.keyHighlights || []}
                   onUpdate={handleUpdateKeyHighlight}
                 />
               </div>
 
-              {/* Weekly Availability Section */}
-              <div className="mt-6">
-                <div className="flex justify-between items-center mb-2">
-                  <label className="text-sm font-medium text-gray-600">Weekly Availability</label>
-                  <button
-                    type="button"
-                    onClick={() => setIsAvailabilityModalOpen(true)}
-                    className="text-sm text-blue-600 hover:text-blue-800 font-medium"
-                  >
-                    Edit Availability
-                  </button>
-                </div>
-                <div className="bg-gray-50 p-4 rounded-lg shadow-inner">
-                  {Object.keys(weeklyAvailability).map((day) => (
-                    <div key={day} className="flex items-center space-x-3 mb-2">
-                      <span className="font-medium w-28">{day}:</span>
-                      {weeklyAvailability[day].status === 'Closed' ? (
-                        <span className="bg-red-100 text-red-700 px-3 py-1 rounded-full text-sm">
-                          Closed
-                        </span>
-                      ) : (
-                        <span className="bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm">
-                          {weeklyAvailability[day].open} - {weeklyAvailability[day].close}
-                        </span>
-                      )}
+              {/* Operating Hours Link Card */}
+              <div className="mt-0 md:mt-6">
+                <Link
+                  to="/entity-manager/operating-hours"
+                  className="block bg-gradient-to-r from-[#0d9488]/5 to-transparent border border-[#0d9488]/20 rounded-xl p-5 hover:border-[#0d9488]/40 hover:shadow-md transition-all duration-300 group"
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-xl bg-[#0d9488]/10 flex items-center justify-center">
+                        <svg className="w-5 h-5 text-[#0d9488]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                      </div>
+                      <div>
+                        <h3 className="text-sm font-bold text-slate-800">Operating Hours</h3>
+                        <p className="text-xs text-slate-400">Manage your weekly schedule and availability</p>
+                      </div>
                     </div>
-                  ))}
-                </div>
+                    <svg className="w-5 h-5 text-slate-400 group-hover:text-[#0d9488] group-hover:translate-x-1 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                    </svg>
+                  </div>
+                </Link>
               </div>
 
-              {authUser?.isNewUser && (
-                <SaveAndNextButton label="Save and Next" type="submit" disabled={isUploading} />
-              )}
-              {!authUser?.isNewUser && (
-                <SaveAndNextButton label="Save" type="submit" disabled={isUploading} />
-              )}
+              <div className="md:pb-32 pb-5 lg:pb-8 flex justify-center">
+                {authUser?.isNewUser ? (
+                  <SaveAndNextButton label="Save and Next" type="submit" disabled={isUploading} />
+                ) : (
+                  <SaveAndNextButton label="Save" type="submit" disabled={isUploading} />
+                )}
+              </div>
             </form>
           </div>
         </div>
 
-        {/* Availability Modal */}
-        {isAvailabilityModalOpen && (
-          <div className="fixed inset-0 bg-black/30 backdrop-blur-sm flex justify-center items-center z-50">
-            <div className="bg-white w-full max-w-4xl rounded-2xl shadow-xl p-6 relative max-h-[90vh] overflow-y-auto border-t-4 border-green-600">
-              <button
-                onClick={() => setIsAvailabilityModalOpen(false)}
-                className="absolute top-4 right-4 text-gray-500 hover:text-red-500 text-2xl"
-              >
-                ✕
-              </button>
 
-              <h2 className="text-2xl font-bold mb-6 text-green-700 text-center">
-                Set Weekly Availability
-              </h2>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {Object.keys(weeklyAvailability).map((day) => (
-                  <div
-                    key={day}
-                    className="bg-gray-50 border border-gray-200 p-5 rounded-lg shadow-sm hover:shadow-md transition"
-                  >
-                    <h3 className="font-semibold mb-3 text-green-700">{day}</h3>
-                    <div className="flex space-x-4 mb-3">
-                      <div>
-                        <label className="text-sm text-gray-600">Opening</label>
-                        <input
-                          type="time"
-                          value={weeklyAvailability[day].open}
-                          onChange={(e) => handleAvailabilityChange(day, 'open', e.target.value)}
-                          className="mt-1 block w-full p-2 border rounded-md shadow focus:outline-none focus:ring-2 focus:ring-green-500"
-                        />
-                      </div>
-                      <div>
-                        <label className="text-sm text-gray-600">Closing</label>
-                        <input
-                          type="time"
-                          value={weeklyAvailability[day].close}
-                          onChange={(e) => handleAvailabilityChange(day, 'close', e.target.value)}
-                          className="mt-1 block w-full p-2 border rounded-md shadow focus:outline-none focus:ring-2 focus:ring-green-500"
-                        />
-                      </div>
-                    </div>
-                    <div>
-                      <label className="text-sm text-gray-600">Status</label>
-                      <select
-                        value={weeklyAvailability[day].status}
-                        onChange={(e) => handleAvailabilityChange(day, 'status', e.target.value)}
-                        className="mt-1 block w-full p-2 border rounded-md shadow focus:outline-none focus:ring-2 focus:ring-green-500"
-                      >
-                        <option value="Open">Open</option>
-                        <option value="Closed">Closed</option>
-                      </select>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              <div className="flex justify-end mt-8 space-x-4">
-                <button
-                  onClick={() => setIsAvailabilityModalOpen(false)}
-                  className="px-5 py-2 rounded-lg bg-gray-100 text-gray-700 hover:bg-gray-200 transition"
-                >
-                  Cancel
-                </button>
-                <button
-                  onClick={handleSaveAvailability}
-                  className="px-6 py-2 rounded-lg bg-gradient-to-r from-green-500 to-green-600 text-white font-semibold shadow-md hover:shadow-lg transition"
-                >
-                  Save Changes
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* QR Code Display Modal */}
+        {/* QR Code Modal */}
         {showQrCodeModal && (
-          <div className="fixed inset-0 bg-black/30 backdrop-blur-sm flex justify-center items-center z-50">
+          <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex justify-center items-center z-50 px-6 md:px-0">
             <div className="bg-white p-8 rounded-lg shadow-xl relative">
               <button
                 onClick={() => setShowQrCodeModal(false)}
-                className="absolute top-2 right-2 text-gray-500 hover:text-red-500 text-2xl"
+                className="absolute top-2 right-2 text-gray-600 text-2xl"
               >
                 ✕
               </button>
@@ -677,13 +719,29 @@ const Profile = () => {
               {isQrCodeLoading ? (
                 <Loading />
               ) : qrCodeDataUrl ? (
-                <img src={qrCodeDataUrl} alt="QR Code" className="w-64 h-64 mx-auto" width={256} height={256} />
+                <>
+                  <img
+                    src={qrCodeDataUrl}
+                    alt="QR Code"
+                    className="w-64 h-64 mx-auto"
+                    width={256}
+                    height={256}
+                  />
+                  <div className="mt-4 flex justify-center">
+                    <button
+                      type="button"
+                      onClick={handleDownloadQRCode}
+                      disabled={isDownloadingQR}
+                      className="bg-[#0d9488] text-white font-bold py-2 px-6 rounded-md flex items-center justify-center"
+                    >
+                      <Icon name="Download" className="mr-2 w-10 h-10" />
+                      {isDownloadingQR ? 'Downloading...' : 'Download QR Code'}
+                    </button>
+                  </div>
+                </>
               ) : (
                 <p className="text-red-500 text-center">Failed to load QR Code.</p>
               )}
-              <p className="text-center text-gray-600 mt-4">
-                Customers can scan this QR code to send money to your entity.
-              </p>
             </div>
           </div>
         )}
@@ -698,9 +756,9 @@ const Profile = () => {
           entityId={resId}
           entityData={entityData}
           setEntityData={setEntityData}
+          isProfileImageUploading={isProfileImageUploading}
         />
 
-        {/* Address Edit Modal */}
         {isEditingAddress && (
           <AddressEditModal
             isOpen={isEditingAddress}

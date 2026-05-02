@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { useGetAmenityMasterDataQuery } from '@/store/services/entityManagerApi';
 import { useGetSpaceMasterDataQuery } from '@/store/services/entityManagerApi';
 import { FaEdit } from 'react-icons/fa';
@@ -6,6 +6,13 @@ import { GiCancel } from 'react-icons/gi';
 import Icon from './Icon/Icon';
 import { useEditReferralActionsMutation } from '@/store/services/referralPartnerApi';
 import Button from './common/Button';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '../features/BookingOverview/ui/select';
 
 const statusOptions = ['Closed', 'Open'];
 
@@ -96,8 +103,54 @@ const ReferralDetails = ({ entity, onClose, onEdit }) => {
 
   const handleSave = async () => {
     try {
-      await editReferralActions(editedEntity).unwrap();
-      onEdit(editedEntity);
+      const entityId = entity?._id || editedEntity?._id;
+      if (!entityId) {
+        console.error('Entity ID missing');
+        return;
+      }
+
+      const cleanedData = {
+        ...editedEntity,
+
+        // FIX 1: entity.status — only 'Open' or 'Closed' allowed
+        status:
+          editedEntity.status === 'Open' || editedEntity.status === 'Closed'
+            ? editedEntity.status
+            : 'Closed', // fallback safe value
+
+        // FIX 2: amenities conversion
+        amenities: (editedEntity.amenities || []).map((item) => {
+          if (typeof item === 'object') return item;
+
+          return {
+            amenity: item,
+            status: 'Pending', // only valid enum
+            isVerified: false,
+            verificationResult: '',
+            imageUrl: '',
+          };
+        }),
+
+        // FIX 3: spacetypes conversion
+        spacetypes: (editedEntity.spacetypes || []).map((item) => {
+          if (typeof item === 'object') return item;
+
+          return {
+            spacetype: item,
+            status: 'Pending', // only valid enum
+            isVerified: false,
+            verificationResult: '',
+            imageUrl: '',
+          };
+        }),
+      };
+
+      await editReferralActions({
+        entityId,
+        data: cleanedData,
+      }).unwrap();
+
+      onEdit(cleanedData);
       onClose();
     } catch (error) {
       console.error('Failed to update entity:', error);
@@ -121,7 +174,7 @@ const ReferralDetails = ({ entity, onClose, onEdit }) => {
           <div>
             <Button
               onClick={handleEditClick}
-              className="absolute top-2  border-color mx-3 text-color text-2xl "
+              className="absolute top-2  border-[#0d9488] mx-3 text-color text-2xl "
             >
               <FaEdit />
             </Button>
@@ -203,20 +256,31 @@ const ReferralDetails = ({ entity, onClose, onEdit }) => {
               </div>
               <div className="flex flex-col text-base xl:text-lg">
                 <label className="font-semibold text-gray-700">Status:</label>
-                <select
+                <Select
+                  variant="legacy"
                   value={editedEntity.status}
-                  disabled={editDisable}
-                  onChange={(e) => handleChange('status', e.target.value)}
-                  className={`border rounded-lg px-3 py-2 text-gray-600 text-sm lg:text-base ${
-                    editDisable ? 'bg-gray-200' : 'bg-white'
-                  }`}
+                  onValueChange={(val) => handleChange('status', val)}
                 >
-                  {statusOptions.map((status) => (
-                    <option key={status} value={status}>
-                      {status}
-                    </option>
-                  ))}
-                </select>
+                  <SelectTrigger
+                    disabled={editDisable}
+                    className={`border rounded-lg px-3 py-2 text-sm lg:text-base ${
+                      editDisable ? 'bg-gray-200 cursor-not-allowed' : 'bg-white'
+                    }`}
+                  >
+                    <SelectValue placeholder="Select Status" />
+                  </SelectTrigger>
+
+                  {!editDisable && (
+                    <SelectContent>
+                      {statusOptions.map((status) => (
+                        <SelectItem key={status} value={status}>
+                          {status}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  )}
+                </Select>
+
                 {errors.status && <span className="text-red-600 text-sm">{errors.status}</span>}
               </div>
               <div className="flex flex-col text-base xl:text-lg">

@@ -1,16 +1,47 @@
 // src/components/Icon/Icon.jsx
-import React from 'react';
-import { getIconUrl } from '@deotech-solutions/icon-library';
+import React, { useState, useEffect } from 'react';
+import { getIconModule } from '../../utils/iconLoader';
 
-const Icon = ({ name, alt, ...props }) => {
-  const imageUrl = getIconUrl(name);
+const Icon = ({ name, alt, className, style, ...rest }) => {
+  const [imageUrl, setImageUrl] = useState('');
 
+  useEffect(() => {
+    let mounted = true;
+    const fetchIcon = async () => {
+      try {
+        const url = await getIconModule(name);
+        if (mounted && url) setImageUrl(url);
+      } catch (error) {
+        console.error(`Icon "${name}" failed to load.`, error);
+      }
+    };
+
+    if (name) fetchIcon();
+
+    return () => {
+      mounted = false;
+    };
+  }, [name]);
+
+  // Container span receives Tailwind size classes, img fills it
   if (!imageUrl) {
-    console.error(`Icon "${name}" not found or failed to load.`);
-    return <span>Error loading icon: {name}</span>;
+    return <span className={className} style={{ display: 'inline-block', ...style }} {...rest} />;
   }
 
-  return <img src={imageUrl} alt={alt || name} loading="lazy" {...props} />;
+  return (
+    <span
+      className={className}
+      style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', ...style }}
+      {...rest}
+    >
+      <img
+        src={imageUrl}
+        alt={alt || name}
+        loading="lazy"
+        style={{ width: '100%', height: '100%', objectFit: 'contain' }}
+      />
+    </span>
+  );
 };
 
 export default Icon;

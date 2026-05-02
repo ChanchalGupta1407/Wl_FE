@@ -1,159 +1,168 @@
-# Project Analysis and Improvement Plan
+# WorkLeisure Restaurant — Frontend
 
-This document provides an analysis of the existing codebase and a strategic plan for its improvement. The goal is to simplify the architecture, improve maintainability, and establish clear conventions without sacrificing existing functionality.
+The primary web portal for the WorkLeisure platform, serving all 6 user roles: Working Professional, Entity Manager, Admin, Organisation, Referral Partner, and Employee.
 
-## 1. Current State Analysis
+## Tech Stack
 
-The project is a "Workleisure" platform that connects organizations, restaurants, and employees, allowing them to work from various locations. It has been in development for two years with multiple contributors, leading to a complex and heterogeneous technology stack.
+| Layer | Technology |
+| :--- | :--- |
+| **Framework** | React 18 + Vite 5 |
+| **Language** | JavaScript (ES Modules) |
+| **Routing** | React Router DOM v6 (lazy-loaded routes, `ProtectedRoute`, `ProfileCompletionGuard`) |
+| **State (Global)** | Redux Toolkit + `redux-persist` (9 slices: auth, currentUserData, workspaceFilter, employeeForm, foodOrder, chat, notification, booking, entityAdmin) |
+| **State (Server)** | RTK Query with `baseQueryWithAuth` (20 API service files via `api.injectEndpoints`) |
+| **Styling** | Tailwind CSS 3 + Sass (legacy — migration in progress) |
+| **UI Components** | Radix UI (scroll, switch, tooltip), Tremor (analytics), react-datepicker |
+| **Charts** | Chart.js + react-chartjs-2 (primary), Recharts (legacy — migration in progress) |
+| **Carousels** | Embla Carousel (primary), react-slick (legacy — migration in progress) |
+| **Animations** | Framer Motion, AOS (Animate On Scroll) |
+| **Real-time** | Socket.IO Client (chat, notifications, presence updates) |
+| **Auth** | Firebase (social auth), JWT (Bearer tokens via RTK Query) |
+| **Payments** | Razorpay Checkout (deferred script loading) |
+| **QR Scanner** | html5-qrcode |
+| **PDF** | jsPDF (receipt generation) |
+| **Icons** | `@deotech-solutions/icon-library` (custom, see below) |
+| **SEO** | react-helmet-async |
+| **Analytics** | Google Analytics 4 (via `react-facebook-pixel` + custom GA tracking) |
 
-### Tech Stack
+---
 
-- **Frontend Framework:** React (v18) with Vite
-- **State Management:** Redux Toolkit
-- **Routing:** React Router DOM
-- **Styling:** A mix of Tailwind CSS, Styled-Components, and Sass.
-- **UI Libraries:** A combination of Material-UI (v4 and v6), PrimeReact, and Radix UI.
-- **API Communication:** Axios
-- **Authentication:** JWT-based, with some Firebase integration.
-- **Charting:** A mix of Chart.js and Recharts.
-- **Carousels/Sliders:** A mix of Embla Carousel, React Slick, and Slick Carousel.
+## Quick Start
 
-## 2. Custom Icon Library
+### Prerequisites
+- **Node.js:** v18+
+- **npm:** v9+
+- Backend running at `http://localhost:3000` (see backend repo)
 
-This project utilizes a custom icon library, `@deotech-solutions/icon-library`, to manage and display various icons across the application. This library provides framework-agnostic access to icon assets and their metadata.
+### Setup
+```bash
+git clone <repo-url>
+cd workleisure_restaurant_FE
+npm install
+cp .env.development .env.development.local   # Edit API URL if needed
+npm run dev
+```
+**Local URL:** `http://localhost:5173`
 
-### Installation
+### Available Scripts
+| Command | Description |
+| :--- | :--- |
+| `npm run dev` | Start Vite dev server with HMR |
+| `npm run build` | Production build to `dist/` |
+| `npm run build:analyze` | Build with Rollup bundle visualizer |
+| `npm run preview` | Preview production build locally |
+| `npm run lint` | ESLint check |
+| `npm run format` | Prettier formatting |
 
-First, ensure the `@deotech-solutions/icon-library` is installed in your project:
+---
+
+## Environment Variables
+
+Create `.env.development` (or `.env.production`) with:
+
+| Variable | Description | Example |
+| :--- | :--- | :--- |
+| `VITE_API_BASE_URL` | Backend API URL | `http://localhost:3000/api` |
+| `VITE_S3_URL` | S3 bucket name | `dev-workleisure-fe` |
+| `VITE_S3_ASSETS_URL` | S3 assets CDN | `https://dev-workleisure-fe.s3.ap-south-1.amazonaws.com` |
+| `VITE_ENV` | Environment tag | `dev` / `staging` / `production` |
+| `VITE_GA_TRACKING_ID` | Google Analytics ID | `G-XXXXXXXXXX` |
+| `VITE_RAZORPAY_KEY_ID` | Razorpay public key | `rzp_test_XXXXX` |
+| `VITE_RECAPTCHA_SITE_KEY` | reCAPTCHA v2 site key | `6LcXXXXXX` |
+
+---
+
+## Project Structure
+
+```
+src/
+├── components/         # Shared UI components (Navbar, Footer, Icon, modals, guards)
+├── features/           # Feature portals (self-contained modules)
+│   ├── AdminPortal/    # Platform admin dashboard, audits, moderation
+│   ├── BookingOverview/ # WP portal — discovery, booking, subscriptions, credits
+│   ├── Community/      # Networking dashboard, connections, posts, chat
+│   ├── EntityManager/  # Venue management — menu, spaces, orders, wallet
+│   └── Organisation/   # B2B portal — employees, subscriptions, analytics
+├── pages/              # Standalone pages (Home, About, Auth, Public Events, etc.)
+├── store/
+│   ├── slices/         # Redux slices (auth, chat, notification, foodOrder, etc.)
+│   ├── services/       # RTK Query API definitions (20 files)
+│   └── index.js        # Store configuration with redux-persist
+├── utils/              # Helpers and utilities
+└── App.jsx             # Root router config (lazy loading, guards, socket init)
+```
+
+---
+
+## Icon Library
+
+This project uses a custom `@deotech-solutions/icon-library`.
+
+### ⚠️ Tree-Shaking: Use Granular Imports
+
+**DO NOT** import the monolithic `iconMap` or `getIconUrl` from the root — it bloats the bundle.
+
+```jsx
+// ✅ CORRECT — Granular dynamic import
+const iconModule = await import('@deotech-solutions/icon-library/src/icons/MyIcon.js');
+
+// ✅ CORRECT — Static granular import
+import MyIcon from '@deotech-solutions/icon-library/src/icons/MyIcon.js';
+
+// ❌ WRONG — Pulls in the entire icon map
+import { iconMap, getIconUrl } from '@deotech-solutions/icon-library';
+```
+
+Use `src/iconNames.js` from the library if you need a static list of available icon names.
+
+---
+
+## Feature Portals
+
+| Portal | Path Prefix | Role | Key Features |
+| :--- | :--- | :--- | :--- |
+| **WP (Booking)** | `/booking/*` | `professional` | Discovery, booking, QR check-in, credits, subscriptions, events, networking |
+| **Entity Manager** | `/entity-manager/*` | `entity_manager` | Menu (AI extraction), spaces, food orders, wallet, audit |
+| **Admin** | `/admin/*` | `admin` | Dashboard, audits, users, plans, promos, leads, campaigns, cron |
+| **Organisation** | `/org/*` | `organisation` | Dashboard, employees, subscriptions |
+| **Referral Partner** | `/referral-partner/*` | `referral_partner` | Dashboard, referrals, entity registration, wallet |
+| **Employee** | `/employee/*` | `employee` | Dashboard, workspace access |
+
+### Global Overlays
+- **ChatWidget** — Real-time messaging (organisation, employee, professional)
+- **GlobalFeedbackModal** — Entity feedback (all authenticated users)
+- **FoodOrderModal** — In-venue food ordering (professional only)
+
+---
+
+## Performance Optimizations
+
+- **Lazy Loading:** All pages via `React.lazy()` + `Suspense`
+- **Compression:** Gzip + Brotli (98 files each)
+- **Vendor Chunking:** React (102KB), Charts (145KB), UI (15KB), Utils (62KB brotli)
+- **Deferred Scripts:** Razorpay and reCAPTCHA loaded with `defer`
+- **Build:** esbuild minification via Vite
+
+---
+
+## Deployment
 
 ```bash
-npm install @deotech-solutions/icon-library
-# or
-yarn add @deotech-solutions/icon-library
+npm run build
+# Upload dist/ to S3, invalidate CloudFront
 ```
 
-### Usage
+Production deployment is handled by `deploy.sh` which syncs `dist/` to AWS S3 and triggers a CloudFront `/*` invalidation.
 
-The `@deotech-solutions/icon-library` exports `iconMap` (a mapping of icon names to their asset paths) and `getIconUrl` (a utility function to retrieve an icon's URL). To use these icons in this React application, a local `Icon` component wrapper is provided.
+---
 
-#### Creating the Local React `Icon` Component
+## Design System
 
-You should create a local `Icon.jsx` component (e.g., in `src/components/Icon/Icon.jsx`) that consumes the framework-agnostic library:
+See [`design.md`](./design.md) for the WorkLeisure Design DNA (Teal theme, glassmorphism, roundedness, animation tokens).
 
-```jsx
-// src/components/Icon/Icon.jsx
-import React, { useState, useEffect } from 'react';
-import { iconMap, getIconUrl } from '@deotech-solutions/icon-library';
+## Backend Documentation
 
-const Icon = ({ name, alt, ...props }) => {
-  const [imageUrl, setImageUrl] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(false);
-
-  useEffect(() => {
-    if (!name || !iconMap[name]) {
-      setError(true);
-      setLoading(false);
-      return;
-    }
-
-    setLoading(true);
-    setError(false);
-    // Dynamically import the image asset
-    // Note: Vite handles asset paths during build.
-    // For a published library, the path needs to be relative to the dist folder.
-    // The getIconUrl function returns a path like './assets/icon.webp'.
-    // When imported from the library, Vite will resolve this correctly.
-    import(`@deotech-solutions/icon-library/dist/${getIconUrl(name)}`)
-      .then((module) => {
-        setImageUrl(module.default);
-        setLoading(false);
-      })
-      .catch((err) => {
-        console.error(`Failed to load icon: ${name}`, err);
-        setError(true);
-        setLoading(false);
-      });
-  }, [name]);
-
-  if (loading) {
-    return <span>Loading Icon...</span>; // Or a loading spinner
-  }
-
-  if (error) {
-    return <span>Error loading icon: {name}</span>; // Or a fallback icon
-  }
-
-  return <img src={imageUrl} alt={alt || name} {...props} />;
-};
-
-export default Icon;
-```
-
-#### Using the Local `Icon` Component
-
-Once you have created this local `Icon` component, you can use it throughout your React application:
-
-```jsx
-import Icon from '../components/Icon/Icon'; // Adjust path as necessary
-
-function MyComponent() {
-  return (
-    <div>
-      <Icon name="Icon247Acess" width="24" height="24" className="my-icon-class" />
-      <Icon name="IconCoffee" width="32" height="32" style={{ color: 'brown' }} />
-      {/* Use the exact PascalCase name generated for each icon */}
-    </div>
-  );
-}
-```
-
-### Available Icons
-
-Refer to the `src/iconMap.js` file within the `@deotech-solutions/icon-library` package (or the `node_modules/@deotech-solutions/icon-library/src/iconMap.js` after installation) for a complete list of available icon names.
-
-## 3. Proposed Improvement Plan
-
-The following is a strategic plan to address the issues identified above. This plan is designed to be implemented incrementally to minimize disruption and risk.
-
-### Step 1: Establish a Unified Technology Stack
-
-The first and most critical step is to decide on a single, unified technology stack for the frontend. This will be the foundation for all future development and simplification efforts.
-
-**Proposal:**
-
-- **UI Library:** **Material-UI (MUI) v6.** It is already in use, well-documented, and provides a comprehensive set of components. We will remove PrimeReact and any other smaller UI libraries.
-- **Styling:** **Tailwind CSS.** It is already integrated and is a modern, utility-first CSS framework that works well with React. We will phase out Styled-Components and Sass.
-- **Charting:** **Chart.js.** It is powerful and already in use. We will remove Recharts.
-- **Carousels:** **Embla Carousel.** It is a lightweight and flexible carousel library. We will remove React Slick and Slick Carousel.
-
-### Step 2: Incremental Refactoring
-
-Once the unified stack is defined, we will begin the process of refactoring the existing codebase. This will be done on a component-by-component or feature-by-feature basis to ensure a controlled and manageable migration.
-
-**Process:**
-
-1.  **Identify a feature to refactor** (e.g., the "AdminPortal/Dashboard").
-2.  **Replace PrimeReact components** with their MUI equivalents.
-3.  **Convert all styling** in that feature to use Tailwind CSS.
-4.  **Update any charting or carousel components** to use the chosen libraries.
-5.  **Ensure all tests pass** for the refactored feature.
-6.  **Repeat** for all other features.
-
-### Step 3: Documentation and Housekeeping
-
-As we refactor, we will also improve the project's documentation and perform general housekeeping tasks.
-
-- **Update this `README.md`** with detailed instructions on the new technology stack, coding conventions, and setup process.
-- **Remove unused dependencies** from `package.json`.
-- **Add linting rules** to enforce the new conventions.
-
-### Step 4: Final Review and Validation
-
-After all features have been refactored, we will conduct a final review of the entire application.
-
-- **Perform end-to-end testing** to ensure no functionality has been lost.
-- **Analyze the final bundle size** to measure the impact of our optimizations.
-- **Gather feedback** from the development team on the new, simplified codebase.
-
-This plan provides a clear path forward to a more maintainable, performant, and developer-friendly application.
+Architecture and workflow docs live in the backend repo at `docs/`:
+- `FE_Core_Architecture.md` — State management, real-time, providers, overlays
+- `FE_Feature_Portals.md` — All 6 portals in detail
+- `FE_Routing_AccessControl.md` — Route guards and access control patterns

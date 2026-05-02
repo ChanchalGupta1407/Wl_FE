@@ -1,20 +1,30 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useGetUserByIdQuery, useUpdateUserDetailsMutation } from '@/store/services/userApi';
 import { addCurrentUser } from '@/store/slices/currentUserSlice';
-import Icon from '../../../components/Icon/Icon';
-import { IconButton, Typography, Box, CircularProgress } from '@mui/material';
 import toastService from '../../../utils/toastService';
+import Modal from '@/components/Modal';
+import UserCreditHistory from './UserCreditHistory';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '../../BookingOverview/ui/select';
+import CountryPhoneInput from '@/components/common/CountryPhoneInput';
 
 const AdminUserEditForm = ({ userId, onClose }) => {
   const dispatch = useDispatch();
+
   const {
     data: fetchedUser,
     isLoading,
     error,
     refetch,
   } = useGetUserByIdQuery(userId, { skip: !userId });
-  const [updateUserDetails] = useUpdateUserDetailsMutation();
+
+  const [updateUserDetails, { isLoading: isUpdating }] = useUpdateUserDetailsMutation();
 
   const [formData, setFormData] = useState({
     name: '',
@@ -45,20 +55,48 @@ const AdminUserEditForm = ({ userId, onClose }) => {
     }));
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const handleSubmit = async () => {
+    if (!formData.role) {
+      toastService.error('Role is required');
+      return;
+    }
+
+    if (formData.contact_no) {
+      const formattedContact = String(formData.contact_no).trim();
+      // Relaxed regex: optional '+' followed by 7 to 20 digits, spaces, dashes
+      if (formattedContact && !/^\+?[\d\s\-\(\)]{7,20}$/.test(formattedContact)) {
+        toastService.error('Please enter a valid contact number (10 digits or with country code).');
+        return;
+      }
+    }
+
+    let finalContactNo = formData.contact_no;
+    if (formData.contact_no) {
+      const strippedContact = String(formData.contact_no).replace(/[\s\-\(\)]/g, '');
+      if (/^\d{10}$/.test(strippedContact)) {
+        finalContactNo = '+91' + strippedContact;
+      } else if (/^\d{11,15}$/.test(strippedContact)) {
+        finalContactNo = '+' + strippedContact;
+      } else {
+        finalContactNo = strippedContact.startsWith('+') ? strippedContact : '+' + strippedContact;
+      }
+    }
+
     try {
-      await updateUserDetails({ userId, ...formData }).unwrap();
+      const updatedUser = await updateUserDetails({
+        userId,
+        ...formData,
+        contact_no: finalContactNo,
+      }).unwrap();
+
+      dispatch(addCurrentUser(updatedUser));
+      refetch();
       toastService.success('User updated successfully!');
       onClose();
     } catch (err) {
-      console.error('Failed to update user:', err);
       toastService.error(err?.data?.message || 'Failed to update user.');
     }
   };
-
-  if (isLoading) return <CircularProgress />;
-  if (error) return <Typography color="error">Error loading user: {error.message}</Typography>;
 
   const roleOptions = [
     { value: 'professional', label: 'Professional' },
@@ -69,105 +107,137 @@ const AdminUserEditForm = ({ userId, onClose }) => {
     { value: 'admin', label: 'Admin' },
   ];
 
+  if (isLoading) return null;
+  if (error) {
+    toastService.error('Error loading user');
+    return null;
+  }
+
   return (
-    <Box sx={{ p: 4 }}>
-      <Typography variant="h6" component="h3" gutterBottom>
-        Edit User: {formData.name}
-      </Typography>
-      <IconButton
-        onClick={onClose}
-        sx={{
-          position: 'absolute',
-          right: 8,
-          top: 8,
-          color: 'grey[500]',
-        }}
-      >
-        <Icon name="Close" />
-      </IconButton>
-      <form onSubmit={handleSubmit} className="space-y-4 mt-4">
-        <div>
-          <label htmlFor="name" className="block text-sm font-medium text-gray-700">
-            Name
-          </label>
+    <Modal onClose={onClose} showCloseButton={false}>
+      <div className="px-4 max-h-[75vh] overflow-y-auto pr-4">
+        <h2 className="text-xl font-bold mb-4">Edit User: {formData.name}</h2>
+
+        <div className="mb-4">
+          <label className="block text-gray-600 text-sm font-bold mb-2">Name</label>
           <input
             type="text"
             name="name"
             id="name"
             value={formData.name}
             onChange={handleChange}
-            className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2"
             required
+            className="
+    shadow
+    border
+    rounded
+    w-full
+    py-2
+    px-3
+    text-gray-600
+    focus:outline-none
+    focus:ring-1
+    focus:ring-[var(--focus-color)]
+    focus:border-[var(--focus-color)]
+  "
           />
         </div>
-        <div>
-          <label htmlFor="email" className="block text-sm font-medium text-gray-700">
-            Email
-          </label>
+
+        <div className="mb-4">
+          <label className="block text-gray-600 text-sm font-bold mb-2">Email</label>
           <input
             type="email"
             name="email"
             id="email"
+            required
             value={formData.email}
             onChange={handleChange}
-            className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2"
-            required
+            className="shadow border rounded w-full py-2 px-3 text-gray-600 focus:outline-none
+    focus:ring-1
+    focus:ring-[var(--focus-color)]
+    focus:border-[var(--focus-color)]"
           />
         </div>
-        <div>
-          <label htmlFor="contact_no" className="block text-sm font-medium text-gray-700">
-            Contact No.
-          </label>
-          <input
-            type="text"
-            name="contact_no"
-            id="contact_no"
+
+        <div className="mb-4">
+          <label className="block text-gray-600 text-sm font-bold mb-2">Contact No.</label>
+          <CountryPhoneInput
             value={formData.contact_no}
-            onChange={handleChange}
-            className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2"
-            required
+            onChange={(value) =>
+              setFormData({
+                ...formData,
+                contact_no: value,
+              })
+            }
           />
         </div>
-        <div>
-          <label htmlFor="role" className="block text-sm font-medium text-gray-700">
-            Role
-          </label>
-          <select
-            name="role"
-            id="role"
-            value={formData.role}
-            onChange={handleChange}
-            className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2"
-            required
+
+        <div className="mb-4">
+          <label className="block text-gray-600 text-sm font-bold mb-2">Role</label>
+
+          <Select
+            variant="modern"
+            value={formData.role || ''}
+            onValueChange={(val) =>
+              setFormData((prev) => ({
+                ...prev,
+                role: val,
+              }))
+            }
           >
-            {roleOptions.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
+            <SelectTrigger
+              className="bg-white
+      w-full py-2 px-3 text-sm
+      focus:ring-1
+      focus:ring-[var(--focus-color)]
+      focus:border-[var(--focus-color)]
+    "
+            >
+              <SelectValue placeholder="Select Role" />
+            </SelectTrigger>
+
+            <SelectContent>
+              {roleOptions.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
-        <div className="flex items-center">
+
+        <div className="flex items-center mb-4 ml-1">
           <input
             type="checkbox"
             name="isBlocked"
             id="isBlocked"
             checked={formData.isBlocked}
             onChange={handleChange}
-            className="h-4 w-4 text-indigo-600 border-gray-300 rounded"
+            className="h-4 w-4 border-gray-100 rounded"
           />
-          <label htmlFor="isBlocked" className="ml-2 block text-sm text-gray-900">
-            Is Blocked
-          </label>
+          <label className="ml-2 text-sm">Is Blocked</label>
         </div>
-        <button
-          type="submit"
-          className="w-full py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-        >
-          Update User
-        </button>
-      </form>
-    </Box>
+        <div className="px-2">
+          <UserCreditHistory userId={userId} />
+        </div>
+        <div className="flex justify-end gap-3 mt-6">
+          <button
+            onClick={onClose}
+            className="bg-gray-50 hover:bg-[var(--bg-hover)] text-red-500 border border-[var(--color-red)] px-4 py-1 rounded-md transition text-sm lg:text-base md:py-1.5"
+          >
+            Cancel
+          </button>
+
+          <button
+            onClick={handleSubmit}
+            disabled={isUpdating}
+            className="bg-[#0d9488] text-white px-6 py-1 rounded-md transition text-sm lg:text-base md:py-1.5"
+          >
+            {isUpdating ? 'Updating...' : 'Update User'}
+          </button>
+        </div>
+      </div>
+    </Modal>
   );
 };
 

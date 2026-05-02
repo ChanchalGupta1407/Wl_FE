@@ -41,7 +41,7 @@ const CreditScoreChart = () => {
 
         <div className="absolute inset-0 flex flex-col items-center justify-center">
           <div className="text-center">
-            <div className="text-4xl font-bold text-gray-900 mb-2">{score}</div>
+            <div className="text-4xl font-bold  mb-2">{score}</div>
             <div className="text-sm text-gray-600">Your credit score is</div>
             <div className="text-xs text-gray-500 mt-1">Updated June 03, 2025</div>
           </div>

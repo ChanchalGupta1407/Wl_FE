@@ -1,8 +1,13 @@
 import React, { useState, useEffect } from 'react';
-import { nanoid } from 'nanoid';
 import { useCreatePlanMutation, useUpdatePlanMutation } from '../../../store/services/planApi';
-import { CircularProgress, Alert } from '@mui/material';
 import Icon from '../../../components/Icon/Icon';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '../../BookingOverview/ui/select';
 
 const PlanForm = ({ plan, onClose, refetchPlans }) => {
   const [formData, setFormData] = useState({
@@ -11,12 +16,19 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
     userType: '',
     planPrice: '', // Replaced minPrice and maxPrice
     period: 'month',
+    billingType: 'recurring',
     description: '',
     features: [],
     isRecommended: false,
     displayColor: '#FFFFFF',
     isActive: true,
-    isCustomPricing: false, // New field
+    isCustomPricing: false,
+    tier: 1,
+    config: {
+      isMultiCity: false,
+      canAccessPremiumVenues: false,
+      waiveMandatoryFood: false,
+    },
   });
 
   const [createPlan, { isLoading: isCreating, error: createError }] = useCreatePlanMutation();
@@ -27,7 +39,8 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
     const yyyy = today.getFullYear();
     const mm = String(today.getMonth() + 1).padStart(2, '0');
     const dd = String(today.getDate()).padStart(2, '0');
-    return `PLAN-${yyyy}${mm}${dd}-${nanoid(6).toUpperCase()}`;
+    const randomSuffix = Math.random().toString(36).substring(2, 8).toUpperCase();
+    return `PLAN-${yyyy}${mm}${dd}-${randomSuffix}`;
   };
 
   useEffect(() => {
@@ -38,12 +51,19 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
         userType: plan.userType || '',
         planPrice: plan.planPrice || '', // Replaced minPrice and maxPrice
         period: plan.period || 'month',
+        billingType: plan.billingType || 'recurring',
         description: plan.description || '',
         features: plan.features || [],
         isRecommended: plan.isRecommended || false,
         displayColor: plan.displayColor || '#FFFFFF',
-        isActive: plan.isActive || true,
-        isCustomPricing: plan.isCustomPricing || false, // New field
+        isActive: plan.isActive ?? true,
+        isCustomPricing: plan.isCustomPricing || false,
+        tier: plan.tier || 1,
+        config: plan.config || {
+          isMultiCity: false,
+          canAccessPremiumVenues: false,
+          waiveMandatoryFood: false,
+        },
         razorpay_plan_id: plan.razorpay_plan_id || '',
       });
     } else {
@@ -59,6 +79,17 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
     setFormData((prev) => ({
       ...prev,
       [name]: type === 'checkbox' ? checked : value,
+    }));
+  };
+
+  const handleConfigChange = (e) => {
+    const { name, type, checked, value } = e.target;
+    setFormData((prev) => ({
+      ...prev,
+      config: {
+        ...prev.config,
+        [name]: type === 'checkbox' ? checked : value,
+      },
     }));
   };
 
@@ -87,6 +118,7 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
     e.preventDefault();
     const planData = {
       ...formData,
+      tier: parseInt(formData.tier, 10),
       planPrice: parseFloat(formData.planPrice), // Replaced minPrice and maxPrice
       features: formData.features.filter((f) => f.trim() !== ''), // Ensure empty features are not sent
     };
@@ -109,9 +141,14 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
 
   return (
     <form onSubmit={handleSubmit} className="mt-4 space-y-4">
-      {error && <Alert severity="error">Error: {error.message}</Alert>}
+      {error && (
+        <div className="rounded-md bg-red-50 border border-red-200 p-3 text-sm text-red-500">
+          Error: {error.message}
+        </div>
+      )}
+
       <div>
-        <label htmlFor="planId" className="block text-sm font-medium text-gray-700">
+        <label htmlFor="planId" className="block text-sm font-medium text-gray-600">
           Plan ID
         </label>
         <div className="flex items-center mt-1">
@@ -168,19 +205,21 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
         <label htmlFor="userType" className="block text-sm font-medium text-gray-700">
           User Type
         </label>
-        <select
-          id="userType"
-          name="userType"
+        <Select
+          variant="modern"
           value={formData.userType}
-          onChange={handleChange}
-          className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm"
-          required
+          onValueChange={(val) => setFormData((prev) => ({ ...prev, userType: val }))}
         >
-          <option value="">Select User Type</option>
-          <option value="individual">Individual</option>
-          <option value="entity">Entity</option>
-          <option value="corporate">Corporate</option>
-        </select>
+          <SelectTrigger className="bg-white">
+            <SelectValue placeholder="Select User Type" />
+          </SelectTrigger>
+
+          <SelectContent>
+            <SelectItem value="individual">Individual</SelectItem>
+            <SelectItem value="entity">Entity</SelectItem>
+            <SelectItem value="corporate">Corporate</SelectItem>
+          </SelectContent>
+        </Select>
       </div>
       <div>
         <label htmlFor="planPrice" className="block text-sm font-medium text-gray-700">
@@ -200,19 +239,42 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
         <label htmlFor="period" className="block text-sm font-medium text-gray-700">
           Period
         </label>
-        <select
-          id="period"
-          name="period"
+        <Select
+          variant="modern"
           value={formData.period}
-          onChange={handleChange}
-          className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm"
-          required
+          onValueChange={(val) => setFormData((prev) => ({ ...prev, period: val }))}
         >
-          <option value="day">Day</option>
-          <option value="week">Week</option>
-          <option value="month">Month</option>
-          <option value="year">Year</option>
-        </select>
+          <SelectTrigger className="bg-white">
+            <SelectValue placeholder="Select Period" />
+          </SelectTrigger>
+
+          <SelectContent>
+            <SelectItem value="day">Day</SelectItem>
+            <SelectItem value="week">Week</SelectItem>
+            <SelectItem value="month">Month</SelectItem>
+            <SelectItem value="year">Year</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+      <div>
+        <label htmlFor="billingType" className="block text-sm font-medium text-gray-700">
+          Billing Type
+        </label>
+        <Select
+          variant="modern"
+          value={formData.billingType}
+          onValueChange={(val) => setFormData((prev) => ({ ...prev, billingType: val }))}
+        >
+          <SelectTrigger className="bg-white">
+            <SelectValue placeholder="Select Billing Type" />
+          </SelectTrigger>
+
+          <SelectContent>
+            <SelectItem value="recurring">Recurring (Subscription)</SelectItem>
+
+            <SelectItem value="one_time">One Time</SelectItem>
+          </SelectContent>
+        </Select>
       </div>
       <div>
         <label htmlFor="description" className="block text-sm font-medium text-gray-700">
@@ -264,7 +326,7 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
           onChange={handleChange}
           className="h-4 w-4 text-teal-600 focus:ring-teal-500 border-gray-300 rounded"
         />
-        <label htmlFor="isRecommended" className="ml-2 block text-sm text-gray-900">
+        <label htmlFor="isRecommended" className="ml-2 block text-sm ">
           Is Recommended
         </label>
       </div>
@@ -296,7 +358,7 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
           onChange={handleChange}
           className="h-4 w-4 text-teal-600 focus:ring-teal-500 border-gray-300 rounded"
         />
-        <label htmlFor="isActive" className="ml-2 block text-sm text-gray-900">
+        <label htmlFor="isActive" className="ml-2 block text-sm ">
           Is Active
         </label>
       </div>
@@ -309,10 +371,75 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
           onChange={handleChange}
           className="h-4 w-4 text-teal-600 focus:ring-teal-500 border-gray-300 rounded"
         />
-        <label htmlFor="isCustomPricing" className="ml-2 block text-sm text-gray-900">
+        <label htmlFor="isCustomPricing" className="ml-2 block text-sm ">
           Is Custom Pricing (Quote Based)
         </label>
       </div>
+
+      <div className="border-t border-gray-200 pt-4 mt-4">
+        <h3 className="text-lg font-medium text-gray-900 mb-4">Plan Rules & Constraints</h3>
+        
+        <div className="mb-4">
+          <label htmlFor="tier" className="block text-sm font-medium text-gray-700">
+            Plan Tier (1 = Day, 2 = Pro, 3 = Elite)
+          </label>
+          <input
+            type="number"
+            id="tier"
+            name="tier"
+            min="1"
+            value={formData.tier}
+            onChange={handleChange}
+            className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm"
+            required
+          />
+        </div>
+
+        <div className="flex flex-col space-y-3">
+          <div className="flex items-center">
+            <input
+              id="isMultiCity"
+              name="isMultiCity"
+              type="checkbox"
+              checked={formData.config.isMultiCity}
+              onChange={handleConfigChange}
+              className="h-4 w-4 text-teal-600 focus:ring-teal-500 border-gray-300 rounded"
+            />
+            <label htmlFor="isMultiCity" className="ml-2 block text-sm font-medium text-gray-700">
+              Multi-City Access
+            </label>
+          </div>
+
+          <div className="flex items-center">
+            <input
+              id="canAccessPremiumVenues"
+              name="canAccessPremiumVenues"
+              type="checkbox"
+              checked={formData.config.canAccessPremiumVenues}
+              onChange={handleConfigChange}
+              className="h-4 w-4 text-teal-600 focus:ring-teal-500 border-gray-300 rounded"
+            />
+            <label htmlFor="canAccessPremiumVenues" className="ml-2 block text-sm font-medium text-gray-700">
+              Access Premium Venues
+            </label>
+          </div>
+
+          <div className="flex items-center">
+            <input
+              id="waiveMandatoryFood"
+              name="waiveMandatoryFood"
+              type="checkbox"
+              checked={formData.config.waiveMandatoryFood}
+              onChange={handleConfigChange}
+              className="h-4 w-4 text-teal-600 focus:ring-teal-500 border-gray-300 rounded"
+            />
+            <label htmlFor="waiveMandatoryFood" className="ml-2 block text-sm font-medium text-gray-700">
+              Waive Mandatory F&B Orders
+            </label>
+          </div>
+        </div>
+      </div>
+
       <div className="mt-6 flex justify-end space-x-3">
         <button
           type="button"
@@ -327,7 +454,7 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
           disabled={isLoading}
         >
           {isLoading ? (
-            <CircularProgress size={20} color="inherit" />
+            <span className="h-5 w-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
           ) : plan ? (
             'Update Plan'
           ) : (

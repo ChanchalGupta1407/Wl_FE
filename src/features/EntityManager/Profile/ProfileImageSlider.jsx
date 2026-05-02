@@ -1,10 +1,10 @@
-import React from 'react';
+﻿import React from 'react';
 import Slider from 'react-slick';
 import 'slick-carousel/slick/slick.css';
 import 'slick-carousel/slick/slick-theme.css';
 import Icon from '../../../components/Icon/Icon';
 
-const ProfileImageSlider = ({ images, togglePopup }) => {
+const ProfileImageSlider = ({ images = [], togglePopup }) => {
   const maxImages = 10;
   const displayImages = images.slice(0, maxImages);
 
@@ -18,27 +18,35 @@ const ProfileImageSlider = ({ images, togglePopup }) => {
     cssEase: 'linear',
     arrows: false,
     autoplay: true,
-    appendDots: (dots) => <ul style={{ margin: '0px' }}> {dots} </ul>,
+    appendDots: (dots) => <ul className="m-0"> {dots} </ul>,
   };
 
   return (
-    <div className="absolute " style={{ width: 'calc(100% - 35px)' }}>
+    <div
+      className="
+        absolute
+        w-[calc(100%-15px)]
+        md:w-[calc(100%-36px)]
+      "
+    >
       <Slider {...settings}>
         {displayImages.map((image, index) => (
-          <div key={index} className="h-[306px] w-[100px]">
+          <div key={index} className="h-[220px] sm:h-[260px] md:h-[306px] w-full">
             <img
               src={image}
-              className="object-cover overflow-hidden h-full w-full"
               alt={`Slide ${index}`}
+              className="object-cover h-full w-full rounded-lg"
             />
           </div>
         ))}
       </Slider>
+
+      {/* Edit Button */}
       <div
-        className="absolute z-10 top-3 right-2 text-gray-500 hover:text-gray-700 cursor-pointer"
+        className="absolute z-10 top-2 md:top-3 right-2 text-gray-600 hover:bg-gray-50 cursor-pointer"
         onClick={togglePopup}
       >
-        <Icon name = "Edit" className= "w-10 h-10"  />
+        <Icon className="w-8 h-8 md:w-10 md:h-10" name="Edit" />
       </div>
     </div>
   );

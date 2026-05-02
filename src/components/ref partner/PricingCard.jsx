@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import ConfirmationModal from '../ConfirmationModal';
 import Button from '../common/Button';
 
@@ -21,14 +21,10 @@ const PricingCard = ({ plan, isSelected, onSelect, confirm, currentUserDetails }
           </div>
         )}
         <div className="mt-4 p-4 text-center">
-          <div
-            className={`text-5xl md:text-6xl font-bold ${isSelected ? 'text-white' : 'text-gray-900'}`}
-          >
+          <div className={`text-5xl md:text-6xl font-bold ${isSelected ? 'text-white' : ''}`}>
             ₹{plan.minPrice} - ₹{plan.maxPrice}
           </div>
-          <div
-            className={`text-sm md:text-base font-medium ${isSelected ? 'text-white' : 'text-gray-900'}`}
-          >
+          <div className={`text-sm md:text-base font-medium ${isSelected ? 'text-white' : ''}`}>
             / month
           </div>
         </div>

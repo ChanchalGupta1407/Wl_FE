@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import Button from './common/Button';
 
 const NotificationItem = ({ name, table, persons, time, date, month, imgSrc }) => {
@@ -21,8 +21,8 @@ const NotificationItem = ({ name, table, persons, time, date, month, imgSrc }) =
           <div className="flex justify-between">
             <div>
               <div className="flex justify-start">
-                <div className="border-black rounded-[50%] md:w-8 h-auto md:mb-2 w-6 mb-2">
-                  <img src={imgSrc} alt="profile" />
+                <div className="border-black rounded-full md:w-8 md:h-8 w-6 h-6 mb-2 overflow-hidden shrink-0">
+                  <img src={imgSrc} alt="profile" className="w-full h-full object-cover" />
                 </div>
                 <div className="md:ml-4 font-semibold ml-2 md:text-lg text-sm ">{name}</div>
               </div>

@@ -7,9 +7,11 @@ import PhoneInput from 'react-phone-input-2';
 import 'react-phone-input-2/lib/style.css';
 import { RecaptchaVerifier, signInWithPhoneNumber } from 'firebase/auth';
 import { loginFulfilled } from '@/store/slices/authSlice';
+import { closeGatingModal } from '@/store/slices/uiSlice';
 import { useDispatch } from 'react-redux';
 import { FaPhoneSquareAlt } from 'react-icons/fa';
 import toastService from '../utils/toastService';
+import { getFCMToken, registerFcmDevice } from '../utils/fcmBridge';
 
 const OtpLogin = () => {
   const [phone, setPhone] = useState('');
@@ -38,7 +40,7 @@ const OtpLogin = () => {
       } else if (error.code === 'auth/quota-exceeded') {
         message = 'SMS quota exceeded. Please try again later.';
       } else if (error.code === 'auth/user-disabled') {
-        message = 'This user is disabled. Please contact support.';
+        message = 'This user is disabled. Please contact us for support.';
       } else if (error.message) {
         message = error.message;
       }
@@ -61,7 +63,8 @@ const OtpLogin = () => {
       }
       let backendResponse;
       try {
-        backendResponse = await verifyAndSignIn({ idToken, contact_number }).unwrap();
+        const fcmToken = await getFCMToken();
+        backendResponse = await verifyAndSignIn({ idToken, contact_number, fcmToken }).unwrap();
       } catch (err) {
         let message = 'Login failed. Please try again.';
         if (err?.data?.message === 'Unauthorized') {
@@ -70,7 +73,7 @@ const OtpLogin = () => {
           message = 'No user found with this phone number.';
         } else if (err?.data?.message === 'User is not verified. Please verify your email.') {
           message = 'Your account is not verified. Please verify your email.';
-        } else if (err?.data?.message === 'User is blocked. Please contact support.') {
+        } else if (err?.data?.message === 'User is blocked. Please contact  support.') {
           message = 'Your account is blocked. Please contact support.';
         } else if (err?.data?.message) {
           message = err.data.message;
@@ -80,6 +83,12 @@ const OtpLogin = () => {
       }
 
       dispatch(loginFulfilled(backendResponse));
+      dispatch(closeGatingModal());
+
+      // Register FCM device token via dedicated endpoint (fire-and-forget)
+      if (backendResponse?.accessToken) {
+        registerFcmDevice(backendResponse.accessToken);
+      }
 
       window.localStorage.setItem('access_token', backendResponse?.accessToken?.replace('"', ''));
       window.localStorage.setItem('refresh_token', backendResponse?.refreshToken);

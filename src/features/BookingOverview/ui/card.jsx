@@ -1,11 +1,11 @@
-import React from 'react';
+﻿import React from 'react';
 
 const Card = React.forwardRef(({ className = '', children, ...props }, ref) => {
   return (
     <div
       ref={ref}
       className={`
-        rounded-[20px] bg-white text-card-foreground shadow-sm border border-[#20B08E]
+        !rounded-lg bg-white text-card-foreground shadow-sm border border-gray-100
         ${className}
       `}
       {...props}
@@ -22,7 +22,7 @@ const CardHeader = React.forwardRef(({ className = '', children, ...props }, ref
     <div
       ref={ref}
       className={`
-        flex flex-col space-y-1.5 p-6
+        flex flex-col space-y-1.5 md:p-6 px-6 py-4
         ${className}
       `}
       {...props}
@@ -39,7 +39,7 @@ const CardTitle = React.forwardRef(({ className = '', children, ...props }, ref)
     <h2
       ref={ref}
       className={`
-        text-xl font-bold leading-none tracking-normal text-[#20B08E] 
+        text-xl font-bold leading-none tracking-normal text-[#0d9488] 
         ${className}
       `}
       {...props}

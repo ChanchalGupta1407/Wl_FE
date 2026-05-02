@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import Icon from '../../../components/Icon/Icon';
 
 const Checkbox = React.forwardRef(
@@ -11,6 +11,7 @@ const Checkbox = React.forwardRef(
 
     return (
       <div className="relative flex items-center">
+        {/* Hidden native checkbox for accessibility */}
         <input
           ref={ref}
           type="checkbox"
@@ -18,25 +19,34 @@ const Checkbox = React.forwardRef(
           checked={checked}
           onChange={handleChange}
           disabled={disabled}
-          className="sr-only"
+          className="sr-only peer"
           {...props}
         />
+
+        {/* Custom checkbox */}
         <label
           htmlFor={id}
           className={`
-          inline-flex items-center justify-center h-4 w-4 rounded border border-input bg-background 
-          ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring 
-          focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50
-          ${
-            checked
-              ? 'bg-primary border-primary text-primary-foreground'
-              : 'hover:bg-accent hover:text-accent-foreground'
-          }
-          ${disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'}
-          ${className}
-        `}
+            flex items-center justify-center
+            h-5 w-5 sm:h-6 sm:w-6
+            rounded border border-primary
+            bg-white
+            transition-all duration-150
+            ring-offset-background
+            focus-visible:outline-none
+            focus-visible:ring-2 focus-visible:ring-teal-primary
+            focus-visible:ring-offset-2
+
+            peer-hover:bg-teal-50
+            peer-active:scale-95
+
+            ${checked ? 'bg-[#0d9488] border-[#0f766e]' : 'hover:border-[#0f766e]'}
+
+            ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}
+            ${className}
+          `}
         >
-          {checked && <Icon name="Checkmark" className="h-3 w-3" />}
+          {checked && <Icon name="Checkmark" className="h-7 w-7 sm:h-7 sm:w-7 text-white" />}
         </label>
       </div>
     );

@@ -1,65 +1,162 @@
-import React, { useState, useRef, useEffect } from 'react';
+﻿import React, { useState, useRef, useEffect } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
+import { useNavigate } from 'react-router-dom';
+import { formatDistanceToNow } from 'date-fns';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
-  addNotification,
   setNotifications,
   markAsRead,
   markAllAsRead,
   clearNotifications,
 } from '../../store/slices/notificationSlice';
-import { setWidgetOpen, setActiveConversation } from '../../store/slices/chatSlice'; // Import chat actions
-import { useGetUserNotificationsQuery } from '../../store/services/api'; // Import the new hook
+import { setWidgetOpen, setActiveConversation } from '../../store/slices/chatSlice';
+import {
+  useClearUserNotificationsMutation,
+  useGetUserNotificationsQuery,
+  useMarkNotificationAsOpenedMutation,
+} from '../../store/services/api';
 
 import Icon from '../Icon/Icon';
+import Button from './Button';
+
+const NOTIFICATION_TYPES = {
+  BOOKING: 'BOOKING',
+  PROFILE: 'PROFILE',
+  GENERAL: 'GENERAL',
+  INVITATION: 'INVITATION',
+  PURCHASE: 'PURCHASE',
+  CREDIT_EXPIRY: 'CREDIT_EXPIRY',
+  USER_REGISTER: 'USER_REGISTER',
+  BOOKING_REMINDER: 'BOOKING_REMINDER',
+  MESSAGE: 'message', // from chat
+};
 
 const NotificationMenu = () => {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
   const { items: notifications, unreadCount } = useSelector((state) => state.notifications);
+  const { user } = useSelector((state) => state.auth);
   const [isOpen, setIsOpen] = useState(false);
   const menuRef = useRef(null);
+  const [showConfirmPopup, setShowConfirmPopup] = useState(false);
 
   // Fetch historical notifications
-  const {
-    data: historicalNotifications,
-    isLoading,
-    isSuccess,
-    isError,
-    error,
-  } = useGetUserNotificationsQuery();
+  const { data: historicalNotifications, isSuccess } = useGetUserNotificationsQuery();
+
+  const [clearUserNotificationsApi] = useClearUserNotificationsMutation();
+  const [markNotificationAsOpened] = useMarkNotificationAsOpenedMutation();
 
   useEffect(() => {
     if (isSuccess && historicalNotifications?.body?.notifications) {
-      dispatch(setNotifications(historicalNotifications.body.notifications));
+      const normalized = historicalNotifications.body.notifications.map((n) => ({
+        ...n,
+        ...(n.data || {}),
+        read: n.opened,
+      }));
+      dispatch(setNotifications(normalized));
     }
-    if (isError) {
-      console.error('Failed to fetch historical notifications:', error);
-    }
-  }, [historicalNotifications, isSuccess, isError, dispatch]);
+  }, [isSuccess, historicalNotifications, dispatch]);
+
+  const getNotificationPayload = (notification) => notification?.data || notification || {};
 
   const toggleMenu = () => {
     setIsOpen(!isOpen);
   };
 
-  const handleNotificationClick = (notification) => {
-    dispatch(markAsRead(notification.id));
-    if (notification.type === 'message' && notification.conversationId) {
-      dispatch(setWidgetOpen(true));
-      dispatch(setActiveConversation(notification.conversationId));
+  // Helper to determine navigation path
+  const getNotificationLink = (notification, role) => {
+    const payload = getNotificationPayload(notification);
+    const { type, bookingId, conversationId } = notification;
+
+    if (payload?.path) {
+      return payload.path;
     }
-    setIsOpen(false); // Close notification menu after clicking
+
+    if (type === NOTIFICATION_TYPES.MESSAGE && conversationId) {
+      return 'CHAT_WIDGET';
+    }
+
+    switch (type) {
+      case NOTIFICATION_TYPES.BOOKING:
+      case NOTIFICATION_TYPES.BOOKING_REMINDER:
+        if (role === 'admin') return '/admin/bookings-overview';
+        if (role === 'professional') return '/booking/my-bookings';
+        if (role === 'entity_manager') return '/entity-manager/all-bookings';
+        if (role === 'organisation') return '/org/dashboard';
+        break;
+
+      case NOTIFICATION_TYPES.USER_REGISTER:
+        if (role === 'admin') return '/admin/users-management';
+        break;
+
+      case NOTIFICATION_TYPES.PURCHASE:
+      case NOTIFICATION_TYPES.CREDIT_EXPIRY:
+        if (role === 'professional') return '/booking/credits';
+        if (role === 'entity_manager') return '/entity-manager/subscriptions';
+        if (role === 'admin') return '/admin/subscriptions';
+        break;
+
+      case NOTIFICATION_TYPES.INVITATION:
+        return '/';
+
+      default:
+        return null;
+    }
+    return null;
   };
 
-  const handleMarkAllAsRead = () => {
-    dispatch(markAllAsRead());
+  const isEventBroadcastNotification = (notification) => {
+    const payload = getNotificationPayload(notification);
+    return payload?.type === 'new_event_broadcast' && payload?.eventId;
   };
 
-  const handleClearNotifications = () => {
-    dispatch(clearNotifications());
+  const handleNotificationClick = async (notification) => {
+    try {
+      const notificationId = notification._id || notification.id || notification.notificationId;
+
+      if (!notification.read && notificationId) {
+        await markNotificationAsOpened(notificationId).unwrap();
+        dispatch(markAsRead(notificationId));
+      }
+
+      const link = getNotificationLink(notification, user?.role);
+
+      if (link === 'CHAT_WIDGET') {
+        dispatch(setWidgetOpen(true));
+        if (notification.conversationId) {
+          dispatch(setActiveConversation(notification.conversationId));
+        }
+      } else if (link) {
+        navigate(link);
+      }
+
+      setIsOpen(false);
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  const handleMarkAllAsRead = async () => {
+    try {
+      const unread = notifications.filter((n) => !n.read);
+      await Promise.all(
+        unread
+          .map((n) => n._id || n.id || n.notificationId)
+          .filter(Boolean)
+          .map((notificationId) => markNotificationAsOpened(notificationId).unwrap()),
+      );
+      dispatch(markAllAsRead());
+    } catch (err) {
+      console.error('Failed to mark all as read', err);
+    }
   };
 
   // Close menu when clicking outside
   useEffect(() => {
     const handleClickOutside = (event) => {
+      // If the click is inside the modal (confirm popup), do not close the menu
+      if (showConfirmPopup) return;
+
       if (menuRef.current && !menuRef.current.contains(event.target)) {
         setIsOpen(false);
       }
@@ -68,73 +165,276 @@ const NotificationMenu = () => {
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
     };
-  }, [menuRef]);
+  }, [menuRef, showConfirmPopup]);
+
+  const getIconName = (type) => {
+    switch (type) {
+      case NOTIFICATION_TYPES.BOOKING:
+        return 'Bookings';
+      case NOTIFICATION_TYPES.BOOKING_REMINDER:
+      case NOTIFICATION_TYPES.CREDIT_EXPIRY:
+        return 'Clock';
+      case NOTIFICATION_TYPES.USER_REGISTER:
+      case NOTIFICATION_TYPES.PROFILE:
+        return 'User';
+      case NOTIFICATION_TYPES.PURCHASE:
+        return 'Wallet';
+      case NOTIFICATION_TYPES.MESSAGE:
+        return 'Comment';
+      case NOTIFICATION_TYPES.INVITATION:
+        return 'Email';
+      default:
+        return 'BellGrey';
+    }
+  };
+
+  // Format Date Helper
+  const getTimeAgo = (dateRequest) => {
+    if (!dateRequest) return '';
+    try {
+      return formatDistanceToNow(new Date(dateRequest), { addSuffix: true });
+    } catch (e) {
+      return '';
+    }
+  };
 
   return (
     <div className="relative" ref={menuRef}>
-      <div
+      <button
         onClick={toggleMenu}
-        className="relative  text-gray-600 hover:text-gray-900 focus:outline-none cursor-pointer"
-        role="button"
-        tabIndex="0"
+        className="relative text-gray-600 transition-colors focus:outline-none p-2 rounded-full hover:bg-[var(--bg-hover)]"
+        aria-label="Notifications"
       >
-        <div className="flex justify-around relative">
-          <Icon name="BellGrey" className="w-6 h-6" />
+        <div className="relative">
+          <Icon name="BellGrey" className="w-8 h-8" />
           {unreadCount > 0 && (
-            <span className="absolute m-4 flex left-0.5 items-center justify-center w-5 h-5 text-xs font-bold leading-none text-red-100 bg-red-600 rounded-full z-10">
-              {unreadCount}
+            <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white shadow-sm ring-2 ring-white">
+              {unreadCount > 99 ? '99+' : unreadCount}
             </span>
           )}
         </div>
-      </div>
+      </button>
 
-      {isOpen && (
-        <div className="absolute right-0 mt-2 w-80 bg-white rounded-md shadow-lg ring-1 ring-black ring-opacity-5 z-50">
-          <div className="p-4 border-b border-gray-200 flex justify-between items-center">
-            <h2 className="text-lg font-medium text-gray-900">Notifications</h2>
-            <div className="flex space-x-2">
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div
+            initial={{ opacity: 0, y: 10, scale: 0.95 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 10, scale: 0.95 }}
+            transition={{ duration: 0.2 }}
+            className="fixed left-4 right-4 top-20 md:absolute md:top-auto md:left-auto md:right-0 md:mt-3 md:w-96 origin-top md:origin-top-right rounded-2xl bg-white shadow-xl ring-1 ring-black ring-opacity-5 focus:outline-none z-50 overflow-hidden border border-gray-100 max-w-sm mx-auto md:max-w-none md:mx-0"
+          >
+            {/* Header */}
+            <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100 bg-gray-50/50 backdrop-blur-sm">
+              <h2 className="text-base font-bold text-[#0d9488]">Notifications</h2>
+              <div className="flex items-center gap-1">
+                <button
+                  onClick={handleMarkAllAsRead}
+                  className="p-2 text-gray-600 hover:text-[#0d9488] hover:bg-[var(--teal-light)] rounded-full transition-colors"
+                  title="Mark all as read"
+                >
+                  <Icon name="Checkmark" className="w-6 h-6 text-current" />
+                </button>
+                <button
+                  disabled={notifications.length === 0}
+                  onClick={() => setShowConfirmPopup(true)}
+                  className={`p-2 rounded-full transition-colors ${
+                    notifications.length === 0
+                      ? 'text-gray-500 cursor-not-allowed'
+                      : 'text-gray-600 hover:text-red-500 hover:bg-red-50'
+                  }`}
+                  title="Clear all"
+                >
+                  <Icon name="Delete" className="w-6 h-6 text-current" />
+                </button>
+                <button
+                  onClick={() => setIsOpen(false)}
+                  className="p-2 text-gray-600 hover:text-gray-700 hover:bg-[var(--bg-hover)] rounded-full transition-colors"
+                  title="Close"
+                >
+                  <Icon name="Close" className="w-6 h-6 text-current" />
+                </button>
+              </div>
+            </div>
+
+            {/* List */}
+            <div className="max-h-[28rem] overflow-y-auto scrollbar-thin scrollbar-thumb-gray-200 scrollbar-track-transparent">
+              {notifications.length === 0 ? (
+                <div className="flex flex-col items-center justify-center py-12 px-4 text-center">
+                  <div className="bg-[var(--bg-hover)] p-4 rounded-full mb-3">
+                    <Icon name="BellGrey" className="w-8 h-8 opacity-50" />
+                  </div>
+                  <p className="text-gray-600 text-sm font-medium">No new notifications</p>
+                  <p className="text-gray-500 text-xs mt-1">
+                    We'll let you know when something arrives.
+                  </p>
+                </div>
+              ) : (
+                <ul className="divide-y divide-gray-50">
+                  {notifications.map((notification) => (
+                    <li
+                      key={notification._id || notification.id || notification.notificationId}
+                      onClick={() => handleNotificationClick(notification)}
+                      className={`relative group flex gap-4 px-4 py-4 hover:bg-[var(--bg-hover)] transition-colors cursor-pointer ${
+                        !notification.read ? 'bg-teal-50' : 'bg-white'
+                      }`}
+                    >
+                      {/* Unread Indicator */}
+                      {!notification.read && (
+                        <div className="absolute left-0 top-1/2 -translate-y-1/2 h-full w-1 bg-[#0d9488] rounded-r-full" />
+                      )}
+
+                      {/* Icon */}
+                      <div className="flex-shrink-0 pt-1">
+                        <div
+                          className={`h-10 w-10 rounded-full flex items-center justify-center border ${
+                            !notification.read
+                              ? 'bg-white border-teal-100 shadow-sm text-[#0d9488]'
+                              : 'bg-[var(--bg-gray-50)] border-gray-100 text-gray-600'
+                          }`}
+                        >
+                          <Icon
+                            name={getIconName(notification.type)}
+                            className="w-5 h-5 text-current"
+                          />
+                        </div>
+                      </div>
+
+                      {/* Content */}
+                      <div className="flex-1 min-w-0 space-y-1">
+                        {isEventBroadcastNotification(notification) ? (
+                          (() => {
+                            const payload = getNotificationPayload(notification);
+                            return (
+                              <>
+                                <p
+                                  className={`text-sm leading-snug ${
+                                    !notification.read
+                                      ? 'text-[#0d9488] font-bold'
+                                      : 'text-dark-gray font-medium'
+                                  }`}
+                                >
+                                  {payload.eventTitle || 'New Event'}
+                                </p>
+                                <div className="rounded-2xl border border-teal-100 bg-white p-3 shadow-sm">
+                                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-teal-600">
+                                    Event Created
+                                  </p>
+                                  <p className="mt-2 text-sm text-gray">
+                                    A new event is live now. You can join it directly.
+                                  </p>
+                                  <div className="mt-3 space-y-1 text-xs text-gray">
+                                    <p>
+                                      <span className="font-semibold text-dark-gray">Date:</span>{' '}
+                                      {payload.dateLine || '-'}
+                                    </p>
+                                    <p>
+                                      <span className="font-semibold text-dark-gray">Time:</span>{' '}
+                                      {payload.timeLine || '-'}
+                                    </p>
+                                    <p>
+                                      <span className="font-semibold text-dark-gray">Venue:</span>{' '}
+                                      {payload.venueName || '-'}
+                                    </p>
+                                  </div>
+                                  <button
+                                    type="button"
+                                    onClick={(event) => {
+                                      event.stopPropagation();
+                                      handleNotificationClick(notification);
+                                    }}
+                                    className="mt-3 inline-flex rounded-xl bg-[#0d9488] px-3 py-2 text-xs font-semibold text-white transition hover:opacity-90"
+                                  >
+                                    Join Event
+                                  </button>
+                                </div>
+                                <p className="text-xs text-light-gray pt-1">
+                                  {getTimeAgo(notification.createdAt)}
+                                </p>
+                              </>
+                            );
+                          })()
+                        ) : (
+                          <>
+                            <p
+                              className={`text-sm leading-snug ${
+                                !notification.read
+                                  ? 'text-[#0d9488] font-bold'
+                                  : 'text-dark-gray font-medium'
+                              }`}
+                            >
+                              {notification.type.replace(/_/g, ' ')}
+                            </p>
+                            <p
+                              className={`text-sm text-gray line-clamp-2 ${
+                                !notification.read ? 'font-medium' : ''
+                              }`}
+                            >
+                              {notification.message}
+                            </p>
+                            <p className="text-xs text-light-gray pt-1">
+                              {getTimeAgo(notification.createdAt)}
+                            </p>
+                          </>
+                        )}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+
+            {/* Footer decoration */}
+            <div className="bg-[var(--bg-hover)] px-4 py-2 border-t border-gray-100 text-center">
+              {/* Optional: View All link */}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Confirmation Popup */}
+      {showConfirmPopup && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
+          {/* Backdrop */}
+          <div
+            className="absolute inset-0 bg-black/20 backdrop-blur-sm transition-opacity"
+            onClick={() => setShowConfirmPopup(false)}
+          />
+
+          {/* Modal */}
+          <div className="relative bg-white rounded-2xl shadow-2xl p-6 w-full max-w-sm scale-100 opacity-100 transition-all border border-gray-100">
+            <div className="flex flex-col items-center text-center space-y-3">
+              <div className="bg-red-50 p-3 rounded-full">
+                <Icon name="Delete" className="w-8 h-8 text-red-500" />
+              </div>
+              <h3 className="text-lg font-bold text-gray-700">Clear all notifications?</h3>
+              <p className="text-sm text-gray-600">
+                This action cannot be undone. Are you sure you want to remove all notifications?
+              </p>
+            </div>
+            <div className="grid grid-cols-2 gap-3 mt-6">
               <button
-                onClick={handleMarkAllAsRead}
-                className="text-gray-500 hover:text-gray-700 text-sm"
-                title="Mark all as read"
+                onClick={() => setShowConfirmPopup(false)}
+                className="px-4 py-2.5 rounded-xl border border-gray-100 text-gray-600 font-medium hover:bg-[var(--bg-hover)] transition-all text-sm"
               >
-                <Icon name="Checkmark" />
+                Cancel
               </button>
               <button
-                onClick={handleClearNotifications}
-                className="text-gray-500 hover:text-gray-700 text-sm"
-                title="Clear all notifications"
+                onClick={async () => {
+                  try {
+                    await clearUserNotificationsApi().unwrap();
+                    dispatch(clearNotifications());
+                    setShowConfirmPopup(false);
+                    setIsOpen(false);
+                  } catch (err) {
+                    console.error('Failed to clear notifications', err);
+                  }
+                }}
+                className="px-4 py-2.5 rounded-xl bg-red-500 text-white font-medium hover:opacity-90 shadow-sm transition-all text-sm"
               >
-                <Icon name="Delete" />
-              </button>
-              <button
-                onClick={() => setIsOpen(false)}
-                className="text-gray-500 hover:text-gray-700 text-sm"
-                title="Close"
-              >
-                <Icon name="Close" />
+                Yes, Clear
               </button>
             </div>
-          </div>
-          <div className="max-h-96 overflow-y-auto">
-            {notifications.length === 0 ? (
-              <p className="p-4 text-gray-500 text-center">No new notifications</p>
-            ) : (
-              notifications.map((notification) => (
-                <div
-                  key={notification.id}
-                  className={`p-4 border-b border-gray-200 ${!notification.read ? 'bg-blue-50' : 'bg-white'} hover:bg-gray-50 cursor-pointer`}
-                  onClick={() => handleNotificationClick(notification)}
-                >
-                  <p
-                    className={`text-sm ${!notification.read ? 'font-medium text-gray-900' : 'text-gray-600'}`}
-                  >
-                    {notification.message}
-                  </p>
-                  {/* You can add more details here, e.g., timestamp, sender */}
-                </div>
-              ))
-            )}
           </div>
         </div>
       )}

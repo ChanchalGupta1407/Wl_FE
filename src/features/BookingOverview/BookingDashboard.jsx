@@ -1,7 +1,12 @@
-import React, { useMemo } from 'react';
+﻿import React, { useMemo } from 'react';
 import { useSelector } from 'react-redux';
 import StatCardAdmin from '../../components/StatCardAdmin';
 import { useGetProfessionalDashboardQuery } from '../../store/services/bookingApi';
+import DashboardHeader from '../../components/DashboardHeader';
+import { Card, Text, Metric, Flex } from '@tremor/react';
+import Icon from '../../components/Icon/Icon';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import InsightCard from '../../components/Dashboard/InsightCard';
 
 const BookingDashboardForUser = () => {
   const userId = useSelector((store) => store.auth.user?.id);
@@ -20,6 +25,7 @@ const BookingDashboardForUser = () => {
   const cancelledBookings = professionalDashboardData?.body?.cancelled_bookings || '0';
   const creditBalance = professionalDashboardData?.body?.total_credit_points || '0'; // Renamed from totalCreditPoints
   const totalSpent = professionalDashboardData?.body?.total_spent || '0';
+  const favoriteWorkspace = professionalDashboardData?.body?.favorite_workspace || null;
 
   // Dashboard stats
   const stats = useMemo(
@@ -32,50 +38,58 @@ const BookingDashboardForUser = () => {
             ? 'Error'
             : totalBookings,
         label: 'Total Bookings',
-        accentColor: 'bg-[#4361ee]',
+        accentColor: 'bg-[#0d9488]',
+        tooltipText: 'All-time total number of bookings you have made.',
+        customIconStyle: { filter: 'brightness(0) invert(1)' },
       },
       {
-        iconName: 'UpcomingBooking',
+        iconName: 'Search',
         value: isProfessionalDashboardLoading
           ? 'Loading...'
           : isProfessionalDashboardError
             ? 'Error'
             : upcomingBookings,
-        label: 'Upcoming Bookings',
-        accentColor: 'bg-[#4361ee]',
+        label: 'Active Bookings',
+        accentColor: 'bg-[#0d9488]',
+        tooltipText: 'Bookings scheduled for today or in the future.',
+        customIconStyle: { filter: 'brightness(0) invert(1)' },
       },
       {
-        iconName: 'BookingCompleted',
+        iconName: 'StayWhite',
         value: isProfessionalDashboardLoading
           ? 'Loading...'
           : isProfessionalDashboardError
             ? 'Error'
             : completedBookings,
         label: 'Completed Bookings',
-        accentColor: 'bg-[#4361ee]',
+        accentColor: 'bg-[#0d9488]',
+        tooltipText: 'Bookings that have already taken place.',
       },
       {
-        iconName: 'BookingCancelled',
+        iconName: 'Close',
         value: isProfessionalDashboardLoading
           ? 'Loading...'
           : isProfessionalDashboardError
             ? 'Error'
             : cancelledBookings,
         label: 'Cancelled Bookings',
-        accentColor: 'bg-[#ef4444]',
+        accentColor: 'bg-[#0d9488]',
+        tooltipText: 'Bookings that were cancelled by you or the workspace.',
+        customIconStyle: { filter: 'brightness(0) invert(1)' },
       },
       {
-        iconName: 'MyCredits',
+        iconName: 'MyCreditsWhite',
         value: isProfessionalDashboardLoading
           ? 'Loading...'
           : isProfessionalDashboardError
             ? 'Error'
             : creditBalance, // Use creditBalance
         label: 'My Credit Balance', // Updated label
-        accentColor: 'bg-[#f59e0b]',
+        accentColor: 'bg-[#0d9488]',
+        tooltipText: 'Your current unused wallet or reward points balance.',
       },
       {
-        iconName: 'TotalSpent',
+        iconName: 'WalletWhite',
         value: isProfessionalDashboardLoading
           ? 'Loading...'
           : isProfessionalDashboardError
@@ -84,7 +98,8 @@ const BookingDashboardForUser = () => {
               ? `₹${totalSpent}`
               : '',
         label: 'Total Spent',
-        accentColor: 'bg-[#10b981]',
+        accentColor: 'bg-[#0d9488]',
+        tooltipText: 'Total amount of money spent on completed bookings.',
       },
     ],
     [
@@ -100,8 +115,9 @@ const BookingDashboardForUser = () => {
 
   return (
     <>
-      <div className="p-6 bg-gray-50 min-h-screen">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <DashboardHeader title="Dashboard" />
+      <div className="p-2 sm:p-3 md:px-4 md:py-4 bg-gray-50 min-h-screen md:mt-0 mt-5">
+        <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 md:gap-6">
           {stats.map((stat, index) => (
             <StatCardAdmin
               key={index}
@@ -109,10 +125,49 @@ const BookingDashboardForUser = () => {
               value={stat.value}
               label={stat.label}
               accentColor={stat.accentColor}
+              tooltipText={stat.tooltipText}
+              customIconStyle={stat.customIconStyle}
               animation={index % 2 === 0 ? 'fade' : 'pulse'}
-              className="transform transition-all duration-300 hover:-translate-y-1"
+              className="transform transition-all duration-300 hover:-translate-y-1 w-full"
             />
           ))}
+        </div>
+
+        {/* My Insights Section */}
+        <div className="md:mt-12 md:mb-8 mt-8 mb-0">
+          <div className="flex items-center space-x-3 mb-6 md:mb-2 ml-1">
+            <div className="w-1.5 h-8 bg-[#0d9488] rounded-full" />
+            <h2 className=" text-xl sm:text-2xl font-semibold tracking-tight">My Insights</h2>
+          </div>
+          
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6">
+            <InsightCard
+              title="Most Frequented Workspace"
+              value={favoriteWorkspace || 'No bookings yet'}
+              description={
+                favoriteWorkspace
+                  ? "You've booked this space more than any other! It seems like your perfect productive spot."
+                  : 'Start booking to unlock your favorite spots and see personalized insights here.'
+              }
+              iconName="MapPin"
+              tooltipText="The workspace where you have finalized the highest number of completed bookings."
+              delay={100}
+            />
+
+            <InsightCard
+              title="Membership Status"
+              value={totalBookings > 10 ? 'Power User' : 'Growth Journey'}
+              description={
+                totalBookings > 10
+                  ? "You're among our most active professionals! Keep exploring new spaces to maintain your status."
+                  : "You're on your way to becoming a power user. Book more sessions to unlock exclusive benefits."
+              }
+              iconName="GrowthJourney"
+              accentColor="bg-teal-600"
+              tooltipText="Your activity level based on total bookings completed."
+              delay={200}
+            />
+          </div>
         </div>
       </div>
     </>

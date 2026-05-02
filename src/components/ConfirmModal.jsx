@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import Button from './common/Button';
 
 const ConfirmModal = ({ message, onConfirm, onCancel }) => {
@@ -15,7 +15,7 @@ const ConfirmModal = ({ message, onConfirm, onCancel }) => {
           </button>
           <button
             onClick={onConfirm}
-            className="px-4 py-2 text-sm font-medium text-white bg-primary rounded-md hover:bg-primary/90"
+            className="px-4 py-2 text-sm font-medium text-white bg-[#0d9488] rounded-md hover:bg-[#0d9488]/90"
           >
             Confirm
           </button>

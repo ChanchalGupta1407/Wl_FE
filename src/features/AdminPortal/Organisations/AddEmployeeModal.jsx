@@ -1,4 +1,11 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '../../BookingOverview/ui/select';
 
 const AddEmployeeModal = ({ isOpen, onClose, onSubmit }) => {
   const [formData, setFormData] = useState({
@@ -29,7 +36,7 @@ const AddEmployeeModal = ({ isOpen, onClose, onSubmit }) => {
         <div className="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
           <form onSubmit={handleSubmit}>
             <div className="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
-              <h3 className="text-lg leading-6 font-medium text-gray-900">Invite Employee</h3>
+              <h3 className="text-lg leading-6 font-medium ">Invite Employee</h3>
 
               <div className="mt-4">
                 <label htmlFor="email" className="block text-sm font-medium text-gray-700">
@@ -51,17 +58,25 @@ const AddEmployeeModal = ({ isOpen, onClose, onSubmit }) => {
                 <label htmlFor="role" className="block text-sm font-medium text-gray-700">
                   Role
                 </label>
-                <select
-                  name="role"
-                  id="role"
-                  value={formData.role}
-                  onChange={handleChange}
-                  className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-                  required
+                <Select
+                  variant="modern"
+                  value={formData.role || ''}
+                  onValueChange={(val) =>
+                    setFormData((prev) => ({
+                      ...prev,
+                      role: val,
+                    }))
+                  }
                 >
-                  <option value="employee">Employee</option>
-                  <option value="org_admin">Organisation Admin</option>
-                </select>
+                  <SelectTrigger className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm text-sm">
+                    <SelectValue placeholder="Select Role" />
+                  </SelectTrigger>
+
+                  <SelectContent>
+                    <SelectItem value="employee">Employee</SelectItem>
+                    <SelectItem value="org_admin">Organisation Admin</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
             </div>
             <div className="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">

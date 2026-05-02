@@ -20,11 +20,20 @@ export const api = createApi({
     'Booking',
     'ResProfile',
     'User',
+    'Users',
     'referralTables',
     'MenuItem',
     'Plan',
     'Conversations',
+    'PromoCodes',
     'Entities',
+    'Notifications',
+    'Wishlist',
+    'CommunityPresence',
+    'CommunityConnections',
+    'Events',
+    'Leads',
+    'Campaigns',
   ],
   endpoints: (builder) => ({
     uploadFile: builder.mutation({
@@ -63,7 +72,10 @@ export const api = createApi({
         if (arg.page === 1) {
           return newItems;
         } else {
-          currentCache.messages.unshift(...newItems.messages);
+          // Use .body to match backend response structure
+          if (currentCache.body && newItems.body) {
+            currentCache.body.unshift(...newItems.body);
+          }
           return currentCache;
         }
       },
@@ -145,6 +157,14 @@ export const api = createApi({
       }),
       invalidatesTags: ['Notifications'],
     }),
+
+    clearUserNotifications: builder.mutation({
+      query: () => ({
+        url: '/user/profile/notifications/clear',
+        method: 'DELETE',
+      }),
+      invalidatesTags: ['Notifications'],
+    }),
   }),
 });
 
@@ -161,4 +181,5 @@ export const {
   useRenameConversationMutation,
   useLeaveConversationMutation,
   useMarkNotificationAsOpenedMutation,
+  useClearUserNotificationsMutation,
 } = api;

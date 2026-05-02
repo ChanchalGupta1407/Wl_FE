@@ -1,6 +1,6 @@
-import { useNavigate } from 'react-router-dom';
+﻿import { useNavigate } from 'react-router-dom';
 
-const PrivacyPolicy = () => {
+const PrivacyPolicy = ({ onClose }) => {
   const navigate = useNavigate();
   return (
     <div className="font-sans">
@@ -19,15 +19,18 @@ const PrivacyPolicy = () => {
         <div className="relative flex items-center justify-between h-full px-8 rounded-lg">
           {/* Back Button */}
           <button
-            className=" text-white  hover:bg-gray-700 px-4 py-2 rounded-lg text-sm xl:text-lg"
-            onClick={() => navigate('/')} // Use `useNavigate` if using React Router
+            className="bg-[#0d9488] text-white px-4 py-1 rounded-lg text-sm xl:text-lg"
+            onClick={() => {
+              if (onClose) onClose();
+              else navigate(-1);
+            }} 
           >
             ← Back
           </button>
 
           {/* Logo */}
           {/* <img
-                        src="https://workleisure-entity-fe.s3.ap-south-1.amazonaws.com/latestLogo.png"
+                        src="https://workleisure-entity-fe.s3.ap-south-1.amazonaws.com/latestLogo.webpp"
                         alt="WorkLeisure Logo"
                         className="h-14 lg:h-20 rounded-[50%]"
                     /> */}
@@ -188,8 +191,8 @@ const PrivacyPolicy = () => {
             If you have any questions about this Privacy Policy, please contact us at:
           </p>
           <ul className="list-disc list-inside text-gray-700">
-            <li>Email: support@deotechsolutions.com</li>
-            <li>Phone: +91 78775 31410</li>
+            <li>Email: info@workleisure.in</li>
+            <li>Phone: +91 7877531410</li>
           </ul>
           <p className="text-gray-700 mt-4">
             Thank you for trusting WorkLeisure. Your privacy is our priority.

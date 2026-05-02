@@ -1,4 +1,4 @@
-import toastService from './toastService';
+﻿import toastService from './toastService';
 import { jsPDF } from 'jspdf';
 
 // Utility debounce function
@@ -8,6 +8,33 @@ export const debounce = (func, delay) => {
     clearTimeout(timer);
     timer = setTimeout(() => func(...args), delay);
   };
+};
+export const RequiredLabel = () => {
+  return <span className="text-red-500 ml-1">*</span>;
+};
+export const isValidUrl = (url) => {
+  if (!url) return true; // allow empty
+
+  try {
+    const parsed = new URL(url);
+    return ['http:', 'https:'].includes(parsed.protocol);
+  } catch {
+    return false;
+  }
+};
+const linkedInDomains = ['linkedin.com', 'linkedin.in'];
+const instagramDomains = ['instagram.com', 'instagram.in'];
+
+export const isLinkedInUrl = (url) => {
+  if (!url) return true;
+
+  return isValidUrl(url) && linkedInDomains.some((domain) => url.includes(domain));
+};
+
+export const isInstagramUrl = (url) => {
+  if (!url) return true;
+
+  return isValidUrl(url) && instagramDomains.some((domain) => url.includes(domain));
 };
 
 /**
@@ -22,7 +49,7 @@ export const downloadReceipt = (booking) => {
 
   // Add Logo
   const img = new Image();
-  img.src = '/latestLogo.png'; // Path to your logo in the public folder
+  img.src = '/shared-image.png'; // Path to your logo in the public folder
   doc.addImage(img, 'PNG', 15, y, 40, 20); // x, y, width, height
   y += 25; // Adjust y position after logo
 
@@ -53,10 +80,24 @@ export const downloadReceipt = (booking) => {
   addDetailRow('Booking ID', booking._id || 'N/A');
   addDetailRow('Entity', booking.entity_id?.name || 'N/A');
   addDetailRow('Location', booking.entity_id?.address?.formattedAddress || 'N/A');
-  addDetailRow('Start Date', new Date(booking.booking_start_date).toLocaleDateString() || 'N/A');
-  addDetailRow('Start Time', booking.booking_start_time || 'N/A');
-  addDetailRow('End Date', new Date(booking.booking_end_date).toLocaleDateString() || 'N/A');
-  addDetailRow('End Time', booking.booking_end_time || 'N/A');
+  addDetailRow('Start Date', new Date(booking.starts_at).toLocaleDateString() || 'N/A');
+  addDetailRow(
+    'Start Time',
+    new Date(booking.starts_at).toLocaleTimeString('en-IN', {
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    }) || 'N/A',
+  );
+  addDetailRow('End Date', new Date(booking.ends_at).toLocaleDateString() || 'N/A');
+  addDetailRow(
+    'End Time',
+    new Date(booking.ends_at).toLocaleTimeString('en-IN', {
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    }) || 'N/A',
+  );
   addDetailRow('Duration', booking.booking_type || 'N/A');
   addDetailRow('Booking Type', booking.booking_name || 'N/A');
   addDetailRow('Guests', booking.no_of_guests || 'N/A');
@@ -80,9 +121,19 @@ export const downloadReceipt = (booking) => {
   doc.text('Payment Details', 20, y);
   doc.line(20, y + 2, 190, y + 2);
   y += 10;
-  addDetailRow('Total Amount', `₹${booking.total_price || 0}`);
+  addDetailRow('Total Price', `₹${booking.total_price || 0}`);
   addDetailRow('Payment Status', booking.payment_status || 'N/A');
-  addDetailRow('Payment Method', booking.payment_id ? 'Online' : 'N/A');
+  const paymentMethod =
+    booking.payment_status === 'paid_with_credits' || booking.payment_id === 'CREDITS'
+      ? 'Credits'
+      : booking.payment_status === 'waiver_by_promo' || booking.payment_id === 'PROMO_FREE'
+        ? 'Promo Code (Waived)'
+        : booking.payment_id?.startsWith('SUBSCRIPTION_')
+          ? 'Subscription'
+          : booking.payment_id
+            ? 'Razorpay'
+            : 'N/A';
+  addDetailRow('Payment Method', paymentMethod);
   addDetailRow('Transaction ID', booking.payment_id || 'N/A');
   y += 20;
 
@@ -98,9 +149,39 @@ export const downloadReceipt = (booking) => {
     'center',
   );
 
-  // Save file
+  // Save file — handle WebView vs browser
   const fileName = `Booking_Receipt_${booking._id || 'N/A'}.pdf`;
-  doc.save(fileName);
+  const base64Data = doc.output('datauristring').split(',')[1];
+
+  downloadBase64File(`data:application/pdf;base64,${base64Data}`, fileName);
+};
+
+/**
+ * Helper to download base64 data as a file, handling both browser and Flutter WebViews.
+ * @param {string} dataUri - Data URI or Full Base64 String (e.g. data:image/png;base64,iVBORw...)
+ * @param {string} fileName - File name with extension
+ */
+export const downloadBase64File = (dataUri, fileName) => {
+  // Extract pure base64 data if it's a data URI
+  const base64Data = dataUri.includes(',') ? dataUri.split(',')[1] : dataUri;
+
+  // Prefer native Flutter API bridge if available, over browser fallbacks
+  if (window.FlutterDownload && window.FlutterDownload.postMessage) {
+    // Bridge data to Flutter via JS channel
+    window.FlutterDownload.postMessage(JSON.stringify({ data: base64Data, fileName }));
+  } else if (window.flutter_inappwebview && window.flutter_inappwebview.callHandler) {
+    // Fallback for alternate flutter webview plugin
+    window.flutter_inappwebview.callHandler(
+      'FlutterDownload',
+      JSON.stringify({ data: base64Data, fileName }),
+    );
+  } else {
+    // Standard browser download
+    const link = document.createElement('a');
+    link.href = dataUri;
+    link.download = fileName;
+    link.click();
+  }
 };
 
 export const getCurrentDate = () => {

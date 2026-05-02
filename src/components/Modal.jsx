@@ -1,22 +1,49 @@
-import { createPortal } from 'react-dom';
+﻿import { createPortal } from 'react-dom';
+import { useEffect } from 'react';
 import Button from './common/Button';
-
 import { HiXMark } from 'react-icons/hi2';
 
-function Modal({ children, onClose }) {
+function Modal({
+  children,
+  onClose,
+  showCloseButton = true,
+  title,
+  className,
+  maxWidthClassName = 'max-w-md',
+}) {
+  useEffect(() => {
+    const handleEsc = (e) => e.key === 'Escape' && onClose();
+    document.addEventListener('keydown', handleEsc);
+    return () => document.removeEventListener('keydown', handleEsc);
+  }, [onClose]);
+
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#12111280] bg-opacity-40 backdrop-blur-sm transition-all duration-500">
+    <div
+      className="fixed inset-0 z-50 flex min-h-screen items-center justify-center bg-black/40 backdrop-blur-sm p-4"
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+    >
       <div
-        className="relative p-[12px] bg-white rounded-lg max-w-md w-full transform transition-all duration-500"
+        className={`relative w-full ${maxWidthClassName} rounded-lg border border-primary bg-white/90 py-6 px-0 max-h-[90vh] overflow-y-auto`}
         style={{ boxShadow: '2px 4px 8px 6px rgba(0, 1, 1, 0.1)' }}
+        onClick={(e) => e.stopPropagation()}
       >
-        <Button
-          className="absolute top-4 lg:top-2  lg:mt-1 right-3 p-2 z-20 rounded-full bg-white/20 hover:bg-white/30 transition-all duration-200"
-          onClick={onClose}
-        >
-          <HiXMark className="xl:w-5 xl:h-5 text-white" />
-        </Button>
-        <div>{children}</div>
+        {showCloseButton && (
+          <Button
+            className="absolute top-2 right-4 p-1 rounded-full bg-[#0d9488]"
+            type="button"
+            onClick={onClose}
+            aria-label="Close modal"
+          >
+            <HiXMark className="xl:w-4 xl:h-4 text-white" />
+          </Button>
+        )}
+
+        <div className={className || 'px-6'}>
+          {title && <h2 className="text-lg font-semibold mb-4 pr-6">{title}</h2>}
+          {children}
+        </div>
       </div>
     </div>,
     document.body,

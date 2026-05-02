@@ -24,7 +24,7 @@ const EmailPage = () => {
         </p>
 
         <Button
-          className="w-full button text-white py-3 rounded-lg font-semibold shadow-md  transition"
+          className="w-full button bg-[#0d9488] py-3 rounded-lg font-semibold shadow-md  transition"
           onClick={handleClick}
         >
           Back to Login

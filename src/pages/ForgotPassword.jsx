@@ -1,12 +1,15 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useForgetPasswordMutation } from '@/store/services/userApi';
 import EmailPage from '../components/EmailPage';
 import { useSelector } from 'react-redux';
 import AuthLayout from '../components/AuthLayout';
 import Icon from '@/components/Icon/Icon.jsx';
+import { RequiredLabel } from '../../src/utils/helperFunctions';
 
 import toastService from '../utils/toastService';
+import Button from '../components/common/Button';
+import executeRecaptcha from '../utils/recaptcha';
 
 const ForgotPassword = () => {
   const [email, setEmail] = useState('');
@@ -40,13 +43,37 @@ const ForgotPassword = () => {
 
   const handleSendResetLink = async (e) => {
     e.preventDefault();
+    if (isLoading) return;
+
+    let recaptchaToken;
+    try {
+      recaptchaToken = await executeRecaptcha('forgot_password');
+    } catch (error) {
+      console.error('reCAPTCHA execution error:', error);
+      toastService.error(error.message || 'Security verification failed. Please try again.');
+      return;
+    }
+
+    if (!recaptchaToken) {
+      toastService.error('Security verification failed. Please refresh the page and try again.');
+      return;
+    }
 
     try {
-      await forgetPassword(email).unwrap();
-      toastService.success('Password reset link has been sent to your email.');
+      const res = await forgetPassword({ email, recaptchaToken }).unwrap();
+
+      toastService.success(res.message);
       setResetLinkSent(true);
-    } catch (error) {
-      toastService.error(error?.data?.message || 'Failed to send reset link.');
+    } catch (err) {
+      if (err?.status === 404) {
+        toastService.error('Email not registered');
+      } else if (err?.status === 403) {
+        toastService.error('Please verify your email before resetting your password');
+      } else if (err?.status === 400) {
+        toastService.error(err?.data?.message || 'Invalid request');
+      } else {
+        toastService.error('Something went wrong');
+      }
     }
   };
 
@@ -81,7 +108,7 @@ const ForgotPassword = () => {
           <form onSubmit={handleEmailSubmit} className="space-y-6">
             <div>
               <label htmlFor="email" className="flex items-center gap-1 text-m font-bold">
-                <Icon name="Email" /> Email
+                <Icon name="Email" className="w-10 h-10" /> Email <RequiredLabel />
               </label>
               <input
                 type="email"
@@ -89,15 +116,15 @@ const ForgotPassword = () => {
                 name="email"
                 value={email}
                 onChange={handleEmailChange}
-                className="mt-1 border border-gray-300 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                className="mt-1 border border-gray-100 rounded-md w-full p-3 focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)] focus:border-transparent"
                 required
               />
             </div>
             <button
               type="submit"
               disabled={!isValidEmail}
-              className={`w-full text-white py-2 rounded-lg text-lg bg-primary font-semibold transition duration-200 ${
-                isValidEmail ? 'button cursor-pointer' : 'bg-gray-400 cursor-not-allowed'
+              className={`w-full text-white py-2 rounded-lg text-lg bg-[#0d9488] font-semibold transition duration-200 ${
+                isValidEmail ? 'button cursor-pointer' : 'bg-gray-50 cursor-not-allowed'
               }`}
             >
               Next
@@ -111,8 +138,8 @@ const ForgotPassword = () => {
             <button
               type="submit"
               disabled={isLoading}
-              className={`w-full text-white py-2 bg-primary hover:bg-teal-600 rounded-lg text-lg font-semibold transition duration-200 ${
-                !isLoading ? 'button cursor-pointer' : 'bg-gray-400 cursor-not-allowed'
+              className={`w-full text-white py-2 bg-[#0d9488] rounded-lg text-lg font-semibold transition duration-200 ${
+                !isLoading ? 'button cursor-pointer' : 'bg-gray-50 cursor-not-allowed'
               }`}
             >
               {isLoading ? 'Sending...' : 'Send Reset Link'}
@@ -120,12 +147,13 @@ const ForgotPassword = () => {
           </form>
         )}
 
-        <p
-          className="text-color mt-6 text-center text-m font-semibold hover:underline cursor-pointer"
+        <Button
+          type="button"
           onClick={() => navigate('/signin')}
+          className="mt-6 w-full text-center text-sm font-semibold text-[#0d9488] hover:underline"
         >
           Back to Sign In
-        </p>
+        </Button>
       </div>
     </AuthLayout>
   );

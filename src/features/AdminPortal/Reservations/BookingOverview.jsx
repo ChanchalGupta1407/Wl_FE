@@ -10,7 +10,7 @@ import { FiArrowLeft } from 'react-icons/fi';
 
 function BookingOverview() {
   return (
-    <div className="w-full h-full min-h-screen">
+    <div className="w-full">
       <AdminPortalHeader title="Entity Booking Overview" />
       <Link
         to="/admin/entities"
@@ -68,10 +68,10 @@ function BookingOverview() {
           {/* Second Row - Donut Charts */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
             <DonutChart
-              title="Total Amount"
+              title="Total Price"
               value="54,000.00"
               currency={true}
-              primaryLabel="Total Amount"
+              primaryLabel="Total Price"
               primaryPercentage={65}
               secondaryLabel="Investments"
               secondaryPercentage={35}

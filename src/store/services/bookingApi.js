@@ -2,6 +2,13 @@ import { api } from '@/store/services/api';
 
 export const bookingApi = api.injectEndpoints({
   endpoints: (builder) => ({
+    calculateBookingPrice: builder.mutation({
+      query: (body) => ({
+        url: '/bookings/calculate-price',
+        method: 'POST',
+        body,
+      }),
+    }),
     getAllEntityData: builder.mutation({
       query: (body) => ({
         url: `/entities`,
@@ -24,11 +31,11 @@ export const bookingApi = api.injectEndpoints({
         method: 'POST',
         body: bookingData,
       }),
-      invalidatesTags: ['Bookings'],
+      invalidatesTags: ['Bookings', 'ProfessionalDashboard'],
     }),
     getTransactions: builder.query({
       query: (userId) => ({
-        url: '/transactions',
+        url: '/payment/transactions',
         method: 'GET',
         params: { userId },
       }),
@@ -40,7 +47,7 @@ export const bookingApi = api.injectEndpoints({
     }),
     createPaymentOrder: builder.mutation({
       query: (payload) => ({
-        url: '/create-payment-order',
+        url: '/payment/create-payment-order',
         method: 'POST',
         body: {
           ...payload,
@@ -50,18 +57,18 @@ export const bookingApi = api.injectEndpoints({
     }),
     verifyPaymentAndCreateBooking: builder.mutation({
       query: (payload) => ({
-        url: '/verify-and-create-booking',
+        url: '/payment/verify-and-create-booking',
         method: 'POST',
         body: payload,
       }),
-      invalidatesTags: ['Transactions', 'Bookings', 'UserBookings'],
+      invalidatesTags: ['Transactions', 'Bookings', 'UserBookings', 'ProfessionalDashboard'],
     }),
     getUserBookingsByType: builder.query({
       query: ({ userId, type }) => ({
         url: `/users/${userId}/type`,
         method: 'GET',
         params: { type: type.toLowerCase() },
-        includes: 'credentials',
+        credentials: 'include',
       }),
       providesTags: ['UserBookings'],
       transformResponse: (response) => {
@@ -89,11 +96,45 @@ export const bookingApi = api.injectEndpoints({
     }),
 
     cancelBooking: builder.mutation({
-      query: (bookingId) => ({
+      query: ({ bookingId, refund_type = 'credits' }) => ({
         url: `/cancel/${bookingId}`,
         method: 'PUT',
+        body: { refund_type },
       }),
-      invalidatesTags: ['UserBookings'],
+      invalidatesTags: ['UserBookings', 'ProfessionalDashboard'],
+    }),
+    extendBookingHours: builder.mutation({
+      query: ({
+        bookingId,
+        extendedHours,
+        newEndDate,
+        newEndTime,
+        paid_amount,
+        payment_method,
+        paymentId,
+        points_redeemed,
+      }) => ({
+        url: `/bookings/${bookingId}/extend`,
+        method: 'PUT',
+        body: {
+          extendedHours,
+          newEndDate,
+          newEndTime,
+          paid_amount,
+          payment_method,
+          paymentId,
+          points_redeemed,
+        },
+      }),
+      invalidatesTags: ['Bookings', 'ProfessionalDashboard'],
+    }),
+    rescheduleBooking: builder.mutation({
+      query: ({ bookingId, bookingData }) => ({
+        url: `/bookings/${bookingId}/reschedule`,
+        method: 'PUT',
+        body: bookingData,
+      }),
+      invalidatesTags: ['UserBookings', 'Bookings', 'ProfessionalDashboard'],
     }),
     submitFeedback: builder.mutation({
       query: ({ bookingId, feedbackText, ratings, isAnonymous }) => ({
@@ -101,7 +142,11 @@ export const bookingApi = api.injectEndpoints({
         method: 'POST',
         body: { feedbackText, ratings, isAnonymous },
       }),
-      invalidatesTags: ['UserBookings'],
+      invalidatesTags: ['UserBookings', 'PendingFeedback'],
+    }),
+    getPendingFeedback: builder.query({
+      query: () => '/feedback/pending',
+      providesTags: ['PendingFeedback'],
     }),
     addCredit: builder.mutation({
       query: (payload) => ({
@@ -109,22 +154,30 @@ export const bookingApi = api.injectEndpoints({
         method: 'POST',
         body: payload,
       }),
-      invalidatesTags: ['UserBookings'],
+      invalidatesTags: ['UserBookings', 'ProfessionalDashboard'],
     }),
     getUserCreditBalance: builder.query({
       query: (userId) => ({
-        url: `/creditpoints/user/${userId}/balance`, // Updated URL
+        url: `/user/${userId}/balance`,
         method: 'GET',
       }),
       providesTags: ['UserBookings'],
     }),
+    getUserCreditHistory: builder.query({
+      query: (userId) => ({
+        url: `/user/${userId}/history`,
+        method: 'GET',
+      }),
+      providesTags: ['UserBookings'],
+    }),
+
     redeemPoints: builder.mutation({
       query: (payload) => ({
         url: `/redeem`,
         method: 'POST',
         body: payload,
       }),
-      invalidatesTags: ['UserBookings'],
+      invalidatesTags: ['UserBookings', 'ProfessionalDashboard'],
     }),
     getProfessionalDashboard: builder.query({
       query: (userId) => ({
@@ -134,10 +187,26 @@ export const bookingApi = api.injectEndpoints({
       }),
       providesTags: ['ProfessionalDashboard'],
     }),
+    updateBookingStatus: builder.mutation({
+      query: ({ bookingId, status }) => ({
+        url: `/bookings/${bookingId}/update-status`,
+        method: 'PUT',
+        body: { status },
+      }),
+      invalidatesTags: ['UserBookings', 'Bookings', 'PendingFeedback', 'ProfessionalDashboard'],
+    }),
+    getConfirmedBookingsForEntity: builder.query({
+      query: (entityId) => ({
+        url: `/bookings/confirmed-for-entity/${entityId}`,
+        method: 'GET',
+      }),
+      providesTags: ['UserBookings'],
+    }),
   }),
 });
 
 export const {
+  useCalculateBookingPriceMutation,
   useGetAllEntityDataMutation,
   useGetEntityDataByIdQuery,
   useCreateBookingMutation,
@@ -146,9 +215,15 @@ export const {
   useGetUserBookingsQuery,
   useCancelBookingMutation,
   useSubmitFeedbackMutation,
+  useGetPendingFeedbackQuery,
   useAddCreditMutation,
   useGetUserCreditBalanceQuery, // Updated export name
+  useGetUserCreditHistoryQuery,
   useGetProfessionalDashboardQuery,
   useGetUserBookingsByTypeQuery,
   useRedeemPointsMutation,
+  useExtendBookingHoursMutation,
+  useRescheduleBookingMutation,
+  useUpdateBookingStatusMutation,
+  useGetConfirmedBookingsForEntityQuery,
 } = bookingApi;

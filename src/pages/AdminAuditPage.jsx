@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -10,7 +10,7 @@ import {
   useApproveGstAuditMutation,
   useRejectGstAuditMutation,
 } from '@/store/services/adminApi';
-import DashboardHeader from '@/components/DashboardHeader';
+import AdminPortalHeader from '@/components/AdminPortalHeader';
 import toastService from '@/utils/toastService';
 import Loading from '../components/Loading';
 
@@ -82,12 +82,17 @@ const AdminAuditPage = () => {
     }
   };
 
-  if (isLoading) return <div><Loading/></div>;
+  if (isLoading)
+    return (
+      <div>
+        <Loading />
+      </div>
+    );
   if (isError) return <div>Error: {error?.data?.message || 'Failed to fetch audits'}</div>;
 
   return (
     <div className="p-4">
-      <DashboardHeader title="Admin Audit Management" />
+      <AdminPortalHeader title="Admin Audit Management" />
 
       <div className="mt-6">
         {pendingAudits && pendingAudits.length > 0 ? (

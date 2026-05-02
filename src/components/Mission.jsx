@@ -1,4 +1,4 @@
-// import React, { useEffect } from "react";
+﻿// import React, { useEffect } from "react";
 // import { LuCheckCircle, LuTarget } from "react-icons/lu";
 // import AOS from 'aos';
 // import 'aos/dist/aos.css';
@@ -113,7 +113,7 @@ const Mission = () => {
   }, []);
 
   return (
-    <section className="py-20 px-4 bg-teal-700 relative overflow-hidden">
+    <section className="py-20 px-4 bg-[#0d9488] relative overflow-hidden">
       {/* Background Pattern */}
       <div className="absolute inset-0 opacity-10">
         <div className="absolute top-0 left-0 w-full h-full bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2MCIgaGVpZ2h0PSI2MCIgdmlld0JveD0iMCAwIDYwIDYwIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmZmZmYiIGZpbGwtb3BhY2l0eT0iMC40Ij48cGF0aCBkPSJNMzYgMzRjMC0yLjIgMS44LTQgNC00czQgMS44IDQgNC0xLjggNC00IDQtNC0xLjgtNC00bTAtMTZjMC0yLjIgMS44LTQgNC00czQgMS44IDQgNC0xLjggNC00IDQtNC0xLjgtNC00bTE2IDE2YzAtMi4yIDEuOC00IDQtNHM0IDEuOCA0IDQtMS44IDQtNCA0LTQtMS44LTQtNG0tMTYgMTZjMC0yLjIgMS44LTQgNC00czQgMS44IDQgNC0xLjggNC00IDQtNC0xLjgtNC00bTE2IDE2YzAtMi4yIDEuOC00IDQtNHM0IDEuOCA0IDQtMS44IDQtNCA0LTQtMS44LTQtNG0tMzItMzJjMC0yLjIgMS44LTQgNC00czQgMS44IDQgNC0xLjggNC00IDQtNC0xLjgtNC00bTE2LTE2YzAtMi4yIDEuOC00IDQtNHM0IDEuOCA0IDQtMS44IDQtNCA0LTQtMS44LTQtNG0tMTYgMzJjMC0yLjIgMS44LTQgNC00czQgMS44IDQgNC0xLjggNC00IDQtNC0xLjgtNC00TTIwIDE4YzAtMi4yIDEuOC00IDQtNHM0IDEuOCA0IDQtMS44IDQtNCA0LTQtMS44LTQtNG0wIDMyYzAtMi4yIDEuOC00IDQtNHM0IDEuOCA0IDQtMS44IDQtNCA0LTQtMS44LTQtNG0tMTYtMTZjMC0yLjIgMS44LTQgNC00czQgMS44IDQgNC0xLjggNC00IDQtNC0xLjgtNC00bTE2IDE2YzAtMi4yIDEuOC00IDQtNHM0IDEuOCA0IDQtMS44IDQtNCA0LTQtMS44LTQtNG0tMTYgMTZjMC0yLjIgMS44LTQgNC00czQgMS44IDQgNC0xLjggNC00IDQtNC0xLjgtNC00Ij48L3BhdGg+PC9nPjwvZz48L3N2Zz4=')]"></div>
@@ -133,8 +133,8 @@ const Mission = () => {
             <h2 className="text-lg md:text-xl lg:text-2xl xl:text-3xl font-bold mb-6 text-white">
               Our Mission
             </h2>
-            <div className="w-24 h-1 bg-teal-400 mb-8"></div>
-            <p className="text-base md:text-lg lg:text-xl text-teal-100 mb-8">
+            <div className="w-24 h-1 bg-[#134e4a] mb-8"></div>
+            <p className="text-base md:text-lg lg:text-xl text-[#ccfbf1] mb-8">
               To create a network of inspiring workspaces that empower professionals to work
               efficiently while enhancing their wellbeing through thoughtful amenities and community
               connections.
@@ -148,10 +148,10 @@ const Mission = () => {
           <div className="lg:w-1/2 grid md:grid-cols-1 lg:grid-cols-1 gap-6">
             <div className="bg-white/10 backdrop-blur-sm rounded-lg p-8 text-white border border-white/20 shadow-xl transform transition-all duration-500 hover:-translate-y-2 mission-fade">
               <h3 className="text-base md:text-lg xl:text-2xl font-medium lg:font-bold mb-4 flex items-center">
-                <AiFillCheckCircle className="mr-2 text-teal-300" />
+                <AiFillCheckCircle className="mr-2 text-[#ccfbf1]" />
                 Empowerment
               </h3>
-              <p className="text-teal-100">
+              <p className="text-white">
                 We empower businesses and professionals by providing inspiring spaces that foster
                 creativity, productivity and connection, helping them achieve their goals.
               </p>
@@ -162,9 +162,9 @@ const Mission = () => {
               style={{ transitionDelay: '100ms' }}
             >
               <h3 className="text-base md:text-lg xl:text-2xl font-medium lg:font-bold mb-4 flex items-center">
-                <AiFillCheckCircle className="mr-2 text-teal-300" /> Connection
+                <AiFillCheckCircle className="mr-2 text-[#ccfbf1]" /> Connection
               </h3>
-              <p className="text-teal-100">
+              <p className="text-white">
                 We build meaningful relationships between venues, professionals, and communities,
                 creating an ecosystem where everyone benefits from shared resources and knowledge.
               </p>
@@ -175,9 +175,9 @@ const Mission = () => {
               style={{ transitionDelay: '200ms' }}
             >
               <h3 className="text-base md:text-lg xl:text-2xl font-medium lg:font-bold mb-4 flex items-center">
-                <AiFillCheckCircle className="mr-2 text-teal-300" /> Innovation
+                <AiFillCheckCircle className="mr-2 text-[#ccfbf1]" /> Innovation
               </h3>
-              <p className="text-teal-100">
+              <p className="text-white">
                 We continuously innovate to provide cutting-edge solutions that meet the evolving
                 needs of remote workers and venue owners, staying ahead in the dynamic workspace
                 industry.

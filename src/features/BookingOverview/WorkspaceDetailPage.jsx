@@ -1,36 +1,214 @@
-import React, { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import React, { useState, useEffect, useMemo } from 'react';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
-
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
 import BookingModal from '../../features/BookingOverview/BookingModal';
-import { Badge } from './ui/badge';
 import { useGetEntityDataByIdQuery } from '../../store/services/bookingApi';
-import { toast } from 'react-toastify';
+import toastService from '../../utils/toastService';
 import { setRedirectIntent, clearPostLoginBooking } from '@/store/slices/bookingSlice';
 import SEO from '../../components/common/SEO';
 import Footer from '../../components/Footer';
 import Icon from '../../components/Icon/Icon';
 import Button from '../../components/common/Button';
+import StarRating from '../EntityManager/Feedback/StarRating';
+import { formatTo12Hour } from '../../utils/timeUtils';
+import { getEventDateStatus } from '../../pages/EventPage/eventPageUtils';
+import { useGetEntityMenuQuery } from '@/store/services/foodOrderApi';
+import { openFoodModal } from '@/store/slices/foodOrderSlice';
+import { useGetConfirmedBookingsForEntityQuery } from '@/store/services/bookingApi';
+import { MdRestaurantMenu, MdLock } from 'react-icons/md';
+import Loading from '../../components/Loading';
+import UpcomingEventsSection from '../../pages/EventPage/UpcomingEventsSection';
+import NetworkingTab from '../Community/NetworkingTab';
+import WorkspaceDetailSkeleton from '../../components/skeletons/WorkspaceDetailSkeleton';
+import {
+  useCheckInMutation,
+  useCheckOutMutation,
+  useGetPeopleAtVenueQuery,
+} from '@/store/services/communityApi';
+import { getSocket } from '../../utils/socketService';
+import { useGetSubscriptionStatusQuery } from '../../store/services/subscriptionApi';
+import { useGetEventsQuery } from '../../store/services/eventApi';
 
+const FOOD_TYPE_COLORS = {
+  veg: '#22c55e',
+  'non-veg': '#ef4444',
+  egg: '#f59e0b',
+  vegan: '#10b981',
+};
+
+const MenuTabContent = ({ entityId, entityName }) => {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const isAuthenticated = useSelector((s) => s?.auth?.isAuthenticated);
+  const { data: menuData, isLoading } = useGetEntityMenuQuery({ entityId }, { skip: !entityId });
+  const { data: confirmedBookingsData } = useGetConfirmedBookingsForEntityQuery(entityId, {
+    skip: !entityId || !isAuthenticated,
+  });
+  const hasConfirmedBooking = confirmedBookingsData?.hasConfirmedBooking || false;
+
+  if (isLoading)
+    return (
+      <div className="py-8 text-center">
+        <Loading />
+      </div>
+    );
+
+  const categories = menuData?.categories || [];
+  if (categories.length === 0) {
+    return (
+      <Card className="py-6 mt-0 md:mt-10">
+        <CardContent>
+          <div className="text-center py-8 text-gray-400">
+            <MdRestaurantMenu className="mx-auto text-5xl mb-3 opacity-30" />
+            <p>No menu available for this workspace</p>
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  return (
+    <Card className="py-6 mt-0 md:mt-10">
+      <CardHeader>
+        <div className="flex items-center justify-between">
+          <CardTitle>Food Menu</CardTitle>
+          {isAuthenticated && hasConfirmedBooking ? (
+            <Button
+              onClick={() => dispatch(openFoodModal({ entityId, entityName }))}
+              className="bg-[#0d9488] text-white px-4 py-1.5 text-sm font-medium rounded-lg"
+            >
+              🛒 Order Food
+            </Button>
+          ) : (
+            <div className="relative group">
+              <Button
+                onClick={() => {
+                  if (!isAuthenticated) {
+                    toastService.info('Please sign in to order food');
+                    navigate('/signin');
+                  } else {
+                    dispatch(openFoodModal({ entityId, entityName }));
+                  }
+                }}
+                className="bg-gray-200 text-gray-500 px-4 py-1.5 text-sm font-medium rounded-lg cursor-pointer"
+              >
+                📋 Book to Order
+              </Button>
+            </div>
+          )}
+        </div>
+      </CardHeader>
+      <CardContent>
+        <div className="space-y-6">
+          {categories.map((cat) => (
+            <div key={cat.category}>
+              <h3 className="text-lg font-semibold text-gray-700 mb-3 px-6">{cat.category}</h3>
+              <div className="space-y-2 px-6">
+                {cat.items?.map((item) => (
+                  <div
+                    key={item._id}
+                    className="flex items-center gap-4 p-3 rounded-xl border border-gray-100 hover:border-[#20B08E]/30 transition"
+                  >
+                    <div className="relative w-16 h-16 rounded-lg overflow-hidden bg-gray-100 flex-shrink-0">
+                      {item.image ? (
+                        <img
+                          src={item.image}
+                          alt={item.name}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center">
+                          <MdRestaurantMenu className="text-xl text-gray-300" />
+                        </div>
+                      )}
+                      <span
+                        className="absolute top-0.5 left-0.5 w-2.5 h-2.5 rounded-sm border border-white"
+                        style={{ backgroundColor: FOOD_TYPE_COLORS[item.foodType] || '#22c55e' }}
+                      />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <h4 className="font-medium text-gray-800 text-sm">{item.name}</h4>
+                      {item.description && (
+                        <p className="text-xs text-gray-500 line-clamp-1">{item.description}</p>
+                      )}
+                    </div>
+                    <span className="font-bold text-[#20B08E]">₹{item.price}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </CardContent>
+    </Card>
+  );
+};
 
 const WorkspaceDetailPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
   const dispatch = useDispatch();
-
   const [showBookingModal, setShowBookingModal] = useState(false);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
+
+  const [prefilledData, setPrefilledData] = useState(null);
+  const [previewImage, setPreviewImage] = useState(null);
+  const [activeTab, setActiveTab] = useState('overview');
 
   const isAuthenticated = useSelector((s) => s?.auth?.isAuthenticated);
   const userRole = useSelector((s) => s?.auth?.user?.role?.toLowerCase()?.trim());
   const postLoginBooking = useSelector((s) => s?.booking?.postLoginBooking);
 
+  // ─── Sidebar check-in state ──────────────────────────────────────────────────
+  const [checkIn] = useCheckInMutation();
+  const [checkOut] = useCheckOutMutation();
+  const [sidebarCheckedIn, setSidebarCheckedIn] = useState(false);
+
+  const { data: peopleData } = useGetPeopleAtVenueQuery(id, {
+    skip: !id || !isAuthenticated,
+  });
+
+  useEffect(() => {
+    if (peopleData?.data?.isCurrentUserActive !== undefined) {
+      setSidebarCheckedIn(peopleData.data.isCurrentUserActive);
+    }
+  }, [peopleData]);
+
+  const { data: confirmedBookingsData } = useGetConfirmedBookingsForEntityQuery(id, {
+    skip: !id || !isAuthenticated,
+  });
+  const { data: subscriptionData } = useGetSubscriptionStatusQuery(undefined, {
+    skip: !isAuthenticated,
+  });
+
+  const hasActiveBooking = confirmedBookingsData?.hasConfirmedBooking || false;
+  const hasActiveSubscription = subscriptionData?.data?.status === 'active';
+  const canAccessNetworking = hasActiveBooking || hasActiveSubscription;
+
   const { data: response, isLoading, isError, error } = useGetEntityDataByIdQuery(id);
   const workspace = response?.data;
+  const { data: venueEventsResponse } = useGetEventsQuery({ venueId: id, limit: 1000 }, { skip: !id });
 
-  const averageRating = workspace?.mockReview?.rating || 0;
+  const approvedEvents = useMemo(() => {
+    return (venueEventsResponse?.data || []).filter((event) => {
+      const dateStatus = getEventDateStatus(event);
+      return (event.status || 'Pending Approval') === 'Approved' && dateStatus !== 'past';
+    });
+  }, [venueEventsResponse]);
+
+  const canHostEvents = workspace?.allowEventHosting !== false;
+
+  const hostPhone = workspace?.contact_no || workspace?.owner?.contact_no || null;
+  // Prefer labeled fields from API; fall back to GeoJSON coordinates[lng, lat]
+  const lat = Number(workspace?.latitude ?? workspace?.location?.coordinates?.[1]);
+  const lng = Number(workspace?.longitude ?? workspace?.location?.coordinates?.[0]);
+
+  const hasCoords = Number.isFinite(lat) && Number.isFinite(lng);
+
+  const averageRating = workspace?.mockReview?.rating || 5;
   const totalReviews = workspace?.mockReview?.totalReviews || 0;
   const workspaceReviews = workspace?.mockReview?.reviews || [];
 
@@ -39,21 +217,30 @@ const WorkspaceDetailPage = () => {
 
   const workspaceAddress = workspace?.address
     ? [
-      workspace.address.street,
-      workspace.address.city,
-      workspace.address.state,
-      workspace.address.pincode,
-      workspace.address.country,
-    ]
-      .filter(Boolean)
-      .join(', ')
+        workspace.address.street,
+        workspace.address.city,
+        workspace.address.state,
+        workspace.address.pincode,
+        workspace.address.country,
+      ]
+        .filter(Boolean)
+        .join(', ')
     : 'Address not available';
+
+  const isAddressAvailable = workspaceAddress !== 'Address not available';
 
   useEffect(() => {
     if (isError) {
-      toast.error('Failed to load workspace details');
+      toastService.error('Failed to load workspace details');
     }
   }, [isError, error]);
+
+  // Extract prefilled data from navigation state (when reboking)
+  useEffect(() => {
+    if (location.state?.prefilledData) {
+      setPrefilledData(location.state.prefilledData);
+    }
+  }, [location.state]);
 
   useEffect(() => {
     if (
@@ -69,16 +256,50 @@ const WorkspaceDetailPage = () => {
     }
   }, [isAuthenticated, userRole, workspace?._id, postLoginBooking, dispatch]);
 
-  if (isLoading)
-    return (
-      <div className="fixed inset-0 z-[9999] flex items-center justify-center">
-        <img
-          className="w-1/2 h-1/2 object-contain"
-          src="https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/loadinglogo.gif"
-          alt="Loading..."
-        />
-      </div>
-    );
+  // Sidebar check-in: confirmedBookingsData is declared in the state block above
+  useEffect(() => {
+    if (confirmedBookingsData?.hasConfirmedBooking && isAuthenticated) {
+      // Visibility is now managed via sidebar check-in button
+    }
+  }, [confirmedBookingsData, id, isAuthenticated]);
+
+  const handleSidebarCheckIn = async () => {
+    if (!isAuthenticated) {
+      dispatch(openGatingModal({ gatingType: 'auth', venueId: id }));
+      return;
+    }
+
+    if (!canAccessNetworking) {
+      dispatch(openGatingModal({ gatingType: 'upgrade', venueId: id }));
+      return;
+    }
+
+    try {
+      await checkIn({ entityId: id }).unwrap();
+      setSidebarCheckedIn(true);
+      setActiveTab('networking');
+      toastService.success("You're now visible in the Networking Hub!");
+      // Emit presence event via socket
+      const socket = getSocket();
+      if (socket) socket.emit('presenceUpdate', { entityId: id, action: 'checkedIn' });
+    } catch (err) {
+      toastService.error(err?.data?.message || 'Failed to check in');
+    }
+  };
+
+  const handleSidebarCheckOut = async () => {
+    try {
+      await checkOut({ entityId: id }).unwrap();
+      setSidebarCheckedIn(false);
+      toastService.success('Your visibility is now hidden');
+      const socket = getSocket();
+      if (socket) socket.emit('presenceUpdate', { entityId: id, action: 'checkedOut' });
+    } catch (err) {
+      toastService.error(err?.data?.message || 'Failed to check out');
+    }
+  };
+
+  if (isLoading) return <WorkspaceDetailSkeleton />;
 
   if (isError || !workspace) {
     return (
@@ -88,7 +309,10 @@ const WorkspaceDetailPage = () => {
             {error?.data?.message || 'Failed to load workspace details'}
           </div>
           <div className="mt-4 space-x-3">
-            <Button onClick={() => navigate(0)} className="btn-teal">
+            <Button
+              onClick={() => navigate(0)}
+              className="bg-[#0d9488] text-white border-0 transition-all duration-200 hover:bg-[#13c2b3]"
+            >
               Try Again
             </Button>
             <Button variant="outline" onClick={() => navigate('/')} className="ml-2">
@@ -108,8 +332,9 @@ const WorkspaceDetailPage = () => {
           <Icon
             key={star}
             name="StarFilled"
-            className={`w-4 h-4 ${star <= rounded ? 'fill-yellow-500 text-yellow-500' : 'text-gray-300'
-              }`}
+            className={`w-7 h-7 ${
+              star <= rounded ? 'fill-[var(--color-yellow)] text-yellow-500' : 'text-gray-600'
+            }`}
           />
         ))}
       </div>
@@ -117,6 +342,7 @@ const WorkspaceDetailPage = () => {
   };
 
   const workspaceImages = Array.isArray(workspace.images) ? workspace.images : [];
+  const optimizedImages = Array.isArray(workspace.optimizedImages) ? workspace.optimizedImages : [];
   const workspaceAmenities = Array.isArray(workspace.amenities) ? workspace.amenities : [];
 
   const handleBookClick = () => {
@@ -134,15 +360,53 @@ const WorkspaceDetailPage = () => {
     }
 
     if (userRole !== 'professional') {
-      toast.error('Booking is only available for Professional accounts.');
+      toastService.error('Booking is only available for Professional accounts.');
       return;
     }
 
     setShowBookingModal(true);
   };
 
+  const openGoogleMapsByCoords = (lat, lng) => {
+    if (!lat || !lng) return;
+
+    const url = `https://www.google.com/maps?q=${lat},${lng}`;
+    window.open(url, '_blank');
+  };
+
+  const handleHostEventClick = () => {
+    if (!canHostEvents) {
+      toastService.info('This venue is not accepting event hosting requests right now.');
+      return;
+    }
+
+    if (!isAuthenticated) {
+      const redirectPath = encodeURIComponent(`/events/create?workspaceId=${workspace._id}`);
+      navigate(`/signin?redirect=${redirectPath}`);
+      return;
+    }
+
+    navigate(`/events/create?workspaceId=${workspace._id}`);
+  };
+
+  const handleJoinEventClick = (event) => {
+    if (!isAuthenticated) {
+      const redirectPath = encodeURIComponent(`/events/${event?._id}`);
+      navigate(`/signin?redirect=${redirectPath}`);
+      return;
+    }
+
+    navigate(`/events/${event._id}`, {
+      state: {
+        eventType: 'public',
+        action: 'join',
+        eventId: event._id,
+      },
+    });
+  };
+
   return (
-    <div>
+    <div className="overflow-x-hidden">
       <SEO
         title="WorkLeisure | Redefining Remote Work Experience"
         description="WorkLeisure transforms cafes & spaces into work-friendly venues."
@@ -151,45 +415,57 @@ const WorkspaceDetailPage = () => {
       />
 
       <div className="">
-        <div className="max-w-7xl flex mx-auto px-4 py-4">
+        <div className="max-w-7xl flex mx-auto px-4 py-3">
           <Button
             onClick={() => navigate(-1)}
-            className="flex items-center gap-2 text-[18px] font-medium px-4 py-2 rounded-lg bg-white shadow hover:bg-gray-50 transition"
-            variant="teal"
+            className="flex items-center gap-1 text-xs sm:text-base font-medium px-4 sm:px-3 md:px-33 py-1 md:py-0 rounded-lg bg-[#0d9488] shadow-sm transition border border-gray-100"
+            variant="ghost"
           >
-            <span className="flex items-center justify-center">
-              <Icon name="LeftArrow" className="w-6 h-6 text-[#20B08E]" />
+            <span className="flex items-center justify-center p-1">
+              <Icon name="LeftArrowWhite" className="w-4 h-4 md:w-7 md:h-7" />
             </span>
-            <span>Back</span>
+            <span className="bg-[#0d9488] text-white text-xs sm:text-base">Back</span>
           </Button>
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 py-2 space-y-6">
+      <div className="max-w-7xl mx-auto px-4 py-1 space-y-6">
         <Card>
-          <CardContent className="p-0">
-            <div className="w-full h-96 rounded-[20px] flex items-center justify-center bg-gray-100 overflow-hidden">
-              {workspaceImages[selectedImageIndex] ? (
+          <CardContent className="p-0 relative">
+            <div className="w-full h-[26rem] sm:h-96 rounded-[20px] flex items-center justify-center bg-gray-50 overflow-hidden">
+              {optimizedImages[selectedImageIndex] || workspaceImages[selectedImageIndex] ? (
                 <img
-                  src={workspaceImages[selectedImageIndex]}
+                  src={optimizedImages[selectedImageIndex] || workspaceImages[selectedImageIndex]}
                   alt={workspace.name}
-                  className="w-full h-96 object-cover rounded-[20px]"
+                  className="w-full h-[26rem] sm:h-96 object-cover rounded-[20px]"
                 />
               ) : (
-                <Icon
-                  name="ImageGallery"
-                  className="w-40 h-40 opacity-40"
-                />
+                <Icon name="ImageGallery" className="w-40 h-40 opacity-40" />
               )}
             </div>
 
-
-            <div className="flex items-center justify-between p-0">
-              <div className="absolute mb-40 w-96 px-7 py-3 rounded-tr-3xl rounded-bl-3xl  -bottom-[27px]  bg-[#00000080] xl:-bottom-[-63px]">
-                <h1 className="text-3xl font-bold text-white mb-2">{workspace.name}</h1>
+            <div className="relative p-0">
+              <div className="absolute left-0 right-4 sm:left-0 sm:right-auto w-full sm:w-auto max-w-[calc(100%-2rem)] sm:max-w-[24rem] px-4 md:px-8 py-2 rounded-tr-xl rounded-bl-2xl rounded-br-sm bottom-0 sm:bottom-0 shadow-2xl backdrop-blur-sm bg-white/70 border border-[#0d9488] ">
+                <h1 className="text-xl sm:text-2xl font-bold text-black mb-1">{workspace.name}</h1>
+                <div className="flex items-center gap-2 mb-2">
+                  <span
+                    className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
+                      workspace.isOpenNow ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
+                    }`}
+                  >
+                    {workspace.isOpenNow ? 'Open Now' : 'Closed Now'}
+                  </span>
+                  {!workspace.isOpenNow && workspace.nextOpeningTime && (
+                    <span className="text-[10px] text-gray-600 font-medium bg-gray-100 px-2 py-0.5 rounded-full">
+                      Opens {workspace.nextOpeningTime}
+                    </span>
+                  )}
+                </div>
                 <div className="flex items-center gap-1 ">
-                  {renderStars(averageRating)}
-                  <span className="ml-1 text-white">({totalReviews} reviews)</span>
+                  <StarRating rating={averageRating} size={16} />
+                  {totalReviews > 0 && (
+                    <span className="ml-1 text-black font-semibold">({totalReviews} reviews)</span>
+                  )}
                 </div>
               </div>
 
@@ -203,50 +479,69 @@ const WorkspaceDetailPage = () => {
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2">
-            <Tabs defaultValue="overview">
-              <TabsList className="grid w-full grid-cols-4">
-                <TabsTrigger value="overview">Overview</TabsTrigger>
-                <TabsTrigger value="amenities">Amenities</TabsTrigger>
-                <TabsTrigger value="hours">Hours</TabsTrigger>
-                <TabsTrigger value="reviews">Reviews</TabsTrigger>
+            <Tabs value={activeTab} onValueChange={setActiveTab}>
+              <TabsList className="w-full flex flex-wrap justify-start items-center gap-2 px-2 py-2 bg-transparent border-b border-slate-100/80">
+                <TabsTrigger value="overview" className="min-w-max rounded-lg">
+                  Overview
+                </TabsTrigger>
+                <TabsTrigger value="amenities" className="min-w-max rounded-lg">
+                  Amenities
+                </TabsTrigger>
+                <TabsTrigger value="hours" className="min-w-max rounded-lg">
+                  Hours
+                </TabsTrigger>
+                <TabsTrigger value="menu" className="min-w-max rounded-lg">
+                  Menu
+                </TabsTrigger>
+                <TabsTrigger value="networking" className="min-w-max rounded-lg">
+                  Networking
+                </TabsTrigger>
+                <TabsTrigger value="reviews" className="min-w-max rounded-lg">
+                  Reviews
+                </TabsTrigger>
+                <TabsTrigger value="events" className="min-w-max rounded-lg">
+                  Events
+                </TabsTrigger>
               </TabsList>
 
-              <TabsContent value="overview" className="mt-6">
+              <TabsContent value="overview" className="mt-3">
                 <Card className="py-6">
                   <CardHeader>
-                    <CardTitle>About This Space</CardTitle>
+                    <CardTitle className="text-xl">KeyHighlights</CardTitle>
                   </CardHeader>
                   <CardContent>
-                    <p className="text-gray-700 mb-4 px-6">
-                      {workspace.description || 'No description available for this workspace.'}
-                    </p>
-
-                    <div className="space-y-3">
-                      <h2 className="font-bold tracking-normal text-[#20B08E] px-6 text-xl">
-                        Key Highlights
-                      </h2>
-                      <div className="flex flex-wrap gap-2 px-6">
-                        {workspace.keyHighlights?.length > 0 ? (
-                          workspace.keyHighlights.map((highlight, index) => (
-                            <Badge
-                              key={index}
-                              variant="outline"
-                              className="border-teal-primary/30 text-teal-primary"
-                            >
+                    <div className="flex flex-wrap gap-3 px-6 py-2">
+                      {workspace.keyHighlights?.length > 0 ? (
+                        workspace.keyHighlights.map((highlight, index) => (
+                          <div
+                            key={index}
+                            className="flex items-center gap-2 px-4 py-2 rounded-full border border-[#0f766e]/30 text-[#0d9488] bg-white shadow-sm hover:shadow-md transition-shadow"
+                          >
+                            {highlight.image ? (
+                              <img
+                                src={highlight.image}
+                                alt={highlight.name}
+                                className="w-8 h-8 rounded-full object-cover border border-[#0f766e]/10 cursor-pointer hover:scale-110 transition"
+                                onClick={() => setPreviewImage(highlight.image)}
+                              />
+                            ) : (
+                              <Icon name="StarFilled" className="w-5 h-5 text-[#0d9488]" />
+                            )}
+                            <span className="text-sm font-semibold">
                               {highlight.name || highlight.title || `Highlight ${index + 1}`}
-                            </Badge>
-                          ))
-                        ) : (
-                          <p className="text-gray-500">No highlights available</p>
-                        )}
-                      </div>
+                            </span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-gray-600 italic">No highlights available</p>
+                      )}
                     </div>
                   </CardContent>
                 </Card>
               </TabsContent>
 
               <TabsContent value="amenities" className="mt-6">
-                <Card className="py-6">
+                <Card className="py-6 mt-0 md:mt-10">
                   <CardHeader>
                     <CardTitle>Available Amenities</CardTitle>
                   </CardHeader>
@@ -254,33 +549,41 @@ const WorkspaceDetailPage = () => {
                     <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-6 px-6">
                       {workspaceAmenities.length ? (
                         workspaceAmenities.map((amenity, index) => {
+                          // Prefer icon if present, otherwise fallback to image or default
+                          const iconName = amenity.icon;
                           const imageUrl =
+                            amenity?.imageUrl ||
                             amenity?.image ||
-                            amenity?.icon ||
                             'https://cdn-icons-png.flaticon.com/512/565/565547.png';
 
                           return (
                             <div key={index} className="flex flex-col items-center text-center">
-                              <div className="w-12 h-12 flex items-center justify-center rounded-xl bg-[#1DBA8E] shadow-sm">
-                                <img
-                                  src={imageUrl}
-                                  alt={amenity?.name || 'Amenity'}
-                                  className="w-6 h-6 object-contain filter brightness-0 invert"
-                                  onError={(e) =>
-                                  (e.currentTarget.src =
-                                    'https://cdn-icons-png.flaticon.com/512/565/565547.png')
-                                  }
-                                />
+                              <div className="h-8 w-8 md:w-16 md:h-16 flex items-center justify-center rounded-xl border border-[#1DBA8E] shadow-sm">
+                                {iconName ? (
+                                  <Icon
+                                    name={iconName}
+                                    className="h-8 w-8 md:w-16 md:h-16 text-white"
+                                  />
+                                ) : (
+                                  <img
+                                    src={imageUrl}
+                                    alt={amenity?.value || amenity?.name || 'Amenity'}
+                                    className="w-6 h-6 object-contain filter brightness-0 invert"
+                                    onError={(e) =>
+                                      (e.currentTarget.src =
+                                        'https://cdn-icons-png.flaticon.com/512/565/565547.png')
+                                    }
+                                  />
+                                )}
                               </div>
-
-                              <p className="mt-2 text-sm font-medium text-gray-700">
-                                {amenity?.name || `Amenity ${index + 1}`}
+                              <p className="mt-2 text-sm font-medium text-gray-600">
+                                {amenity?.value || amenity?.name || `Amenity ${index + 1}`}
                               </p>
                             </div>
                           );
                         })
                       ) : (
-                        <p className="text-gray-500 text-center py-4 col-span-4">
+                        <p className="text-gray-600 text-center py-4 col-span-4">
                           No amenities listed.
                         </p>
                       )}
@@ -290,96 +593,263 @@ const WorkspaceDetailPage = () => {
               </TabsContent>
 
               <TabsContent value="hours" className="mt-6">
-                <Card className="py-6">
+                <Card className="py-6 mt-0 md:mt-10">
                   <CardHeader>
                     <CardTitle>Opening Hours</CardTitle>
                   </CardHeader>
                   <CardContent>
-                    <div className="space-y-6 px-6">
-                      {Object.entries(workspace.weeklyAvailability || {}).map(([day, hours]) => (
-                        <div
-                          key={day}
-                          className="flex justify-between items-center py-2 border-b border-teal-300 last:border-0"
-                        >
-                          <span className="font-semibold capitalize">{day}</span>
-                          <span
-                            className={
-                              hours.status === 'Closed' ? 'text-red-500' : 'text-[#20B08E] '
-                            }
-                          >
-                            {hours.status === 'Closed'
-                              ? 'Closed'
-                              : `${hours.open} - ${hours.close}`}
-                          </span>
+                    {hasActiveSubscription ? (
+                      <div className="space-y-6 px-6">
+                        {['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'].map((day) => {
+                          const hours = workspace.weeklyAvailability?.[day];
+                          if (!hours) return null;
+
+                          const shifts =
+                            (hours.shifts && hours.shifts.length > 0
+                              ? hours.shifts
+                              : hours.open && hours.close
+                              ? [{ open: hours.open, close: hours.close }]
+                              : []
+                            ).filter((s) => s.open && s.close);
+
+                          return (
+                            <div
+                              key={day}
+                              className="flex justify-between items-start py-2 border-b border-primary last:border-0"
+                            >
+                              <span className="font-semibold capitalize">{day}</span>
+                              <div className="flex flex-col items-end text-sm">
+                                {hours.status === 'Closed' || shifts.length === 0 ? (
+                                  <span className="text-red-500">Closed</span>
+                                ) : (
+                                  shifts.map((shift, idx) => (
+                                    <span key={idx} className="text-[#0d9488] font-medium">
+                                      {formatTo12Hour(shift.open)} - {formatTo12Hour(shift.close)}
+                                    </span>
+                                  ))
+                                )}
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    ) : (
+                      <div className="flex flex-col items-center justify-center py-10 px-4 text-center">
+                        <div className="bg-gray-100 p-5 rounded-full mb-4">
+                          <MdLock className="w-10 h-10 text-gray-400" />
                         </div>
-                      ))}
-                    </div>
+                        <h3 className="text-xl font-bold text-gray-800 mb-2">Hours Locked</h3>
+                        <p className="text-gray-500 mb-6 max-w-sm">
+                          Subscribe to view working hours and select a time slot.
+                        </p>
+                        <Button
+                          onClick={() => {
+                            if (!isAuthenticated) {
+                               navigate('/signin');
+                            } else {
+                               navigate('/booking/subscription');
+                            }
+                          }}
+                          className="bg-[#0d9488] text-white px-8 py-2.5 rounded-xl font-semibold shadow-md hover:bg-[#0f766e] transition-all duration-300"
+                        >
+                          Subscribe Now
+                        </Button>
+                      </div>
+                    )}
                   </CardContent>
                 </Card>
               </TabsContent>
 
+              <TabsContent value="menu" className="mt-6">
+                <MenuTabContent entityId={id} entityName={workspace?.name} />
+              </TabsContent>
+
               <TabsContent value="reviews" className="mt-6">
-                <Card className="py-6">
+                <Card className="py-6 mt-0 md:mt-10">
                   <CardHeader>
                     <CardTitle className="flex items-center justify-between">
                       <span>Reviews ({totalReviews})</span>
+                      {/* <div className="flex items-center gap-2">
+                         {renderStars(averageRating)}
+                         <span className="text-lg font-bold">{averageRating}</span>
+                       </div> */}
                       <div className="flex items-center gap-2">
-                        {renderStars(averageRating)}
+                        <StarRating rating={averageRating} size={16} />
                         <span className="text-lg font-bold">{averageRating}</span>
                       </div>
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
-                    {workspaceReviews.length ? (
-                      workspaceReviews.map((review) => (
-                        <div key={review.id} className="border-b pb-4 last:border-0">
-                          <div className="flex items-center justify-between mb-2">
-                            <div className="flex items-center gap-3">
-                              <div className="w-10 h-10 bg-teal-primary rounded-full flex items-center justify-center text-white font-bold">
-                                {review.userId?.name?.charAt(0) || 'A'}
+                    <div className="px-6">
+                      {workspaceReviews.length ? (
+                        workspaceReviews.map((review) => (
+                          <div key={review.id} className="border-b pb-4 last:border-0">
+                            <div className="flex items-center justify-between mb-2">
+                              <div className="flex items-center gap-3">
+                                <div className="w-10 h-10 bg-[#0d9488] rounded-full flex items-center justify-center text-white font-bold">
+                                  {review.userId?.name?.charAt(0) || 'A'}
+                                </div>
+                                <div>
+                                  <div className="font-medium">
+                                    {review.userId?.name || 'Anonymous'}
+                                  </div>
+                                  <div className="text-sm text-gray-600">
+                                    {new Date(review.createdAt).toLocaleDateString()}
+                                  </div>
+                                </div>
                               </div>
-                              <div>
-                                <div className="font-medium">
-                                  {review.userId?.name || 'Anonymous'}
-                                </div>
-                                <div className="text-sm text-gray-500">
-                                  {new Date(review.createdAt).toLocaleDateString()}
-                                </div>
+                              <div className="relative">
+                                <StarRating rating={review.ratings?.overallExperience} size={18} />
                               </div>
                             </div>
-                            {renderStars(review.ratings?.overall || review.ratings)}
+                            <p className="mt-4 text-lg">{review.feedbackText}</p>
                           </div>
-                          <p className="text-gray-700">{review.feedbackText}</p>
-                        </div>
-                      ))
-                    ) : (
-                      <p className="text-gray-500 ml-6">No reviews yet. Be the first to review!</p>
-                    )}
+                        ))
+                      ) : (
+                        <p className="text-gray-600">No reviews yet. Be the first to review!</p>
+                      )}
+                    </div>
                   </CardContent>
                 </Card>
+              </TabsContent>
+
+              <TabsContent value="networking" className="mt-6">
+                <Card className="py-6 mt-0 md:mt-10">
+                  <CardContent className="px-6">
+                    <NetworkingTab venueId={id} venueName={workspace?.name} />
+                  </CardContent>
+                </Card>
+              </TabsContent>
+
+              <TabsContent value="events" className="mt-6">
+                <UpcomingEventsSection
+                  events={approvedEvents}
+                  canHostEvent={canHostEvents}
+                  onHostEvent={handleHostEventClick}
+                  onViewAllEvents={() =>
+                    navigate('/workspace-events', {
+                      state: {
+                        workspace,
+                      },
+                    })
+                  }
+                  onViewEvent={(event) =>
+                    navigate(`/events/${event._id}`, {
+                      state: { eventType: 'public', action: 'view', eventId: event._id },
+                    })
+                  }
+                  onJoinEvent={handleJoinEventClick}
+                />
               </TabsContent>
             </Tabs>
           </div>
 
           <div className="space-y-6 sticky top-4 h-fit">
-            <Card className="py-2 mt-16">
+            {/* ─── Sidebar Check-In Card ─────────────────────────────── */}
+            {(userRole === 'professional' || !isAuthenticated) && (
+              <Card
+                className="overflow-hidden border-0 shadow-2xl transition-all duration-300"
+                style={{
+                  borderRadius: '24px',
+                  background: sidebarCheckedIn
+                    ? 'linear-gradient(145deg, #ffffff 0%, #f0fdfa 100%)'
+                    : 'linear-gradient(145deg, #ffffff 0%, #f8fafc 100%)',
+                  border: '1px solid',
+                  borderColor: sidebarCheckedIn
+                    ? 'rgba(32, 176, 142, 0.2)'
+                    : 'rgba(226, 232, 240, 0.8)',
+                }}
+              >
+                <CardContent className="p-6">
+                  <div className="flex items-start gap-4 mt-6 mb-6">
+                    <div
+                      className={`p-3 rounded-lg transition-all duration-500 flex-shrink-0 ${sidebarCheckedIn ? 'bg-[#20B08E] shadow-lg shadow-[#20B08E]/20' : 'bg-slate-100'}`}
+                    >
+                      <Icon
+                        name={sidebarCheckedIn ? 'CheckmarkWhite' : 'UsersThemeColour'}
+                        className={`w-6 h-6 ${sidebarCheckedIn ? 'text-white' : 'text-slate-400'}`}
+                      />
+                    </div>
+                    <div className="flex-1">
+                      <div className="flex items-center justify-between mb-1">
+                        <h4
+                          className={`text-sm font-bold uppercase tracking-wider ${sidebarCheckedIn ? 'text-[#20B08E]' : 'text-slate-800'}`}
+                        >
+                          {sidebarCheckedIn ? 'Checked In' : 'Networking'}
+                        </h4>
+                        {sidebarCheckedIn && (
+                          <span className="flex items-center gap-1.5 text-[10px] text-emerald-600 font-bold bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-100 animate-in fade-in zoom-in duration-500">
+                            <span className="w-1.5 h-1.5 rounded-lg bg-emerald-500 animate-pulse" />
+                            LIVE NOW
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-xs text-slate-500 font-medium leading-relaxed">
+                        {sidebarCheckedIn
+                          ? 'Your profile is now visible to others in the hub. Happy networking!'
+                          : "Check in to let others know you're working here and join the community."}
+                      </p>
+                    </div>
+                  </div>
+
+                  {!canAccessNetworking && (
+                    <div className="flex items-center gap-2 text-[10px] text-amber-700 bg-amber-50/50 border border-amber-100 rounded-lg px-3 py-2.5 font-bold mb-4">
+                      <Icon name="Information" className="w-4 h-4 text-amber-500 flex-shrink-0" />
+                      <span>Active booking or subscription required to check in</span>
+                    </div>
+                  )}
+
+                  <div className="relative group">
+                    {sidebarCheckedIn ? (
+                      <Button
+                        onClick={handleSidebarCheckOut}
+                        className="w-full bg-white text-slate-500 border-2 border-slate-100 py-3 text-xs font-bold uppercase tracking-[0.1em] rounded-lg hover:bg-slate-50 hover:border-slate-200 hover:text-slate-700 transition-all duration-300 flex items-center justify-center gap-2 group-hover:shadow-md"
+                      >
+                        <span className="w-2 h-2 rounded-lg bg-slate-200 group-hover:bg-slate-300 transition-colors" />
+                        Go Invisible
+                      </Button>
+                    ) : (
+                      <Button
+                        onClick={handleSidebarCheckIn}
+                        className={`w-full py-3.5 text-xs font-bold uppercase tracking-[0.15em] rounded-lg transition-all duration-500 flex items-center justify-center gap-3 ${
+                          canAccessNetworking
+                            ? 'bg-[#0d9488] text-white shadow-[0_10px_20px_-5px_rgba(32,176,142,0.3)] hover:shadow-[0_15px_25px_-5px_rgba(32,176,142,0.4)] hover:scale-[1.02] active:scale-[0.98]'
+                            : 'bg-slate-100 text-slate-400 border border-slate-200 shadow-sm'
+                        }`}
+                      >
+                        <Icon
+                          name={canAccessNetworking ? "CheckmarkWhite" : "UsersThemeColour"}
+                          className={`w-5 h-5 transition-transform duration-500 ${canAccessNetworking ? 'text-white group-hover:scale-110' : 'text-slate-300'}`}
+                        />
+                        {canAccessNetworking ? 'Check In Now' : isAuthenticated ? 'Upgrade to Access' : 'Login to Join'}
+                      </Button>
+                    )}
+                    {canAccessNetworking && !sidebarCheckedIn && (
+                      <div className="absolute -inset-0.5 bg-gradient-to-r from-teal-400 to-emerald-400 rounded-lg blur opacity-0 group-hover:opacity-20 transition duration-500 pointer-events-none" />
+                    )}
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+
+            {/* ─── Book This Space Card ────────────────────────────────── */}
+            <Card className="py-2 md:mt-16 mt-0">
               <CardHeader>
-                <CardTitle className="mb-1">Book This Space</CardTitle>
+                <CardTitle className="mb-1 text-xl">Book This Space</CardTitle>
                 <div className="">
-                  <div className="text-2xl font-bold mb-2">₹{workspace.pricePerHour}/hour</div>
-                  <div className="text-sm text-gray-500">
-                    ₹{workspace.pricePerDay}/day • ₹{workspace.pricePerMonth}/month
+                  <div className="text-xl sm:text-2xl font-bold mb-2">
+                    ₹{workspace.pricePerHour}/hour
                   </div>
                 </div>
               </CardHeader>
 
-              <CardContent className="space-y-6 px-6 mb-2">
-                <div className="p-3 bg-teal-light rounded-lg">
+              <CardContent className="space-y-6 px-4 sm:px-6 mb-2">
+                <div className="p-3 bg-gray-50 rounded-lg">
                   <div className="flex items-center justify-between text-sm">
                     <span>Available Seats:</span>
                     <span
                       className={
-                        totalAvailableSeats ? 'text-teal-600 font-bold' : 'text-red-500 font-bold'
+                        totalAvailableSeats ? 'text-[#0d9488] font-bold' : 'text-red-500 font-bold'
                       }
                     >
                       {totalAvailableSeats} / {totalSeats}
@@ -387,51 +857,89 @@ const WorkspaceDetailPage = () => {
                   </div>
                 </div>
 
+                {/* <div className="space-y-2">
+                  <label className="text-[#0d9488] font-medium">Promo Code</label>
+
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      placeholder='Enter the promo Code'
+                      className="flex-1 lg:p-3 p-2 border-2 outline-none rounded-lg bg-gray-100"
+                    />
+
+                    <button
+                      type="button"
+                      className="px-4 lg:py-2 py-1 rounded-lg bg-[#0d9488] text-white font-medium"
+                    >
+                      Apply
+                    </button>
+                  </div>
+
+                </div> */}
+
                 <Button
                   onClick={handleBookClick}
-                  className="w-full bg-teal-500 hover:bg-teal-600 text-white py-6 text-lg font-semibold rounded-lg shadow"
+                  className="w-full bg-[#0d9488] text-white py-2 text-sm sm:text-base font-semibold rounded-lg shadow"
                   disabled={!totalAvailableSeats}
                 >
-                  {totalAvailableSeats ? 'Book Workspace' : 'Fully Booked'}
+                  {totalAvailableSeats ? 'Book Now' : 'Fully Booked'}
                 </Button>
 
-                <div className="text-xs text-gray-500 text-center">
+                <div className="text-xs text-gray-600 text-center">
                   Free cancellation up to 24 hours before booking
                 </div>
               </CardContent>
             </Card>
 
-            <Card className=" mt-16">
+            <Card
+              className="mt-16"
+              style={{
+                border: '1.5px solid #20B08E',
+                borderRadius: '20px',
+                boxShadow: 'none',
+              }}
+            >
               <CardHeader>
-                <CardTitle>Contact Host</CardTitle>
+                <CardTitle className="text-[#0d9488] text-xl sm:text-2xl font-semibold mb-2">
+                  Contact Host
+                </CardTitle>
               </CardHeader>
-              <div className="flex items-center ml-10 text-gray-600 mb-2">
-                <Icon name="MapPin" className="w-7 h-7 mr-2" />
-                <span>{workspaceAddress}</span>
+              <div className="rounded-lg bg-slate-50 md:px-2 md:py-4 px-4 py-2 sm:px-6 mb-4">
+                <div className="flex flex-col gap-3 mb-3 sm:flex-row sm:items-start">
+                  <Icon name="MapPin" className="w-9 h-9 text-[#0d9488]" />
+                  <span className="text-sm sm:text-base text-gray-600 break-words min-w-0">
+                    {workspaceAddress}
+                  </span>
+                </div>
+                {hasCoords && isAddressAvailable && (
+                  <button
+                    type="button"
+                    onClick={() => openGoogleMapsByCoords(lat, lng)}
+                    className="text-xs sm:text-sm text-[#0d9488] underline whitespace-nowrap cursor-pointer self-start"
+                  >
+                    Get Directions
+                  </button>
+                )}
               </div>
-              <CardContent className="flex flex-col md:flex-row mx-6 gap-4 mb-4">
-                <Button
-                  variant="outline"
-                  bgColor="bg-[#20B08E]"
-                  textColor="text-white"
-                  className="flex items-center justify-center rounded-[30px] py-4 w-full md:w-1/2"
+
+              <CardContent className="flex flex-col items-center px-4 sm:px-6 pb-8">
+                <a
+                  href={hostPhone ? `tel:${hostPhone}` : undefined}
+                  className={`flex items-center justify-center rounded-lg py-1 md:py-2 px-4 w-full bg-[#0d9488] text-white text-sm sm:text-base font-semibold shadow-none ${!hostPhone ? 'opacity-50 cursor-not-allowed' : ''}`}
+                  onClick={(e) => {
+                    if (!isAuthenticated) {
+                      e.preventDefault();
+                      toastService.info('Please login to contact the host');
+                    }
+                  }}
                 >
-                  <span className="flex items-center justify-center w-10 h-10 rounded-full bg-white/20 mr-2">
+                  <span className="flex items-center justify-center w-8 h-8 rounded-full bg-white/20 mr-2">
                     <Icon name="PhoneNumberWhite" className="w-5 h-5" />
                   </span>
-                  <span className="font-medium">Call Host</span>
-                </Button>
-                <Button
-                  variant="outline"
-                  bgColor="bg-[#20B08E]"
-                  textColor="text-white"
-                  className="flex items-center justify-center rounded-[30px] py-4 w-full md:w-1/2"
-                >
-                  <span className="flex items-center justify-center w-10 h-10 rounded-full bg-white/20 mr-2">
-                    <Icon name="EmailWhite" className="w-5 h-5" />
+                  <span className="font-medium">
+                    {hostPhone ? 'Call Host' : 'Contact Not Available'}
                   </span>
-                  <span className="font-medium">Send Message</span>
-                </Button>
+                </a>
               </CardContent>
             </Card>
           </div>
@@ -440,8 +948,38 @@ const WorkspaceDetailPage = () => {
       <div className="mt-4">
         <Footer />
       </div>
+
       {showBookingModal && (
-        <BookingModal workspace={workspace} onClose={() => setShowBookingModal(false)} />
+        <BookingModal
+          workspace={workspace}
+          onClose={() => setShowBookingModal(false)}
+          prefilledData={prefilledData}
+        />
+      )}
+      {previewImage && (
+        <div
+          className="fixed inset-0 z-[999999] bg-black/60 backdrop-blur-md flex items-center justify-center"
+          onClick={() => setPreviewImage(null)}
+        >
+          <div className="relative max-w-[90vw] max-h-[90vh]" onClick={(e) => e.stopPropagation()}>
+            {/* IMAGE – NO BORDER / NO CARD */}
+            <img
+              src={previewImage}
+              alt="Preview"
+              className="max-w-full max-h-[80vh] object-contain"
+            />
+
+            {/* CLOSE BUTTON – SAME AS BEFORE */}
+            <div className="text-center mt-4">
+              <Button
+                className="bg-[#0d9488] text-white px-6 py-1.5 rounded-lg"
+                onClick={() => setPreviewImage(null)}
+              >
+                Close
+              </Button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

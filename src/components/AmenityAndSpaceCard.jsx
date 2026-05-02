@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import Switch from './Switch';
 import ConfirmModal from './ConfirmModal';
 import Icon from './Icon/Icon';
@@ -37,9 +37,7 @@ const AmenityAndSpaceCard = ({
     <>
       <div
         className={`group transition-all duration-300 cursor-pointer border-2 rounded-lg border-primary ${
-          isActive
-            ? 'border-primary shadow-lg'
-            : 'hover:border-primary hover:shadow-md border-gray-200'
+          isActive ? 'border-primary shadow-lg' : 'hover:border-primary hover:shadow-md border-gray-100'
         }`}
         onClick={onToggleActive}
       >
@@ -49,14 +47,14 @@ const AmenityAndSpaceCard = ({
               className={`p-0 rounded-lg ${
                 isActive
                   ? 'bg-white border-2 border-primary  '
-                  : 'bg-primary/10 border-2 border-primary  '
+                  : 'bg-[#0d9488]/20 border-2 border-primary  '
               } transition-colors duration-300`}
             >
               <Icon name={icon} className={`h-14 w-16 ${isActive ? 'text-white' : 'text-black'}`} />
             </div>
 
             <div>
-              <h3 className="font-semibold md:text-lg text-gray-900 mb-1">{title}</h3>
+              <h3 className="font-semibold md:text-lg  mb-1">{title}</h3>
               {masterDataDescription && (
                 <p className="text-sm text-gray-600">{masterDataDescription}</p>
               )}
@@ -73,14 +71,14 @@ const AmenityAndSpaceCard = ({
               disabled={showConfirm}
               size="medium"
               className={`ml-1 md:mr-1 transition-transform duration-200 ${
-                showConfirm ? 'opacity-50 cursor-not-allowed' : ''
+                showConfirm ? 'opacity-500 cursor-not-allowed' : ''
               }`}
             />
 
             {onEdit && (
               <button
                 onClick={() => onEdit(id, type, title, icon, masterDataDescription)}
-                className="text-primary hover:text-blue-700 focus:outline-none"
+                className="text-[#0d9488] transition-colors duration-200 hover:text-[#13c2b3] focus:outline-none"
                 aria-label="Edit"
               >
                 <Icon name="Edit" className="h-10 w-10" />
@@ -90,7 +88,7 @@ const AmenityAndSpaceCard = ({
             {onDelete && (
               <button
                 onClick={() => onDelete(id, type, title)}
-                className="text-red-500 hover:text-red-700 focus:outline-none"
+                className="text-red-500 hover:text-[var(--color-red)] focus:outline-none"
                 aria-label="Delete"
               >
                 <Icon name="Delete" className="h-10 w-10" />

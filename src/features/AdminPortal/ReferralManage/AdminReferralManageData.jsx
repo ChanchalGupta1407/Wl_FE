@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import AdminPortalHeader from '../../../components/AdminPortalHeader';
 import DataTable from '../../../components/DataTable';
 import {
@@ -7,9 +7,19 @@ import {
   useDeleteReferralMutation,
 } from '@services/adminApi';
 import Loading from '../../../components/Loading';
+import Icon from '../../../components/Icon/Icon';
 import { useNavigate } from 'react-router-dom';
-import Modal from '../../../components/Modal'; // Assuming a reusable Modal component
-import toastService from '../../../utils/toastService'; // Use toastService
+import Modal from '../../../components/Modal';
+import toastService from '../../../utils/toastService';
+import DeleteConfirmationModal from '../../../components/common/DeleteConfirmationModal';
+import { useEffect } from 'react';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '../../BookingOverview/ui/select';
 
 function AdminReferralManageData() {
   const [fromDate, setFromDate] = useState(null);
@@ -28,12 +38,19 @@ function AdminReferralManageData() {
   const [newEarnings, setNewEarnings] = useState(0);
   const [newPayoutStatus, setNewPayoutStatus] = useState('');
 
+  const [deleteModal, setDeleteModal] = useState({
+    isOpen: false,
+    id: null,
+    itemType: 'referral',
+    itemName: '',
+  });
+
   const {
     data: referralsData,
     isLoading,
     refetch,
   } = useGetReferralsQuery({
-    referrerId: String(referrerId), // Explicitly cast to string
+    referrerId: String(referrerId),
     status,
     fromDate,
     toDate,
@@ -42,6 +59,10 @@ function AdminReferralManageData() {
   });
   const [updateReferralStatus, { isLoading: isUpdating }] = useUpdateReferralStatusMutation();
   const [deleteReferral] = useDeleteReferralMutation();
+
+  useEffect(() => {
+    setPage(1);
+  }, [status, referrerId, entityAuditStatus, search]);
 
   const handleUpdateStatus = (row) => {
     setSelectedReferralForUpdate(row);
@@ -69,28 +90,45 @@ function AdminReferralManageData() {
     }
   };
 
-  const handleDeleteReferral = async (id) => {
-    if (window.confirm('Are you sure you want to delete this referral?')) {
-      try {
-        await deleteReferral(id).unwrap();
-        toastService.success('Referral deleted successfully!');
-        refetch(); // Refetch data after deletion
-      } catch (error) {
-        toastService.error(error?.data?.msg || 'Failed to delete referral.');
-      }
+  const handleDeleteReferral = (id, name = 'this referral') => {
+    setDeleteModal({
+      isOpen: true,
+      id,
+      itemType: 'referral',
+      itemName: name,
+    });
+  };
+
+  const confirmDeleteReferral = async () => {
+    try {
+      await deleteReferral(deleteModal.id).unwrap();
+      toastService.success('Referral deleted successfully!');
+      refetch();
+      closeDeleteModal();
+    } catch (error) {
+      toastService.error(error?.data?.msg || 'Failed to delete referral.');
     }
+  };
+
+  const closeDeleteModal = () => {
+    setDeleteModal({
+      isOpen: false,
+      id: null,
+      itemType: 'referral',
+      itemName: '',
+    });
   };
 
   const columns = [
     {
       label: 'Referred Entity',
       field: 'referredEntity',
-      render: (referredEntity) => referredEntity.name,
+      render: (referredEntity) => referredEntity?.name || 'N/A',
     },
     {
       label: 'Referrer',
       field: 'referrer',
-      render: (referrer) => referrer.name,
+      render: (referrer) => referrer?.name || 'N/A',
     },
     {
       label: 'Status',
@@ -108,9 +146,18 @@ function AdminReferralManageData() {
       label: 'Actions',
       field: 'action',
       render: (value, row) => (
-        <div>
-          <button onClick={() => handleUpdateStatus(row)}>Update Status</button>
-          <button onClick={() => handleDeleteReferral(row._id)}>Delete</button>
+        <div className="flex gap-3">
+          <button onClick={() => handleUpdateStatus(row)}>
+            <Icon name="Edit" className="w-9 h-9 lg:w-12 lg:h-12" />
+          </button>
+
+          <button
+            onClick={() =>
+              handleDeleteReferral(row._id, row?.referredEntity?.name || 'this referral')
+            }
+          >
+            <Icon name="Delete" className="w-9 h-9 lg:w-12 lg:h-12" />
+          </button>
         </div>
       ),
     },
@@ -165,13 +212,21 @@ function AdminReferralManageData() {
     setEntityAuditStatus(null);
   };
 
+  useEffect(() => {
+    const totalPages = Math.ceil((referralsData?.data?.length || 0) / itemsPerPage);
+
+    if (page > totalPages) {
+      setPage(totalPages || 1);
+    }
+  }, [referralsData?.data?.length, itemsPerPage, page]);
+
   if (isLoading) return <Loading />;
 
   const paginatedData =
     referralsData?.data?.slice((page - 1) * itemsPerPage, page * itemsPerPage) || [];
 
   return (
-    <div className="w-full h-full min-h-screen">
+    <div className="w-full">
       <AdminPortalHeader title="Referral" />
 
       <div className="lg:grid gap-6 px-2 py-4 md:p-6 h-full w-full ">
@@ -190,55 +245,84 @@ function AdminReferralManageData() {
 
       {showUpdateStatusModal && (
         <Modal onClose={() => setShowUpdateStatusModal(false)}>
-          <div className="p-4">
+          <div className="px-4 py-1">
             <h2 className="text-xl font-bold mb-4">Update Referral Status</h2>
             <div className="mb-4">
-              <label className="block text-gray-700 text-sm font-bold mb-2">Status:</label>
-              <select
-                value={newStatus}
-                onChange={(e) => setNewStatus(e.target.value)}
-                className="shadow border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+              <label className="block text-gray-600 text-sm font-bold mb-2">Status:</label>
+              <Select
+                variant="modern"
+                value={newStatus || ''}
+                onValueChange={(val) => setNewStatus(val)}
               >
-                {statusOptions.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
+                <SelectTrigger className="bg-white">
+                  <SelectValue placeholder="Select Status" />
+                </SelectTrigger>
+
+                <SelectContent>
+                  {statusOptions.map((option) => (
+                    <SelectItem key={option.value} value={option.value}>
+                      {option.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
             <div className="mb-4">
-              <label className="block text-gray-700 text-sm font-bold mb-2">Earnings:</label>
+              <label className="block text-gray-600 text-sm font-bold mb-2">Earnings:</label>
               <input
                 type="number"
                 value={newEarnings}
                 onChange={(e) => setNewEarnings(parseFloat(e.target.value))}
-                className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+                className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-600 leading-tight focus:outline-none focus:shadow-outline"
               />
             </div>
             <div className="mb-4">
-              <label className="block text-gray-700 text-sm font-bold mb-2">Payout Status:</label>
-              <select
-                value={newPayoutStatus}
-                onChange={(e) => setNewPayoutStatus(e.target.value)}
-                className="shadow border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+              <label className="block text-gray-600 text-sm font-bold mb-2">Payout Status:</label>
+              <Select
+                variant="modern"
+                value={newPayoutStatus || ''}
+                onValueChange={(val) => setNewPayoutStatus(val)}
               >
-                {payoutStatusOptions.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
+                <SelectTrigger className="bg-white">
+                  <SelectValue placeholder="Select Payout Status" />
+                </SelectTrigger>
+
+                <SelectContent>
+                  {payoutStatusOptions.map((option) => (
+                    <SelectItem key={option.value} value={option.value}>
+                      {option.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
-            <button
-              onClick={handleSaveUpdateStatus}
-              className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline"
-              disabled={isUpdating}
-            >
-              {isUpdating ? 'Updating...' : 'Save Changes'}
-            </button>
+            {/* Buttons */}
+            <div className="flex justify-end gap-3 mt-6">
+              <button
+                onClick={() => setShowUpdateStatusModal(false)}
+                className="bg-gray-50 hover:bg-[var(--bg-hover)] text-gray-600 border font-semibold px-4 py-1 rounded-lg transition"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleSaveUpdateStatus}
+                className="bg-[#0d9488] text-white font-semibold px-6 py-1 rounded-lg transition"
+                disabled={isUpdating}
+              >
+                {isUpdating ? 'Updating...' : 'Save Changes'}
+              </button>
+            </div>
           </div>
         </Modal>
       )}
+
+      <DeleteConfirmationModal
+        isOpen={deleteModal.isOpen}
+        itemType={deleteModal.itemType}
+        itemName={deleteModal.itemName}
+        onConfirm={confirmDeleteReferral}
+        onClose={closeDeleteModal}
+      />
     </div>
   );
 }

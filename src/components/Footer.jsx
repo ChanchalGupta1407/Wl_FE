@@ -1,8 +1,9 @@
-import React from 'react';
+﻿import React from 'react';
 import { FaInstagram, FaLinkedin, FaWhatsapp, FaYoutube } from 'react-icons/fa';
 import { FiMail, FiMapPin, FiPhone } from 'react-icons/fi';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import Chatbot from './Chatbot';
+import Button from './common/Button';
 
 const Footer = () => {
   const navigate = useNavigate();
@@ -10,13 +11,13 @@ const Footer = () => {
     <div>
       <Chatbot />
 
-      <footer className="bg-teal-800 text-white">
+      <footer className="bg-[#134e4a] text-white hidden lg:block">
         <div className="container mx-auto px-8 py-8 lg:p-12">
           <div className="flex flex-col gap-8 lg:flex-row lg:gap-10 justify-between">
             {/* About Section */}
             <div className="lg:w-1/3">
               <h3 className="text-xl font-bold mb-4">WorkLeisure</h3>
-              <p className="text-gray-200 mb-4">
+              <p className="text-white mb-4">
                 WorkLeisure combines productivity and relaxation in one seamless experience.
                 Redefine work-life balance with spaces designed for focus and comfort.
               </p>
@@ -25,7 +26,7 @@ const Footer = () => {
                   href="https://api.whatsapp.com/send/?phone=917877531410"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="bg-teal-700 hover:bg-teal-600 h-10 w-10 rounded-full flex items-center justify-center transition-colors"
+                  className="bg-[#134e4a] transition-colors duration-200 hover:bg-[#0d9488] border h-10 w-10 rounded-full flex items-center justify-center transition-colors"
                 >
                   <FaWhatsapp />
                 </a>
@@ -33,7 +34,7 @@ const Footer = () => {
                   href="https://www.linkedin.com/company/workleisure/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="bg-teal-700 hover:bg-teal-600 h-10 w-10 rounded-full flex items-center justify-center transition-colors"
+                  className="bg-[#134e4a] duration-200 hover:bg-[#0d9488] border h-10 w-10 rounded-full flex items-center justify-center transition-colors"
                 >
                   <FaLinkedin />
                 </a>
@@ -41,7 +42,7 @@ const Footer = () => {
                   href="https://www.instagram.com/workleisure_"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="bg-teal-700 hover:bg-teal-600 h-10 w-10 rounded-full flex items-center justify-center transition-colors"
+                  className="bg-[#134e4a] duration-200 hover:bg-[#0d9488] border h-10 w-10 rounded-full flex items-center justify-center transition-colors"
                 >
                   <FaInstagram />
                 </a>
@@ -49,9 +50,26 @@ const Footer = () => {
                   href="https://www.youtube.com/@DeotechSolutions"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="bg-teal-700 hover:bg-teal-600 h-10 w-10 rounded-full flex items-center justify-center transition-colors"
+                  className="bg-[#134e4a] duration-200 hover:bg-[#0d9488] border h-10 w-10 rounded-full flex items-center justify-center transition-colors"
                 >
                   <FaYoutube />
+                </a>
+              </div>
+
+              <div className="mt-2">
+                <p className="text-sm font-semibold mb-2">Download App Now</p>
+                <a
+                  href="https://play.google.com/store/apps/details?id=com.deotech.workleisure&pcampaignid=web_share"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-block"
+                >
+                  <img
+                    src="https://workleisure-restaurant-fe.s3.ap-south-1.amazonaws.com/GooglePlayStore.png
+ "
+                    alt="Get it on Google Play"
+                    className="h-12 w-auto"
+                  />
                 </a>
               </div>
             </div>
@@ -62,7 +80,7 @@ const Footer = () => {
               <ul className="space-y-1">
                 <li>
                   <a
-                    className="text-sm font-normal text-light transition-all duration-300 ease-in-out hover:font-semibold "
+                    className="text-sm font-normal  transition-all duration-300 ease-in-out hover:font-semibold "
                     href="/"
                   >
                     Home
@@ -70,7 +88,7 @@ const Footer = () => {
                 </li>
                 {/* <li>
                 <a
-                  className="text-sm font-normal text-light transition-all duration-300 ease-in-out hover:font-semibold "
+                  className="text-sm font-normal  transition-all duration-300 ease-in-out hover:font-semibold "
                   href="/about"
                 >
                   About Us
@@ -79,7 +97,7 @@ const Footer = () => {
 
                 <li>
                   <a
-                    className="text-sm font-normal text-light transition-all duration-300 ease-in-out hover:font-semibold "
+                    className="text-sm font-normal  transition-all duration-300 ease-in-out hover:font-semibold "
                     href="/working-professional"
                   >
                     Working Professional
@@ -88,7 +106,7 @@ const Footer = () => {
 
                 <li>
                   <a
-                    className="text-sm font-normal text-light transition-all duration-300 ease-in-out hover:font-semibold "
+                    className="text-sm font-normal  transition-all duration-300 ease-in-out hover:font-semibold "
                     href="/entity"
                   >
                     Entity
@@ -96,7 +114,7 @@ const Footer = () => {
                 </li>
                 <li>
                   <a
-                    className="text-sm font-normal text-light transition-all duration-300 ease-in-out hover:font-semibold "
+                    className="text-sm font-normal  transition-all duration-300 ease-in-out hover:font-semibold "
                     href="/organisation"
                   >
                     Organisation
@@ -104,7 +122,7 @@ const Footer = () => {
                 </li>
                 <li>
                   <a
-                    className="text-sm font-normal text-light transition-all duration-300 ease-in-out hover:font-semibold "
+                    className="text-sm font-normal  transition-all duration-300 ease-in-out hover:font-semibold "
                     href="/contact-us"
                   >
                     Contact Us
@@ -112,7 +130,7 @@ const Footer = () => {
                 </li>
                 <li>
                   <a
-                    className="text-sm font-normal text-light transition-all duration-300 ease-in-out hover:font-semibold "
+                    className="text-sm font-normal  transition-all duration-300 ease-in-out hover:font-semibold "
                     href="/contact-us"
                   >
                     Refer & Earn
@@ -127,7 +145,7 @@ const Footer = () => {
               <div className="space-y-3">
                 <div className="flex items-start gap-4">
                   <FiMapPin className="h-6 w-12 md:w-4 lg:w-9 xl:w-7 text-white " />
-                  <p className="text-gray-200 leading-normal">
+                  <p className=" leading-normal">
                     Bhamashah Techno Hub, Sansthan Path, Jhalana Gram, Malviya Nagar, Jaipur,
                     Rajasthan 302017
                   </p>
@@ -135,17 +153,14 @@ const Footer = () => {
 
                 <div className="flex items-center gap-4">
                   <FiMail className="h-4 w-4 text-white " />
-                  <a
-                    href="mailto:support@deotechsolutions.com"
-                    className="text-gray-200 hover:text-white"
-                  >
-                    support@deotechsolutions.com
+                  <a href="mailto:info@workleisure.in" className="">
+                    info@workleisure.in
                   </a>
                 </div>
 
                 <div className="flex items-center gap-4">
                   <FiPhone className="h-4 w-4 text-white " />
-                  <a href="tel:+917877531410" className="text-gray-200 hover:text-white">
+                  <a href="tel:+917877531410" className="">
                     +91 7877531410
                   </a>
                 </div>
@@ -153,20 +168,22 @@ const Footer = () => {
             </div>
           </div>
 
-          <div className="pt-8 mt-8 border-t border-teal-700 text-center text-gray-300 text-sm">
+          <div className="pt-8 mt-8 border-t border-[#0d9488] text-center text-sm">
             <div className="flex justify-center space-x-6 mb-4">
-              <div
-                className="hover:text-white cursor-pointer"
+              <Button
+                type="button"
+                className="text-white cursor-pointer bg-transparent border-none outline-none"
                 onClick={() => navigate('/privacy-policy')}
               >
                 Privacy Policy
-              </div>
-              <div
-                className="hover:text-white cursor-pointer"
+              </Button>
+              <Button
+                type="button"
+                className="text-white cursor-pointer bg-transparent border-none outline-none"
                 onClick={() => navigate('/terms-conditions')}
               >
                 Terms & Conditions
-              </div>
+              </Button>
             </div>
             <p>© 2025 - Deotech Solutions Pvt. Ltd. All Rights Reserved</p>
           </div>

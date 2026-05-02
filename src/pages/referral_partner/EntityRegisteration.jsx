@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+﻿import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useGetAmenityMasterDataQuery } from '@/store/services/entityManagerApi';
 import { useGetSpaceMasterDataQuery } from '@/store/services/entityManagerApi';
@@ -7,6 +7,8 @@ import { useUploadFileMutation } from '@/store/services/api';
 import toastService from '../../utils/toastService';
 import Icon from '../../components/Icon/Icon';
 import Button from '../../components/common/Button';
+import Modal from '../../components/Modal';
+import CountryPhoneInput from '@/components/common/CountryPhoneInput';
 
 import { useSelector } from 'react-redux'; // Import useSelector
 
@@ -38,6 +40,27 @@ const EntityRegistration = () => {
   });
   const [imagePreviews, setImagePreviews] = useState([]); // For previewing selected images
   const [formError, setFormError] = useState(''); // Validation error
+  const [userLocation, setUserLocation] = useState(null); // GPS location for entity
+  const [showLocationErrorModal, setShowLocationErrorModal] = useState(false);
+
+  // Request geolocation on mount
+  useEffect(() => {
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          setUserLocation({
+            lat: position.coords.latitude,
+            lng: position.coords.longitude,
+          });
+        },
+        (error) => {
+          console.warn('Could not get location:', error.message);
+          setShowLocationErrorModal(true);
+        },
+        { enableHighAccuracy: true, timeout: 10000 },
+      );
+    }
+  }, []);
 
   useEffect(() => {
     formReqBody = {
@@ -54,6 +77,8 @@ const EntityRegistration = () => {
       contact_no: formData.contact_no,
       role: 'entity_manager',
       referralCode: formData.referralCode, // Add referralCode to the request body
+      // Include GPS location if available for accurate entity placement
+      ...(userLocation && { location: userLocation }),
     };
   }, [formData]);
 
@@ -321,14 +346,9 @@ const EntityRegistration = () => {
                 >
                   Contact Number <span className="text-red-500">*</span>
                 </label>
-                <input
-                  type="text"
-                  id="contact_no"
-                  name="contact_no"
+                <CountryPhoneInput
                   value={formData.contact_no}
-                  onChange={(e) => handleChange('contact_no', e.target.value)}
-                  className="w-full mt-1 p-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 text-sm sm:text-base"
-                  placeholder="Enter contact number"
+                  onChange={(value) => handleChange('contact_no', value)}
                 />
               </div>
               <div className="border-t border-gray-200 pt-6">
@@ -601,7 +621,7 @@ const EntityRegistration = () => {
           <div className="flex justify-end pt-6">
             <Button
               type="submit"
-              bgColor="bg-primary hover:bg-primary-dark"
+              bgColor="bg-[#0d9488] hover:bg-[#0d9488]-dark"
               textColor="text-white"
               className="w-full md:w-auto font-bold py-3 px-8 rounded-lg focus:outline-none focus:ring-4 focus:ring-primary-light transition-transform transform hover:scale-105"
               title="Register Entity"
@@ -611,6 +631,32 @@ const EntityRegistration = () => {
           </div>
         </form>
       </div>
+
+      {showLocationErrorModal && (
+        <Modal onClose={() => setShowLocationErrorModal(false)}>
+          <div className="p-6 text-center">
+            <h2 className="text-xl font-bold mb-4">Location Access Required</h2>
+            <p className="mb-6 text-gray-600">
+              We need your location for accurate entity placement. Please enable GPS/Location
+              services in your browser or device settings and try again.
+            </p>
+            <div className="flex justify-center gap-4">
+              <Button onClick={() => setShowLocationErrorModal(false)} variant="secondary">
+                Close
+              </Button>
+              <Button
+                onClick={() => {
+                  setShowLocationErrorModal(false);
+                  // Retry logic would go here, maybe reload or re-run effect
+                  window.location.reload();
+                }}
+              >
+                Retry
+              </Button>
+            </div>
+          </div>
+        </Modal>
+      )}
     </div>
   );
 };

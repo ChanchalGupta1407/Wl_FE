@@ -5,6 +5,10 @@ const initialState = {
   openNow: false,
   amenities: [],
   priceRange: '',
+  nearby: false,
+  selectedDate: '',
+  selectedFrom: '',
+  selectedTo: '',
 };
 
 const workspaceFilterSlice = createSlice({
@@ -26,6 +30,20 @@ const workspaceFilterSlice = createSlice({
     setPriceRange: (state, action) => {
       state.priceRange = action.payload;
     },
+    setNearby: (state, action) => {
+      state.nearby = action.payload;
+    },
+    setSelectedDate: (state, action) => {
+      state.selectedDate = action.payload;
+    },
+
+    setSelectedFrom: (state, action) => {
+      state.selectedFrom = action.payload;
+    },
+
+    setSelectedTo: (state, action) => {
+      state.selectedTo = action.payload;
+    },
     clearAllFilters: (state) => {
       Object.assign(state, initialState);
     },
@@ -41,6 +59,10 @@ export const {
   addAmenity,
   removeAmenity,
   setPriceRange,
+  setNearby,
+  setSelectedDate,
+  setSelectedFrom,
+  setSelectedTo,
   clearAllFilters,
   setFilters,
 } = workspaceFilterSlice.actions;

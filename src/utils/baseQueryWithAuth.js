@@ -1,6 +1,7 @@
 import { fetchBaseQuery } from '@reduxjs/toolkit/query';
 import { getBaseurl } from './Constant';
 import { setAccessToken, logout } from '@/store/slices/authSlice';
+import { openGatingModal } from '@/store/slices/uiSlice';
 
 // creating a function instead of a constant
 const createBaseQuery = () => {
@@ -17,29 +18,86 @@ const createBaseQuery = () => {
         endpoint === 'login' ||
         endpoint === 'verifyResetToken' ||
         endpoint === 'register' ||
-        endpoint === 'logout'
+        endpoint === 'forgetPassword' ||
+        endpoint === 'reset-password' ||
+        endpoint === 'resetPassword' ||
+        endpoint === 'googleLogin' ||
+        endpoint === 'sendEmailOtp' ||
+        endpoint === 'verifyEmailOtpLogin'
       ) {
         return headers;
       }
+
       const accessToken = getState().auth?.token;
       if (accessToken) {
         headers.set('Authorization', `Bearer ${accessToken}`);
       }
+
       return headers;
     },
   });
 };
+
 export const baseQueryWithAuth = async (args, api, extraOptions) => {
-  const baseQuery = createBaseQuery(); // base URL is fetched dynamically
+  const baseQuery = createBaseQuery();
   if (!baseQuery) {
     return { error: { status: 500, data: 'Base URL unavailable' } };
   }
+
   let result = await baseQuery(args, api, extraOptions);
 
+  // Handle 401 errors (except for logout - if logout fails, still proceed)
   if (result.error && result.error.status === 401) {
-    // Try to refresh the token
+    // Check if this is a logout request - don't try to refresh on logout
+    const isLogoutRequest = args.url === 'logout' || args.url?.includes('logout');
+
+    // Check if this is an auth request (login, register, verify, etc.) - these expect 401 for invalid credentials
+    const isAuthRequest = [
+      'login',
+      'register',
+      'google-login',
+      'send-email-otp',
+      'verify-email-otp-login',
+      'verify-email',
+      'forgot-password',
+      'reset-password',
+      'verify_user_and_login',
+      'change_password',
+      'set_password',
+    ].some((authEndpoint) => args.url === authEndpoint || args.url?.includes(authEndpoint));
+
+    if (isLogoutRequest || isAuthRequest) {
+      // For logout and auth endpoints, a 401 is expected behavior
+      // Return the error so the calling component can display the appropriate message
+      return result;
+    }
+
+    // For other requests, try to refresh the token
+    const refreshToken = api.getState().auth?.refreshToken;
+
+    if (!refreshToken) {
+      // No refresh token available, logout directly
+      api.dispatch(logout());
+      
+      const isAuthPage = ['/signin', '/register', '/forgot-password', '/reset-password', '/otp-login'].some(path => window.location.pathname.startsWith(path));
+      const isAlreadyLoggedOut = !api.getState().auth?.isAuthenticated;
+      if (!isAuthPage && !isAlreadyLoggedOut) {
+        api.dispatch(openGatingModal({
+          gatingType: 'auth',
+          message: 'Please login to access this feature.',
+        }));
+      }
+      return result;
+    }
+
     const refreshResult = await baseQuery(
-      { url: 'refresh_token', method: 'GET' },
+      {
+        url: 'refresh_token',
+        method: 'GET',
+        headers: {
+          'refresh-token': refreshToken,
+        },
+      },
       api,
       extraOptions,
     );
@@ -52,7 +110,26 @@ export const baseQueryWithAuth = async (args, api, extraOptions) => {
     } else {
       // Refresh token failed, log out the user
       api.dispatch(logout());
+      const isAuthPage = ['/signin', '/register', '/forgot-password', '/reset-password', '/otp-login'].some(path => window.location.pathname.startsWith(path));
+      const isAlreadyLoggedOut = !api.getState().auth?.isAuthenticated;
+      if (!isAuthPage && !isAlreadyLoggedOut) {
+        api.dispatch(openGatingModal({
+          gatingType: 'auth',
+          message: 'Your session has expired. Please login again to continue.',
+        }));
+      }
     }
   }
+
+  // Handle 403 Gating errors
+  if (result.error && result.error.status === 403 && result.error.data?.neededTier) {
+    api.dispatch(openGatingModal({
+      neededTier: result.error.data.neededTier,
+      currentTier: result.error.data.currentTier,
+      message: result.error.data.message,
+      venueId: result.error.data.venueId || args.params?.venueId || args.url?.split('/').find(p => p.length === 24), // Attempt to extract venueId
+    }));
+  }
+
   return result;
 };

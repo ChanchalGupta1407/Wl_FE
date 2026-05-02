@@ -1,19 +1,27 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import AdminPortalHeader from '../../../components/AdminPortalHeader';
 import {
   useGetEntityQuery,
   useApproveRejectEntityMutation,
   useDeleteEntityMutation,
+  useRestoreEntityMutation,
 } from '@services/adminApi';
+import { useDownloadEntityQRCodeMutation } from '@services/entityManagerApi';
 import DataTable from '../../../components/DataTable';
 import Loading from '../../../components/Loading';
-import { IconButton, Menu, MenuItem, ListItemIcon, ListItemText } from '@mui/material';
-import { LuEye, LuEllipsisVertical as LuMoreVertical } from 'react-icons/lu';
-import { FaEdit, FaTrash } from 'react-icons/fa'; // Import FaEdit and FaTrash
 import { useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import toastService from '../../../utils/toastService';
 import Modal from '../../../components/Modal';
+import Icon from '../../../components/Icon/Icon';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '../../BookingOverview/ui/select';
+import { downloadBase64File } from '../../../utils/helperFunctions';
 
 function AdminPortalEntity() {
   const navigate = useNavigate();
@@ -25,12 +33,18 @@ function AdminPortalEntity() {
   const [debouncedSearch, setDebouncedSearch] = useState(''); // New debounced state
   const [page, setPage] = useState(1);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [showRestoreModal, setShowRestoreModal] = useState(false);
   const [entityToDeleteId, setEntityToDeleteId] = useState(null);
+  const [entityToRestoreId, setEntityToRestoreId] = useState(null);
+  const [includeDeleted, setIncludeDeleted] = useState(false);
+  const [onlyDeleted, setOnlyDeleted] = useState(false);
   const [selectedEntityForStatusChange, setSelectedEntityForStatusChange] = useState(null);
   const [newStatus, setNewStatus] = useState('');
   const [showStatusModal, setShowStatusModal] = useState(false);
   const [approveRejectEntity] = useApproveRejectEntityMutation();
   const [deleteEntity] = useDeleteEntityMutation();
+  const [restoreEntity] = useRestoreEntityMutation();
+  const [downloadEntityQRCode] = useDownloadEntityQRCodeMutation();
 
   const [menuAnchorEl, setMenuAnchorEl] = useState(null);
   const [menuRow, setMenuRow] = useState(null);
@@ -60,6 +74,8 @@ function AdminPortalEntity() {
     toDate,
     entity_name: debouncedSearch, // Use debounced search value
     audit_status: status,
+    includeDeleted: includeDeleted ? 'true' : 'false',
+    onlyDeleted: onlyDeleted ? 'true' : 'false',
   });
 
   const entityStatusData = entityData || [];
@@ -75,6 +91,35 @@ function AdminPortalEntity() {
   const closeActionsMenu = () => {
     setMenuAnchorEl(null);
     setMenuRow(null);
+  };
+
+  const handleDownloadQRCode = async (entityId, entityName) => {
+    const toastId = toastService.loading('Generating QR Code...');
+    try {
+      const blob = await downloadEntityQRCode(entityId).unwrap();
+      const reader = new FileReader();
+      reader.readAsDataURL(blob);
+      reader.onloadend = () => {
+        const base64data = reader.result;
+        downloadBase64File(
+          base64data,
+          `qr-code-${entityName.replace(/\s+/g, '-').toLowerCase()}.png`,
+        );
+        toastService.update(toastId, {
+          render: 'QR Code downloaded successfully!',
+          type: 'success',
+          isLoading: false,
+          autoClose: 3000,
+        });
+      };
+    } catch (err) {
+      toastService.update(toastId, {
+        render: 'Failed to download QR Code.',
+        type: 'error',
+        isLoading: false,
+        autoClose: 3000,
+      });
+    }
   };
 
   const handleApproveReject = (entityId, currentStatus) => {
@@ -121,6 +166,11 @@ function AdminPortalEntity() {
     setShowDeleteModal(true);
   };
 
+  const handleRestoreEntity = (entityId) => {
+    setEntityToRestoreId(entityId);
+    setShowRestoreModal(true);
+  };
+
   const handleConfirmDelete = async () => {
     const toastId = toastService.loading('Deleting entity...');
     try {
@@ -144,27 +194,48 @@ function AdminPortalEntity() {
     }
   };
 
+  const handleConfirmRestore = async () => {
+    const toastId = toastService.loading('Restoring entity...');
+    try {
+      await restoreEntity(entityToRestoreId).unwrap();
+      toastService.update(toastId, {
+        render: 'Entity restored successfully!',
+        type: 'success',
+        isLoading: false,
+        autoClose: 3000,
+      });
+      setShowRestoreModal(false);
+      setEntityToRestoreId(null);
+      refetch();
+    } catch (err) {
+      toastService.update(toastId, {
+        render: err?.data?.message || 'Failed to restore entity.',
+        type: 'error',
+        isLoading: false,
+        autoClose: 3000,
+      });
+    }
+  };
+
   const columns = [
     { label: 'Entity Name', field: 'name' },
     { label: 'Email', field: 'email' },
     { label: 'Contact NO.', field: 'contact_no' },
     {
-      label: 'Location',
-      field: 'address',
-      render: (address) => (
-        <span>
-          {address?.street ? `${address.street}, ` : ''}
-          {address?.city ? `${address.city}, ` : ''}
-          {address?.state ? `${address.state}, ` : ''}
-          {address?.pincode || ''}
-        </span>
+      label: 'Credits',
+      field: 'walletBalance',
+      render: (walletBalance) => (
+        <span className="font-semibold px-3 text-green-600">₹{(walletBalance ?? 0) / 100}</span>
       ),
     },
     {
       label: 'Audit Status',
       field: 'audit_status',
-      render: (audit_status) => {
+      render: (audit_status, row) => {
         let colorClass = '';
+        if (row.isDeleted) {
+          return <span className="font-bold px-3 text-red-600">Deleted</span>;
+        }
         switch (audit_status) {
           case 'Approved':
             colorClass = 'text-green-600';
@@ -178,7 +249,7 @@ function AdminPortalEntity() {
           default:
             colorClass = 'text-gray-600';
         }
-        return <span className={`font-bold ${colorClass}`}>{audit_status}</span>;
+        return <span className={`font-bold px-3 ${colorClass}`}>{audit_status}</span>;
       },
     },
   ];
@@ -186,11 +257,14 @@ function AdminPortalEntity() {
   const actions = [
     {
       icon: (
-        <IconButton color="default" aria-label="more actions">
-          <LuMoreVertical />
-        </IconButton>
+        <button
+          type="button"
+          aria-label="more actions"
+          className="flex items-center justify-center rounded-full hover:bg-[var(--bg-hover)]"
+        >
+          <Icon name="MoreOptions" className="w-10 h-10" />
+        </button>
       ),
-
       onClick: (row, event) => openActionsMenu(row, event),
       tooltip: 'More',
     },
@@ -228,18 +302,38 @@ function AdminPortalEntity() {
       onChange: setSearchValue,
       placeholder: 'Search by Name',
     },
+    {
+      type: 'checkbox',
+      label: 'Include Deleted',
+      value: includeDeleted,
+      onChange: (val) => {
+        setIncludeDeleted(val);
+        if (!val) setOnlyDeleted(false);
+      },
+    },
+    {
+      type: 'checkbox',
+      label: 'Only Deleted',
+      value: onlyDeleted,
+      onChange: (val) => {
+        setOnlyDeleted(val);
+        if (val) setIncludeDeleted(true);
+      },
+    },
   ];
   const handleResetFilters = () => {
     setFromDate(null);
     setToDate(null);
     setStatus(null);
     setSearchValue('');
+    setIncludeDeleted(false);
+    setOnlyDeleted(false);
   };
 
   return (
-    <div className="w-full h-full min-h-screen">
+    <div className="w-full">
       <AdminPortalHeader title="Entities" />
-      <div className="lg:grid gap-6 px-2 py-4 md:p-6">
+      <div className="lg:grid gap-6 px-2 py-4 md:p-6 lg:px-4 lg:py-4">
         <DataTable
           columns={columns}
           data={entityStatusData.data}
@@ -254,83 +348,120 @@ function AdminPortalEntity() {
         />
       </div>
 
-      <Menu
-        anchorEl={menuAnchorEl}
-        open={isMenuOpen}
-        onClose={closeActionsMenu}
-        anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
-        transformOrigin={{ vertical: 'top', horizontal: 'right' }}
-      >
-        <MenuItem
-          onClick={() => {
-            if (menuRow?._id) navigate(`/admin/entities/${menuRow._id}`);
-            closeActionsMenu();
-          }}
-        >
-          <ListItemIcon>
-            <LuEye />
-          </ListItemIcon>
-          <ListItemText>View Details</ListItemText>
-        </MenuItem>
+      {isMenuOpen && (
+        <div className="fixed inset-0 z-40" onClick={closeActionsMenu}>
+          <div
+            className="absolute z-50 w-48 rounded-md bg-white shadow-lg border"
+            style={{
+              top: menuAnchorEl?.getBoundingClientRect().bottom + window.scrollY,
+              left: menuAnchorEl?.getBoundingClientRect().right - 192 + window.scrollX,
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            {!menuRow?.isDeleted ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (menuRow?._id) navigate(`/admin/entities/${menuRow._id}`);
+                    closeActionsMenu();
+                  }}
+                  className="w-full flex items-center gap-3 px-4 py-1 text-sm hover:bg-[var(--bg-hover)]"
+                >
+                  <Icon name="EyeVisible" className="w-10 h-10" />
+                  <span>View Details</span>
+                </button>
 
-        <MenuItem
-          onClick={() => {
-            if (menuRow?._id) handleApproveReject(menuRow._id, menuRow.audit_status);
-            closeActionsMenu();
-          }}
-        >
-          <ListItemIcon>
-            <FaEdit />
-          </ListItemIcon>
-          <ListItemText>Change Status</ListItemText>
-        </MenuItem>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (menuRow?._id) handleDownloadQRCode(menuRow._id, menuRow.name);
+                    closeActionsMenu();
+                  }}
+                  className="w-full flex items-center gap-3 px-4 py-1 text-sm hover:bg-[var(--bg-hover)]"
+                >
+                  <Icon name="Download" className="w-10 h-10" />
+                  <span>Download QR</span>
+                </button>
 
-        <MenuItem
-          onClick={() => {
-            if (menuRow?._id) handleDeleteEntity(menuRow._id);
-            closeActionsMenu();
-          }}
-        >
-          <ListItemIcon>
-            <FaTrash />
-          </ListItemIcon>
-          <ListItemText>Delete</ListItemText>
-        </MenuItem>
-      </Menu>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (menuRow?._id) handleApproveReject(menuRow._id, menuRow.audit_status);
+                    closeActionsMenu();
+                  }}
+                  className="w-full flex items-center gap-3 px-4 py-1 text-sm hover:bg-[var(--bg-hover)]"
+                >
+                  <Icon name="Edit" className="w-10 h-10" />
+                  <span>Change Status</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (menuRow?._id) handleDeleteEntity(menuRow._id);
+                    closeActionsMenu();
+                  }}
+                  className="w-full flex items-center gap-3 px-4 py-1 text-sm hover:bg-[var(--bg-hover)] text-red-500"
+                >
+                  <Icon name="Delete" className="w-10 h-10" />
+                  <span>Delete</span>
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  if (menuRow?._id) handleRestoreEntity(menuRow._id);
+                  closeActionsMenu();
+                }}
+                className="w-full flex items-center gap-3 px-4 py-1 text-sm hover:bg-[var(--bg-hover)] text-green-600"
+              >
+                <Icon name="Refresh" className="w-10 h-10" />
+                <span>Restore</span>
+              </button>
+            )}
+          </div>
+        </div>
+      )}
 
       {showStatusModal && (
         <Modal onClose={() => setShowStatusModal(false)}>
-          <div className="p-6">
+          <div className="px-4 py-0 ">
             <h2 className="text-lg font-semibold mb-4">Change Entity Status</h2>
             <form onSubmit={handleStatusChangeSubmit}>
               <div className="mb-4">
-                <label htmlFor="newStatus" className="block text-gray-700 text-sm font-bold mb-2">
+                <label htmlFor="newStatus" className="block text-gray-600 text-sm font-bold mb-2">
                   Select New Status:
                 </label>
-                <select
-                  id="newStatus"
-                  name="newStatus"
-                  value={newStatus}
-                  onChange={(e) => setNewStatus(e.target.value)}
-                  className="shadow border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+                <Select
+                  variant="modern"
+                  value={newStatus || ''}
+                  onValueChange={(val) => setNewStatus(val)}
                 >
-                  <option value="">-- Select --</option>
-                  <option value="Approved">Approved</option>
-                  <option value="Rejected">Rejected</option>
-                  <option value="Pending">Pending</option>
-                </select>
+                  <SelectTrigger className="bg-white shadow border rounded w-full py-2 px-3 text-gray-600 leading-tight focus:outline-none focus:shadow-outline">
+                    <SelectValue placeholder="-- Select --" />
+                  </SelectTrigger>
+
+                  <SelectContent>
+                    <SelectItem value="">-- Select --</SelectItem>
+                    <SelectItem value="Approved">Approved</SelectItem>
+                    <SelectItem value="Rejected">Rejected</SelectItem>
+                    <SelectItem value="Pending">Pending</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
-              <div className="flex justify-end gap-2">
+              <div className="flex justify-end gap-4">
                 <button
                   type="button"
                   onClick={() => setShowStatusModal(false)}
-                  className="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline"
+                  className="bg-gray-50 hover:bg-[var(--bg-hover)] text-red-500 border border-[var(--color-red)]  py-1 px-4 rounded focus:outline-none focus:shadow-outline"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="bg-primary hover:bg-blue-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline"
+                  className="bg-[#0d9488] text-white py-1 px-4 rounded focus:outline-none focus:shadow-outline"
                 >
                   Update Status
                 </button>
@@ -340,25 +471,60 @@ function AdminPortalEntity() {
         </Modal>
       )}
 
+      {showRestoreModal && (
+        <Modal onClose={() => setShowRestoreModal(false)}>
+          <div className="w-full max-w-md overflow-hidden">
+            <div className="flex items-center justify-between px-6 py-4">
+              <h2 className="text-xl font-semibold black-text">Restore Entity</h2>
+            </div>
+
+            <div className="px-6 text-base text-gray">
+              Are you sure you want to restore this entity?
+            </div>
+
+            <div className="flex justify-end gap-3  py-2 mt-3">
+              <button
+                type="button"
+                onClick={() => setShowRestoreModal(false)}
+                className="rounded-md border border-gray-300 px-4 py-1 text-base hover:bg-gray-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleConfirmRestore}
+                className="rounded-md bg-green-600 text-white px-4 py-1 text-base hover:bg-green-700"
+              >
+                Restore
+              </button>
+            </div>
+          </div>
+        </Modal>
+      )}
+
       {showDeleteModal && (
         <Modal onClose={() => setShowDeleteModal(false)}>
-          <div className="p-6 text-center">
-            <h2 className="text-lg font-semibold mb-4">Confirm Deletion</h2>
-            <p className="mb-6">
+          <div className="w-full max-w-md overflow-hidden">
+            <div className="flex items-center justify-between px-6 py-4">
+              <h2 className="text-xl font-semibold text-black">Delete Entity</h2>
+            </div>
+
+            <div className="px-6 text-base text-gray-600">
               Are you sure you want to delete this entity? This action cannot be undone.
-            </p>
-            <div className="flex justify-center gap-4">
+            </div>
+
+            <div className="flex justify-end gap-3 py-2 mt-3">
               <button
                 type="button"
                 onClick={() => setShowDeleteModal(false)}
-                className="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline"
+                className="rounded-md border border-[var(--color-red)] px-4 py-1 text-base text-red-500 hover:bg-red-50"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={handleConfirmDelete}
-                className="bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline"
+                className="rounded-md bg-[#0d9488] text-white px-4 py-1 text-base"
               >
                 Delete
               </button>

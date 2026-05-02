@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
 import { Outlet } from 'react-router-dom';
-import Sidebar from '../components/Sidebar'; // Assuming a generic Sidebar component
-import DashboardHeader from '../components/DashboardHeader'; // Assuming a generic DashboardHeader component
+import Sidebar from '../components/Sidebar';
+import DashboardHeader from '../components/DashboardHeader';
 
 const EmployeeLayout = () => {
   const [open, setOpen] = useState(true);
 
   return (
-    <div className="flex h-screen bg-gray-100">
+    <div className="flex h-screen bg-gray-100 overflow-y-hidden">
       <Sidebar open={open} setOpen={setOpen} />
       {/* Main Content */}
       <div className="flex-1 flex flex-col overflow-hidden">

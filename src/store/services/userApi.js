@@ -21,18 +21,22 @@ export const userApi = api.injectEndpoints({
         method: 'PUT',
         body: data,
       }),
-      invalidatesTags: (result, error, { userId }) => [
-        {
-          type: 'User',
-          id: userId,
-        },
-      ],
+      invalidatesTags: (result, error, { userId } = {}) =>
+        userId
+          ? [
+              'User',
+              {
+                type: 'User',
+                id: userId,
+              },
+            ]
+          : ['User'],
     }),
     forgetPassword: builder.mutation({
-      query: (email) => ({
+      query: (body) => ({
         url: 'forget_password',
         method: 'POST',
-        body: { email },
+        body,
       }),
       invalidatesTags: ['User'],
     }),
@@ -46,13 +50,11 @@ export const userApi = api.injectEndpoints({
     }),
     updatePasswordOfUser: builder.mutation({
       query: ({ newPassword, userId, token }) => ({
-        url: 'user',
-        method: 'PUT',
-        body: { password: newPassword, userId },
-        headers: {
-          Authorization: `Bearer ${token}`, // Correct
-        },
+        url: 'reset-password',
+        method: 'POST',
+        body: { newPassword, token },
       }),
+      invalidatesTags: ['User'],
     }),
     searchUsers: builder.query({
       query: (searchTerm) => `/users/search?q=${searchTerm}`,
@@ -73,6 +75,43 @@ export const userApi = api.injectEndpoints({
       },
       invalidatesTags: ['User'],
     }),
+    setPassword: builder.mutation({
+      query: ({ newPassword, confirmPassword }) => ({
+        url: 'set_password',
+        method: 'POST',
+        body: {
+          newPassword,
+          confirmPassword,
+        },
+      }),
+      invalidatesTags: ['User'],
+    }),
+
+    // ─── Wishlist ───
+    getWishlistIds: builder.query({
+      query: () => 'user/wishlist/ids',
+      providesTags: ['Wishlist'],
+      transformResponse: (response) => response?.data || [],
+    }),
+    getWishlist: builder.query({
+      query: () => 'user/wishlist',
+      providesTags: ['Wishlist'],
+      transformResponse: (response) => response?.data || [],
+    }),
+    toggleWishlist: builder.mutation({
+      query: (entityId) => ({
+        url: `user/wishlist/${entityId}`,
+        method: 'POST',
+      }),
+      invalidatesTags: ['Wishlist'],
+    }),
+    registerDevice: builder.mutation({
+      query: ({ fcmToken, platform }) => ({
+        url: 'user/register-device',
+        method: 'POST',
+        body: { fcmToken, platform },
+      }),
+    }),
   }),
 });
 
@@ -85,4 +124,9 @@ export const {
   useUpdatePasswordOfUserMutation,
   useSearchUsersQuery,
   useChangePasswordMutation,
+  useSetPasswordMutation,
+  useGetWishlistIdsQuery,
+  useGetWishlistQuery,
+  useToggleWishlistMutation,
+  useRegisterDeviceMutation,
 } = userApi;

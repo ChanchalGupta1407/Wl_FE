@@ -116,11 +116,13 @@ const EventSummaryCard = ({ event, type, onView, onEdit }) => {
         </div>
         <div>
           <p className="text-sm text-slate-500">
-            {type === 'joined' ? 'Seats booked' : 'Seats left'}
+            {/* {type === 'joined' ? 'Seats booked' : 'Seats left'} */}
+            limited seats left
           </p>
-          <p className="mt-1 font-semibold text-slate-900">
+          {/* <p className="mt-1 font-semibold text-slate-900">
             {type === 'joined' ? event.bookedSeats || 1 : event.remainingSeats}
-          </p>
+          </p> */}
+
         </div>
       </div>
 

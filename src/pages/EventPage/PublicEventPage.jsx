@@ -1,4 +1,4 @@
-import { useMemo, useState, useEffect, useRef } from 'react';
+﻿import { useMemo, useState, useEffect, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { Button } from '../../features/BookingOverview/ui/button';
@@ -754,10 +754,10 @@ const PublicEventsPage = () => {
                         </div>
                         <div className="text-right">
                           <p className="text-xs uppercase tracking-[0.18em] text-slate-400">
-                            Seats left
+                           limited Seats left
                           </p>
                           <p className="mt-1 text-lg font-bold text-[#0d9488]">
-                            {event.remainingSeats}
+                            {/* {event.remainingSeats} */}   
                           </p>
                         </div>
                       </div>

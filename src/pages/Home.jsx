@@ -27,6 +27,7 @@ import FAQ from '../components/FAQ';
 import CTA from '../components/CTA';
 import { AnimatedTestimonials } from '../components/animated-testimonials';
 import SEO from '../components/common/SEO';
+import PreLoginOffersPopup from '../components/common/PreLoginOffersPopup';
 
 const S3_BASE = import.meta.env.VITE_S3_ASSETS_URL || '';
 
@@ -672,6 +673,7 @@ premium hospitality space for work India,"
           <IoArrowUp className="w-6 h-6" />
         </button>
       )}
+      <PreLoginOffersPopup />
     </div>
   );
 };

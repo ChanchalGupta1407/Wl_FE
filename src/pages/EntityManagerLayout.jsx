@@ -1,29 +1,42 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import Sidebar from '../components/Sidebar';
 import { Outlet } from 'react-router-dom';
-import DashboardHeader from '../components/DashboardHeader';
+import MobileNav from '../components/MobileNav';
 
 const EntityManagerLayout = ({ role }) => {
-  const [open, setOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(() => window.innerWidth < 768);
+  const [isMobile, setIsMobile] = useState(() => window.innerWidth < 1024);
+
+  const handleResize = useCallback(() => {
+    setCollapsed(window.innerWidth < 768);
+    setIsMobile(window.innerWidth < 1024);
+  }, []);
+
+  useEffect(() => {
+    window.addEventListener('resize', handleResize);
+    window.addEventListener('orientationchange', handleResize);
+    return () => {
+      window.removeEventListener('resize', handleResize);
+      window.removeEventListener('orientationchange', handleResize);
+    };
+  }, [handleResize]);
 
   return (
-    // <div className="flex">
-    //   <Sidebar open={open} setOpen={setOpen} role={role} />
-    //   <div className="flex-1 min-[320px]:pl-14 sm:pl-20 lg:pl-24">
-    //     <Outlet context={{ open }} />
-    //   </div>
-    // </div>
-
     <div className="flex h-screen bg-gray-100 overflow-y-hidden">
-      <Sidebar open={open} setOpen={setOpen} role={role} />
+      {/* Sidebar: hidden on mobile (< lg), visible on desktop */}
+      <div className="hidden lg:block">
+        <Sidebar collapsed={collapsed} setCollapsed={setCollapsed} role={role} />
+      </div>
       {/* Main Content */}
       <div className="flex-1 flex flex-col overflow-hidden">
-        <div className="flex-1 overflow-y-auto">
+        <div className={`flex-1 overflow-y-auto ${isMobile ? 'pt-16 pb-24 md:pb-28' : ''}`}>
           <div>
-            <Outlet context={{ open }} />
+            <Outlet context={{ open: !collapsed }} />
           </div>
         </div>
       </div>
+      {/* MobileNav: visible only on mobile (< lg) */}
+      <MobileNav />
     </div>
   );
 };

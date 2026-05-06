@@ -20,7 +20,7 @@ import {
   signInWithPopup,
   signInWithRedirect,
 } from 'firebase/auth';
-import executeRecaptcha from '../utils/recaptcha';
+import executeRecaptcha, { loadRecaptcha } from '../utils/recaptcha';
 import { auth } from '../firebase';
 import { getFCMToken, registerFcmDevice } from '../utils/fcmBridge';
 import { RequiredLabel } from '../utils/helperFunctions';
@@ -75,6 +75,7 @@ const SignIn = () => {
   const isOtpMode = authMode === 'email-otp';
 
   useEffect(() => {
+    loadRecaptcha();
     if (window.grecaptcha && window.grecaptcha.enterprise) {
       setIsRecaptchaReady(true);
     } else {
@@ -678,9 +679,11 @@ const SignIn = () => {
           <RequiredLabel />
         </label>
         <input
+          id="email"
           type="email"
           placeholder="Email"
           name="email"
+          autoComplete="email"
           value={formData.email}
           onChange={onChange}
           className="mt-1 border border-gray-100 rounded-md w-full px-3 sm:px-4 py-2 sm:py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)] focus:border-transparent"
@@ -697,9 +700,11 @@ const SignIn = () => {
         </label>
         <div className="relative">
           <input
+            id="password"
             type={showPassword ? 'text' : 'password'}
             placeholder="Password"
             name="password"
+            autoComplete="current-password"
             value={formData.password}
             onChange={onChange}
             className="mt-1 border border-gray-100 rounded-md w-full px-3 sm:px-4 py-2 sm:py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)] focus:border-transparent pr-10"

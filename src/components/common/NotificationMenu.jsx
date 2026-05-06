@@ -233,7 +233,7 @@ const NotificationMenu = () => {
                   className="p-2 text-gray-600 hover:text-[#0d9488] hover:bg-[var(--teal-light)] rounded-full transition-colors"
                   title="Mark all as read"
                 >
-                  <Icon name="Checkmark" className="w-6 h-6 text-current" />
+                  <Icon name="Checkmark" className="w-7 h-7 text-current" />
                 </button>
                 <button
                   disabled={notifications.length === 0}
@@ -245,14 +245,14 @@ const NotificationMenu = () => {
                   }`}
                   title="Clear all"
                 >
-                  <Icon name="Delete" className="w-6 h-6 text-current" />
+                  <Icon name="Delete" className="w-7 h-7 text-current" />
                 </button>
                 <button
                   onClick={() => setIsOpen(false)}
                   className="p-2 text-gray-600 hover:text-gray-700 hover:bg-[var(--bg-hover)] rounded-full transition-colors"
                   title="Close"
                 >
-                  <Icon name="Close" className="w-6 h-6 text-current" />
+                  <Icon name="Close" className="w-7 h-7 text-current" />
                 </button>
               </div>
             </div>
@@ -295,7 +295,7 @@ const NotificationMenu = () => {
                         >
                           <Icon
                             name={getIconName(notification.type)}
-                            className="w-5 h-5 text-current"
+                            className="w-6 h-6 text-current"
                           />
                         </div>
                       </div>

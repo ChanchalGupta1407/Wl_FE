@@ -5,6 +5,20 @@ let consecutiveFailures = 0;
 const MAX_CONSECUTIVE_FAILURES = 2;
 
 /**
+ * Dynamically load the reCAPTCHA Enterprise script
+ */
+export const loadRecaptcha = () => {
+  if (document.querySelector('script[src*="recaptcha"]')) {
+    return;
+  }
+  const script = document.createElement('script');
+  script.src = `https://www.google.com/recaptcha/enterprise.js?render=${RECAPTCHA_SITE_KEY}`;
+  script.async = true;
+  script.defer = true;
+  document.head.appendChild(script);
+};
+
+/**
  * Reset the reCAPTCHA widget by reloading the script
  * This helps recover from stale or corrupted widget states
  */

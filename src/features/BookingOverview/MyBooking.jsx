@@ -1,4 +1,4 @@
-﻿import React, { useState, useMemo, useCallback, useEffect } from 'react';
+import React, { useState, useMemo, useCallback, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
 import {
@@ -453,7 +453,7 @@ const MyBooking = () => {
                 className="bg-[#0d9488] text-white text-xs sm:text-sm whitespace-nowrap px-3 py-1.5 sm:px-4 sm:py-2 shrink-0 rounded-lg shadow-sm"
                 onClick={() => navigate('/workspace')}
               >
-                + Booking
+                + Find a Space
               </Button>
             </div>
           </div>

@@ -5,13 +5,12 @@ import PastEventsSection from './PastEventsSection';
 import { useGetEventsQuery } from '../../store/services/eventApi';
 import { getEventDateStatus, getEventSortTime } from './eventPageUtils';
 import Icon from '../../components/Icon/Icon';
-import Pagination from '../../components/Pagination';
+import { useInfiniteScroll } from '../../hooks/useInfiniteScroll';
 
 const EVENTS_PER_PAGE = 4;
 
 const PastEventsPage = () => {
   const navigate = useNavigate();
-  const [currentPage, setCurrentPage] = useState(1);
   const { data: eventsResponse, isLoading, isError } = useGetEventsQuery({ limit: 1000 });
 
   useEffect(() => {
@@ -30,10 +29,14 @@ const PastEventsPage = () => {
     [eventsResponse],
   );
 
+  const { page, observerTarget } = useInfiniteScroll({
+    hasMore: page * EVENTS_PER_PAGE < pastEvents.length,
+    isLoading: false, // Local processing is fast
+  });
+
   const paginatedEvents = useMemo(() => {
-    const startIndex = (currentPage - 1) * EVENTS_PER_PAGE;
-    return pastEvents.slice(startIndex, startIndex + EVENTS_PER_PAGE);
-  }, [currentPage, pastEvents]);
+    return pastEvents.slice(0, page * EVENTS_PER_PAGE);
+  }, [page, pastEvents]);
 
   return (
     <div className="mx-auto max-w-7xl px-2 mt-4">
@@ -97,25 +100,28 @@ const PastEventsPage = () => {
             <p className="mt-2 text-sm text-slate-500">Please try again.</p>
           </div>
         ) : paginatedEvents.length > 0 ? (
-          <PastEventsSection events={paginatedEvents} />
+          <>
+            <PastEventsSection events={paginatedEvents} />
+            
+            {/* Infinite Scroll Trigger */}
+            <div 
+              ref={observerTarget} 
+              className="h-20 flex items-center justify-center w-full"
+            >
+              {page * EVENTS_PER_PAGE < pastEvents.length && (
+                <div className="animate-pulse text-slate-400 text-sm">Loading more events...</div>
+              )}
+              {page * EVENTS_PER_PAGE >= pastEvents.length && pastEvents.length > 0 && (
+                <p className="text-slate-400 text-sm">You've reached the end of the archive</p>
+              )}
+            </div>
+          </>
         ) : (
           <div className="rounded-[28px] border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
             <h2 className="text-xl font-bold text-slate-900">No past events found</h2>
             <p className="mt-2 text-sm text-slate-500">
               Completed events will appear here automatically.
             </p>
-          </div>
-        )}
-
-        {pastEvents.length > EVENTS_PER_PAGE && (
-          <div className="mt-8">
-            <Pagination
-              page={currentPage}
-              totalCount={pastEvents.length}
-              itemsPerPage={EVENTS_PER_PAGE}
-              onPageChange={setCurrentPage}
-              variant="workspace"
-            />
           </div>
         )}
       </div>

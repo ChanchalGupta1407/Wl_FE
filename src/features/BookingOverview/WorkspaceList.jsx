@@ -56,6 +56,7 @@ const WorkspaceList = ({
   selectedFrom,
   selectedTo,
   filters,
+  infiniteScroll = false,
 }) => {
   const workspacesToDisplay = filteredWorkspaces;
   const hasResults = workspacesToDisplay.length > 0;
@@ -284,13 +285,11 @@ const WorkspaceList = ({
                         Join Event
                       </Button>
 
-                      <Link to={`/workspace/${workspace._id}`} className="w-full">
-                        <Button
-                          size="card"
-                          className="w-full shadow-sm hover:scale-[1.02] transition-transform"
-                        >
-                          Book Now
-                        </Button>
+                      <Link
+                        to={`/workspace/${workspace._id}`}
+                        className="w-full inline-flex items-center justify-center rounded-md md:text-sm text-xs font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 bg-[#0d9488] text-white hover:bg-[#0d9488]/90 h-11 md:h-9 px-4 rounded-lg text-sm font-semibold w-full shadow-sm hover:scale-[1.02] transition-transform"
+                      >
+                        Book Now
                       </Link>
                     </div>
                   </div>
@@ -319,7 +318,7 @@ const WorkspaceList = ({
 
       {/* Pagination */}
 
-      {entitiesData?.pagination && entitiesData.pagination.total > 0 && (
+      {!infiniteScroll && entitiesData?.pagination && entitiesData.pagination.total > 0 && (
         <div className="mt-8 flex justify-center">
           <TablePagination
             page={page}

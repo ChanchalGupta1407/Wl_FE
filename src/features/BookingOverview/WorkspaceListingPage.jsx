@@ -15,11 +15,11 @@ import LoadingIndicator from '../../components/common/LoadingIndicator';
 import WorkspaceSkeleton from '../../components/skeletons/WorkspaceSkeleton';
 import Button from '../../components/common/Button';
 import NEARBY_CONFIG from '../../config/nearbyConfig';
+import { useAdaptiveLimit } from '../../hooks/useAdaptiveLimit';
+import { useInfiniteScroll } from '../../hooks/useInfiniteScroll';
 
 const WorkspaceListingPage = () => {
   const [searchTerm, setSearchTerm] = useState('');
-  const [page, setPage] = useState(1);
-  const [itemPerPage] = useState(9);
   const [userLocation, setUserLocation] = useState(null);
   const [isFilterCollapsed, setIsFilterCollapsed] = useState(false);
   const navigate = useNavigate();
@@ -27,17 +27,45 @@ const WorkspaceListingPage = () => {
   const dispatch = useDispatch();
   const filters = useSelector((state) => state.workspaceFilter);
   const [workspacesBuffer, setWorkspacesBuffer] = useState(undefined);
+  const [hasMore, setHasMore] = useState(true);
+
+  const itemPerPage = useAdaptiveLimit({ mobileLimit: 5, desktopLimit: 9 });
 
   // ✅ Fetch data from API
   const [getAllEntities, { data: entitiesData, isLoading, isError, error }] =
     useGetAllEntityDataMutation();
 
-  // Keep the buffer in sync with the latest successful result
+  const { page, setPage, observerTarget } = useInfiniteScroll({
+    hasMore,
+    isLoading,
+  });
+
+  // Keep the buffer in sync with the latest successful result (Append logic)
   useEffect(() => {
     if (entitiesData) {
-      setWorkspacesBuffer(entitiesData);
+      const totalItems = entitiesData.pagination?.total || 0;
+      
+      setWorkspacesBuffer((prev) => {
+        if (page === 1) return entitiesData;
+
+        // Prevent duplicates
+        const existingIds = new Set(prev?.data?.map((w) => w._id) || []);
+        const newData = (entitiesData.data || []).filter((w) => !existingIds.has(w._id));
+
+        const updatedData = {
+          ...entitiesData,
+          data: [...(prev?.data || []), ...newData],
+        };
+
+        setHasMore(updatedData.data.length < totalItems);
+        return updatedData;
+      });
+      
+      if (page === 1) {
+        setHasMore((entitiesData.data || []).length < totalItems);
+      }
     }
-  }, [entitiesData]);
+  }, [entitiesData, page]);
 
   // Fetch all amenities
   const { data: amenitiesData, isLoading: isLoadingAmenities } = useGetAmenitiesQuery();
@@ -46,7 +74,7 @@ const WorkspaceListingPage = () => {
   const allAmenities = amenitiesData?.masterData?.map((amenity) => amenity.value) || [];
   const allSpaceTypes = spaceTypesData?.masterData?.map((spaceType) => spaceType.value) || [];
 
-  // Extracted fetch logic for immediate execution
+  // Extracted fetch logic
   const fetchWorkspaces = React.useCallback(
     async (query, currentFilters, currentUserLocation, currentPage, currentLimit) => {
       try {
@@ -82,38 +110,62 @@ const WorkspaceListingPage = () => {
 
         await getAllEntities(requestBody).unwrap();
       } catch (error) {
-        toastService.error('Error fetching entities:', error);
+        // Silent error for fetch, handle via isError UI
       }
     },
     [getAllEntities]
   );
 
-  // Debounced fetch
+  // Debounced fetch for filters/search
   const debouncedFetch = React.useMemo(() => {
-    return debounce(fetchWorkspaces, 1000);
+    return debounce((...args) => {
+      fetchWorkspaces(...args);
+    }, 800);
   }, [fetchWorkspaces]);
 
-  // Track initial load to bypass debounce
+  // Track initial load
   const isInitialLoad = React.useRef(true);
 
-  // Trigger API call only after user stops typing or filters change
-  const isPartialTime =
-    (filters.selectedFrom && !filters.selectedTo) || (!filters.selectedFrom && filters.selectedTo);
-
+  // Effect for filters/search changes
   useEffect(() => {
-    if (isPartialTime) return;
-
-    if (filters.nearby && !userLocation) return;
-
+    setPage(1); // Reset page immediately on filter/search change
+    
     if (isInitialLoad.current) {
-      // Make the very first request immediately (0ms delay) to fix LCP
-      fetchWorkspaces(searchTerm, filters, userLocation, page, itemPerPage);
+      fetchWorkspaces(searchTerm, filters, userLocation, 1, itemPerPage);
       isInitialLoad.current = false;
     } else {
-      // Debounce all subsequent changes (typing, filters, etc)
-      debouncedFetch(searchTerm, filters, userLocation, page, itemPerPage);
+      debouncedFetch(searchTerm, filters, userLocation, 1, itemPerPage);
     }
-  }, [searchTerm, filters, debouncedFetch, userLocation, page, itemPerPage, fetchWorkspaces]);
+  }, [searchTerm, filters, userLocation, itemPerPage]);
+
+  // Effect for page increment (Infinite Scroll)
+  useEffect(() => {
+    if (page > 1) {
+      fetchWorkspaces(searchTerm, filters, userLocation, page, itemPerPage);
+    }
+  }, [page]);
+
+  // Intersection Observer setup
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting && hasMore && !isLoading) {
+          setPage((prev) => prev + 1);
+        }
+      },
+      { threshold: 0.1 }
+    );
+
+    if (observerTarget.current) {
+      observer.observe(observerTarget.current);
+    }
+
+    return () => {
+      if (observerTarget.current) {
+        observer.unobserve(observerTarget.current);
+      }
+    };
+  }, [hasMore, isLoading]);
 
   useEffect(() => {
     if (!filters.nearby) {
@@ -250,7 +302,7 @@ const WorkspaceListingPage = () => {
           onToggleCollapse={() => setIsFilterCollapsed(!isFilterCollapsed)}
         />
       </div>
-      {workspacesBuffer === undefined || isLoadingAmenities || isLoadingSpaceTypes ? (
+      {workspacesBuffer === undefined || (isLoading && page === 1) || isLoadingAmenities || isLoadingSpaceTypes ? (
         <div className="max-w-7xl mx-auto px-4 py-2 mt-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
             {Array.from({ length: 6 }).map((_, i) => (
@@ -259,18 +311,38 @@ const WorkspaceListingPage = () => {
           </div>
         </div>
       ) : (
-        <WorkspaceList
-          filteredWorkspaces={workspacesBuffer?.data || []}
-          entitiesData={workspacesBuffer}
-          page={page}
-          itemPerPage={itemPerPage}
-          setPage={setPage}
-          renderStars={renderStars}
-          selectedDate={filters.selectedDate}
-          selectedFrom={filters.selectedFrom}
-          selectedTo={filters.selectedTo}
-          filters={filters}
-        />
+        <>
+          <WorkspaceList
+            filteredWorkspaces={workspacesBuffer?.data || []}
+            entitiesData={workspacesBuffer}
+            page={page}
+            itemPerPage={itemPerPage}
+            setPage={setPage}
+            renderStars={renderStars}
+            selectedDate={filters.selectedDate}
+            selectedFrom={filters.selectedFrom}
+            selectedTo={filters.selectedTo}
+            filters={filters}
+            infiniteScroll={true}
+          />
+          
+          {/* Infinite Scroll Trigger */}
+          <div 
+            ref={observerTarget} 
+            className="h-20 flex items-center justify-center w-full mb-10"
+          >
+            {isLoading && page > 1 && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 w-full max-w-7xl mx-auto px-4">
+                {Array.from({ length: 3 }).map((_, i) => (
+                  <WorkspaceSkeleton key={`scroll-loading-${i}`} />
+                ))}
+              </div>
+            )}
+            {!hasMore && workspacesBuffer?.data?.length > 0 && (
+              <p className="text-gray-400 text-sm font-medium">You've reached the end of the list</p>
+            )}
+          </div>
+        </>
       )}
       <Footer />
     </div>

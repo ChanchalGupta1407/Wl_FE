@@ -114,6 +114,7 @@ const AddOrganisationModal = ({ isOpen, onClose, onSubmit }) => {
                       type="text"
                       name="ownerName"
                       placeholder="Owner Name"
+                      autoComplete="name"
                       value={formData.ownerName}
                       onChange={handleChange}
                       className="w-full px-3 py-2 border border-gray-300 rounded-md"
@@ -125,6 +126,7 @@ const AddOrganisationModal = ({ isOpen, onClose, onSubmit }) => {
                       type="email"
                       name="ownerEmail"
                       placeholder="Owner Email"
+                      autoComplete="email"
                       value={formData.ownerEmail}
                       onChange={handleChange}
                       className="w-full px-3 py-2 border border-gray-300 rounded-md"
@@ -136,6 +138,7 @@ const AddOrganisationModal = ({ isOpen, onClose, onSubmit }) => {
                       type="password"
                       name="ownerPassword"
                       placeholder="Owner Password"
+                      autoComplete="new-password"
                       value={formData.ownerPassword}
                       onChange={handleChange}
                       className="w-full px-3 py-2 border border-gray-300 rounded-md"

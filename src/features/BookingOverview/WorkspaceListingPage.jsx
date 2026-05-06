@@ -4,6 +4,7 @@ import Icon from '../../components/Icon/Icon';
 import { useSelector, useDispatch } from 'react-redux';
 import { useGetAllEntityDataMutation } from '../../store/services/bookingApi';
 import { useGetAmenitiesQuery, useGetSpaceTypesQuery } from '../../store/services/masterDataApi'; // Import useGetAmenitiesQuery
+import { useGetPromoCodesQuery } from '../../store/services/promoCodeApi';
 import toastService from '../../utils/toastService';
 import { debounce } from '../../utils/helperFunctions';
 import WorkspaceFilter from './WorkspaceFilter'; // Import the new filter component
@@ -22,6 +23,7 @@ const WorkspaceListingPage = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [userLocation, setUserLocation] = useState(null);
   const [isFilterCollapsed, setIsFilterCollapsed] = useState(false);
+  const [isDebouncing, setIsDebouncing] = useState(false);
   const navigate = useNavigate();
 
   const dispatch = useDispatch();
@@ -69,9 +71,13 @@ const WorkspaceListingPage = () => {
     }
   }, [workspacesBuffer, entitiesData, page]);
 
-  // Fetch all amenities
+  // Fetch all amenities and space types
   const { data: amenitiesData, isLoading: isLoadingAmenities } = useGetAmenitiesQuery();
   const { data: spaceTypesData, isLoading: isLoadingSpaceTypes } = useGetSpaceTypesQuery();
+  
+  // Fetch all promo codes once to avoid N+1 queries in the list
+  const { data: allPromoCodesData } = useGetPromoCodesQuery();
+  const allPromoCodes = allPromoCodesData?.data || [];
 
   const allAmenities = amenitiesData?.masterData?.map((amenity) => amenity.value) || [];
   const allSpaceTypes = spaceTypesData?.masterData?.map((spaceType) => spaceType.value) || [];
@@ -122,7 +128,8 @@ const WorkspaceListingPage = () => {
   const debouncedFetch = React.useMemo(() => {
     return debounce((...args) => {
       fetchWorkspaces(...args);
-    }, 800);
+      setIsDebouncing(false);
+    }, 500);
   }, [fetchWorkspaces]);
 
   // Track initial load
@@ -136,6 +143,7 @@ const WorkspaceListingPage = () => {
       fetchWorkspaces(searchTerm, filters, userLocation, 1, itemPerPage);
       isInitialLoad.current = false;
     } else {
+      setIsDebouncing(true);
       debouncedFetch(searchTerm, filters, userLocation, 1, itemPerPage);
     }
   }, [searchTerm, filters, userLocation, itemPerPage]);
@@ -285,7 +293,7 @@ const WorkspaceListingPage = () => {
           onToggleCollapse={() => setIsFilterCollapsed(!isFilterCollapsed)}
         />
       </div>
-      {workspacesBuffer === undefined || (isLoading && page === 1) || isLoadingAmenities || isLoadingSpaceTypes ? (
+      {workspacesBuffer === undefined || (isLoading && page === 1) || isDebouncing || isLoadingAmenities || isLoadingSpaceTypes ? (
         <div className="max-w-7xl mx-auto px-4 py-2 mt-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
             {Array.from({ length: 6 }).map((_, i) => (
@@ -306,6 +314,7 @@ const WorkspaceListingPage = () => {
             selectedFrom={filters.selectedFrom}
             selectedTo={filters.selectedTo}
             filters={filters}
+            allPromoCodes={allPromoCodes}
             infiniteScroll={true}
           />
           

@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Icon from '../../components/Icon/Icon';
 import { useSelector, useDispatch } from 'react-redux';
@@ -43,8 +43,6 @@ const WorkspaceListingPage = () => {
   // Keep the buffer in sync with the latest successful result (Append logic)
   useEffect(() => {
     if (entitiesData) {
-      const totalItems = entitiesData.pagination?.total || 0;
-      
       setWorkspacesBuffer((prev) => {
         if (page === 1) return entitiesData;
 
@@ -52,20 +50,24 @@ const WorkspaceListingPage = () => {
         const existingIds = new Set(prev?.data?.map((w) => w._id) || []);
         const newData = (entitiesData.data || []).filter((w) => !existingIds.has(w._id));
 
-        const updatedData = {
+        return {
           ...entitiesData,
           data: [...(prev?.data || []), ...newData],
         };
-
-        setHasMore(updatedData.data.length < totalItems);
-        return updatedData;
       });
-      
-      if (page === 1) {
-        setHasMore((entitiesData.data || []).length < totalItems);
-      }
     }
   }, [entitiesData, page]);
+
+  // Derived state for hasMore to avoid side effects inside setWorkspacesBuffer
+  useEffect(() => {
+    if (workspacesBuffer) {
+      const totalItems = workspacesBuffer.pagination?.total || 0;
+      const currentItems = workspacesBuffer.data?.length || 0;
+      // Safeguard against infinite loops if backend returns empty unexpectedly
+      const fetchedEmptyPage = page > 1 && entitiesData?.data?.length === 0;
+      setHasMore(currentItems < totalItems && !fetchedEmptyPage);
+    }
+  }, [workspacesBuffer, entitiesData, page]);
 
   // Fetch all amenities
   const { data: amenitiesData, isLoading: isLoadingAmenities } = useGetAmenitiesQuery();
@@ -145,27 +147,8 @@ const WorkspaceListingPage = () => {
     }
   }, [page]);
 
-  // Intersection Observer setup
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0].isIntersecting && hasMore && !isLoading) {
-          setPage((prev) => prev + 1);
-        }
-      },
-      { threshold: 0.1 }
-    );
-
-    if (observerTarget.current) {
-      observer.observe(observerTarget.current);
-    }
-
-    return () => {
-      if (observerTarget.current) {
-        observer.unobserve(observerTarget.current);
-      }
-    };
-  }, [hasMore, isLoading]);
+  // Intersection Observer is managed by useInfiniteScroll hook, 
+  // so we removed the duplicate manual observer setup here.
 
   useEffect(() => {
     if (!filters.nearby) {
@@ -326,18 +309,20 @@ const WorkspaceListingPage = () => {
             infiniteScroll={true}
           />
           
+          {/* Skeletons when fetching more */}
+          {isLoading && page > 1 && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 w-full max-w-7xl mx-auto px-4 mb-10">
+              {Array.from({ length: 3 }).map((_, i) => (
+                <WorkspaceSkeleton key={`scroll-loading-${i}`} />
+              ))}
+            </div>
+          )}
+
           {/* Infinite Scroll Trigger */}
           <div 
             ref={observerTarget} 
-            className="h-20 flex items-center justify-center w-full mb-10"
+            className="h-10 flex items-center justify-center w-full mb-10"
           >
-            {isLoading && page > 1 && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 w-full max-w-7xl mx-auto px-4">
-                {Array.from({ length: 3 }).map((_, i) => (
-                  <WorkspaceSkeleton key={`scroll-loading-${i}`} />
-                ))}
-              </div>
-            )}
             {!hasMore && workspacesBuffer?.data?.length > 0 && (
               <p className="text-gray-400 text-sm font-medium">You've reached the end of the list</p>
             )}

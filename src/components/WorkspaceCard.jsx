@@ -271,10 +271,11 @@ const WorkspaceCard = ({
               Join Event
             </Button>
 
-            <Link to={`/workspace/${workspace._id}`} className="flex-1">
-              <Button size="card" variant="button" className="w-full shadow-sm">
-                Book Now
-              </Button>
+            <Link
+              to={`/workspace/${workspace._id}`}
+              className="flex-1 inline-flex items-center justify-center rounded-md md:text-sm text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 bg-[#0d9488] text-white hover:bg-[#0d9488]/90 h-11 md:h-9 px-4 rounded-lg text-sm font-semibold w-full shadow-sm"
+            >
+              Book Now
             </Link>
           </div>
         </div>

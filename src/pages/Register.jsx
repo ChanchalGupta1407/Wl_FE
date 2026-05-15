@@ -22,7 +22,7 @@ import CountrySelect from '../components/common/CountrySelect';
 import toastService from '../utils/toastService';
 import debounce from 'lodash/debounce';
 
-import executeRecaptcha from '../utils/recaptcha';
+import executeRecaptcha, { loadRecaptcha } from '../utils/recaptcha';
 import { RiArrowRightDoubleFill } from 'react-icons/ri';
 import Modal from '../components/Modal';
 import Button from '../components/common/Button';
@@ -129,6 +129,7 @@ const Register = () => {
   }, [roleFromRedux, invitedRole]);
 
   useEffect(() => {
+    loadRecaptcha();
     if (window.grecaptcha && window.grecaptcha.enterprise) {
       setIsRecaptchaReady(true);
     } else {
@@ -926,6 +927,7 @@ const Register = () => {
                   </span>
                 </label>
                 <input
+                  id="email"
                   type="email"
                   placeholder="Email"
                   name="email"
@@ -934,7 +936,7 @@ const Register = () => {
                   onBlur={validateEmail}
                   className="mt-1 border rounded-md w-full px-3 sm:px-3 py-2 sm:py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
                   required
-                  autoComplete="off"
+                  autoComplete="email"
                   readOnly={!!invitedEmail}
                 />
                 {formData.emailError && (
@@ -974,6 +976,7 @@ const Register = () => {
               </label>
               <div className="relative">
                 <input
+                  id="password"
                   type={showPassword ? 'text' : 'password'}
                   placeholder="Password"
                   name="password"

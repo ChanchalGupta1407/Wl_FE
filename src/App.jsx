@@ -23,6 +23,8 @@ const EntityHome = lazy(() => import('./components/common/EntityHome.jsx'));
 const OrganisationHome = lazy(() => import('./components/common/OrganisationHome.jsx'));
 const ChatWidget = lazy(() => import('./components/ChatWidget')); // Import ChatWidget
 import { useDispatch, useSelector, shallowEqual } from 'react-redux';
+import { useGetCurrentUserDetailsQuery } from './store/services/userApi';
+import { addCurrentUser } from './store/slices/currentUserSlice';
 // Socket service load deferred until authenticated
 const PromoCode = lazy(() => import('./components/Admin/PromoCode.jsx'));
 import {
@@ -630,17 +632,46 @@ export default function App() {
   const dispatch = useDispatch();
 
   useEffect(() => {
-    // Delay pixel import to prevent main-thread blocking during initial paint
+    // Delay third-party script imports to prevent main-thread blocking during initial paint
     const timer = setTimeout(() => {
+      // Initialize Meta Pixel
       import('react-facebook-pixel').then((m) => {
         m.default.init('806112052515198');
         m.default.pageView();
       });
+
+      // Initialize Google Analytics
+      const gaId = import.meta.env.VITE_GA_TRACKING_ID;
+      if (gaId) {
+        const script = document.createElement('script');
+        script.src = `https://www.googletagmanager.com/gtag/js?id=${gaId}`;
+        script.async = true;
+        document.head.appendChild(script);
+
+        window.dataLayer = window.dataLayer || [];
+        function gtag() {
+          window.dataLayer.push(arguments);
+        }
+        gtag('js', new Date());
+        gtag('config', gaId);
+      }
     }, 2500);
     return () => clearTimeout(timer);
   }, []);
   const { token, user, isAuthenticated } = useSelector((state) => state.auth);
   const user_id = user?.id; // Get user_id from auth.user
+
+  // Global fetch for current user details to ensure profile info (like profile_img) is always up to date
+  const { data: userDetails } = useGetCurrentUserDetailsQuery(undefined, {
+    skip: !isAuthenticated,
+  });
+
+  useEffect(() => {
+    if (userDetails?.data?.user) {
+      dispatch(addCurrentUser(userDetails.data.user));
+    }
+  }, [userDetails, dispatch]);
+
   const { isWidgetOpen, activeConversationId } = useSelector(
     (state) => ({
       isWidgetOpen: state.chat?.isWidgetOpen,

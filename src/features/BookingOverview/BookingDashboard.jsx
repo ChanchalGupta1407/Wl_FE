@@ -1,4 +1,5 @@
-﻿import React, { useMemo } from 'react';
+import React, { useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import StatCardAdmin from '../../components/StatCardAdmin';
 import { useGetProfessionalDashboardQuery } from '../../store/services/bookingApi';
@@ -113,10 +114,44 @@ const BookingDashboardForUser = () => {
     ],
   );
 
+  const navigate = useNavigate();
+
   return (
     <>
       <DashboardHeader title="Dashboard" />
       <div className="p-2 sm:p-3 md:px-4 md:py-4 bg-gray-50 min-h-screen md:mt-0 mt-5">
+
+        {/* ── Book a Space CTA ── */}
+        <div
+          className="relative rounded-2xl overflow-hidden mb-5 shadow-sm cursor-pointer group"
+          onClick={() => navigate('/workspace')}
+          style={{ background: 'linear-gradient(135deg, #0d9488 0%, #0f766e 100%)' }}
+        >
+          <div className="px-5 py-4 flex items-center justify-between">
+            <div>
+              <p className="text-white/70 text-xs font-medium mb-0.5 uppercase tracking-wide">
+                Ready to work?
+              </p>
+              <h2 className="text-white text-lg font-bold leading-tight">
+                Find Your Next Workspace
+              </h2>
+              <p className="text-white/60 text-xs mt-1">
+                Browse premium spaces · Book instantly
+              </p>
+            </div>
+            <div className="flex-shrink-0 ml-4">
+              <div className="w-12 h-12 rounded-full bg-white/15 flex items-center justify-center group-hover:bg-white/25 transition-colors">
+                <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                </svg>
+              </div>
+            </div>
+          </div>
+          {/* Decorative circle */}
+          <div className="absolute -right-6 -top-6 w-24 h-24 rounded-full bg-white/5 pointer-events-none" />
+          <div className="absolute -right-2 -bottom-8 w-32 h-32 rounded-full bg-white/5 pointer-events-none" />
+        </div>
+
         <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 md:gap-6">
           {stats.map((stat, index) => (
             <StatCardAdmin

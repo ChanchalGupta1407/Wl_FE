@@ -1,4 +1,4 @@
-﻿import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import Icon from '../../components/Icon/Icon';
 import { Button } from '../../features/BookingOverview/ui/button';
@@ -9,17 +9,11 @@ import { useGetPromoCodesByEntityQuery } from '../../store/services/promoCodeApi
 import { useGetWishlistIdsQuery, useToggleWishlistMutation } from '../../store/services/userApi';
 import NEARBY_CONFIG from '../../config/nearbyConfig';
 
-// Separate component for promo codes to allow each workspace to fetch its own
-const WorkspacePromoCodes = ({ workspaceId, entityId }) => {
-  const { data: promoData } = useGetPromoCodesByEntityQuery(
-    { entityId: workspaceId },
-    { skip: !workspaceId },
-  );
-
-  const promoCodes = promoData?.data || [];
-
-  const promosFor = promoCodes.filter(
-    (p) => p.entity_id === workspaceId || p.entity_id === entityId,
+// Separate component for promo codes to allow each workspace to fetch its own (now uses bulk data)
+const WorkspacePromoCodes = ({ workspaceId, entityId, allPromoCodes = [] }) => {
+  const promosFor = allPromoCodes.filter(
+    (p) => p.entity_id?._id === workspaceId || p.entity_id === workspaceId || 
+           p.entity_id?._id === entityId || p.entity_id === entityId
   );
 
   if (!promosFor.length) return null;
@@ -56,6 +50,7 @@ const WorkspaceList = ({
   selectedFrom,
   selectedTo,
   filters,
+  allPromoCodes = [],
   infiniteScroll = false,
 }) => {
   const workspacesToDisplay = filteredWorkspaces;
@@ -232,7 +227,7 @@ const WorkspaceList = ({
 
                   {/* Promo */}
 
-                  <WorkspacePromoCodes workspaceId={workspace._id} entityId={workspace.entity_id} />
+                  <WorkspacePromoCodes workspaceId={workspace._id} entityId={workspace.entity_id} allPromoCodes={allPromoCodes} />
 
                   {/* Spacer */}
                   {/* <div className="flex-1 min-h-[8px]" /> */}

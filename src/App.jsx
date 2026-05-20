@@ -110,6 +110,7 @@ const ReferralEntityDetail = lazy(
 );
 const AuditDetail = lazy(() => import('./features/AdminPortal/Audit/AuditDetail.jsx'));
 const AdminAuditPage = lazy(() => import('./pages/AdminAuditPage.jsx')); // New Admin Audit Page
+const AdminPerformanceDashboard = lazy(() => import('./features/AdminPortal/Audit/PerformanceDashboard.jsx'));
 const BookingOverview = lazy(
   () => import('./features/AdminPortal/Reservations/BookingOverview.jsx'),
 );
@@ -538,6 +539,7 @@ const router = createBrowserRouter([
                   { path: 'email-campaigns/create', element: <AdminCampaignCreate /> },
                   { path: 'AuditDetail/:entityId/:auditType/:auditItemId', element: <AuditDetail /> },
                   { path: 'audit-management', element: <AdminAuditPage /> }, // New Admin Audit Management Route
+                  { path: 'performance', element: <AdminPerformanceDashboard /> },
                   { path: 'bookings-overview', element: <BookingOverview /> },
                   { path: 'plans', element: <PlanManagementPage /> },
                   { path: 'organisations', element: <OrganisationManagement /> },

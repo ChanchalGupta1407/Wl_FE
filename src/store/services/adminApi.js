@@ -645,6 +645,40 @@ export const adminApi = api.injectEndpoints({
     getTransactionStats: builder.query({
       query: () => '/admin/transactions/stats',
     }),
+    invalidateGlobalCache: builder.mutation({
+      query: () => ({
+        url: '/admin/cache/invalidate',
+        method: 'POST',
+      }),
+      invalidatesTags: ['Entities', 'Amenities', 'Spaces', 'MasterData', 'Bookings', 'AdminDashboard', 'Crons'],
+    }),
+    getWebVitalsSummary: builder.query({
+      query: ({ startDate, endDate } = {}) => {
+        const params = new URLSearchParams();
+        if (startDate) params.append('startDate', startDate);
+        if (endDate) params.append('endDate', endDate);
+        return `/admin/performance/web-vitals/summary?${params.toString()}`;
+      },
+      providesTags: ['WebVitals'],
+    }),
+    getWorstPerformingPaths: builder.query({
+      query: ({ startDate, endDate } = {}) => {
+        const params = new URLSearchParams();
+        if (startDate) params.append('startDate', startDate);
+        if (endDate) params.append('endDate', endDate);
+        return `/admin/performance/web-vitals/paths?${params.toString()}`;
+      },
+      providesTags: ['WebVitals'],
+    }),
+    getCriticalPathsPerformance: builder.query({
+      query: ({ startDate, endDate } = {}) => {
+        const params = new URLSearchParams();
+        if (startDate) params.append('startDate', startDate);
+        if (endDate) params.append('endDate', endDate);
+        return `/admin/performance/web-vitals/critical-paths?${params.toString()}`;
+      },
+      providesTags: ['WebVitals'],
+    }),
   }),
 });
 
@@ -720,6 +754,10 @@ export const {
   useGetAdminWalletTransactionsQuery,
   useIssueAdminRefundMutation,
   useGetTransactionStatsQuery,
+  useInvalidateGlobalCacheMutation,
+  useGetWebVitalsSummaryQuery,
+  useGetWorstPerformingPathsQuery,
+  useGetCriticalPathsPerformanceQuery,
 } = adminApi;
 
 export const useGetAllMasterDataQuery = adminApi.useGetAllMasterDataQuery;

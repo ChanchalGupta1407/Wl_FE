@@ -387,7 +387,9 @@ const CreateEvent = ({ role = 'professional' }) => {
   const userEntity = entityResponse?.data;
   const entityPrefill = useMemo(() => buildWorkspacePrefill(userEntity), [userEntity]);
   const editEvent = useMemo(() => {
+    if (adminEditEventResponse?._id) return adminEditEventResponse;
     if (adminEditEventResponse?.data) return adminEditEventResponse.data;
+    if (editEventResponse?._id) return editEventResponse;
     if (editEventResponse?.data) return editEventResponse.data;
     return routeEditEvent || null;
   }, [adminEditEventResponse, editEventResponse, routeEditEvent]);

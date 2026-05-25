@@ -35,7 +35,7 @@ const EventBookingConfirmPage = () => {
     });
   const profileUser = professionalProfileResponse?.data?.user || null;
 
-  const event = useMemo(() => eventResponse?.data || null, [eventResponse]);
+  const event = useMemo(() => eventResponse?.data || (eventResponse?._id ? eventResponse : null), [eventResponse]);
   const schedule = useMemo(() => getEventSchedule(event || {}), [event]);
   const backTarget = event?._id ? `/events/${event._id}` : '/events';
   const backState = event?._id

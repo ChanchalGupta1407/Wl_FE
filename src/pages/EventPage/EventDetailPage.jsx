@@ -568,10 +568,12 @@ const EventDetailPage = ({ role = 'professional' }) => {
   const [showAttendees, setShowAttendees] = useState(false);
 
   const event = useMemo(() => {
+    if (fetchedAdminEventResponse?._id) return fetchedAdminEventResponse;
     if (fetchedAdminEventResponse?.data) return fetchedAdminEventResponse.data;
+    if (fetchedEventResponse?._id) return fetchedEventResponse;
     if (fetchedEventResponse?.data) return fetchedEventResponse.data;
     return stateSelectedEvent;
-  }, [fetchedAdminEventResponse?.data, fetchedEventResponse?.data, stateSelectedEvent]);
+  }, [fetchedAdminEventResponse, fetchedEventResponse, stateSelectedEvent]);
 
   const userId = currentUser?.id || currentUser?._id;
   const isEventCreator = String(event?.hostId || '') === String(userId || '');

@@ -30,7 +30,7 @@ const PastEventsPage = () => {
   );
 
   const { page, observerTarget } = useInfiniteScroll({
-    hasMore: page * EVENTS_PER_PAGE < pastEvents.length,
+    hasMore: (currPage) => currPage * EVENTS_PER_PAGE < pastEvents.length,
     isLoading: false, // Local processing is fast
   });
 

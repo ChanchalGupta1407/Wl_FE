@@ -218,6 +218,21 @@ const CouponManager = ({
                       Coupon is active
                     </label>
                   </div>
+
+                  <div className="md:col-span-2">
+                    <label
+                      className={`flex items-center gap-3 text-sm font-medium ${isExpired ? 'text-slate-400' : 'text-slate-700'}`}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={coupon.isHidden}
+                        disabled={isExpired}
+                        onChange={(e) => onUpdateCoupon(index, 'isHidden', e.target.checked)}
+                        className={`h-4 w-4 accent-[#0d9488] ${isExpired ? 'cursor-not-allowed opacity-50' : ''}`}
+                      />
+                      Hidden (Exclusive Coupon)
+                    </label>
+                  </div>
                 </div>
               </div>
             );

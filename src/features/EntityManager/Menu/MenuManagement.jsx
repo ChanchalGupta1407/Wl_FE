@@ -1,4 +1,4 @@
-﻿import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useSelector } from 'react-redux';
 import { Link, useOutletContext, useNavigate } from 'react-router-dom';
 import { IoEyeOutline, IoAddCircleOutline, IoCloudUploadOutline } from 'react-icons/io5';
@@ -17,7 +17,7 @@ import DashboardHeader from '../../../components/DashboardHeader';
 const BUYING_CATEGORIES = [
   'All',
   'Complementary Meals',
-  'Workleisure Combo Meals',
+  'WorkLeisure Combo Meals',
   'Breakfast Meals',
   'Gym Freaks Meals',
   'Foody Meals',

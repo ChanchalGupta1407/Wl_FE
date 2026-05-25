@@ -50,11 +50,11 @@ const ProfileCompletionGuard = ({ role, profilePath }) => {
     }
 
     if (role === 'professional') {
-      // Professionals need name, email, contact_no
+      // Professionals need name, email, contact_no, and either linkedin or instagram
       const user = userDetailsData?.data?.user;
       if (!user) return true; // Still loading or no data
       // Address requirement removed to simplify onboarding
-      return !user.name || !user.email || !user.contact_no;
+      return !user.name || !user.email || !user.contact_no || (!user.linkedin && !user.instagram);
     }
 
     return false;

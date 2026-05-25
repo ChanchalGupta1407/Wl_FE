@@ -281,6 +281,7 @@ const buildEventFormState = ({
           ? (coupon.expiryDateTime.split('T')[1] || '').substring(0, 5)
           : '23:59',
         isActive: Boolean(coupon.isActive),
+        isHidden: Boolean(coupon.isHidden),
       }))
     : [
         {
@@ -292,10 +293,13 @@ const buildEventFormState = ({
           expiryDate: '',
           expiryTime: '23:59',
           isActive: true,
+          isHidden: false,
         },
       ],
   venueName: editEvent?.venueName || (isEntityRole ? entityPrefill?.venueName : '') || '',
   venueId: editEvent?.venueId || workspaceId || (isEntityRole ? currentUser?.entity_id : '') || '',
+  visibility: editEvent?.visibility || 'public',
+  allowBroadcast: editEvent?.allowBroadcast ?? true,
 });
 
 const CreateEvent = ({ role = 'professional' }) => {
@@ -1199,6 +1203,7 @@ const CreateEvent = ({ role = 'professional' }) => {
             ? `${coupon.expiryDate}T${coupon.expiryTime || '23:59'}:00`
             : '',
           isActive: Boolean(coupon.isActive),
+          isHidden: Boolean(coupon.isHidden),
         }))
       : [];
 
@@ -1255,7 +1260,8 @@ const CreateEvent = ({ role = 'professional' }) => {
       coupons: normalizedCoupons,
       highlights: formData.highlights.map((h) => h.trim()).filter(Boolean),
       createdBy: currentUser?.id || currentUser?._id || editEvent?.createdBy || '',
-      visibility: 'public',
+      visibility: formData.visibility || 'public',
+      allowBroadcast: Boolean(formData.allowBroadcast),
     };
 
     if (resolvedVenueId) {
@@ -1679,6 +1685,40 @@ const CreateEvent = ({ role = 'professional' }) => {
                   placeholder="Example: Be on time, respect the venue, no outside food, limited seats."
                   className={inputClass}
                 />
+              </div>
+
+              <div className="md:col-span-1">
+                <span className="mb-2 block text-sm sm:text-base font-semibold text-slate-700">
+                  Event Visibility
+                </span>
+                <Select
+                  value={formData.visibility}
+                  onValueChange={(value) => setFormData((prev) => ({ ...prev, visibility: value }))}
+                  variant="modern"
+                >
+                  <SelectTrigger className={inputClass}>
+                    <SelectValue placeholder="Select visibility" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="public">Public (Visible to everyone)</SelectItem>
+                    <SelectItem value="private">Private (Hidden from public feed)</SelectItem>
+                    <SelectItem value="invite_only">Invite Only</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="md:col-span-1 flex items-center">
+                <label className="flex items-center gap-3 text-sm sm:text-base font-semibold text-slate-700 mt-6">
+                  <input
+                    type="checkbox"
+                    checked={formData.allowBroadcast}
+                    onChange={(e) =>
+                      setFormData((prev) => ({ ...prev, allowBroadcast: e.target.checked }))
+                    }
+                    className="h-4 w-4 accent-[#0d9488]"
+                  />
+                  Broadcast Event to Past Attendees
+                </label>
               </div>
 
               <OfferTierManager

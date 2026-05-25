@@ -1,4 +1,4 @@
-﻿import React, { useEffect } from 'react';
+import React, { useEffect } from 'react';
 import AOS from 'aos';
 import 'aos/dist/aos.css';
 import Icon from '../components/Icon/Icon';
@@ -12,13 +12,13 @@ const Process = () => {
     {
       title: 'Working Professional',
       description:
-        'Workleisure is your go-to platform for seamless work-life integration. Discover a range of curated venues and leisure activities tailored to your needs',
+        'WorkLeisure is your go-to platform for seamless work-life integration. Discover a range of curated venues and leisure activities tailored to your needs',
       iconName: 'WorkingProfessionals',
       backSteps: [
         'Step 1: Create an Account',
-        'Step 2: Select the WorkSpace',
-        'Step 3: Select the TimeSlot',
-        'Step 4: Select the No.of Person',
+        'Step 2: Select the Workspace',
+        'Step 3: Select the Time Slot',
+        'Step 4: Select the Number of People',
         'Step 5: Click on Book Now',
       ],
     },
@@ -32,7 +32,7 @@ const Process = () => {
         'Step 2: Fill the Profile Details',
         'Step 3: Add Amenity / Space',
         'Step 4: Get Verified',
-        'Step 5: Manage Booking/Booking',
+        'Step 5: Manage Bookings',
       ],
       frontDetails: ['(Cafe', 'Entity', 'Hotel)'],
     },

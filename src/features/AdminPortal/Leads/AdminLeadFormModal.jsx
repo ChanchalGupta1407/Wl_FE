@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import Button from '../../../components/common/Button';
 import Icon from '../../../components/Icon/Icon';
 import CommonDatePicker from '../../../components/CommonDatePicker';
+import { LEAD_STATUSES, LEAD_SOURCES, DEFAULT_SOURCE } from '../../../constants/crmConstants';
 import {
   Select,
   SelectContent,
@@ -9,18 +10,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '../../BookingOverview/ui/select';
-
-const STATUS_OPTIONS = ['New', 'Contacted', 'Meeting/Demo', 'Negotiation', 'Converted', 'Lost'];
-const TYPE_OPTIONS = ['Lead'];
-const SOURCE_OPTIONS = [
-  'Email OTP',
-  'Admin Created',
-  'Website form',
-  'Event',
-  'Referral',
-  'Cold outreach',
-  'Other',
-];
 
 const modalFieldClass =
   'mt-1 w-full rounded-lg border border-primary bg-white px-4 py-2 text-sm text-slate-700 shadow-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15';
@@ -41,8 +30,7 @@ const AdminLeadFormModal = ({ isOpen, onClose, initialData, onSuccess, isSubmitt
     name: '',
     email: '',
     phone: '',
-    type: 'Lead',
-    source: 'Email OTP',
+    source: DEFAULT_SOURCE,
     status: 'New',
     owner: '',
     city: '',
@@ -60,8 +48,7 @@ const AdminLeadFormModal = ({ isOpen, onClose, initialData, onSuccess, isSubmitt
       name: initialData?.name || '',
       email: initialData?.email === 'N/A' ? '' : initialData?.email || '',
       phone: initialData?.phone === 'N/A' ? '' : initialData?.phone || '',
-      type: initialData?.type || 'Lead',
-      source: initialData?.source || 'Admin Created',
+      source: initialData?.source || DEFAULT_SOURCE,
       status: initialData?.status || 'New',
       owner: initialData?.owner === 'N/A' ? '' : initialData?.owner || '',
       city: initialData?.city === 'N/A' ? '' : initialData?.city || '',
@@ -84,7 +71,6 @@ const AdminLeadFormModal = ({ isOpen, onClose, initialData, onSuccess, isSubmitt
       name: formData.name.trim(),
       email: formData.email.trim(),
       phone: formData.phone.trim(),
-      type: formData.type,
       source: formData.source,
       status: formData.status,
       owner: formData.owner.trim(),
@@ -211,7 +197,7 @@ const AdminLeadFormModal = ({ isOpen, onClose, initialData, onSuccess, isSubmitt
                       <SelectValue placeholder="Select status" />
                     </SelectTrigger>
                     <SelectContent>
-                      {STATUS_OPTIONS.map((status) => (
+                      {LEAD_STATUSES.map((status) => (
                         <SelectItem key={status} value={status}>
                           {status}
                         </SelectItem>
@@ -236,7 +222,7 @@ const AdminLeadFormModal = ({ isOpen, onClose, initialData, onSuccess, isSubmitt
                       <SelectValue placeholder="Select source" />
                     </SelectTrigger>
                     <SelectContent>
-                      {SOURCE_OPTIONS.map((source) => (
+                      {LEAD_SOURCES.map((source) => (
                         <SelectItem key={source} value={source}>
                           {source}
                         </SelectItem>

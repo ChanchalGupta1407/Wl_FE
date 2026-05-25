@@ -113,7 +113,6 @@ const AdminEventChangeRequestsPage = () => {
   const queryParams = useMemo(
     () => ({
       changeRequestStatus: 'pending',
-      dateFilter: 'active',
       ...(activeRole !== 'all' ? { requesterRole: activeRole } : {}),
       ...(searchTerm.trim() ? { search: searchTerm.trim() } : {}),
       page: currentPage,

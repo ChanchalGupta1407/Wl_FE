@@ -9,6 +9,7 @@
     "build:analyze": "ANALYZE=true vite build",
     "lint": "eslint . --ext js,jsx --report-unused-disable-directives --max-warnings 0",
     "preview": "vite preview",
+    "perf:crawl": "node scripts/perf-crawler.js",
     "format": "prettier --write ."
   },
   "dependencies": {
@@ -63,6 +64,7 @@
     "@typescript-eslint/parser": "^8.44.1",
     "@vitejs/plugin-react": "^4.3.1",
     "autoprefixer": "^10.4.20",
+    "baseline-browser-mapping": "^2.10.32",
     "eslint": "^8.57.0",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-jsx-a11y": "^6.10.2",
@@ -71,6 +73,7 @@
     "eslint-plugin-react-hooks": "^4.6.2",
     "eslint-plugin-react-refresh": "^0.4.7",
     "html2canvas": "^1.4.1",
+    "playwright": "^1.60.0",
     "postcss": "^8.4.47",
     "prettier": "^3.6.2",
     "rollup-plugin-visualizer": "^6.0.5",

@@ -60,7 +60,7 @@ export const buildGeneralPayload = (f) => ({
 
 export const buildRolePayload = (f) => ({
   role: f.role, company: f.company, designation: f.designation,
-  employeeId: f.employeeId, linkedin: f.linkedin, website: f.website,
+  employeeId: f.employeeId, linkedin: f.linkedin, instagram: f.instagram, website: f.website,
 });
 
 export const buildSystemPayload = (f) => ({
@@ -94,10 +94,11 @@ export const initFormData = (user) => ({
   designation: user?.designation || '',
   employeeId: user?.employeeId || '',
   linkedin: user?.linkedin || '',
+  instagram: user?.instagram || '',
   website: user?.website || '',
   isVerified: user?.isVerified || false,
   isBlocked: user?.isBlocked || false,
-  communityDefaultVisibility: user?.communitySettings?.defaultVisibility || false,
+  communityDefaultVisibility: user?.communitySettings?.defaultVisibility ?? true,
   communityHideRegularStatus: user?.communitySettings?.hideMyRegularStatus || false,
   receivePushNotifications: user?.notificationPreferences?.receivePushNotifications !== false,
   receiveEmailNotifications: user?.notificationPreferences?.receiveEmailNotifications !== false,

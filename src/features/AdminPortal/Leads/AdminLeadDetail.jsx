@@ -1,10 +1,11 @@
-﻿import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import AdminPortalHeader from '@/components/AdminPortalHeader';
 import {
   useAddAdminLeadActivityMutation,
   useGetAdminLeadByIdQuery,
-} from '@/store/services/adminApi';
+} from '@/store/services/leadApi';
+import { STATUS_BADGE_COLORS } from '../../../constants/crmConstants';
 import toastService from '../../../utils/toastService';
 
 const AdminLeadDetail = () => {
@@ -83,24 +84,13 @@ const AdminLeadDetail = () => {
     }
   };
 
-  const renderStatusBadge = (status) => {
-    const map = {
-      New: 'bg-blue-100 text-blue-700',
-      Contacted: 'bg-yellow-100 text-yellow-700',
-      'Meeting/Demo': 'bg-purple-100 text-purple-700',
-      Negotiation: 'bg-orange-100 text-orange-700',
-      Converted: 'bg-green-100 text-green-700',
-      Lost: 'bg-gray-200 text-gray-700',
-    };
-
-    return (
-      <span
-        className={`px-3 py-1 rounded-full text-xs font-semibold ${map[status] || 'bg-gray-200 text-gray-700'}`}
-      >
-        {status || 'N/A'}
-      </span>
-    );
-  };
+  const renderStatusBadge = (status) => (
+    <span
+      className={`px-3 py-1 rounded-full text-xs font-semibold ${STATUS_BADGE_COLORS[status] || 'bg-gray-200 text-gray-700'}`}
+    >
+      {status || 'N/A'}
+    </span>
+  );
 
   return (
     <>

@@ -61,6 +61,7 @@ export const RoleProfessionalTab = ({ user, form, setForm, isEditing, onEdit, on
             <EditableInput label="Designation" name="designation" value={form.designation} onChange={handleChange} />
             <EditableInput label="Employee ID" name="employeeId" value={form.employeeId} onChange={handleChange} />
             <EditableInput label="LinkedIn" name="linkedin" value={form.linkedin} onChange={handleChange} placeholder="https://linkedin.com/in/..." />
+            <EditableInput label="Instagram" name="instagram" value={form.instagram} onChange={handleChange} placeholder="https://instagram.com/..." />
             <EditableInput label="Website" name="website" value={form.website} onChange={handleChange} placeholder="https://..." />
           </>
         ) : (
@@ -72,6 +73,7 @@ export const RoleProfessionalTab = ({ user, form, setForm, isEditing, onEdit, on
             <DetailField label="Designation" value={user.designation} />
             <DetailField label="Employee ID" value={user.employeeId} />
             <DetailField label="LinkedIn" value={user.linkedin} />
+            <DetailField label="Instagram" value={user.instagram} />
             <DetailField label="Website" value={user.website} />
           </>
         )}

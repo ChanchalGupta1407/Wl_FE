@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import about from '../assets/about.png';
 
 function AboutUs() {
@@ -23,7 +23,7 @@ function AboutUs() {
           <p className="text-base md:text-lg leading-7 mb-6 text-justify">
             WorkLeisure addresses the demand for versatile workspaces by providing a platform where
             users can locate and book venues suitable for work, meetings, and social gatherings. Our
-            app not only enhances productivity but also enriches work life balance by integrating
+            app not only enhances productivity but also enriches work-life balance by integrating
             dining.
           </p>
           <p className="text-base md:text-lg leading-7 mb-6 text-justify">

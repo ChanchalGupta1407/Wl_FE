@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { IoClose, IoAdd, IoCloudUploadOutline, IoTime } from 'react-icons/io5';
 import toastService from '../../../utils/toastService';
 import { useSelector } from 'react-redux';
@@ -12,7 +12,7 @@ import {
 
 const BUYING_CATEGORIES = [
   'Complementary Meals',
-  'Workleisure Combo Meals',
+  'WorkLeisure Combo Meals',
   'Breakfast Meals',
   'Gym Freaks Meals',
   'Foody Meals',

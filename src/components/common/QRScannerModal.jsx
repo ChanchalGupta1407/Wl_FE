@@ -61,7 +61,7 @@ const QRScannerModal = ({ isOpen, onClose, onScanSuccess }) => {
         <div id="qr-reader" className="w-full"></div>
 
         <p className="text-sm text-gray-500 text-center mt-4">
-          Point your camera at a Workleisure QR code.
+          Point your camera at a WorkLeisure QR code.
         </p>
       </div>
     </div>

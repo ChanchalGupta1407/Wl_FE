@@ -1,10 +1,11 @@
-﻿import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import AdminLeadsTable from './AdminLeadsTable';
 import AdminLeadFormModal from './AdminLeadFormModal';
 import AdminPortalHeader from '@/components/AdminPortalHeader';
 import Icon from '../../../components/Icon/Icon';
-import { useCreateAdminLeadMutation, useGetAdminLeadsQuery } from '@/store/services/adminApi';
+import { useCreateAdminLeadMutation, useGetAdminLeadsQuery } from '../../../store/services/leadApi';
 import toastService from '../../../utils/toastService';
+import { LEAD_STATUSES } from '../../../constants/crmConstants';
 import {
   Select,
   SelectContent,
@@ -102,12 +103,9 @@ const AdminLeadsManagement = () => {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All Statuses</SelectItem>
-                  <SelectItem value="New">New</SelectItem>
-                  <SelectItem value="Contacted">Contacted</SelectItem>
-                  <SelectItem value="Meeting/Demo">Meeting/Demo</SelectItem>
-                  <SelectItem value="Negotiation">Negotiation</SelectItem>
-                  <SelectItem value="Converted">Converted</SelectItem>
-                  <SelectItem value="Lost">Lost</SelectItem>
+                  {LEAD_STATUSES.map((s) => (
+                    <SelectItem key={s} value={s}>{s}</SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
 

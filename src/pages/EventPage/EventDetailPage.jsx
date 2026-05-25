@@ -32,6 +32,12 @@ import {
   useGetEventByIdQuery,
   useRequestEventChangeMutation,
   useAddEventHighlightsMutation,
+  useExportRegistrationsMutation,
+  useBroadcastEventMutation,
+  useSendEventInvitesMutation,
+  useGetEventInvitesQuery,
+  useRevokeEventInviteMutation,
+  useAcceptEventInviteMutation,
 } from '../../store/services/eventApi';
 import { useGetCurrentUserDetailsQuery } from '../../store/services/userApi';
 
@@ -553,6 +559,49 @@ const EventDetailPage = ({ role = 'professional' }) => {
     skip: !isAuthenticated || currentUserRole !== 'professional',
   });
   const [getAllEntities, { data: allEntitiesResponse }] = useGetAllEntityDataMutation();
+  const [exportRegistrations, { isLoading: isExporting }] = useExportRegistrationsMutation();
+  const [broadcastEvent, { isLoading: isBroadcasting }] = useBroadcastEventMutation();
+  
+  const [exportStartDate, setExportStartDate] = useState('');
+  const [exportEndDate, setExportEndDate] = useState('');
+  const [inviteEmailsText, setInviteEmailsText] = useState('');
+  const [showAttendees, setShowAttendees] = useState(false);
+
+  const event = useMemo(() => {
+    if (fetchedAdminEventResponse?.data) return fetchedAdminEventResponse.data;
+    if (fetchedEventResponse?.data) return fetchedEventResponse.data;
+    return stateSelectedEvent;
+  }, [fetchedAdminEventResponse?.data, fetchedEventResponse?.data, stateSelectedEvent]);
+
+  const userId = currentUser?.id || currentUser?._id;
+  const isEventCreator = String(event?.hostId || '') === String(userId || '');
+  const isHostedView = eventType === 'hosted' || (!isAdminView && role !== 'public' && isEventCreator);
+
+  const [sendEventInvites, { isLoading: isSendingInvites }] = useSendEventInvitesMutation();
+  const [revokeEventInvite] = useRevokeEventInviteMutation();
+  const [acceptEventInvite] = useAcceptEventInviteMutation();
+  const { data: invitesResponse, refetch: refetchInvites } = useGetEventInvitesQuery({ eventId: resolvedEventId }, { skip: !resolvedEventId || (!isAdminView && !isHostedView) || event?.visibility !== 'invite_only' });
+
+  const inviteToken = searchParams.get('invite');
+
+  useEffect(() => {
+    if (inviteToken && resolvedEventId && isAuthenticated && !isAdminView) {
+      acceptEventInvite({ eventId: resolvedEventId, token: inviteToken })
+        .unwrap()
+        .then(() => {
+          toastService.success('You have successfully accepted the event invitation.');
+          // Remove token from URL to avoid re-triggering
+          searchParams.delete('invite');
+          navigate({ search: searchParams.toString() }, { replace: true });
+        })
+        .catch((error) => {
+          // If already accepted, we might get an error, ignore it or show a subtle message
+          if (error?.status !== 400 || !error?.data?.message?.includes('already accepted')) {
+            toastService.error(error?.data?.message || 'Failed to accept invitation');
+          }
+        });
+    }
+  }, [inviteToken, resolvedEventId, isAuthenticated, acceptEventInvite, navigate, searchParams, isAdminView]);
 
   const rolePaths = {
     create:
@@ -580,12 +629,7 @@ const EventDetailPage = ({ role = 'professional' }) => {
     return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
   }, []);
 
-  const event = useMemo(() => {
-    if (fetchedAdminEventResponse?.data) return fetchedAdminEventResponse.data;
-    if (fetchedEventResponse?.data) return fetchedEventResponse.data;
-    if (stateSelectedEvent) return stateSelectedEvent;
-    return null;
-  }, [fetchedAdminEventResponse, fetchedEventResponse, stateSelectedEvent]);
+
   const schedule = useMemo(() => getEventSchedule(event || {}), [event]);
   const participantFaq = useMemo(
     () => parseParticipantFaq(event?.questionnaire),
@@ -691,14 +735,10 @@ const EventDetailPage = ({ role = 'professional' }) => {
     );
   }
 
-  const userId = currentUser?.id || currentUser?._id;
   const attendeeRecord = (event.attendees || []).find(
-    (attendee) => String(attendee.userId) === String(userId),
+    (attendee) => String(attendee.userId) === String(userId) || String(attendee.userId?._id) === String(userId),
   );
   const hasReservedEvent = Boolean(attendeeRecord);
-  const isEventCreator = String(event.hostId || '') === String(userId || '');
-  const isHostedView =
-    eventType === 'hosted' || (!isAdminView && role !== 'public' && isEventCreator);
   const isJoinedView =
     !isHostedView &&
     (eventType === 'joined' || attendeeRecord?.joinedStatus === 'Confirmed');
@@ -978,8 +1018,64 @@ const EventDetailPage = ({ role = 'professional' }) => {
     }
   };
 
-  const handleRemoveHighlightFile = (index) => {
-    setHighlightFiles((prev) => prev.filter((_, i) => i !== index));
+  const handleRemoveHighlightFile = (indexToRemove) => {
+    setHighlightFiles(prev => prev.filter((_, index) => index !== indexToRemove));
+  };
+
+  const handleExportRegistrations = async () => {
+    try {
+      const payload = { eventId: event._id };
+      if (exportStartDate) payload.startDate = exportStartDate;
+      if (exportEndDate) payload.endDate = exportEndDate;
+      
+      const blob = await exportRegistrations(payload).unwrap();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `event_${event._id}_registrations.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.URL.revokeObjectURL(url);
+      toastService.success('Registrations exported successfully');
+    } catch (error) {
+      toastService.error(error?.data?.message || 'Failed to export registrations');
+    }
+  };
+
+  const handleSendInvites = async () => {
+    if (!inviteEmailsText.trim()) return;
+    
+    const emails = inviteEmailsText.split(/[,\n]/).map(e => e.trim()).filter(Boolean);
+    if (!emails.length) return;
+    
+    try {
+      await sendEventInvites({ eventId: event._id, emails }).unwrap();
+      toastService.success('Invitations sent successfully');
+      setInviteEmailsText('');
+      refetchInvites();
+    } catch (error) {
+      toastService.error(error?.data?.message || 'Failed to send invitations');
+    }
+  };
+
+  const handleRevokeInvite = async (inviteId) => {
+    try {
+      await revokeEventInvite({ eventId: event._id, inviteId }).unwrap();
+      toastService.success('Invitation revoked successfully');
+      refetchInvites();
+    } catch (error) {
+      toastService.error(error?.data?.message || 'Failed to revoke invitation');
+    }
+  };
+
+  const handleBroadcastEvent = async () => {
+    try {
+      const response = await broadcastEvent({ eventId: event._id }).unwrap();
+      toastService.success(response.message || 'Event broadcasted successfully');
+    } catch (error) {
+      toastService.error(error?.data?.message || 'Failed to broadcast event');
+    }
   };
 
   const handleHighlightFilesSelect = (e) => {
@@ -1206,7 +1302,7 @@ const EventDetailPage = ({ role = 'professional' }) => {
                         <div>
                           <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Hosted By</p>
                           {/* <p className="text-sm font-semibold text-slate-700">{event.hostName}</p> */}
-                          <p className="text-sm font-semibold text-slate-700">Workleisure</p>
+                          <p className="text-sm font-semibold text-slate-700">WorkLeisure</p>
                         </div>
                       </div>
                     </div>
@@ -2496,6 +2592,188 @@ const EventDetailPage = ({ role = 'professional' }) => {
                         )}
                       </div>
                     )}
+                  </section>
+                )}
+
+                {(isHostedView || isAdminView) && (
+                  <section className="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm">
+                    <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2 mb-5">
+                      <div className="w-1.5 h-6 bg-[#0d9488] rounded-full" />
+                      Admin Actions
+                    </h2>
+                    <div className="space-y-6">
+                      
+                      {/* Attendees List Section */}
+                      <div className="rounded-xl border border-slate-100 bg-slate-50/50 p-4">
+                        <button 
+                          onClick={() => setShowAttendees(!showAttendees)}
+                          className="flex w-full items-center justify-between text-sm font-bold text-slate-800"
+                        >
+                          <div className="flex items-center gap-2">
+                            <Icon name="User" className="h-4 w-4 text-[#0d9488]" />
+                            Registered Attendees ({event.attendees?.length || 0})
+                          </div>
+                          <Icon name={showAttendees ? "ChevronUp" : "ChevronDown"} className="h-4 w-4 text-slate-500" />
+                        </button>
+                        
+                        {showAttendees && (
+                          <div className="mt-4 max-h-[300px] overflow-y-auto rounded-lg border border-slate-200 bg-white">
+                            {event.attendees?.length > 0 ? (
+                              <table className="w-full text-left text-xs">
+                                <thead className="sticky top-0 bg-slate-50 text-slate-500">
+                                  <tr>
+                                    <th className="px-4 py-3 font-semibold">Attendee</th>
+                                    <th className="px-4 py-3 font-semibold">Status</th>
+                                    <th className="px-4 py-3 font-semibold text-right">Payment</th>
+                                  </tr>
+                                </thead>
+                                <tbody className="divide-y divide-slate-100">
+                                  {event.attendees.map((attendee) => (
+                                    <tr key={attendee._id} className="hover:bg-slate-50/50 transition-colors">
+                                      <td className="px-4 py-3">
+                                        <p className="font-semibold text-slate-800">{attendee.userId?.name || 'Unknown User'}</p>
+                                        <p className="text-[10px] text-slate-500">{attendee.userId?.email || '-'}</p>
+                                      </td>
+                                      <td className="px-4 py-3">
+                                        <div className="flex flex-col gap-1">
+                                          <span className={`inline-flex w-max rounded-full px-2 py-0.5 text-[10px] font-bold ${attendee.joinedStatus === 'Confirmed' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-700'}`}>
+                                            {attendee.joinedStatus}
+                                          </span>
+                                          {attendee.checkedIn && (
+                                            <span className="inline-flex w-max rounded-full bg-[#0d9488]/10 px-2 py-0.5 text-[10px] font-bold text-[#0d9488]">
+                                              Checked In
+                                            </span>
+                                          )}
+                                        </div>
+                                      </td>
+                                      <td className="px-4 py-3 text-right">
+                                        <p className="font-semibold text-slate-800">{attendee.totalAmount > 0 ? formatCurrency(attendee.totalAmount) : 'Free'}</p>
+                                        <p className="text-[10px] text-slate-500">{attendee.paymentStatus}</p>
+                                      </td>
+                                    </tr>
+                                  ))}
+                                </tbody>
+                              </table>
+                            ) : (
+                              <div className="p-6 text-center text-sm text-slate-500 italic">
+                                No attendees registered yet.
+                              </div>
+                            )}
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Export Section */}
+                      <div className="space-y-3 rounded-xl border border-slate-100 bg-slate-50/50 p-4">
+                        <div className="flex items-center gap-2 mb-2">
+                          <Icon name="Download" className="h-4 w-4 text-[#0d9488]" />
+                          <h3 className="text-sm font-bold text-slate-800">Export Registrations</h3>
+                        </div>
+                        <div className="grid grid-cols-2 gap-3 mb-3">
+                          <div>
+                            <label className="mb-1.5 block text-[10px] font-bold uppercase tracking-wider text-slate-500">From Date</label>
+                            <input
+                              type="date"
+                              value={exportStartDate}
+                              onChange={(e) => setExportStartDate(e.target.value)}
+                              className="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs outline-none focus:border-[#0d9488]"
+                            />
+                          </div>
+                          <div>
+                            <label className="mb-1.5 block text-[10px] font-bold uppercase tracking-wider text-slate-500">To Date</label>
+                            <input
+                              type="date"
+                              value={exportEndDate}
+                              onChange={(e) => setExportEndDate(e.target.value)}
+                              className="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs outline-none focus:border-[#0d9488]"
+                            />
+                          </div>
+                        </div>
+                        <Button
+                          onClick={handleExportRegistrations}
+                          disabled={isExporting}
+                          className="w-full rounded-lg bg-white text-[#0d9488] border border-[#0d9488] text-xs font-bold uppercase tracking-widest py-2.5 transition-colors hover:bg-[#0d9488]/5"
+                        >
+                          {isExporting ? 'Exporting...' : 'Download CSV'}
+                        </Button>
+                      </div>
+
+                      {/* Invite Management Section */}
+                      {event.visibility === 'invite_only' && (
+                        <div className="space-y-4 rounded-xl border border-[#0d9488]/20 bg-[#f0fdfa]/50 p-4">
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-2">
+                              <Icon name="Mail" className="h-4 w-4 text-[#0d9488]" />
+                              <h3 className="text-sm font-bold text-[#0f766e]">Invite Management</h3>
+                            </div>
+                            <span className="rounded-full bg-[#0d9488] px-2.5 py-0.5 text-[10px] font-bold text-white uppercase tracking-wider">Invite Only Event</span>
+                          </div>
+                          
+                          <div className="space-y-3">
+                            <div>
+                              <label className="mb-1.5 block text-[10px] font-bold uppercase tracking-wider text-slate-500">Send New Invites</label>
+                              <textarea
+                                value={inviteEmailsText}
+                                onChange={(e) => setInviteEmailsText(e.target.value)}
+                                placeholder="Enter email addresses (separated by commas or new lines)"
+                                className="w-full min-h-[80px] rounded-lg border border-slate-200 px-3 py-2 text-xs outline-none focus:border-[#0d9488]"
+                              />
+                            </div>
+                            <Button
+                              onClick={handleSendInvites}
+                              disabled={isSendingInvites || !inviteEmailsText.trim()}
+                              className="w-full rounded-lg bg-[#0d9488] text-white text-xs font-bold uppercase tracking-widest py-2.5 transition-colors hover:bg-[#0f766e] disabled:opacity-50"
+                            >
+                              {isSendingInvites ? 'Sending...' : 'Send Invitations'}
+                            </Button>
+                          </div>
+
+                          {invitesResponse?.data?.length > 0 && (
+                            <div className="mt-4 pt-4 border-t border-[#0d9488]/10">
+                              <h4 className="mb-3 text-[10px] font-bold uppercase tracking-wider text-slate-500">Sent Invitations ({invitesResponse.data.length})</h4>
+                              <div className="max-h-[250px] overflow-y-auto space-y-2">
+                                {invitesResponse.data.map(invite => (
+                                  <div key={invite._id} className="flex items-center justify-between rounded-lg border border-slate-100 bg-white p-2.5 shadow-sm">
+                                    <div className="min-w-0 flex-1 mr-3">
+                                      <p className="truncate text-xs font-semibold text-slate-800">{invite.email}</p>
+                                      <div className="mt-0.5 flex gap-2">
+                                        <span className={`inline-flex items-center rounded-full px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider
+                                          ${invite.status === 'accepted' ? 'bg-emerald-100 text-emerald-700' : 
+                                            invite.status === 'pending' ? 'bg-amber-100 text-amber-700' : 
+                                            invite.status === 'revoked' ? 'bg-slate-100 text-slate-600' : 'bg-red-100 text-red-700'}`}
+                                        >
+                                          {invite.status}
+                                        </span>
+                                      </div>
+                                    </div>
+                                    {(invite.status === 'pending' || invite.status === 'accepted') && (
+                                      <button
+                                        onClick={() => handleRevokeInvite(invite._id)}
+                                        className="shrink-0 rounded p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-500 transition-colors"
+                                        title="Revoke Invite"
+                                      >
+                                        <Icon name="Cross" className="h-3 w-3" />
+                                      </button>
+                                    )}
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      )}
+                      
+                      {event.allowBroadcast && (
+                        <Button
+                          onClick={handleBroadcastEvent}
+                          disabled={isBroadcasting}
+                          className="w-full rounded-xl bg-slate-900 text-white text-sm font-bold uppercase tracking-widest py-3 flex items-center justify-center gap-2 transition-colors hover:bg-slate-800"
+                        >
+                          <Icon name="Megaphone" className="w-4 h-4" />
+                          {isBroadcasting ? 'Broadcasting...' : 'Broadcast to Past Attendees'}
+                        </Button>
+                      )}
+                    </div>
                   </section>
                 )}
               </div>

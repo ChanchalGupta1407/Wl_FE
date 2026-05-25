@@ -64,6 +64,27 @@ export const eventApi = api.injectEndpoints({
       invalidatesTags: ['Events'],
     }),
 
+    exportRegistrations: builder.mutation({
+      query: ({ eventId, startDate, endDate }) => {
+        const params = new URLSearchParams();
+        if (startDate) params.append('startDate', startDate);
+        if (endDate) params.append('endDate', endDate);
+        const qs = params.toString();
+        return {
+          url: `/events/${eventId}/registrations/export${qs ? `?${qs}` : ''}`,
+          method: 'GET',
+          responseHandler: (response) => response.text(),
+        };
+      },
+    }),
+
+    broadcastEvent: builder.mutation({
+      query: ({ eventId }) => ({
+        url: `/events/${eventId}/broadcast`,
+        method: 'POST',
+      }),
+    }),
+
     registerForEvent: builder.mutation({
       query: ({ eventId, bookedSeats = 1, paymentMethod = '', couponCode = '' } = {}) => ({
         url: `/events/${eventId}/register`,
@@ -253,6 +274,65 @@ export const eventApi = api.injectEndpoints({
           : [{ type: 'Events', id: 'LIST' }, 'Events'];
       },
     }),
+
+    exportRegistrations: builder.mutation({
+      query: ({ eventId, startDate, endDate }) => ({
+        url: `/events/${eventId}/registrations/export`,
+        method: 'GET',
+        params: { startDate, endDate },
+        responseHandler: (response) => response.blob(),
+      }),
+    }),
+
+    broadcastEvent: builder.mutation({
+      query: ({ eventId }) => ({
+        url: `/events/${eventId}/broadcast`,
+        method: 'POST',
+      }),
+    }),
+
+    // ─── Invite-Only Event Management ───
+    sendEventInvites: builder.mutation({
+      query: ({ eventId, emails }) => ({
+        url: `/events/${eventId}/invites`,
+        method: 'POST',
+        body: { emails },
+      }),
+      invalidatesTags: (result, error, { eventId }) => [{ type: 'Events', id: eventId }],
+    }),
+
+    acceptEventInvite: builder.mutation({
+      query: ({ eventId, token }) => ({
+        url: `/events/${eventId}/invites/accept`,
+        method: 'POST',
+        body: { token },
+      }),
+    }),
+
+    getEventInvites: builder.query({
+      query: ({ eventId }) => ({
+        url: `/events/${eventId}/invites`,
+        method: 'GET',
+      }),
+      providesTags: (result, error, { eventId }) => [{ type: 'Events', id: `invites-${eventId}` }],
+    }),
+
+    revokeEventInvite: builder.mutation({
+      query: ({ eventId, inviteId }) => ({
+        url: `/events/${eventId}/invites/${inviteId}`,
+        method: 'DELETE',
+      }),
+      invalidatesTags: (result, error, { eventId }) => [{ type: 'Events', id: `invites-${eventId}` }],
+    }),
+
+    // ─── QR Scan / Check-In ───
+    scanAttendeePass: builder.mutation({
+      query: ({ eventId, registrationId }) => ({
+        url: `/events/${eventId}/scan`,
+        method: 'POST',
+        body: { registrationId },
+      }),
+    }),
   }),
 });
 
@@ -279,4 +359,11 @@ export const {
   useCalculateEventPriceMutation,
   useCreateEventPaymentOrderMutation,
   useVerifyEventPaymentAndRegisterMutation,
+  useExportRegistrationsMutation,
+  useBroadcastEventMutation,
+  useSendEventInvitesMutation,
+  useAcceptEventInviteMutation,
+  useGetEventInvitesQuery,
+  useRevokeEventInviteMutation,
+  useScanAttendeePassMutation,
 } = eventApi;

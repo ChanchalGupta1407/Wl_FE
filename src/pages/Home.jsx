@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { IoArrowUp } from 'react-icons/io5';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
@@ -89,7 +89,7 @@ const Home = () => {
     },
     {
       icon: <Icon name="WheelChair" alt="Accessibility" className="h-16 w-16 text-[#0d9488]" />,
-      title: 'Wheel Chair Accessibility',
+      title: 'Wheelchair Accessibility',
       description: 'Inclusive spaces for everyone',
     },
     {
@@ -114,43 +114,43 @@ const Home = () => {
     {
       image: '/Cafe1.webp',
       name: 'Jokers The Club',
-      promocode: 'Promo Code : Workleisure10',
+      promocode: 'Promo Code : WorkLeisure10',
       location: 'Malviya Nagar, Jaipur',
     },
     {
       image: '/Cafe2.webp',
       name: 'Douse Cafe',
-      promocode: 'Promo Code : Workleisure15',
+      promocode: 'Promo Code : WorkLeisure15',
       location: 'Malviya Nagar, Jaipur',
     },
     {
       image: '/Cafe3.webp',
-      name: 'kehwa restaurant (Bageecha & AC Rooftop)',
-      promocode: 'Promo Code : Workleisure10',
+      name: 'Kehwa Restaurant (Bageecha & AC Rooftop)',
+      promocode: 'Promo Code : WorkLeisure10',
       location: 'Bajaj Nagar, Jaipur',
     },
     {
       image: '/Cafe4.webp',
       name: 'Just chill Cafe',
-      promocode: 'Promo Code : Workleisure20',
+      promocode: 'Promo Code : WorkLeisure20',
       location: 'Sunny trade center, Mansarover, Jaipur',
     },
     {
       image: '/Cafe5.webp',
       name: 'Tamsa Cafe',
-      promocode: 'Promo Code : Workleisure10',
+      promocode: 'Promo Code : WorkLeisure10',
       location: 'Rajapark, Jaipur',
     },
     {
       image: '/Cafe6.webp',
       name: 'Cheer Buddy Bar',
-      promocode: 'Promo Code : Workleisure15',
+      promocode: 'Promo Code : WorkLeisure15',
       location: 'Shipra path, Mansarover, Jaipur',
     },
     {
       image: '/Cafe7.webp',
       name: 'Cafe Ibiza',
-      promocode: 'Promo Code : Workleisure10',
+      promocode: 'Promo Code : WorkLeisure10',
       location: 'Malviya Nagar, Jaipur',
     },
   ];
@@ -268,7 +268,7 @@ const Home = () => {
   const entities = [
     {
       iconName: 'Wifi',
-      label: 'Highspeed WIFI',
+      label: 'High Speed Wi-Fi',
     },
     {
       iconName: 'ChargingPlug',
@@ -300,7 +300,7 @@ const Home = () => {
     },
     {
       iconName: 'Smoking',
-      label: 'Smoking zone',
+      label: 'Smoking Zone',
     },
     {
       iconName: 'GameZone',
@@ -344,7 +344,7 @@ lounge for remote professionals India,
 day-use hotel workspace India,
 off-peak venue hire for work India,
 entrepreneur workspace cafe India,
-club venue for entrepreneurs India,a
+club venue for entrepreneurs India,
 venue booking for remote workers India,
 premium hospitality space for work India,"
         canonical="https://workleisure.in/"
@@ -363,7 +363,7 @@ premium hospitality space for work India,"
         </div>
         <div className="relative z-10">
           <Hero
-            title="WorkLeisure Redefining the remote work experience"
+            title="WorkLeisure: Redefining the remote work experience"
             description="Partner with us to turn your cafe or entity into a sought-after workspace for remote professionals. Attract a new crowd seeking high-speed internet, comfort, and great dining. Connect with freelancers and small businesses through our innovative app and grow your business effortlessly."
             ctaText="JOIN NOW"
             ctaLink="/signin"

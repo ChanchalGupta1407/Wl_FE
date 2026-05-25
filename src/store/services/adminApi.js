@@ -149,60 +149,6 @@ export const adminApi = api.injectEndpoints({
           ? [...result.data.map(({ id }) => ({ type: 'User', id })), { type: 'Users', id: 'LIST' }]
           : [{ type: 'Users', id: 'LIST' }],
     }),
-    getAdminLeads: builder.query({
-      query: () => '/admin/leads',
-      providesTags: (result) =>
-        result
-          ? [
-              ...(result?.data?.map((lead) => ({ type: 'Leads', id: lead._id })) || []),
-              { type: 'Leads', id: 'LIST' },
-            ]
-          : [{ type: 'Leads', id: 'LIST' }],
-    }),
-    createAdminLead: builder.mutation({
-      query: (body) => ({
-        url: '/admin/leads',
-        method: 'POST',
-        body,
-      }),
-      invalidatesTags: [{ type: 'Leads', id: 'LIST' }],
-    }),
-    getAdminLeadById: builder.query({
-      query: (leadId) => `/admin/leads/${leadId}`,
-      providesTags: (result, error, leadId) => [{ type: 'Leads', id: leadId }],
-    }),
-    updateAdminLead: builder.mutation({
-      query: ({ leadId, ...body }) => ({
-        url: `/admin/leads/${leadId}`,
-        method: 'PUT',
-        body,
-      }),
-      invalidatesTags: (result, error, { leadId }) => [
-        { type: 'Leads', id: leadId },
-        { type: 'Leads', id: 'LIST' },
-      ],
-    }),
-    addAdminLeadActivity: builder.mutation({
-      query: ({ leadId, ...body }) => ({
-        url: `/admin/leads/${leadId}/activities`,
-        method: 'POST',
-        body,
-      }),
-      invalidatesTags: (result, error, { leadId }) => [
-        { type: 'Leads', id: leadId },
-        { type: 'Leads', id: 'LIST' },
-      ],
-    }),
-    deleteAdminLead: builder.mutation({
-      query: (leadId) => ({
-        url: `/admin/leads/${leadId}`,
-        method: 'DELETE',
-      }),
-      invalidatesTags: (result, error, leadId) => [
-        { type: 'Leads', id: leadId },
-        { type: 'Leads', id: 'LIST' },
-      ],
-    }),
 
     // --- Campaign Endpoints ---
     getAdminCampaigns: builder.query({
@@ -679,6 +625,42 @@ export const adminApi = api.injectEndpoints({
       },
       providesTags: ['WebVitals'],
     }),
+    getRawWebVitals: builder.query({
+      query: ({ startDate, endDate, page = 1, limit = 50 } = {}) => {
+        const params = new URLSearchParams({ page, limit });
+        if (startDate) params.append('startDate', startDate);
+        if (endDate) params.append('endDate', endDate);
+        return `/admin/performance/web-vitals/raw?${params.toString()}`;
+      },
+      providesTags: ['WebVitals'],
+    }),
+    getPerformanceConfig: builder.query({
+      query: () => '/admin/performance/config',
+      providesTags: ['PerformanceConfig'],
+    }),
+    updatePerformanceConfig: builder.mutation({
+      query: (data) => ({
+        url: '/admin/performance/config',
+        method: 'PUT',
+        body: data,
+      }),
+      invalidatesTags: ['PerformanceConfig'],
+    }),
+    deleteRawMetric: builder.mutation({
+      query: (id) => ({
+        url: `/admin/performance/web-vitals/raw/${id}`,
+        method: 'DELETE',
+      }),
+      invalidatesTags: ['WebVitals'],
+    }),
+    clearMetrics: builder.mutation({
+      query: (body) => ({
+        url: '/admin/performance/web-vitals/clear',
+        method: 'DELETE',
+        body,
+      }),
+      invalidatesTags: ['WebVitals'],
+    }),
   }),
 });
 
@@ -702,12 +684,7 @@ export const {
   useAddCustomHighlightMutation,
   useDeleteHighlightMutation,
   useGetAllUsersQuery,
-  useGetAdminLeadsQuery,
-  useCreateAdminLeadMutation,
-  useGetAdminLeadByIdQuery,
-  useUpdateAdminLeadMutation,
-  useAddAdminLeadActivityMutation,
-  useDeleteAdminLeadMutation,
+  // Lead hooks moved to leadApi.js
   useGetAdminCampaignsQuery,
   useCreateAdminCampaignMutation,
   useSendAdminCampaignMutation,
@@ -758,6 +735,11 @@ export const {
   useGetWebVitalsSummaryQuery,
   useGetWorstPerformingPathsQuery,
   useGetCriticalPathsPerformanceQuery,
+  useGetRawWebVitalsQuery,
+  useGetPerformanceConfigQuery,
+  useUpdatePerformanceConfigMutation,
+  useDeleteRawMetricMutation,
+  useClearMetricsMutation,
 } = adminApi;
 
 export const useGetAllMasterDataQuery = adminApi.useGetAllMasterDataQuery;

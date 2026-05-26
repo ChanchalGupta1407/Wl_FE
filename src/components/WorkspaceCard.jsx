@@ -1,4 +1,4 @@
-﻿import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import Icon from './Icon/Icon';
 import { Button } from '../features/BookingOverview/ui/button';
@@ -152,13 +152,13 @@ const WorkspaceCard = ({
 
         {/* Location */}
         <div className="flex items-center gap-1.5 mt-1.5 text-gray-500 text-[13px]">
-          <Icon name="MapPin" className="w-8 h-8 shrink-0" />
+          <Icon name="MapPin" className="w-7 h-7 min-w-[28px] min-h-[28px] flex-none" />
           <span className="truncate">
             {workspace.address?.formattedAddress || 'Location not specified'}
           </span>
           {hasCoords && workspace?.address?.formattedAddress && (
             <a
-              href={`https://www.google.com/maps?q=${lat},${lng}`}
+              href={`https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`}
               target="_blank"
               rel="noopener noreferrer"
               className="text-xs text-[#0d9488] underline whitespace-nowrap shrink-0"

@@ -28,7 +28,7 @@ import { Card, CardContent } from '../../BookingOverview/ui/card';
 
 const BUYING_CATEGORIES = [
   'Complementary Meals',
-  'Workleisure Combo Meals',
+  'WorkLeisure Combo Meals',
   'Breakfast Meals',
   'Gym Freaks Meals',
   'Foody Meals',

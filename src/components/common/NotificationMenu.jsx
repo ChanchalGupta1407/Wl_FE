@@ -1,4 +1,4 @@
-﻿import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { formatDistanceToNow } from 'date-fns';
@@ -414,12 +414,14 @@ const NotificationMenu = () => {
             </div>
             <div className="grid grid-cols-2 gap-3 mt-6">
               <button
+                type="button"
                 onClick={() => setShowConfirmPopup(false)}
                 className="px-4 py-2.5 rounded-xl border border-gray-100 text-gray-600 font-medium hover:bg-[var(--bg-hover)] transition-all text-sm"
               >
                 Cancel
               </button>
               <button
+                type="button"
                 onClick={async () => {
                   try {
                     await clearUserNotificationsApi().unwrap();

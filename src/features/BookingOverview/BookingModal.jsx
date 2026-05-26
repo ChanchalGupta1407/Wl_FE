@@ -165,12 +165,10 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
     skip: !isAuthenticated,
   });
   const currentUser = userDetailsData?.data?.user || user;
-  const [isVisibilityEnabled, setIsVisibilityEnabled] = useState(false);
+  const [isVisibilityEnabled, setIsVisibilityEnabled] = useState(true);
 
   useEffect(() => {
-    if (currentUser?.communitySettings?.defaultVisibility !== undefined) {
-      setIsVisibilityEnabled(currentUser.communitySettings.defaultVisibility);
-    }
+    setIsVisibilityEnabled(currentUser?.communitySettings?.defaultVisibility ?? true);
   }, [currentUser]);
 
   // State management
@@ -694,7 +692,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
     if (formData.specialRequest?.length > 200) {
       newErrors.specialRequest = 'Special requests cannot exceed 200 characters.';
     }
-    if (!formData.booking_purpose) newErrors.booking_purpose = 'Booking purpose is required.';
+    // booking_purpose is optional — no validation required
 
     const getDayOfWeek = (date) => {
       const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -1688,7 +1686,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
 
                   {/* Booking Purpose Input */}
                   <div className={`space-y-2 ${isReschedule ? 'opacity-60' : ''}`}>
-                    <label className="text-[#0d9488] font-medium">Booking Purpose</label>
+                    <label className="text-[#0d9488] font-medium">Booking Purpose <span className="text-gray-400 font-normal text-sm">(Optional)</span></label>
                     <textarea
                       name="booking_purpose"
                       value={formData.booking_purpose}

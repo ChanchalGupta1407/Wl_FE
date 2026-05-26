@@ -1,10 +1,10 @@
-﻿import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { FaComments, FaTimes, FaPaperPlane, FaMinus } from 'react-icons/fa';
 import { useAskChatbotMutation, useGetQuestionsQuery } from '../store/services/chatbotApi';
 import Logo from '../assets/WL-chatbot.png';
 
 const BOT_GREETING = 'Hi! How can I help you today?';
-const FOLLOW_UP_PROMPT = 'Would you like additional information ?';
+const FOLLOW_UP_PROMPT = 'Would you like additional information?';
 
 const Chatbot = () => {
   const [open, setOpen] = useState(false);

@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import toastService from '../utils/toastService';
@@ -153,7 +153,7 @@ const SendMoneyPage = () => {
         key: import.meta.env.VITE_RAZORPAY_KEY_ID,
         amount: order.amount,
         currency: order.currency,
-        name: 'Workleisure',
+        name: 'WorkLeisure',
         description: `Send Money to ${entityName}`,
         order_id: order.id,
         handler: async function (response) {

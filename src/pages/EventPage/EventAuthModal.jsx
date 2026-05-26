@@ -1,4 +1,4 @@
-﻿import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { Button } from '../../features/BookingOverview/ui/button';
 import toastService from '../../utils/toastService';
@@ -11,7 +11,7 @@ import { loginFulfilled } from '../../store/slices/authSlice';
 import executeRecaptcha from '../../utils/recaptcha';
 
 const OTP_LENGTH = 6;
-const OTP_DURATION_SECONDS = 60;
+const OTP_DURATION_SECONDS = 120;
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_REGEX = /^\+?[\d\s\-\(\)]{7,20}$/;
 const textInputStyle = {
@@ -41,13 +41,6 @@ const EventAuthModal = ({ open, action, eventTitle, onClose, onVerified }) => {
   useEffect(() => {
     if (!open || step !== 'otp') return undefined;
 
-    if (secondsLeft <= 0) {
-      if (!otpError) {
-        toastService.error('OTP expired. Please resend OTP.');
-      }
-      return undefined;
-    }
-
     const timer = window.setInterval(() => {
       setSecondsLeft((prev) => {
         if (prev <= 1) {
@@ -60,7 +53,7 @@ const EventAuthModal = ({ open, action, eventTitle, onClose, onVerified }) => {
     }, 1000);
 
     return () => window.clearInterval(timer);
-  }, [open, otpError, secondsLeft, step]);
+  }, [open, step]);
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -196,11 +189,6 @@ const EventAuthModal = ({ open, action, eventTitle, onClose, onVerified }) => {
 
   const handleVerifyOtp = () => {
     if (isSendingOtp || isResendingOtp || isVerifyingOtp) return;
-
-    if (secondsLeft <= 0) {
-      toastService.error('OTP expired. Please resend OTP');
-      return;
-    }
 
     if (otpValue.length !== OTP_LENGTH) {
       setOtpError('Please enter complete OTP');
@@ -522,14 +510,15 @@ const EventAuthModal = ({ open, action, eventTitle, onClose, onVerified }) => {
             </div>
 
             <div className="rounded-lg bg-white/6 px-4 py-1 text-center">
-              {/* <p className="text-xs font-semibold uppercase tracking-[0.14em] text-white/45">
-                OTP Valid For
-              </p> */}
-              <p
-                className={`mt-1 text-lg font-bold ${secondsLeft > 0 ? 'text-white' : 'text-red-600'}`}
-              >
-                {formattedTimer}
-              </p>
+              {secondsLeft > 0 ? (
+                <p className="mt-1 text-lg font-bold text-white">
+                  {formattedTimer}
+                </p>
+              ) : (
+                <p className="mt-1 text-sm font-bold text-red-500">
+                  Timer expired. Please request a new OTP.
+                </p>
+              )}
             </div>
 
             <div className="space-y-3">

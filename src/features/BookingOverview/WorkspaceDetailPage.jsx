@@ -370,7 +370,7 @@ const WorkspaceDetailPage = () => {
   const openGoogleMapsByCoords = (lat, lng) => {
     if (!lat || !lng) return;
 
-    const url = `https://www.google.com/maps?q=${lat},${lng}`;
+    const url = `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
     window.open(url, '_blank');
   };
 

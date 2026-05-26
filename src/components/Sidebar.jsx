@@ -275,6 +275,7 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
         { title: 'Referrals', path: '/admin/referral-management' },
         { title: 'Community', path: '/admin/community-moderation' },
         { title: 'Cron Jobs', path: '/admin/cron-management' },
+        { title: 'Performance Metrics', path: '/admin/performance' },
         { title: 'Help & Support', path: '/admin/support-tickets' },
       ]
     }

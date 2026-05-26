@@ -757,7 +757,7 @@ const CreateEvent = ({ role = 'professional' }) => {
       setHasManualEdits(true);
       toastService.success('Event images uploaded successfully');
     } catch (err) {
-      toastService.error(err?.data?.message || 'Failed to upload event images');
+      toastService.apiError(err, 'Failed to upload event images');
     } finally {
       e.target.value = '';
     }
@@ -1335,7 +1335,7 @@ const CreateEvent = ({ role = 'professional' }) => {
         });
       }
     } catch (err) {
-      toastService.error(err?.data?.message || 'Failed to submit event');
+      toastService.apiError(err, 'Failed to submit event');
     }
   };
 

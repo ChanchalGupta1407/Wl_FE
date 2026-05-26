@@ -2765,7 +2765,7 @@ const EventDetailPage = ({ role = 'professional' }) => {
                         </div>
                       )}
                       
-                      {event.allowBroadcast && (
+                      {event.allowBroadcast && !isPastEvent && (
                         <Button
                           onClick={handleBroadcastEvent}
                           disabled={isBroadcasting}

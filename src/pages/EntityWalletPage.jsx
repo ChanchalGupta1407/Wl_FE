@@ -65,7 +65,7 @@ const EntityWalletPage = () => {
       setIsCashoutModalOpen(false);
       setCashoutAmount('');
     } catch (error) {
-      toastService.error(error?.data?.message || 'Failed to request cashout');
+      toastService.apiError(error, 'Failed to request cashout');
     }
   };
 

@@ -223,7 +223,7 @@ const ProfessionalProfile = () => {
         navigate(redirectAfterCompletionRef.current || '/booking/dashboard', { replace: true });
       }
     } catch (error) {
-      toastService.error('Failed to update profile.');
+      toastService.apiError(error, 'Failed to update profile.');
     }
   };
 

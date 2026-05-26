@@ -98,7 +98,7 @@ const OrganisationProfile = () => {
           await updateMyOrganisation({ organisationId: organisation._id, ...payload }).unwrap();
           toastService.success('Profile updated successfully');
         } catch (err) {
-          toastService.error('Failed to update profile');
+          toastService.apiError(err, 'Failed to update profile');
         }
       }
     }
@@ -166,7 +166,7 @@ const OrganisationProfile = () => {
       toastService.success('Profile updated successfully');
       setIsEditMode(false);
     } catch (error) {
-      toastService.error('Failed to update profile');
+      toastService.apiError(error, 'Failed to update profile');
     }
   };
 
@@ -178,7 +178,7 @@ const OrganisationProfile = () => {
       await updateMyOrganisation({ organisationId: organisation._id, ...payload }).unwrap();
       toastService.success('Profile image removed successfully');
     } catch (err) {
-      toastService.error('Failed to remove profile image');
+      toastService.apiError(err, 'Failed to remove profile image');
     }
   };
 

@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useGetAmenityMasterDataQuery } from '@/store/services/entityManagerApi';
 import { useGetSpaceMasterDataQuery } from '@/store/services/entityManagerApi';
@@ -162,7 +162,7 @@ const EntityRegistration = () => {
         }
       } catch (error) {
         console.error('Error uploading image:', error);
-        toastService.error(error?.data?.message || 'Error uploading image. Please try again.');
+        toastService.apiError(error, 'Error uploading image. Please try again.');
       }
     }
   };

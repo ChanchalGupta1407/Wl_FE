@@ -106,7 +106,7 @@ const AmenitiesManagement = () => {
       toastService.success('Amenity removed successfully!');
       refetch(); // Refetch entity details to update both sections
     } catch (error) {
-      toastService.error('Failed to remove amenity. Please try again later.');
+      toastService.apiError(error, 'Failed to remove amenity. Please try again later.');
     }
     setConfirmationModal({ isOpen: false, amenity: null });
   };
@@ -135,7 +135,7 @@ const AmenitiesManagement = () => {
         navigate('/entity-manager/audit', { state: { fromSave: true } });
       }
     } catch (error) {
-      toastService.error('Failed to save amenities.Please try again later');
+      toastService.apiError(error, 'Failed to save amenities. Please try again later.');
     }
   };
 
@@ -153,7 +153,7 @@ const AmenitiesManagement = () => {
       setAvailableAmenities(updatedData);
     } catch (error) {
       console.error('Upload failed:', error);
-      toastService.error('Image upload failed. Please try again.');
+      toastService.apiError(error, 'Image upload failed. Please try again.');
     }
   };
 

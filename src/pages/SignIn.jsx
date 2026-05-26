@@ -598,15 +598,8 @@ const SignIn = () => {
           const isProfileComplete = responseData.user?.profileComplete !== false;
 
           if (isProfileComplete === false) {
-            const targetPath =
-              authModal.action === 'create'
-                ? '/booking/events/create'
-                : authModal.selectedEventId
-                  ? `/events/${authModal.selectedEventId}`
-                  : '/events';
-
             navigate('/booking/profile', {
-              state: { from: targetPath },
+              state: redirectFrom ? { from: redirectFrom } : location.state,
             });
             return;
           }

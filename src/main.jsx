@@ -8,10 +8,14 @@ import { PersistGate } from 'redux-persist/integration/react';
 import { ErrorBoundary } from 'react-error-boundary';
 import ErrorPage from './pages/Error';
 import { HelmetProvider } from 'react-helmet-async';
+import { initWebVitalsLogger } from './utils/webVitalsLogger';
 
 function ErrorFallback(props) {
   return <ErrorPage {...props} onReset={() => (window.location.href = '/')} />;
 }
+
+// Initialize performance metrics logger
+initWebVitalsLogger();
 
 // Config is now available at build time via import.meta.env
 // No need for async config loading

@@ -112,6 +112,21 @@ export const userApi = api.injectEndpoints({
         body: { fcmToken, platform },
       }),
     }),
+    
+    // ─── Notification Preferences ───
+    getNotificationPreferences: builder.query({
+      query: () => 'user/notification-preferences',
+      providesTags: ['User'],
+      transformResponse: (response) => response?.data || {},
+    }),
+    updateNotificationPreferences: builder.mutation({
+      query: (preferences) => ({
+        url: 'user/notification-preferences',
+        method: 'PUT',
+        body: preferences,
+      }),
+      invalidatesTags: ['User'],
+    }),
   }),
 });
 
@@ -129,4 +144,6 @@ export const {
   useGetWishlistQuery,
   useToggleWishlistMutation,
   useRegisterDeviceMutation,
+  useGetNotificationPreferencesQuery,
+  useUpdateNotificationPreferencesMutation,
 } = userApi;

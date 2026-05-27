@@ -125,7 +125,7 @@ const Profile = () => {
   useEffect(() => {
     if (qrCodeRes?.data) setQrCodeDataUrl(qrCodeRes.data);
     if (isQrCodeError)
-      toastService.error(qrCodeError?.data?.message || 'Failed to generate QR code.');
+      toastService.apiError(qrCodeError, 'Failed to generate QR code.');
   }, [qrCodeRes, isQrCodeError, qrCodeError]);
 
   const handleUpdateKeyHighlight = (newHighlights) => {
@@ -161,7 +161,7 @@ const Profile = () => {
       };
     } catch (err) {
       console.error('Download error:', err);
-      toastService.error('Failed to download QR Code');
+      toastService.apiError(err, 'Failed to download QR Code');
     }
   };
 
@@ -193,7 +193,7 @@ const Profile = () => {
       }
     } catch (error) {
       setIsProfileImageUploading(false);
-      toastService.error('Image upload failed');
+      toastService.apiError(error, 'Image upload failed');
     }
   };
 
@@ -312,7 +312,7 @@ const Profile = () => {
       await refetch();
       if (authUser?.isNewUser) navigate('/entity-manager/table-management');
     } catch (error) {
-      toastService.error('Error updating profile');
+      toastService.apiError(error, 'Error updating profile');
       console.error('Error updating profile:', error);
     }
   };

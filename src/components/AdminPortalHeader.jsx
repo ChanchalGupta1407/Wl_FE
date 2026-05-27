@@ -10,6 +10,8 @@ import { getS3url } from '../utils/Constant';
 import useHandleLogout from '../hooks/useHandleLogout';
 import NotificationMenu from '../components/common/NotificationMenu';
 import Icon from './Icon/Icon';
+import { useInvalidateGlobalCacheMutation } from '@/store/services/adminApi';
+import toast from '@/utils/toastService';
 
 function AdminPortalHeader({ title, onHandleClick, showButton }) {
   const navigate = useNavigate();
@@ -27,6 +29,8 @@ function AdminPortalHeader({ title, onHandleClick, showButton }) {
   const canGoBack = useCanGoBack();
   const dropdownRef = useRef(null);
 
+  const [invalidateGlobalCache, { isLoading: isClearingCache }] = useInvalidateGlobalCacheMutation();
+
   // Close dropdown when clicking outside
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -40,6 +44,16 @@ function AdminPortalHeader({ title, onHandleClick, showButton }) {
       return () => document.removeEventListener('mousedown', handleClickOutside);
     }
   }, [dropdownOpen]);
+
+  const handleClearCache = async () => {
+    try {
+      await invalidateGlobalCache().unwrap();
+      toast.success('System cache cleared successfully!');
+      setDropdownOpen(false);
+    } catch (err) {
+      toast.error('Failed to clear cache');
+    }
+  };
 
   const handleSettingsClick = () => {
     setDropdownOpen(!dropdownOpen);
@@ -221,6 +235,15 @@ function AdminPortalHeader({ title, onHandleClick, showButton }) {
                       <Icon name="Lock" className="w-6 h-6" />
                     </div>
                     <span className="text-sm text-gray-700">Change Password</span>
+                  </li>
+                  <li
+                    className="flex items-center gap-3 px-4 py-2.5 hover:bg-gray-50 cursor-pointer transition-colors"
+                    onClick={handleClearCache}
+                  >
+                    <div className="w-7 h-7 rounded-lg bg-gray-100 flex items-center justify-center flex-shrink-0">
+                      <Icon name="Refresh" className={`w-6 h-6 ${isClearingCache ? 'animate-spin' : ''}`} />
+                    </div>
+                    <span className="text-sm text-gray-700">{isClearingCache ? 'Clearing...' : 'Clear System Cache'}</span>
                   </li>
                   <li
                     className="flex items-center gap-3 px-4 py-2.5 hover:bg-red-50 cursor-pointer transition-colors group"

@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 
 import { useSelector } from 'react-redux';
 import Icon from './Icon/Icon';
@@ -370,7 +370,7 @@ export default function Subscription({ userType }) {
       toastService.success('Subscription cancelled successfully.');
       setShowCancelModal(false);
     } catch (error) {
-      toastService.error('Failed to cancel subscription. Please try again.');
+      toastService.apiError(error, 'Failed to cancel subscription. Please try again.');
     }
   };
 

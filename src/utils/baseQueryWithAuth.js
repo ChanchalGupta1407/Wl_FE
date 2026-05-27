@@ -76,12 +76,13 @@ export const baseQueryWithAuth = async (args, api, extraOptions) => {
     const refreshToken = api.getState().auth?.refreshToken;
 
     if (!refreshToken) {
+      // Capture authentication status before dispatching logout (which synchronously clears it)
+      const wasAuthenticated = api.getState().auth?.isAuthenticated;
       // No refresh token available, logout directly
       api.dispatch(logout());
       
       const isAuthPage = ['/signin', '/register', '/forgot-password', '/reset-password', '/otp-login'].some(path => window.location.pathname.startsWith(path));
-      const isAlreadyLoggedOut = !api.getState().auth?.isAuthenticated;
-      if (!isAuthPage && !isAlreadyLoggedOut) {
+      if (!isAuthPage && wasAuthenticated) {
         api.dispatch(openGatingModal({
           gatingType: 'auth',
           message: 'Please login to access this feature.',
@@ -108,11 +109,12 @@ export const baseQueryWithAuth = async (args, api, extraOptions) => {
       // Retry the original query with the new access token
       result = await baseQuery(args, api, extraOptions);
     } else {
+      // Capture authentication status before dispatching logout (which synchronously clears it)
+      const wasAuthenticated = api.getState().auth?.isAuthenticated;
       // Refresh token failed, log out the user
       api.dispatch(logout());
       const isAuthPage = ['/signin', '/register', '/forgot-password', '/reset-password', '/otp-login'].some(path => window.location.pathname.startsWith(path));
-      const isAlreadyLoggedOut = !api.getState().auth?.isAuthenticated;
-      if (!isAuthPage && !isAlreadyLoggedOut) {
+      if (!isAuthPage && wasAuthenticated) {
         api.dispatch(openGatingModal({
           gatingType: 'auth',
           message: 'Your session has expired. Please login again to continue.',

@@ -5,6 +5,8 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import {
   useGetCurrentUserDetailsQuery,
   useUpdateUserDetailsMutation,
+  useGetNotificationPreferencesQuery,
+  useUpdateNotificationPreferencesMutation,
 } from '@/store/services/userApi';
 import { useUploadFileMutation } from '@/store/services/api';
 import { RequiredLabel } from '@/utils/helperFunctions';
@@ -30,6 +32,8 @@ const ProfessionalProfile = () => {
   const location = useLocation();
   const { data: fetchedUserData, isLoading, refetch } = useGetCurrentUserDetailsQuery();
   const [updateUserDetails, { isLoading: isUpdating }] = useUpdateUserDetailsMutation();
+  const { data: notificationPrefs = {} } = useGetNotificationPreferencesQuery();
+  const [updateNotificationPrefs] = useUpdateNotificationPreferencesMutation();
   const [isEditing, setIsEditing] = useState(false);
   const wasProfileIncomplete = useRef(false);
   const redirectAfterCompletionRef = useRef(
@@ -45,9 +49,11 @@ const ProfessionalProfile = () => {
   const [address, setAddress] = useState({ street: '', city: '', state: '', pincode: '', country: 'India' });
   const [workAddress, setWorkAddress] = useState({ street: '', city: '', state: '', pincode: '', country: 'India' });
   const [company, setCompany] = useState('');
+  const [designation, setDesignation] = useState('');
   const [linkedin, setLinkedin] = useState('');
+  const [instagram, setInstagram] = useState('');
   const [website, setWebsite] = useState('');
-  const [defaultVisibility, setDefaultVisibility] = useState(false);
+  const [defaultVisibility, setDefaultVisibility] = useState(true);
   const [hideMyRegularStatus, setHideMyRegularStatus] = useState(false);
 
   const [uploadFile] = useUploadFileMutation();
@@ -126,6 +132,11 @@ const ProfessionalProfile = () => {
       return;
     }
 
+    if (!linkedin?.trim() && !instagram?.trim()) {
+      toastService.error('Please enter either a LinkedIn Profile URL or an Instagram Profile URL.');
+      return;
+    }
+
     try {
       if (contactNo) {
         const formattedContact = contactNo.trim();
@@ -184,7 +195,9 @@ const ProfessionalProfile = () => {
         profile_img: profilePictureUrl,
         bio,
         company,
+        designation,
         linkedin,
+        instagram,
         website,
         communitySettings: {
           defaultVisibility,
@@ -202,7 +215,7 @@ const ProfessionalProfile = () => {
       }
       setIsEditing(false);
 
-      const hasCompletedProfile = Boolean(name && email && contactNo);
+      const hasCompletedProfile = Boolean(name && email && contactNo && (linkedin?.trim() || instagram?.trim()));
       if (hasCompletedProfile) {
         dispatch(updateUser({ isNewUser: false, profileComplete: true, name, email, contact_no: contactNo }));
       }
@@ -212,7 +225,7 @@ const ProfessionalProfile = () => {
         navigate(redirectAfterCompletionRef.current || '/booking/dashboard', { replace: true });
       }
     } catch (error) {
-      toastService.error('Failed to update profile.');
+      toastService.apiError(error, 'Failed to update profile.');
     }
   };
 
@@ -228,14 +241,16 @@ const ProfessionalProfile = () => {
       setAddress(user?.address || { street: '', city: '', state: '', pincode: '', country: 'India' });
       setWorkAddress(user?.workLocation || { street: '', city: '', state: '', pincode: '', country: 'India' });
       setCompany(user?.company || '');
+      setDesignation(user?.designation || '');
       setLinkedin(user?.linkedin || '');
+      setInstagram(user?.instagram || '');
       setWebsite(user?.website || '');
-      setDefaultVisibility(user?.communitySettings?.defaultVisibility || false);
+      setDefaultVisibility(user?.communitySettings?.defaultVisibility ?? true);
       setHideMyRegularStatus(user?.communitySettings?.hideMyRegularStatus || false);
     }
   }, [fetchedUserData]);
 
-  const isProfileIncomplete = !name || !email || !contactNo;
+  const isProfileIncomplete = !name || !email || !contactNo || (!linkedin?.trim() && !instagram?.trim());
 
   useEffect(() => {
     if (!isLoading && fetchedUserData && isProfileIncomplete) {
@@ -257,7 +272,7 @@ const ProfessionalProfile = () => {
           <div>
             <p className="text-amber-800 font-semibold text-sm">Complete Your Profile</p>
             <p className="text-amber-700 text-xs mt-1">
-              Fill in your name, email, and contact number to start booking workspaces.
+              Fill in your name, email, contact number, and either a LinkedIn or Instagram profile URL to start booking workspaces.
             </p>
           </div>
         </div>
@@ -403,16 +418,16 @@ const ProfessionalProfile = () => {
                 type="text"
                 id="designation"
                 className="mt-1 block w-full p-2.5 text-sm md:text-base md:p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
-                value={fetchedUserData?.data?.user?.designation || ''}
-                readOnly
-                disabled
+                value={designation}
+                onChange={(e) => setDesignation(e.target.value)}
+                disabled={!isEditing}
                 placeholder="Title (from role)"
               />
             </div>
           </div>
 
-          {/* LinkedIn & Website */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {/* LinkedIn, Instagram & Website */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
               <label htmlFor="linkedin" className="block text-sm font-medium text-gray-600">LinkedIn Profile URL</label>
               <input
@@ -423,6 +438,18 @@ const ProfessionalProfile = () => {
                 onChange={(e) => setLinkedin(e.target.value)}
                 disabled={!isEditing}
                 placeholder="https://linkedin.com/in/username"
+              />
+            </div>
+            <div>
+              <label htmlFor="instagram" className="block text-sm font-medium text-gray-600">Instagram Profile URL</label>
+              <input
+                type="url"
+                id="instagram"
+                className="mt-1 block w-full p-2.5 text-sm md:text-base md:p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
+                value={instagram}
+                onChange={(e) => setInstagram(e.target.value)}
+                disabled={!isEditing}
+                placeholder="https://instagram.com/username"
               />
             </div>
             <div>
@@ -485,6 +512,95 @@ const ProfessionalProfile = () => {
                     }`}
                 />
               </button>
+            </div>
+          </div>
+
+          {/* Notification Preferences */}
+          <div className="bg-indigo-50/40 rounded-xl p-6 border border-indigo-100 mt-8">
+            <h3 className="md:text-lg text-base font-semibold text-gray-800 mb-4">Notification Preferences</h3>
+            
+            <div className="grid md:grid-cols-2 gap-x-8 gap-y-4">
+              <div>
+                <h4 className="text-sm font-bold text-gray-600 mb-3">Channels</h4>
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm text-gray-700">Push Notifications</span>
+                    <button
+                      type="button"
+                      onClick={() => updateNotificationPrefs({ receivePushNotifications: !(notificationPrefs.receivePushNotifications ?? true) })}
+                      className={`relative inline-flex h-6 w-11 flex-shrink-0 rounded-full border-2 border-transparent focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-300 ease-in-out cursor-pointer ${(notificationPrefs.receivePushNotifications ?? true) ? 'bg-indigo-600' : 'bg-gray-300'}`}
+                    >
+                      <span className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-md ring-0 transition-transform duration-300 ease-in-out ${(notificationPrefs.receivePushNotifications ?? true) ? 'translate-x-6' : 'translate-x-0.5'}`} />
+                    </button>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm text-gray-700">Email Notifications</span>
+                    <button
+                      type="button"
+                      onClick={() => updateNotificationPrefs({ receiveEmailNotifications: !(notificationPrefs.receiveEmailNotifications ?? true) })}
+                      className={`relative inline-flex h-6 w-11 flex-shrink-0 rounded-full border-2 border-transparent focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-300 ease-in-out cursor-pointer ${(notificationPrefs.receiveEmailNotifications ?? true) ? 'bg-indigo-600' : 'bg-gray-300'}`}
+                    >
+                      <span className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-md ring-0 transition-transform duration-300 ease-in-out ${(notificationPrefs.receiveEmailNotifications ?? true) ? 'translate-x-6' : 'translate-x-0.5'}`} />
+                    </button>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm text-gray-700">SMS Notifications</span>
+                    <button
+                      type="button"
+                      onClick={() => updateNotificationPrefs({ receiveSmsNotifications: !(notificationPrefs.receiveSmsNotifications ?? false) })}
+                      className={`relative inline-flex h-6 w-11 flex-shrink-0 rounded-full border-2 border-transparent focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-300 ease-in-out cursor-pointer ${(notificationPrefs.receiveSmsNotifications ?? false) ? 'bg-indigo-600' : 'bg-gray-300'}`}
+                    >
+                      <span className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-md ring-0 transition-transform duration-300 ease-in-out ${(notificationPrefs.receiveSmsNotifications ?? false) ? 'translate-x-6' : 'translate-x-0.5'}`} />
+                    </button>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm text-gray-700">WhatsApp Notifications</span>
+                    <button
+                      type="button"
+                      onClick={() => updateNotificationPrefs({ receiveWhatsappNotifications: !(notificationPrefs.receiveWhatsappNotifications ?? false) })}
+                      className={`relative inline-flex h-6 w-11 flex-shrink-0 rounded-full border-2 border-transparent focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-300 ease-in-out cursor-pointer ${(notificationPrefs.receiveWhatsappNotifications ?? false) ? 'bg-indigo-600' : 'bg-gray-300'}`}
+                    >
+                      <span className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-md ring-0 transition-transform duration-300 ease-in-out ${(notificationPrefs.receiveWhatsappNotifications ?? false) ? 'translate-x-6' : 'translate-x-0.5'}`} />
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <h4 className="text-sm font-bold text-gray-600 mb-3">Notification Types</h4>
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm text-gray-700">Booking Updates</span>
+                    <button
+                      type="button"
+                      onClick={() => updateNotificationPrefs({ notificationTypes: { ...notificationPrefs.notificationTypes, booking: !(notificationPrefs.notificationTypes?.booking ?? true) }})}
+                      className={`relative inline-flex h-6 w-11 flex-shrink-0 rounded-full border-2 border-transparent focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-300 ease-in-out cursor-pointer ${(notificationPrefs.notificationTypes?.booking ?? true) ? 'bg-indigo-600' : 'bg-gray-300'}`}
+                    >
+                      <span className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-md ring-0 transition-transform duration-300 ease-in-out ${(notificationPrefs.notificationTypes?.booking ?? true) ? 'translate-x-6' : 'translate-x-0.5'}`} />
+                    </button>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm text-gray-700">Event Broadcasts</span>
+                    <button
+                      type="button"
+                      onClick={() => updateNotificationPrefs({ notificationTypes: { ...notificationPrefs.notificationTypes, eventBroadcasts: !(notificationPrefs.notificationTypes?.eventBroadcasts ?? true) }})}
+                      className={`relative inline-flex h-6 w-11 flex-shrink-0 rounded-full border-2 border-transparent focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-300 ease-in-out cursor-pointer ${(notificationPrefs.notificationTypes?.eventBroadcasts ?? true) ? 'bg-indigo-600' : 'bg-gray-300'}`}
+                    >
+                      <span className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-md ring-0 transition-transform duration-300 ease-in-out ${(notificationPrefs.notificationTypes?.eventBroadcasts ?? true) ? 'translate-x-6' : 'translate-x-0.5'}`} />
+                    </button>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm text-gray-700">Promotions & Offers</span>
+                    <button
+                      type="button"
+                      onClick={() => updateNotificationPrefs({ notificationTypes: { ...notificationPrefs.notificationTypes, promotional: !(notificationPrefs.notificationTypes?.promotional ?? true) }})}
+                      className={`relative inline-flex h-6 w-11 flex-shrink-0 rounded-full border-2 border-transparent focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-300 ease-in-out cursor-pointer ${(notificationPrefs.notificationTypes?.promotional ?? true) ? 'bg-indigo-600' : 'bg-gray-300'}`}
+                    >
+                      <span className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-md ring-0 transition-transform duration-300 ease-in-out ${(notificationPrefs.notificationTypes?.promotional ?? true) ? 'translate-x-6' : 'translate-x-0.5'}`} />
+                    </button>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -709,7 +825,12 @@ const ProfessionalProfile = () => {
                           pincode: parts[3] || '',
                           country: parts[4] || 'India',
                         }));
-                        setDefaultVisibility(user?.communitySettings?.defaultVisibility || false);
+                        setCompany(user?.company || '');
+                        setDesignation(user?.designation || '');
+                        setWebsite(user?.website || '');
+                        setLinkedin(user?.linkedin || '');
+                        setInstagram(user?.instagram || '');
+                        setDefaultVisibility(user?.communitySettings?.defaultVisibility ?? true);
                         setHideMyRegularStatus(user?.communitySettings?.hideMyRegularStatus || false);
                       }
                       setIsEditing(false);
@@ -721,8 +842,8 @@ const ProfessionalProfile = () => {
                   <Button
                     type="submit"
                     onClick={handleSave}
-                    disabled={isUpdating}
-                    className={`flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-[#0d9488] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[var(--focus-color)] disabled:opacity-50 disabled:cursor-not-allowed w-full sm:w-auto ${isUpdating || !name?.trim() || !email?.trim() || !contactNo?.trim()
+                    disabled={isUpdating || !name?.trim() || !email?.trim() || !contactNo?.trim() || (!linkedin?.trim() && !instagram?.trim())}
+                    className={`flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-[#0d9488] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[var(--focus-color)] disabled:opacity-50 disabled:cursor-not-allowed w-full sm:w-auto ${isUpdating || !name?.trim() || !email?.trim() || !contactNo?.trim() || (!linkedin?.trim() && !instagram?.trim())
                         ? 'opacity-50 cursor-not-allowed'
                         : ''
                       }`}

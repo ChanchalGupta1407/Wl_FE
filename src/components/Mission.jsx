@@ -1,4 +1,4 @@
-﻿// import React, { useEffect } from "react";
+// import React, { useEffect } from "react";
 // import { LuCheckCircle, LuTarget } from "react-icons/lu";
 // import AOS from 'aos';
 // import 'aos/dist/aos.css';
@@ -136,7 +136,7 @@ const Mission = () => {
             <div className="w-24 h-1 bg-[#134e4a] mb-8"></div>
             <p className="text-base md:text-lg lg:text-xl text-[#ccfbf1] mb-8">
               To create a network of inspiring workspaces that empower professionals to work
-              efficiently while enhancing their wellbeing through thoughtful amenities and community
+              efficiently while enhancing their well-being through thoughtful amenities and community
               connections.
             </p>
             {/* <button className="bg-white hover:bg-teal-50 text-teal-700 font-semibold py-3 px-6 rounded-lg transition-all duration-300 transform hover:-translate-y-1 hover:shadow-lg">

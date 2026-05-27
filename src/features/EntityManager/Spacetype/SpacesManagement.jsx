@@ -92,7 +92,7 @@ const SpaceTypeManagement = () => {
         navigate('/entity-manager', { state: { fromSave: true } });
       }
     } catch (error) {
-      toastService.error('Failed to save space types.');
+      toastService.apiError(error, 'Failed to save space types.');
     }
   };
 
@@ -126,7 +126,7 @@ const SpaceTypeManagement = () => {
       toastService.success('Space Type removed successfully!');
       refetch(); // Refetch entity details to update both sections
     } catch (error) {
-      toastService.error('Failed to remove space type. Please try again later.');
+      toastService.apiError(error, 'Failed to remove space type. Please try again later.');
     }
     setConfirmationModal({ isOpen: false, spaceType: null });
   };

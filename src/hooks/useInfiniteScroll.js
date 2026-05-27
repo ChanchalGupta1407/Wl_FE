@@ -23,10 +23,12 @@ export const useInfiniteScroll = ({
     setPage(initialPage);
   }, [initialPage]);
 
+  const hasMoreValue = typeof hasMore === 'function' ? hasMore(page) : hasMore;
+
   useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries[0].isIntersecting && hasMore && !isLoading) {
+        if (entries[0].isIntersecting && hasMoreValue && !isLoading) {
           setPage((prev) => prev + 1);
         }
       },
@@ -43,7 +45,7 @@ export const useInfiniteScroll = ({
         observer.unobserve(currentTarget);
       }
     };
-  }, [hasMore, isLoading, threshold]);
+  }, [hasMoreValue, isLoading, threshold]);
 
   return { 
     page, 

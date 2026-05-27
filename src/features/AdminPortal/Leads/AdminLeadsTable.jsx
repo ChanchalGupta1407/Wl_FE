@@ -1,4 +1,4 @@
-﻿import React, { useState } from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import DataTable from '../../../components/DataTable';
 import Icon from '../../../components/Icon/Icon';
@@ -9,7 +9,8 @@ import toastService from '../../../utils/toastService';
 import {
   useDeleteAdminLeadMutation,
   useUpdateAdminLeadMutation,
-} from '../../../store/services/adminApi';
+} from '../../../store/services/leadApi';
+import { STATUS_COLORS, LEAD_STATUSES } from '../../../constants/crmConstants';
 import {
   Select,
   SelectContent,
@@ -109,17 +110,6 @@ const AdminLeadsTable = ({
     }
   };
 
-  const STATUS_COLORS = {
-    New: 'bg-blue-100 text-[#0d9488]',
-    Contacted: 'bg-yellow-100 text-yellow-700',
-    'Meeting/Demo': 'bg-purple-100 text-purple-700',
-    Negotiation: 'bg-orange-100 text-orange-700',
-    Converted: 'bg-green-100 text-green-700',
-    Lost: 'bg-gray-200 text-gray-700',
-  };
-
-  const STATUS_OPTIONS = ['New', 'Contacted', 'Meeting/Demo', 'Negotiation', 'Converted', 'Lost'];
-
   const handleStatusChange = async (leadId, newStatus) => {
     try {
       await updateAdminLead({ leadId, status: newStatus }).unwrap();
@@ -145,7 +135,7 @@ const AdminLeadsTable = ({
         <SelectValue placeholder="Status" />
       </SelectTrigger>
       <SelectContent>
-        {STATUS_OPTIONS.map((s) => (
+        {LEAD_STATUSES.map((s) => (
           <SelectItem key={s} value={s}>
             {s}
           </SelectItem>
@@ -184,15 +174,10 @@ const AdminLeadsTable = ({
       render: (value) => value || 'N/A',
     },
     {
-      label: 'Type',
-      key: 'type',
-      render: () => 'Lead',
+      label: 'City',
+      key: 'city',
+      render: (value) => value || 'N/A',
     },
-    // {
-    //   label: 'City',
-    //   key: 'city',
-    //   render: (value) => value || 'N/A',
-    // },
     {
       label: 'Created On',
       key: 'createdAt',
@@ -203,11 +188,11 @@ const AdminLeadsTable = ({
       key: 'status',
       render: (value, row) => renderStatusSelect(value || 'New', row),
     },
-    // {
-    //   label: 'Next Follow Up',
-    //   key: 'nextFollowUp',
-    //   render: (value) => (value ? new Date(value).toLocaleDateString() : 'N/A'),
-    // },
+    {
+      label: 'Next Follow Up',
+      key: 'nextFollowUp',
+      render: (value) => (value ? new Date(value).toLocaleDateString('en-GB') : 'N/A'),
+    },
     {
       label: 'Actions',
       key: 'actions',

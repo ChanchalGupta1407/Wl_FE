@@ -1,6 +1,49 @@
 import React from 'react';
-import { toast } from 'react-toastify';
+import { toast, cssTransition } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
+
+// --- ANIMATION TRANSITIONS ---
+const SlideTransition = cssTransition({
+  enter: 'toast-slide-enter',
+  exit: 'toast-slide-exit',
+  appendPosition: false,
+  collapse: true,
+  collapseDuration: 300,
+});
+
+const BounceTransition = cssTransition({
+  enter: 'toast-bounce-enter',
+  exit: 'toast-bounce-exit',
+  appendPosition: false,
+  collapse: true,
+  collapseDuration: 300,
+});
+
+const FlipTransition = cssTransition({
+  enter: 'toast-flip-enter',
+  exit: 'toast-flip-exit',
+  appendPosition: false,
+  collapse: true,
+  collapseDuration: 300,
+});
+
+const HologramTransition = cssTransition({
+  enter: 'toast-hologram-enter',
+  exit: 'toast-hologram-exit',
+  appendPosition: false,
+  collapse: true,
+  collapseDuration: 300,
+});
+
+const getTransition = (animationName) => {
+  switch (animationName) {
+    case 'bounce': return BounceTransition;
+    case 'flip': return FlipTransition;
+    case 'hologram': return HologramTransition;
+    case 'slide':
+    default: return SlideTransition;
+  }
+};
 
 // Minimalist custom icons using raw SVG to prevent bundle bloat
 const SuccessIcon = () => (
@@ -38,6 +81,7 @@ const defaultOptions = {
   pauseOnHover: true,
   draggable: true,
   closeButton: false, // Hidden for a cleaner, minimalist look
+  transition: SlideTransition,
   className: '!bg-white !shadow-[0_8px_30px_rgba(0,0,0,0.06)] !border !border-slate-100 !rounded-[16px] !px-4 !py-3.5 !min-h-0 !w-auto !max-w-md !mx-auto',
   bodyClassName: '!text-slate-800 !font-sans !text-[14px] !font-medium !p-0 !m-0 !flex !items-center !gap-3',
 };
@@ -49,6 +93,7 @@ const toastService = {
     activeToastId = toast.success(message, {
       ...defaultOptions,
       ...options,
+      transition: options.animation ? getTransition(options.animation) : defaultOptions.transition,
       icon: <SuccessIcon />,
       onClose: () => {
         activeToastId = null;
@@ -61,16 +106,24 @@ const toastService = {
     toast.error(message, {
       ...defaultOptions,
       ...options,
+      transition: options.animation ? getTransition(options.animation) : defaultOptions.transition,
       icon: <ErrorIcon />,
       toastId: `error-${Date.now()}`,
       autoClose: options.autoClose || 5000,
     });
   },
 
+  apiError: (error, defaultMessage = 'An error occurred', options = {}) => {
+    // Extract specific backend error if available, else fallback to the provided frontend message
+    const message = error?.data?.message || error?.data?.error || error?.message || defaultMessage;
+    toastService.error(message, options);
+  },
+
   warning: (message, options = {}) => {
     toast.warn(message, {
       ...defaultOptions,
       ...options,
+      transition: options.animation ? getTransition(options.animation) : defaultOptions.transition,
       icon: <WarningIcon />,
       toastId: `warning-${Date.now()}`,
     });
@@ -80,6 +133,7 @@ const toastService = {
     toast.info(message, {
       ...defaultOptions,
       ...options,
+      transition: options.animation ? getTransition(options.animation) : defaultOptions.transition,
       icon: <InfoIcon />,
       toastId: options.toastId || `info-${Date.now()}`,
     });
@@ -89,6 +143,7 @@ const toastService = {
     return toast.loading(message, {
       ...defaultOptions,
       ...options,
+      transition: options.animation ? getTransition(options.animation) : defaultOptions.transition,
       className: '!bg-white !shadow-[0_8px_30px_rgba(0,0,0,0.06)] !border !border-slate-100 !rounded-[16px] !px-4 !py-3.5 !min-h-0 !w-auto !max-w-md !mx-auto',
       bodyClassName: '!text-slate-800 !font-sans !text-[14px] !font-medium !p-0 !m-0',
     });
@@ -114,6 +169,7 @@ const toastService = {
       {
         ...defaultOptions,
         ...options,
+        transition: options.animation ? getTransition(options.animation) : defaultOptions.transition,
         icon: <SuccessIcon />,
       }
     );
@@ -122,20 +178,24 @@ const toastService = {
   // --- NEW IDEA 2: Promise Toasts ---
   // Automatically handles loading, success, and error states for an async action
   promise: (promise, messages = { pending: 'Loading...', success: 'Success!', error: 'Failed' }, options = {}) => {
+    const transition = options.animation ? getTransition(options.animation) : defaultOptions.transition;
     return toast.promise(promise, {
       pending: {
         render: messages.pending,
         ...defaultOptions,
+        transition,
         className: '!bg-white !shadow-[0_8px_30px_rgba(0,0,0,0.06)] !border !border-slate-100 !rounded-[16px] !px-4 !py-3.5 !min-h-0',
       },
       success: {
         render: messages.success,
         ...defaultOptions,
+        transition,
         icon: <SuccessIcon />,
       },
       error: {
         render: messages.error,
         ...defaultOptions,
+        transition,
         icon: <ErrorIcon />,
       }
     });

@@ -35,7 +35,7 @@ const EventBookingConfirmPage = () => {
     });
   const profileUser = professionalProfileResponse?.data?.user || null;
 
-  const event = useMemo(() => eventResponse?.data || null, [eventResponse]);
+  const event = useMemo(() => eventResponse?.data || (eventResponse?._id ? eventResponse : null), [eventResponse]);
   const schedule = useMemo(() => getEventSchedule(event || {}), [event]);
   const backTarget = event?._id ? `/events/${event._id}` : '/events';
   const backState = event?._id
@@ -291,7 +291,7 @@ const EventBookingConfirmPage = () => {
         return;
       }
     } catch (error) {
-      toastService.error(error?.data?.message || 'Invalid or inactive coupon code');
+      toastService.apiError(error, 'Invalid or inactive coupon code');
       return;
     }
 
@@ -339,7 +339,7 @@ const EventBookingConfirmPage = () => {
         },
       });
     } catch (err) {
-      toastService.error(err?.data?.message || 'Failed to confirm seat.');
+      toastService.apiError(err, 'Failed to confirm seat.');
     }
   };
 

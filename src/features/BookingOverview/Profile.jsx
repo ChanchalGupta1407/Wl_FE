@@ -49,6 +49,7 @@ const ProfessionalProfile = () => {
   const [address, setAddress] = useState({ street: '', city: '', state: '', pincode: '', country: 'India' });
   const [workAddress, setWorkAddress] = useState({ street: '', city: '', state: '', pincode: '', country: 'India' });
   const [company, setCompany] = useState('');
+  const [designation, setDesignation] = useState('');
   const [linkedin, setLinkedin] = useState('');
   const [instagram, setInstagram] = useState('');
   const [website, setWebsite] = useState('');
@@ -194,6 +195,7 @@ const ProfessionalProfile = () => {
         profile_img: profilePictureUrl,
         bio,
         company,
+        designation,
         linkedin,
         instagram,
         website,
@@ -239,6 +241,7 @@ const ProfessionalProfile = () => {
       setAddress(user?.address || { street: '', city: '', state: '', pincode: '', country: 'India' });
       setWorkAddress(user?.workLocation || { street: '', city: '', state: '', pincode: '', country: 'India' });
       setCompany(user?.company || '');
+      setDesignation(user?.designation || '');
       setLinkedin(user?.linkedin || '');
       setInstagram(user?.instagram || '');
       setWebsite(user?.website || '');
@@ -415,9 +418,9 @@ const ProfessionalProfile = () => {
                 type="text"
                 id="designation"
                 className="mt-1 block w-full p-2.5 text-sm md:text-base md:p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
-                value={fetchedUserData?.data?.user?.designation || ''}
-                readOnly
-                disabled
+                value={designation}
+                onChange={(e) => setDesignation(e.target.value)}
+                disabled={!isEditing}
                 placeholder="Title (from role)"
               />
             </div>
@@ -822,6 +825,9 @@ const ProfessionalProfile = () => {
                           pincode: parts[3] || '',
                           country: parts[4] || 'India',
                         }));
+                        setCompany(user?.company || '');
+                        setDesignation(user?.designation || '');
+                        setWebsite(user?.website || '');
                         setLinkedin(user?.linkedin || '');
                         setInstagram(user?.instagram || '');
                         setDefaultVisibility(user?.communitySettings?.defaultVisibility ?? true);

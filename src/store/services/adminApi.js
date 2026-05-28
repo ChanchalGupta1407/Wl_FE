@@ -493,7 +493,6 @@ export const adminApi = api.injectEndpoints({
       query: (subscriptionId) => ({
         url: `/admin/subscriptions/${subscriptionId}`,
       }),
-      transformResponse: (response) => response._doc,
     }),
 
     // Support Ticket Management

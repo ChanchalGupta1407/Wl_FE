@@ -1,0 +1,898 @@
+{
+  "//": "==========================================================================",
+  "// WORKLEISURE PERFORMANCE TESTING - MASTER FLOW CONFIGURATION": "",
+  "// =========================================================================": "",
+  "// HOW TO EDIT:": "",
+  "//   1. Each flow is an array of 'steps' executed in sequence.": "",
+  "//   2. Each step has a 'type' (navigate|click|fill|snapshot|scroll|wait|script).": "",
+  "//   3. Selectors use Playwright syntax (CSS, text=, data-testid=, etc.).": "",
+  "//   4. Use {{VARIABLE}} in URLs/selectors to inject from 'testData'.": "",
+  "//   5. Set 'skip: true' on any step or flow to skip it.": "",
+  "//   6. 'lighthouseMode' on steps: 'navigation' (full page load), 'timespan' (interaction), 'snapshot' (point-in-time).": "",
+  "// =========================================================================": "",
+
+  "environments": {
+    "local":  "http://localhost:5173",
+    "dev":    "https://dev.workleisure.in",
+    "stage":  "https://stage.workleisure.in",
+    "prod":   "https://www.workleisure.in"
+  },
+
+  "testData": {
+    "// Replace these with real IDs from your test/staging database": "",
+    "ENTITY_ID":        "YOUR_TEST_ENTITY_ID",
+    "ENTITY_SLUG":      "YOUR_TEST_ENTITY_SLUG",
+    "BOOKING_ID":       "YOUR_TEST_BOOKING_ID",
+    "EVENT_ID":         "YOUR_TEST_EVENT_ID",
+    "ORG_ID":           "YOUR_TEST_ORG_ID",
+    "TABLE_NO":         "T1",
+    "PROMO_CODE":       "TESTPROMO"
+  },
+
+  "razorpayTestCredentials": {
+    "// Razorpay test-mode card details for stage/dev payments": "",
+    "cardNumber":  "4111 1111 1111 1111",
+    "expiry":      "12/35",
+    "cvv":         "123",
+    "name":        "Test User",
+    "otp":         "123456",
+    "upiId":       "success@razorpay"
+  },
+
+  "authentication": {
+    "// Login selectors — update if your signin page changes": "",
+    "loginUrl":           "/signin",
+    "emailSelector":      "input[type=\"email\"], input[name=\"email\"]",
+    "passwordSelector":   "input[type=\"password\"], input[name=\"password\"]",
+    "submitSelector":     "button[type=\"submit\"], form button",
+    "postLoginWaitMs":    5000,
+    "dashboardIndicator": "[data-testid=\"dashboard\"], .dashboard, nav"
+  },
+
+  "crawlerConfig": {
+    "// Route manifest for the crawl mode — same structure as crawler-config.json": "",
+    "sampleData": {
+      ":id":             "default-id",
+      ":token":          "default-token",
+      ":entityId":       "default-entity-id",
+      ":eventId":        "default-event-id",
+      ":organisationId": "default-org-id",
+      ":auditType":      "general",
+      ":auditItemId":    "item-1"
+    },
+    "routeManifest": {
+      "Public": [
+        "/",
+        "/about",
+        "/contact-us",
+        "/register",
+        "/signin",
+        "/subscription-plans",
+        "/otp-login",
+        "/working-professional",
+        "/entity",
+        "/organisation",
+        "/events",
+        "/events/past",
+        "/privacy-policy",
+        "/terms-conditions",
+        "/workspace"
+      ],
+      "Admin": [
+        "/admin/dashboard",
+        "/admin/performance",
+        "/admin/entities",
+        "/admin/users-management",
+        "/admin/promo-codes",
+        "/admin/entity-audit",
+        "/admin/event-approvals",
+        "/admin/all-events",
+        "/admin/change-requests",
+        "/admin/master-data",
+        "/admin/visitors",
+        "/admin/bookings",
+        "/admin/referral-management",
+        "/admin/leads",
+        "/admin/email-campaigns",
+        "/admin/audit-management",
+        "/admin/bookings-overview",
+        "/admin/plans",
+        "/admin/organisations",
+        "/admin/subscriptions",
+        "/admin/support-tickets",
+        "/admin/cashout-requests",
+        "/admin/transactions",
+        "/admin/cron-management",
+        "/admin/menu-management",
+        "/admin/food-orders"
+      ],
+      "Entity Manager": [
+        "/entity-manager",
+        "/entity-manager/profile",
+        "/entity-manager/menu",
+        "/entity-manager/amenity",
+        "/entity-manager/space",
+        "/entity-manager/all-bookings",
+        "/entity-manager/subscriptions",
+        "/entity-manager/wallet",
+        "/entity-manager/table-management",
+        "/entity-manager/audit",
+        "/entity-manager/feedbacks",
+        "/entity-manager/support",
+        "/entity-manager/food-orders",
+        "/entity-manager/operating-hours",
+        "/entity-manager/entity-events"
+      ],
+      "Working Professional": [
+        "/booking/dashboard",
+        "/booking/profile",
+        "/booking/my-bookings",
+        "/booking/gift",
+        "/booking/credits",
+        "/booking/my-events",
+        "/booking/subscription",
+        "/booking/support",
+        "/booking/food-orders",
+        "/booking/networking"
+      ],
+      "Organisation": [
+        "/org/dashboard",
+        "/org/profile",
+        "/org/employee",
+        "/org/my-organisation",
+        "/org/subscription"
+      ]
+    }
+  },
+
+  "flows": {
+
+    "wp_full_booking": {
+      "name": "WP Full Booking Journey",
+      "description": "Registration → Profile → Workspace Discovery → Workspace Details → Booking Modal (Stage 1 & 2) → Razorpay Payment → My Bookings confirmation",
+      "requiresAuth": true,
+      "persona": "Working Professional",
+      "skip": false,
+      "steps": [
+        {
+          "id": "homepage_load",
+          "type": "navigate",
+          "url": "/",
+          "stepName": "Homepage Load",
+          "lighthouseMode": "navigation",
+          "description": "Land on homepage, measure initial load perf"
+        },
+        {
+          "id": "dismiss_overlay",
+          "type": "click",
+          "selector": "button:has-text('Close'), [data-testid='close-modal'], .modal-close",
+          "optional": true,
+          "waitAfterMs": 1000,
+          "description": "Dismiss any promotional overlay/modal if present"
+        },
+        {
+          "id": "login",
+          "type": "auth",
+          "stepName": "Login Interaction",
+          "lighthouseMode": "timespan",
+          "description": "Navigate to signin and authenticate with test credentials"
+        },
+        {
+          "id": "profile_completion_check",
+          "type": "navigate",
+          "url": "/booking/profile",
+          "stepName": "Profile Page Load",
+          "lighthouseMode": "navigation",
+          "waitAfterMs": 2000,
+          "description": "Verify profile completion guard — should load profile page"
+        },
+        {
+          "id": "go_to_workspace_listing",
+          "type": "navigate",
+          "url": "/workspace",
+          "stepName": "Workspace Listing",
+          "lighthouseMode": "navigation",
+          "waitAfterMs": 3000,
+          "description": "Browse available workspaces — the main discovery page"
+        },
+        {
+          "id": "scroll_workspace_listing",
+          "type": "scroll",
+          "distance": 800,
+          "stepName": "Scroll Workspace Listing",
+          "lighthouseMode": "timespan",
+          "description": "Scroll through workspace cards to trigger lazy loading"
+        },
+        {
+          "id": "click_workspace_card",
+          "type": "click",
+          "selector": "[data-testid='workspace-card']:first-child, .workspace-card:first-child, a[href*='/workspace/']:first-of-type",
+          "stepName": "Open Workspace Details",
+          "lighthouseMode": "timespan",
+          "waitAfterMs": 3000,
+          "description": "Click first workspace card to view details. UPDATE SELECTOR to match your actual workspace card component."
+        },
+        {
+          "id": "workspace_details_snapshot",
+          "type": "snapshot",
+          "stepName": "Workspace Details Page",
+          "description": "Capture performance snapshot of workspace details page"
+        },
+        {
+          "id": "click_book_now",
+          "type": "click",
+          "selector": "button:has-text('Book Now'), button:has-text('Book'), [data-testid='book-now-btn']",
+          "stepName": "Open Booking Modal (Stage 1)",
+          "lighthouseMode": "timespan",
+          "waitAfterMs": 2000,
+          "description": "Open the booking modal — Stage 1 (select timing, guests, reason). UPDATE SELECTOR if different."
+        },
+        {
+          "id": "booking_stage1_snapshot",
+          "type": "snapshot",
+          "stepName": "Booking Modal Stage 1",
+          "description": "Snapshot of booking modal Stage 1 (time, guests, reason)"
+        },
+        {
+          "id": "fill_booking_details",
+          "type": "script",
+          "description": "Fill in booking details in Stage 1 — customize this script for your actual form fields",
+          "code": "// TODO: Fill in your actual booking form interactions here\n// Example:\n// await page.selectOption('[data-testid=\"duration-type\"]', 'hourly');\n// await page.fill('[data-testid=\"guests\"]', '1');\n// await page.click('[data-testid=\"proceed-to-checkout\"]');\nconsole.log('   ℹ️  Stage 1 form fill — customize in perf-flows.config.json → wp_full_booking → fill_booking_details');\nawait page.waitForTimeout(1000);"
+        },
+        {
+          "id": "proceed_to_checkout",
+          "type": "click",
+          "selector": "button:has-text('Proceed'), button:has-text('Continue'), button:has-text('Next'), [data-testid='proceed-checkout']",
+          "stepName": "Booking Modal Stage 2 (Checkout)",
+          "lighthouseMode": "timespan",
+          "optional": true,
+          "waitAfterMs": 2000,
+          "description": "Move to Stage 2 checkout (promo codes, credits, payment). UPDATE SELECTOR."
+        },
+        {
+          "id": "booking_stage2_snapshot",
+          "type": "snapshot",
+          "stepName": "Booking Modal Stage 2 (Checkout)",
+          "description": "Snapshot of checkout stage with pricing, promos, credits"
+        },
+        {
+          "id": "apply_promo_code",
+          "type": "script",
+          "skip": true,
+          "description": "Apply a test promo code. Enable and customize when ready.",
+          "code": "// await page.fill('[data-testid=\"promo-input\"]', '{{PROMO_CODE}}');\n// await page.click('[data-testid=\"apply-promo\"]');\n// await page.waitForTimeout(1500);\nconsole.log('   ℹ️  Promo code step skipped — enable in config');"
+        },
+        {
+          "id": "click_pay",
+          "type": "click",
+          "selector": "button:has-text('Pay'), button:has-text('Book & Pay'), [data-testid='pay-btn']",
+          "stepName": "Initiate Payment",
+          "lighthouseMode": "timespan",
+          "optional": true,
+          "waitAfterMs": 3000,
+          "description": "Click pay to open Razorpay modal. UPDATE SELECTOR."
+        },
+        {
+          "id": "razorpay_payment",
+          "type": "script",
+          "skip": true,
+          "description": "Complete Razorpay test payment inside iframe. Enable on stage/dev with test keys.",
+          "code": "// Razorpay test payment automation\n// The Razorpay checkout opens in an iframe\ntry {\n  const rzpFrame = page.frameLocator('.razorpay-checkout-frame, iframe[src*=\"razorpay\"]');\n  await rzpFrame.locator('#card_number, input[name=\"card[number]\"]').fill('4111 1111 1111 1111');\n  await rzpFrame.locator('#card_expiry, input[name=\"card[expiry]\"]').fill('12/35');\n  await rzpFrame.locator('#card_cvv, input[name=\"card[cvv]\"]').fill('123');\n  await rzpFrame.locator('#card_name, input[name=\"card[name]\"]').fill('Test User');\n  await rzpFrame.locator('button[type=\"submit\"], #submitBtn').click();\n  // Wait for OTP page in test mode\n  await page.waitForTimeout(3000);\n  // Razorpay test mode auto-succeeds or may need OTP '123456'\n  console.log('   ✅ Razorpay test payment submitted');\n} catch (e) {\n  console.log('   ⚠️  Razorpay payment automation failed:', e.message);\n}"
+        },
+        {
+          "id": "post_payment_check",
+          "type": "navigate",
+          "url": "/booking/my-bookings",
+          "stepName": "My Bookings (Post-Payment)",
+          "lighthouseMode": "navigation",
+          "waitAfterMs": 3000,
+          "description": "Verify the booking appears in My Bookings after payment"
+        },
+        {
+          "id": "my_bookings_snapshot",
+          "type": "snapshot",
+          "stepName": "My Bookings Final State",
+          "description": "Final snapshot showing the newly created booking"
+        }
+      ]
+    },
+
+    "wp_subscription_purchase": {
+      "name": "WP Subscription Purchase",
+      "description": "Subscription Plans → Select Plan → Razorpay Subscription/Order → Active Subscription",
+      "requiresAuth": true,
+      "persona": "Working Professional",
+      "skip": false,
+      "steps": [
+        {
+          "id": "subscription_listing",
+          "type": "navigate",
+          "url": "/booking/subscription",
+          "stepName": "Subscription Plans Page",
+          "lighthouseMode": "navigation",
+          "waitAfterMs": 2000,
+          "description": "Load the subscription plans listing"
+        },
+        {
+          "id": "subscription_snapshot",
+          "type": "snapshot",
+          "stepName": "Subscription Plans Loaded",
+          "description": "Snapshot of available subscription plans (Day/Week/Month)"
+        },
+        {
+          "id": "select_plan",
+          "type": "click",
+          "selector": "[data-testid='plan-card']:first-child button, .plan-card:first-child button:has-text('Subscribe'), button:has-text('Get Pass')",
+          "stepName": "Select a Plan",
+          "lighthouseMode": "timespan",
+          "optional": true,
+          "waitAfterMs": 2000,
+          "description": "Click the first available plan to initiate subscription checkout. UPDATE SELECTOR."
+        },
+        {
+          "id": "subscription_checkout_snapshot",
+          "type": "snapshot",
+          "stepName": "Subscription Checkout",
+          "description": "Snapshot of subscription checkout/confirmation modal"
+        },
+        {
+          "id": "razorpay_subscription",
+          "type": "script",
+          "skip": true,
+          "description": "Complete Razorpay subscription payment. Enable on stage/dev.",
+          "code": "console.log('   ℹ️  Subscription Razorpay payment — enable and customize when ready');"
+        }
+      ]
+    },
+
+    "wp_food_ordering": {
+      "name": "WP Food Ordering Flow",
+      "description": "Active Booking → Food Menu → Add Items → Cart → Credits/Payment → Order Confirmation",
+      "requiresAuth": true,
+      "persona": "Working Professional",
+      "skip": false,
+      "steps": [
+        {
+          "id": "my_bookings",
+          "type": "navigate",
+          "url": "/booking/my-bookings",
+          "stepName": "My Bookings",
+          "lighthouseMode": "navigation",
+          "waitAfterMs": 2000,
+          "description": "Navigate to bookings to find an active booking for food ordering"
+        },
+        {
+          "id": "click_food_order",
+          "type": "click",
+          "selector": "button:has-text('Order Food'), button:has-text('Food'), [data-testid='order-food-btn']",
+          "stepName": "Open Food Order Modal",
+          "lighthouseMode": "timespan",
+          "optional": true,
+          "waitAfterMs": 2000,
+          "description": "Open the food ordering modal from an active booking. UPDATE SELECTOR."
+        },
+        {
+          "id": "food_menu_snapshot",
+          "type": "snapshot",
+          "stepName": "Food Menu Loaded",
+          "description": "Snapshot of the food menu with items and categories"
+        },
+        {
+          "id": "add_food_item",
+          "type": "click",
+          "selector": "[data-testid='add-to-cart']:first-child, button:has-text('Add'):first-of-type, .menu-item:first-child button",
+          "stepName": "Add Item to Cart",
+          "lighthouseMode": "timespan",
+          "optional": true,
+          "waitAfterMs": 1000,
+          "description": "Add first menu item to cart. UPDATE SELECTOR."
+        },
+        {
+          "id": "food_cart_snapshot",
+          "type": "snapshot",
+          "stepName": "Food Cart State",
+          "description": "Snapshot of cart with items, credit options, and total"
+        },
+        {
+          "id": "food_orders_page",
+          "type": "navigate",
+          "url": "/booking/food-orders",
+          "stepName": "Food Orders History",
+          "lighthouseMode": "navigation",
+          "waitAfterMs": 2000,
+          "description": "View past food orders page"
+        }
+      ]
+    },
+
+    "wp_events": {
+      "name": "WP Events Flow",
+      "description": "Public Events → Event Details → Book Event → My Events",
+      "requiresAuth": true,
+      "persona": "Working Professional",
+      "skip": false,
+      "steps": [
+        {
+          "id": "public_events",
+          "type": "navigate",
+          "url": "/events",
+          "stepName": "Public Events Page",
+          "lighthouseMode": "navigation",
+          "waitAfterMs": 2000,
+          "description": "Browse all published events"
+        },
+        {
+          "id": "click_event",
+          "type": "click",
+          "selector": "[data-testid='event-card']:first-child, .event-card:first-child a, a[href*='/events/']:first-of-type",
+          "stepName": "Open Event Details",
+          "lighthouseMode": "timespan",
+          "optional": true,
+          "waitAfterMs": 2000,
+          "description": "Click first event to view details. UPDATE SELECTOR."
+        },
+        {
+          "id": "event_details_snapshot",
+          "type": "snapshot",
+          "stepName": "Event Details Page",
+          "description": "Snapshot of event details with booking option"
+        },
+        {
+          "id": "my_events",
+          "type": "navigate",
+          "url": "/booking/my-events",
+          "stepName": "My Events Page",
+          "lighthouseMode": "navigation",
+          "waitAfterMs": 2000,
+          "description": "View user's events list"
+        }
+      ]
+    },
+
+    "wp_community_networking": {
+      "name": "WP Community & Networking",
+      "description": "Networking Dashboard → People at Venue → Connect → Community Posts",
+      "requiresAuth": true,
+      "persona": "Working Professional",
+      "skip": false,
+      "steps": [
+        {
+          "id": "networking_dashboard",
+          "type": "navigate",
+          "url": "/booking/networking",
+          "stepName": "Networking Dashboard",
+          "lighthouseMode": "navigation",
+          "waitAfterMs": 2000,
+          "description": "Open the networking/community dashboard"
+        },
+        {
+          "id": "networking_snapshot",
+          "type": "snapshot",
+          "stepName": "Networking Dashboard Loaded",
+          "description": "Snapshot of people at venue, regulars, connections"
+        },
+        {
+          "id": "scroll_networking",
+          "type": "scroll",
+          "distance": 500,
+          "stepName": "Scroll Networking Feed",
+          "lighthouseMode": "timespan",
+          "description": "Scroll through user cards and community posts"
+        }
+      ]
+    },
+
+    "wp_credits_wallet": {
+      "name": "WP Credits & Wallet",
+      "description": "Credits Page → Gift Page → Transaction History",
+      "requiresAuth": true,
+      "persona": "Working Professional",
+      "skip": false,
+      "steps": [
+        {
+          "id": "credits_page",
+          "type": "navigate",
+          "url": "/booking/credits",
+          "stepName": "Credits Page",
+          "lighthouseMode": "navigation",
+          "waitAfterMs": 2000,
+          "description": "View credit balance, earning history, and redemption"
+        },
+        {
+          "id": "credits_snapshot",
+          "type": "snapshot",
+          "stepName": "Credits Page State",
+          "description": "Snapshot of credit balance and history"
+        },
+        {
+          "id": "gift_page",
+          "type": "navigate",
+          "url": "/booking/gift",
+          "stepName": "Gift Page",
+          "lighthouseMode": "navigation",
+          "waitAfterMs": 2000,
+          "description": "Navigate to gift/voucher page"
+        }
+      ]
+    },
+
+    "wp_support": {
+      "name": "WP Support & Tickets",
+      "description": "Support Page → Raise Ticket → View Tickets",
+      "requiresAuth": true,
+      "persona": "Working Professional",
+      "skip": false,
+      "steps": [
+        {
+          "id": "support_page",
+          "type": "navigate",
+          "url": "/booking/support",
+          "stepName": "Support Page",
+          "lighthouseMode": "navigation",
+          "waitAfterMs": 2000,
+          "description": "Open the support/tickets page"
+        },
+        {
+          "id": "support_snapshot",
+          "type": "snapshot",
+          "stepName": "Support Page Loaded",
+          "description": "Snapshot of support tickets listing"
+        }
+      ]
+    },
+
+    "em_operations": {
+      "name": "Entity Manager Operations",
+      "description": "EM Dashboard → Profile → Menu Mgmt → Table Mgmt → Bookings → Wallet → Food Orders → Events",
+      "requiresAuth": true,
+      "persona": "Entity Manager",
+      "skip": false,
+      "steps": [
+        {
+          "id": "em_dashboard",
+          "type": "navigate",
+          "url": "/entity-manager",
+          "stepName": "EM Dashboard",
+          "lighthouseMode": "navigation",
+          "waitAfterMs": 3000,
+          "description": "Load entity manager dashboard with sales graphs, heatmap, retention"
+        },
+        {
+          "id": "em_dashboard_snapshot",
+          "type": "snapshot",
+          "stepName": "EM Dashboard Loaded",
+          "description": "Snapshot of EM dashboard metrics"
+        },
+        {
+          "id": "em_profile",
+          "type": "navigate",
+          "url": "/entity-manager/profile",
+          "stepName": "EM Profile",
+          "lighthouseMode": "navigation",
+          "waitAfterMs": 2000,
+          "description": "Entity profile management page"
+        },
+        {
+          "id": "em_menu",
+          "type": "navigate",
+          "url": "/entity-manager/menu",
+          "stepName": "Menu Management",
+          "lighthouseMode": "navigation",
+          "waitAfterMs": 2000,
+          "description": "Menu management — add/edit items, AI extraction"
+        },
+        {
+          "id": "em_tables",
+          "type": "navigate",
+          "url": "/entity-manager/table-management",
+          "stepName": "Table Management",
+          "lighthouseMode": "navigation",
+          "waitAfterMs": 2000,
+          "description": "Table/seat management and layout"
+        },
+        {
+          "id": "em_bookings",
+          "type": "navigate",
+          "url": "/entity-manager/all-bookings",
+          "stepName": "All Bookings",
+          "lighthouseMode": "navigation",
+          "waitAfterMs": 2000,
+          "description": "View and manage all bookings for this entity"
+        },
+        {
+          "id": "em_wallet",
+          "type": "navigate",
+          "url": "/entity-manager/wallet",
+          "stepName": "Entity Wallet",
+          "lighthouseMode": "navigation",
+          "waitAfterMs": 2000,
+          "description": "Wallet balance, earnings, cashout requests"
+        },
+        {
+          "id": "em_food_orders",
+          "type": "navigate",
+          "url": "/entity-manager/food-orders",
+          "stepName": "Food Orders Dashboard",
+          "lighthouseMode": "navigation",
+          "waitAfterMs": 2000,
+          "description": "Real-time food order management"
+        },
+        {
+          "id": "em_events",
+          "type": "navigate",
+          "url": "/entity-manager/entity-events",
+          "stepName": "Entity Events",
+          "lighthouseMode": "navigation",
+          "waitAfterMs": 2000,
+          "description": "Create and manage venue events"
+        },
+        {
+          "id": "em_operating_hours",
+          "type": "navigate",
+          "url": "/entity-manager/operating-hours",
+          "stepName": "Operating Hours",
+          "lighthouseMode": "navigation",
+          "waitAfterMs": 2000,
+          "description": "Set weekly availability schedule"
+        }
+      ]
+    },
+
+    "admin_platform_overview": {
+      "name": "Admin Platform Overview",
+      "description": "Admin Dashboard → Entities → Users → Plans → Subscriptions → Bookings → Transactions",
+      "requiresAuth": true,
+      "persona": "Admin",
+      "skip": false,
+      "steps": [
+        {
+          "id": "admin_dashboard",
+          "type": "navigate",
+          "url": "/admin/dashboard",
+          "stepName": "Admin Dashboard",
+          "lighthouseMode": "navigation",
+          "waitAfterMs": 3000,
+          "description": "Global admin dashboard — GMV, churn, revenue, top workspaces"
+        },
+        {
+          "id": "admin_dashboard_snapshot",
+          "type": "snapshot",
+          "stepName": "Admin Dashboard Loaded",
+          "description": "Snapshot of admin metrics"
+        },
+        {
+          "id": "admin_entities",
+          "type": "navigate",
+          "url": "/admin/entities",
+          "stepName": "Entity Management",
+          "lighthouseMode": "navigation",
+          "waitAfterMs": 2000,
+          "description": "All entities listing with status filters"
+        },
+        {
+          "id": "admin_users",
+          "type": "navigate",
+          "url": "/admin/users-management",
+          "stepName": "User Management",
+          "lighthouseMode": "navigation",
+          "waitAfterMs": 2000,
+          "description": "Platform-wide user management"
+        },
+        {
+          "id": "admin_plans",
+          "type": "navigate",
+          "url": "/admin/plans",
+          "stepName": "Plan Management",
+          "lighthouseMode": "navigation",
+          "waitAfterMs": 2000,
+          "description": "CRUD subscription plans"
+        },
+        {
+          "id": "admin_subscriptions",
+          "type": "navigate",
+          "url": "/admin/subscriptions",
+          "stepName": "Active Subscriptions",
+          "lighthouseMode": "navigation",
+          "waitAfterMs": 2000,
+          "description": "Monitor active subscriptions"
+        },
+        {
+          "id": "admin_bookings",
+          "type": "navigate",
+          "url": "/admin/bookings-overview",
+          "stepName": "Bookings Overview",
+          "lighthouseMode": "navigation",
+          "waitAfterMs": 2000,
+          "description": "Global booking visibility"
+        },
+        {
+          "id": "admin_transactions",
+          "type": "navigate",
+          "url": "/admin/transactions",
+          "stepName": "Transactions",
+          "lighthouseMode": "navigation",
+          "waitAfterMs": 2000,
+          "description": "All platform transactions"
+        },
+        {
+          "id": "admin_cashouts",
+          "type": "navigate",
+          "url": "/admin/cashout-requests",
+          "stepName": "Cashout Requests",
+          "lighthouseMode": "navigation",
+          "waitAfterMs": 2000,
+          "description": "Pending entity cashout approvals"
+        },
+        {
+          "id": "admin_audit",
+          "type": "navigate",
+          "url": "/admin/entity-audit",
+          "stepName": "Entity Audits",
+          "lighthouseMode": "navigation",
+          "waitAfterMs": 2000,
+          "description": "Entity verification audit pipeline"
+        },
+        {
+          "id": "admin_events",
+          "type": "navigate",
+          "url": "/admin/event-approvals",
+          "stepName": "Event Approvals",
+          "lighthouseMode": "navigation",
+          "waitAfterMs": 2000,
+          "description": "Pending event approvals"
+        },
+        {
+          "id": "admin_promos",
+          "type": "navigate",
+          "url": "/admin/promo-codes",
+          "stepName": "Promo Codes",
+          "lighthouseMode": "navigation",
+          "waitAfterMs": 2000,
+          "description": "Manage discount/promo codes"
+        },
+        {
+          "id": "admin_crons",
+          "type": "navigate",
+          "url": "/admin/cron-management",
+          "stepName": "Cron Management",
+          "lighthouseMode": "navigation",
+          "waitAfterMs": 2000,
+          "description": "Monitor and trigger CRON jobs"
+        }
+      ]
+    },
+
+    "org_management": {
+      "name": "Organisation B2B Flow",
+      "description": "Org Dashboard → Profile → Employees → Subscription",
+      "requiresAuth": true,
+      "persona": "Organisation",
+      "skip": false,
+      "steps": [
+        {
+          "id": "org_dashboard",
+          "type": "navigate",
+          "url": "/org/dashboard",
+          "stepName": "Org Dashboard",
+          "lighthouseMode": "navigation",
+          "waitAfterMs": 2000,
+          "description": "Organisation owner dashboard"
+        },
+        {
+          "id": "org_profile",
+          "type": "navigate",
+          "url": "/org/profile",
+          "stepName": "Org Profile",
+          "lighthouseMode": "navigation",
+          "waitAfterMs": 2000,
+          "description": "Organisation profile and company details"
+        },
+        {
+          "id": "org_employees",
+          "type": "navigate",
+          "url": "/org/employee",
+          "stepName": "Employee Management",
+          "lighthouseMode": "navigation",
+          "waitAfterMs": 2000,
+          "description": "Invite, manage, and track employees"
+        },
+        {
+          "id": "org_subscription",
+          "type": "navigate",
+          "url": "/org/subscription",
+          "stepName": "Org Subscription",
+          "lighthouseMode": "navigation",
+          "waitAfterMs": 2000,
+          "description": "Corporate subscription plans"
+        }
+      ]
+    },
+
+    "public_browsing": {
+      "name": "Public (Unauthenticated) Browsing",
+      "description": "Homepage → About → Workspace Listing → Workspace Details → Events → Subscription Plans (all without auth)",
+      "requiresAuth": false,
+      "persona": "Public",
+      "skip": false,
+      "steps": [
+        {
+          "id": "homepage",
+          "type": "navigate",
+          "url": "/",
+          "stepName": "Homepage",
+          "lighthouseMode": "navigation",
+          "description": "Public homepage load"
+        },
+        {
+          "id": "about",
+          "type": "navigate",
+          "url": "/about",
+          "stepName": "About Page",
+          "lighthouseMode": "navigation",
+          "description": "About Workleisure"
+        },
+        {
+          "id": "workspace_listing",
+          "type": "navigate",
+          "url": "/workspace",
+          "stepName": "Workspace Listing (Public)",
+          "lighthouseMode": "navigation",
+          "waitAfterMs": 3000,
+          "description": "Public workspace discovery page"
+        },
+        {
+          "id": "scroll_listing",
+          "type": "scroll",
+          "distance": 600,
+          "stepName": "Scroll Listings",
+          "lighthouseMode": "timespan",
+          "description": "Scroll through workspace cards"
+        },
+        {
+          "id": "workspace_details_public",
+          "type": "click",
+          "selector": "[data-testid='workspace-card']:first-child, .workspace-card:first-child, a[href*='/workspace/']:first-of-type",
+          "stepName": "Workspace Details (Public)",
+          "lighthouseMode": "timespan",
+          "optional": true,
+          "waitAfterMs": 3000,
+          "description": "View workspace details without auth"
+        },
+        {
+          "id": "events_public",
+          "type": "navigate",
+          "url": "/events",
+          "stepName": "Public Events",
+          "lighthouseMode": "navigation",
+          "waitAfterMs": 2000,
+          "description": "Browse public events listing"
+        },
+        {
+          "id": "subscription_plans_public",
+          "type": "navigate",
+          "url": "/subscription-plans",
+          "stepName": "Subscription Plans (Public)",
+          "lighthouseMode": "navigation",
+          "waitAfterMs": 2000,
+          "description": "View available subscription plans"
+        },
+        {
+          "id": "signin_page",
+          "type": "navigate",
+          "url": "/signin",
+          "stepName": "Sign In Page",
+          "lighthouseMode": "navigation",
+          "description": "Sign in page load perf"
+        },
+        {
+          "id": "register_page",
+          "type": "navigate",
+          "url": "/register",
+          "stepName": "Register Page",
+          "lighthouseMode": "navigation",
+          "description": "Registration page load perf"
+        }
+      ]
+    }
+  }
+}

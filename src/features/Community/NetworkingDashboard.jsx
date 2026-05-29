@@ -42,7 +42,9 @@ const NetworkingDashboard = () => {
   const [respond] = useRespondToConnectionMutation();
   const [blockUser] = useBlockConnectionMutation();
   const { data: subscriptionData } = useGetSubscriptionStatusQuery();
+  const subscriptionTier = subscriptionData?.data?.plan?.tier ?? 0;
   const hasActiveSubscription = subscriptionData?.data?.status === 'active';
+  const hasTier2PlusSubscription = hasActiveSubscription && subscriptionTier >= 2;
   
   // Fetch bookings to find a venue for global posts
   const { data: userBookings } = useGetUserBookingsQuery({
@@ -248,7 +250,7 @@ const NetworkingDashboard = () => {
                   ) : (
                     <div className="col-span-full md:py-24 py-4 text-center bg-slate-50 rounded-lg border border-dashed border-slate-200">
                       <div className="w-16 h-16 bg-white rounded-lg shadow-sm flex items-center justify-center mx-auto mb-4 border border-slate-100">
-                        <Icon name="Bell" className="w-8 h-8 text-teal-400" />
+                        <Icon name="BellGrey" className="w-8 h-8 text-teal-400" />
                       </div>
                       <h3 className="text-xl font-bold text-slate-800">No Connection Interests Yet</h3>
                       <p className="text-slate-400 mt-2 max-w-xs mx-auto">When other professionals want to connect with you, they'll appear here.</p>
@@ -283,11 +285,11 @@ const NetworkingDashboard = () => {
               <TabsContent value="feed">
                 <div className="mt-4">
                   <CommunityFeed
-                    canPost={hasActiveSubscription || hasAnyActiveBooking}
+                    canPost={hasTier2PlusSubscription || hasAnyActiveBooking}
                     mode="global"
                     venueId={activeVenueId}
                   />
-                  {!activeVenueId && hasActiveSubscription && (
+                  {!activeVenueId && hasTier2PlusSubscription && (
                     <p className="text-[11px] text-slate-400 mt-4 text-center px-6">
                       You are posting to the Global Network. Check-in at a venue to tag your location!
                     </p>

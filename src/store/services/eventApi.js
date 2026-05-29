@@ -106,7 +106,7 @@ export const eventApi = api.injectEndpoints({
       refetchOnMountOrArgChange: true,
       providesTags: ['Events'],
       transformResponse: (response) =>
-        response?.success ? response.data : { hosted: [], joined: [] },
+        response?.success ? response : { hosted: [], joined: [] },
     }),
 
     // Entity Manager - Get events pending approval at their venue

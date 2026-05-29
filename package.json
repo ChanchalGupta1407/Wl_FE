@@ -10,6 +10,10 @@
     "lint": "eslint . --ext js,jsx --report-unused-disable-directives --max-warnings 0",
     "preview": "vite preview",
     "perf:crawl": "node scripts/perf-crawler.js",
+    "perf:flows": "node scripts/perf-user-flows.js",
+    "perf:master": "node scripts/perf-master.js --mode=full",
+    "perf:master:crawl": "node scripts/perf-master.js --mode=crawl",
+    "perf:master:flow": "node scripts/perf-master.js --mode=flow",
     "format": "prettier --write ."
   },
   "dependencies": {
@@ -73,9 +77,11 @@
     "eslint-plugin-react-hooks": "^4.6.2",
     "eslint-plugin-react-refresh": "^0.4.7",
     "html2canvas": "^1.4.1",
+    "lighthouse": "^12.8.2",
     "playwright": "^1.60.0",
     "postcss": "^8.4.47",
     "prettier": "^3.6.2",
+    "puppeteer-core": "^24.43.1",
     "rollup-plugin-visualizer": "^6.0.5",
     "sharp": "^0.34.5",
     "tailwind-scrollbar": "^3.1.0",

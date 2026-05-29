@@ -1286,7 +1286,7 @@ const CreateEvent = ({ role = 'professional' }) => {
 
         const updateMutation = isAdminRole ? adminUpdateEvent : updateEvent;
         const res = await updateMutation({ eventId: editEvent._id, ...eventPayload }).unwrap();
-        const updatedEvent = res?.data;
+        const updatedEvent = res?.data || res;
 
         setHasManualEdits(false);
         toastService.success(
@@ -1320,16 +1320,16 @@ const CreateEvent = ({ role = 'professional' }) => {
 
       const createMutation = isAdminRole ? createAdminEvent : createEvent;
       const res = await createMutation(eventPayload).unwrap();
-      const createdEvent = res?.data;
+      const createdEvent = res?.data || res;
+      const createdEventId = createdEvent?._id || eventData?._id;
 
       setHasManualEdits(false);
       if (isAdminRole) {
         toastService.success('Event created successfully');
         navigate(rolePaths.myEvents, { replace: true });
       } else {
-        navigate(rolePaths.submitted, {
+        navigate(`${rolePaths.submitted}?eventId=${createdEventId}`, {
           state: {
-            eventData: createdEvent,
             role,
           },
         });

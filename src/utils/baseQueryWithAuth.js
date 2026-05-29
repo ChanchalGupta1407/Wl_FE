@@ -75,14 +75,23 @@ export const baseQueryWithAuth = async (args, api, extraOptions) => {
     // For other requests, try to refresh the token
     const refreshToken = api.getState().auth?.refreshToken;
 
+    // Determine if the current page is an auth page or protected page
+    const pathname = window.location.pathname;
+    const isAuthPage = ['/signin', '/register', '/forgot-password', '/reset-password', '/otp-login'].some(path => pathname.startsWith(path));
+    const protectedPrefixes = ['/admin', '/employee', '/entity-manager', '/referral-partner', '/org', '/booking'];
+    const isProtectedRoute = protectedPrefixes.some(prefix => pathname.startsWith(prefix));
+    
+    // Background GET requests on public pages shouldn't interrupt the user with a modal
+    const isBackgroundGet = args.method === 'GET' || args.method === undefined;
+    const shouldShowModal = !isAuthPage && (isProtectedRoute || !isBackgroundGet);
+
     if (!refreshToken) {
       // Capture authentication status before dispatching logout (which synchronously clears it)
       const wasAuthenticated = api.getState().auth?.isAuthenticated;
       // No refresh token available, logout directly
       api.dispatch(logout());
       
-      const isAuthPage = ['/signin', '/register', '/forgot-password', '/reset-password', '/otp-login'].some(path => window.location.pathname.startsWith(path));
-      if (!isAuthPage && wasAuthenticated) {
+      if (shouldShowModal && wasAuthenticated) {
         api.dispatch(openGatingModal({
           gatingType: 'auth',
           message: 'Please login to access this feature.',
@@ -113,8 +122,8 @@ export const baseQueryWithAuth = async (args, api, extraOptions) => {
       const wasAuthenticated = api.getState().auth?.isAuthenticated;
       // Refresh token failed, log out the user
       api.dispatch(logout());
-      const isAuthPage = ['/signin', '/register', '/forgot-password', '/reset-password', '/otp-login'].some(path => window.location.pathname.startsWith(path));
-      if (!isAuthPage && wasAuthenticated) {
+      
+      if (shouldShowModal && wasAuthenticated) {
         api.dispatch(openGatingModal({
           gatingType: 'auth',
           message: 'Your session has expired. Please login again to continue.',
@@ -135,3 +144,4 @@ export const baseQueryWithAuth = async (args, api, extraOptions) => {
 
   return result;
 };
+

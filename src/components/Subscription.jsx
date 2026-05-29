@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
 
-import { useSelector } from 'react-redux';
+import { useSelector, useDispatch } from 'react-redux';
 import Icon from './Icon/Icon';
 import { useLocation, useNavigate } from 'react-router-dom';
 import toastService from '../utils/toastService';
+import { openGatingModal } from '@/store/slices/uiSlice';
 
 import {
   useGetSubscriptionPlansQuery,
@@ -33,6 +34,7 @@ export const PlanCard = ({
   navigate = () => { },
   isPreview = false,
   isCurrentPlan = false,
+  currentSubscription = null,
 }) => {
   const [localShowAllFeatures, setLocalShowAllFeatures] = useState(false);
 
@@ -172,39 +174,67 @@ export const PlanCard = ({
         </div>
 
         {/* CTA Button */}
-        <Button
-          onClick={() => {
-            if (isPreview || isCurrentPlan) return;
-            if (plan.isCustomPricing) {
-              navigate('/contact-us', { state: { planId: plan._id, planName: plan.name } });
-            } else {
-              setSelectedPlan(plan);
-              setShowUpgradeModal(true);
-            }
-          }}
-          disabled={isPreview || isCurrentPlan}
-          className={`w-full py-3 md:py-3.5 rounded-2xl font-bold text-xs md:text-sm lg:text-base uppercase tracking-wider transition-all duration-300 transform ${!isPreview && !isCurrentPlan && 'hover:scale-[1.02] active:scale-95'} focus:outline-none focus:ring-4 ${isCurrentPlan
-            ? 'bg-slate-200 text-slate-400 cursor-not-allowed shadow-none border-transparent'
-            : plan.recommended
-              ? `text-white shadow-xl ${!isPreview && 'hover:shadow-2xl hover:brightness-110'} focus:ring-teal-200`
-              : `border-2 border-teal-600 text-[#0d9488] ${!isPreview && 'hover:border-teal-700'} bg-emerald-50/50 ${!isPreview && 'hover:bg-emerald-100'} focus:ring-teal-100`
-            }`}
-          style={plan.recommended && !isCurrentPlan ? { backgroundColor: plan.displayColor } : {}}
-        >
-          {isCurrentPlan
-            ? 'Current Plan'
-            : plan.isCustomPricing
-              ? 'Contact Us'
-              : plan.recommended
-                ? 'Get Started Now'
-                : 'Choose Plan'}
-        </Button>
+        {(() => {
+          const getPlanRank = (period) => {
+            const lowerPeriod = period?.toLowerCase() || '';
+            if (lowerPeriod.includes('day')) return 1;
+            if (lowerPeriod.includes('week')) return 2;
+            if (lowerPeriod.includes('month')) return 3;
+            if (lowerPeriod.includes('year')) return 4;
+            return 0;
+          };
+
+          const isUpgrade = currentSubscription?.status === 'active' && 
+            !currentSubscription.cancelled && 
+            !isCurrentPlan && 
+            getPlanRank(plan.period) > getPlanRank(currentSubscription.plan?.period);
+
+          const isChangePlan = currentSubscription?.status === 'active' && 
+            !currentSubscription.cancelled && 
+            !isCurrentPlan && 
+            getPlanRank(plan.period) <= getPlanRank(currentSubscription.plan?.period);
+
+          return (
+            <Button
+              onClick={() => {
+                if (isPreview || isCurrentPlan) return;
+                if (plan.isCustomPricing) {
+                  navigate('/contact-us', { state: { planId: plan._id, planName: plan.name } });
+                } else {
+                  setSelectedPlan(plan);
+                  setShowUpgradeModal(true);
+                }
+              }}
+              disabled={isPreview || isCurrentPlan}
+              className={`w-full py-3 md:py-3.5 rounded-2xl font-bold text-xs md:text-sm lg:text-base uppercase tracking-wider transition-all duration-300 transform ${!isPreview && !isCurrentPlan && 'hover:scale-[1.02] active:scale-95'} focus:outline-none focus:ring-4 ${isCurrentPlan
+                ? 'bg-slate-200 text-slate-400 cursor-not-allowed shadow-none border-transparent'
+                : plan.recommended
+                  ? `text-white shadow-xl ${!isPreview && 'hover:shadow-2xl hover:brightness-110'} focus:ring-teal-200`
+                  : `border-2 border-teal-600 text-[#0d9488] ${!isPreview && 'hover:border-teal-700'} bg-emerald-50/50 ${!isPreview && 'hover:bg-emerald-100'} focus:ring-teal-100`
+                }`}
+              style={plan.recommended && !isCurrentPlan ? { backgroundColor: plan.displayColor } : {}}
+            >
+              {isCurrentPlan
+                ? 'Current Plan'
+                : plan.isCustomPricing
+                  ? 'Contact Us'
+                  : isUpgrade
+                    ? 'Upgrade Plan'
+                    : isChangePlan
+                      ? 'Change Plan'
+                      : plan.recommended
+                        ? 'Get Started Now'
+                        : 'Choose Plan'}
+            </Button>
+          );
+        })()}
       </div>
     </div>
   );
 };
 
 export default function Subscription({ userType }) {
+  const dispatch = useDispatch();
   const { isAuthenticated, token, user: authUser } = useSelector((state) => state.auth);
 
   const { data: userDetailsData } = useGetCurrentUserDetailsQuery(undefined, {
@@ -267,6 +297,11 @@ export default function Subscription({ userType }) {
 
   const handleUpgradeClick = async () => {
     if (!selectedPlan) return;
+
+    if (!isAuthenticated) {
+      dispatch(openGatingModal({ gatingType: 'auth', message: 'Please sign in to subscribe to a plan.' }));
+      return;
+    }
 
     try {
       let response;
@@ -807,6 +842,7 @@ export default function Subscription({ userType }) {
                     !currentSubscription.cancelled &&
                     currentSubscription?.status === 'active'
                   }
+                  currentSubscription={currentSubscription}
                 />
               ))}
           </div>

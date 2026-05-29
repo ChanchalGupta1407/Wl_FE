@@ -577,7 +577,7 @@ const EventDetailPage = ({ role = 'professional' }) => {
 
   const userId = currentUser?.id || currentUser?._id;
   const isEventCreator = String(event?.hostId || '') === String(userId || '');
-  const isHostedView = eventType === 'hosted' || (!isAdminView && role !== 'public' && isEventCreator);
+  const isHostedView = eventType === 'hosted' || (!isAdminView && isEventCreator);
 
   const [sendEventInvites, { isLoading: isSendingInvites }] = useSendEventInvitesMutation();
   const [revokeEventInvite] = useRevokeEventInviteMutation();

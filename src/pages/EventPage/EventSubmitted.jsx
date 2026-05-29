@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { useGetEventByIdQuery } from '../../store/services/eventApi';
 import { Button } from '../../features/BookingOverview/ui/button';
 import {
   formatCategoryLabel,
@@ -16,7 +17,12 @@ const INITIAL_FAQ_VISIBLE_COUNT = 4;
 const EventSubmitted = ({ role = 'professional' }) => {
   const navigate = useNavigate();
   const location = useLocation();
-  const eventData = location.state?.eventData;
+  const [searchParams] = useSearchParams();
+  const eventId = searchParams.get('eventId');
+
+  const { data: fetchedEventResponse, isLoading } = useGetEventByIdQuery(eventId, { skip: !eventId });
+  const fetchedEvent = fetchedEventResponse?.data || fetchedEventResponse;
+  const eventData = fetchedEvent || location.state?.eventData;
   const schedule = getEventSchedule(eventData || {});
   const participantFaq = useMemo(
     () => parseParticipantFaq(eventData?.questionnaire),
@@ -32,6 +38,14 @@ const EventSubmitted = ({ role = 'professional' }) => {
   useEffect(() => {
     setVisibleFaqCount(INITIAL_FAQ_VISIBLE_COUNT);
   }, [eventData?.questionnaire]);
+
+  if (isLoading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-[#e6fffb] via-white to-[#f0fdfa]">
+        <div className="h-10 w-10 animate-spin rounded-full border-4 border-[#0d9488] border-t-transparent"></div>
+      </div>
+    );
+  }
 
   const rolePaths = {
     create:

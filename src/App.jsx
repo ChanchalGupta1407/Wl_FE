@@ -350,12 +350,16 @@ const router = createBrowserRouter([
             element: <PastEventsPage />,
           },
           {
-            path: 'events/:eventId',
-            element: <EventDetailPage role="public" />,
+            path: 'events/detail',
+            element: <EventDetailPage />,
           },
           {
             path: 'events/payment',
             element: <EventPaymentPage />,
+          },
+          {
+            path: 'events/:eventId',
+            element: <EventDetailPage role="public" />,
           },
           {
             element: <WorkspaceLayout />,

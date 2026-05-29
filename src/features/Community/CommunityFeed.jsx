@@ -1,4 +1,4 @@
-﻿import React, { useState } from 'react';
+import React, { useState } from 'react';
 import { useSelector } from 'react-redux';
 import { 
   useGetCommunityPostsQuery, 
@@ -182,7 +182,7 @@ const CommunityFeed = ({ venueId, canPost, mode = 'venue' }) => {
                   <Icon name="Lock" className="w-8 h-8" />
                 </div>
                 <h4 className="text-sm font-bold text-slate-800 uppercase tracking-widest mb-1">Access Restricted</h4>
-                <p className="text-xs text-slate-500 font-bold max-w-[200px]">Check in to this venue or get an active subscription to post updates</p>
+                <p className="text-xs text-slate-500 font-bold max-w-[200px]">Requires an active booking or a Weekly / Monthly / Yearly subscription to post updates</p>
               </div>
             )}
             <div className="relative group">
@@ -212,9 +212,7 @@ const CommunityFeed = ({ venueId, canPost, mode = 'venue' }) => {
             {showPollCreator && (
               <div className="bg-slate-50/80 backdrop-blur-sm rounded-2xl p-6 space-y-4 animate-in fade-in slide-in-from-top-4 border border-slate-300 shadow-lg shadow-slate-300/20">
                  <div className="flex items-center gap-3 mb-2 px-2">
-                   <div className="p-2 bg-white rounded-xl shadow-sm">
-                     <Icon name="Note" className="w-5 h-5 text-[#0d9488]" />
-                   </div>
+                   <Icon name="Audit" className="w-6 h-6" />
                    <h5 className="text-sm font-bold text-slate-800 uppercase tracking-widest">Create a Poll</h5>
                  </div>
                  <input 
@@ -242,7 +240,7 @@ const CommunityFeed = ({ venueId, canPost, mode = 'venue' }) => {
                         onClick={addPollOption}
                         className="flex items-center justify-center gap-2 border-2 border-dashed border-slate-350 rounded-xl px-5 py-3 text-xs font-bold uppercase tracking-widest text-slate-400 hover:text-[#0d9488] hover:border-slate-400 hover:bg-white transition-all"
                      >
-                       <Icon name="Plus" className="w-4 h-4" />
+                       <Icon name="PlusThemeColour" className="w-4 h-4" />
                        Add Option
                      </button>
                    )}
@@ -257,9 +255,7 @@ const CommunityFeed = ({ venueId, canPost, mode = 'venue' }) => {
                     onClick={() => setShowPollCreator(!showPollCreator)}
                     className={`hover:text-[#0d9488] transition-all flex items-center gap-2 group ${showPollCreator ? 'text-[#0d9488]' : ''}`}
                  >
-                   <div className={`p-2 rounded-xl transition-all ${showPollCreator ? 'bg-[#0d9488]/10' : 'bg-slate-50 group-hover:bg-[#0d9488]/5'}`}>
-                     <Icon name="Note" className="w-5 h-5" />
-                   </div>
+                   <Icon name="Audit" className="w-6 h-6 transition-all group-hover:scale-110" />
                    <span className="text-xs font-bold uppercase tracking-widest">Poll</span>
                  </button>
                   <button 
@@ -267,9 +263,7 @@ const CommunityFeed = ({ venueId, canPost, mode = 'venue' }) => {
                     onClick={() => imageInputRef.current?.click()}
                     className={`hover:text-[#0d9488] transition-all flex items-center gap-2 group ${imagePreview ? 'text-[#0d9488]' : ''}`}
                   >
-                    <div className={`p-2 rounded-xl transition-all ${imagePreview ? 'bg-[#0d9488]/10' : 'bg-slate-50 group-hover:bg-[#0d9488]/5'}`}>
-                      <Icon name="CloudUploadThemeColour" className="w-5 h-5" />
-                    </div>
+                    <Icon name="CloudUploadThemeColour" className="w-6 h-6 transition-all group-hover:scale-110" />
                     <span className="text-xs font-bold uppercase tracking-widest">Image</span>
                   </button>
                   <input 
@@ -296,7 +290,7 @@ const CommunityFeed = ({ venueId, canPost, mode = 'venue' }) => {
           {posts.length === 0 ? (
             <div className="bg-slate-50/40 rounded-lg p-20 text-center border-2 border-dashed border-slate-300 flex flex-col items-center justify-center shadow-lg shadow-slate-200/30">
               <div className="w-20 h-20 bg-white rounded-lg shadow-sm border border-slate-100 flex items-center justify-center mb-8">
-                <Icon name="Note" className="w-10 h-10 text-slate-100" />
+                <Icon name="Audit" className="w-10 h-10 text-slate-100" />
               </div>
               <h4 className="text-xl font-bold text-slate-800 mb-2 tracking-tight">Community Stream is Empty</h4>
               <p className="text-xs text-slate-400 font-bold uppercase tracking-[0.2em]">Be the first to spark a conversation</p>
@@ -319,7 +313,7 @@ const CommunityFeed = ({ venueId, canPost, mode = 'venue' }) => {
                         <p className="text-xs text-slate-400 font-bold uppercase tracking-widest opacity-70">{post.author?.designation || 'Professional'}</p>
                         {activeFeed !== 'venue' && post.entity?.name && (
                           <span className="text-[9px] bg-[#0d9488]/10 text-[#0d9488] px-2.5 py-1 rounded-full font-bold uppercase tracking-widest flex items-center gap-1.5 border border-primary/10 shadow-sm">
-                            <Icon name="Location" className="w-3 h-3" />
+                            <Icon name="MapPin" className="w-3 h-3" />
                             {post.entity.name}
                           </span>
                         )}
@@ -327,7 +321,7 @@ const CommunityFeed = ({ venueId, canPost, mode = 'venue' }) => {
                     </div>
                   </div>
                   <div className="flex items-center gap-1 opacity-40 group-hover:opacity-100 transition-opacity">
-                     <Icon name="HistoryIcon" className="w-4 h-4 text-slate-400" />
+                     <Icon name="Clock" className="w-4 h-4 text-slate-400" />
                      <span className="text-xs text-slate-400 font-bold uppercase tracking-widest">{timeAgo(post.createdAt)}</span>
                   </div>
                 </div>
@@ -343,12 +337,10 @@ const CommunityFeed = ({ venueId, canPost, mode = 'venue' }) => {
                 )}
 
                 {post.poll && (
-                  <div className="bg-slate-50/50 backdrop-blur-md rounded-lg p-6 sm:p-8 mb-8 border border-slate-300 shadow-md shadow-slate-300/20 group/poll">
-                     <h5 className="text-sm font-bold text-slate-900 mb-6 flex items-center gap-3">
-                       <div className="p-2 bg-[#0d9488]/20 rounded-xl shadow-sm">
-                         <Icon name="Note" className="w-4 h-4 text-[#0d9488]" />
-                       </div>
-                       {post.poll.question}
+                  <div className="bg-gradient-to-br from-slate-50 via-white to-slate-50/50 rounded-2xl p-6 sm:p-8 mb-8 border border-slate-200 shadow-xl shadow-slate-200/50 group/poll">
+                     <h5 className="text-base font-extrabold text-slate-800 mb-6 flex items-center gap-3.5 tracking-tight">
+                        <Icon name="Audit" className="w-6 h-6 flex-shrink-0" />
+                        <span>{post.poll.question}</span>
                      </h5>
                      <div className="space-y-4">
                        {(() => {
@@ -362,17 +354,27 @@ const CommunityFeed = ({ venueId, canPost, mode = 'venue' }) => {
                              key={opt._id}
                              onClick={() => !anyVoted && handleVote(post._id, opt._id)}
                              disabled={anyVoted}
-                             className="w-full relative group/opt overflow-hidden rounded-2xl transition-all active:scale-[0.98]"
+                             className="w-full relative group/opt overflow-hidden rounded-2xl transition-all active:scale-[0.99]"
                            >
-                             <div className={`flex items-center justify-between px-6 py-4 bg-white border border-slate-300 rounded-2xl text-sm font-bold text-slate-700 relative z-10 transition-all shadow-sm shadow-slate-300/15 ${!anyVoted ? 'hover:bg-slate-50 hover:border-slate-400 cursor-pointer' : 'cursor-default'} overflow-hidden`}>
+                             <div className={`flex items-center justify-between px-6 py-4 rounded-2xl text-sm font-bold relative z-10 transition-all ${
+                               hasVoted 
+                                 ? 'bg-teal-50/30 border-2 border-teal-500 text-teal-900 shadow-md shadow-teal-500/5' 
+                                 : anyVoted
+                                   ? 'bg-slate-50/40 border border-slate-200 text-slate-400 cursor-default'
+                                   : 'bg-white border border-slate-350 text-slate-700 hover:bg-slate-50 hover:border-slate-450 hover:text-slate-900 cursor-pointer shadow-sm'
+                             } overflow-hidden`}>
                                 <span className="relative z-20 flex items-center gap-3">
                                   {opt.text}
-                                  {hasVoted && <Icon name="Verified" className="w-4 h-4 text-[#0d9488] animate-in zoom-in" />}
+                                  {hasVoted && <Icon name="CheckCircle" className="w-5 h-5 animate-in zoom-in" />}
                                 </span>
-                                <span className="relative z-20 font-bold text-slate-400 group-hover/opt:text-[#0d9488] transition-colors">{percentage}%</span>
+                                <span className={`relative z-20 font-bold ${
+                                  hasVoted ? 'text-teal-600' : 'text-slate-400 group-hover/opt:text-slate-800'
+                                } transition-colors`}>{percentage}%</span>
                                 
                                 <div 
-                                  className="absolute left-0 top-0 h-full bg-[#0d9488]/5 transition-all duration-1000 ease-out z-0 origin-left" 
+                                  className={`absolute left-0 top-0 h-full transition-all duration-1000 ease-out z-0 origin-left ${
+                                    hasVoted ? 'bg-teal-500/10' : 'bg-slate-300/10'
+                                  }`} 
                                   style={{ width: `${percentage}%` }}
                                 />
                              </div>
@@ -383,7 +385,7 @@ const CommunityFeed = ({ venueId, canPost, mode = 'venue' }) => {
                      </div>
                      <div className="flex items-center justify-between mt-6 px-2">
                        <p className="text-xs text-slate-400 font-bold uppercase tracking-[0.15em] flex items-center gap-2">
-                         <span className="w-2 h-2 rounded-full bg-slate-200"></span>
+                         <span className="w-2 h-2 rounded-full bg-slate-300"></span>
                          {calculatePollStats(post.poll.options, currentUserId).totalVotes} Total Votes
                        </p>
                        <span className="text-xs text-slate-300 font-bold italic">Poll results are live</span>
@@ -392,16 +394,12 @@ const CommunityFeed = ({ venueId, canPost, mode = 'venue' }) => {
                 )}
                 
                 <div className="flex items-center gap-8 px-2">
-                   <button className="flex items-center gap-2.5 text-slate-400 hover:text-red-500 transition-all group/action">
-                      <div className="p-2 bg-slate-50 group-hover/action:bg-red-50 rounded-xl transition-all">
-                        <Icon name="Heart" className="w-5 h-5" />
-                      </div>
+                   <button className="flex items-center gap-2 text-slate-400 hover:text-red-500 transition-all group/action">
+                      <Icon name="StarOutline" className="w-6 h-6 transition-transform group-hover/action:scale-110" />
                       <span className="text-xs font-bold tracking-widest">{post.likes?.length || 0}</span>
                    </button>
-                   <button className="flex items-center gap-2.5 text-slate-400 hover:text-[#0d9488] transition-all group/action">
-                      <div className="p-2 bg-slate-50 group-hover/action:bg-[#0d9488]/5 rounded-xl transition-all">
-                        <Icon name="Note" className="w-5 h-5" />
-                      </div>
+                   <button className="flex items-center gap-2 text-slate-400 hover:text-[#0d9488] transition-all group/action">
+                      <Icon name="Comment" className="w-6 h-6 transition-transform group-hover/action:scale-110" />
                       <span className="text-xs font-bold tracking-widest">{post.comments?.length || 0} REPLIES</span>
                    </button>
                 </div>
@@ -418,7 +416,7 @@ const CommunityFeed = ({ venueId, canPost, mode = 'venue' }) => {
                  className="bg-white border-2 border-slate-300 text-slate-600 hover:bg-slate-50 hover:border-slate-400 px-10 py-4 text-xs font-bold uppercase tracking-widest rounded-2xl transition-all shadow-lg shadow-slate-400/20 active:scale-95 flex items-center gap-3 mx-auto"
               >
                  {isFetching ? 'Loading...' : 'Load More Experiences'}
-                 {!isFetching && <Icon name="Plus" className="w-4 h-4" />}
+                 {!isFetching && <Icon name="PlusThemeColour" className="w-4 h-4" />}
               </Button>
            </div>
         )}

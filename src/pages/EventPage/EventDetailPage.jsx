@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { useSelector } from 'react-redux';
+import { useSelector, useDispatch } from 'react-redux';
+import { loginFulfilled } from '../../store/slices/authSlice';
 import { Button } from '../../features/BookingOverview/ui/button';
 import {
   Select,
@@ -521,6 +522,7 @@ const EventDetailPage = ({ role = 'professional' }) => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const location = useLocation();
+  const dispatch = useDispatch();
   const currentUser = useSelector((state) => state?.auth?.user);
   const isAuthenticated = useSelector((state) => state?.auth?.isAuthenticated);
   const currentUserRole = String(currentUser?.role || '')
@@ -587,11 +589,22 @@ const EventDetailPage = ({ role = 'professional' }) => {
   const inviteToken = searchParams.get('invite');
 
   useEffect(() => {
-    if (inviteToken && resolvedEventId && isAuthenticated && !isAdminView) {
+    if (inviteToken && resolvedEventId && !isAdminView) {
       acceptEventInvite({ eventId: resolvedEventId, token: inviteToken })
         .unwrap()
-        .then(() => {
-          toastService.success('You have successfully accepted the event invitation.');
+        .then((response) => {
+          // Auto-login: the backend returns JWT tokens + user data
+          if (response?.accessToken && response?.user) {
+            dispatch(loginFulfilled(response));
+          }
+
+          // Show appropriate toast based on auto-registration result
+          if (response?.data?.autoRegistered) {
+            toastService.success('🎉 You\'re registered! Check your email for your confirmation with QR pass.');
+          } else {
+            toastService.success('Invitation accepted! You can now register for this event.');
+          }
+
           // Remove token from URL to avoid re-triggering
           searchParams.delete('invite');
           navigate({ search: searchParams.toString() }, { replace: true });
@@ -603,7 +616,7 @@ const EventDetailPage = ({ role = 'professional' }) => {
           }
         });
     }
-  }, [inviteToken, resolvedEventId, isAuthenticated, acceptEventInvite, navigate, searchParams, isAdminView]);
+  }, [inviteToken, resolvedEventId, acceptEventInvite, navigate, searchParams, isAdminView, dispatch]);
 
   const rolePaths = {
     create:
@@ -1428,7 +1441,7 @@ const EventDetailPage = ({ role = 'professional' }) => {
                       <Button
                         type="button"
                         onClick={() => setShowChangeRequestForm((prev) => !prev)}
-                        className="w-full rounded-2xl border border-[#0d9488] bg-white px-6 py-3 text-[#0d9488] hover:bg-[#f0fdfa]"
+                        className="w-full rounded-2xl border border-[#0d9488] bg-white px-6 py-3 !text-[#0d9488] hover:bg-[#f0fdfa]"
                       >
                         {hasPendingChangeRequest ? 'View Request Change' : 'Request Change'}
                       </Button>
@@ -2694,7 +2707,7 @@ const EventDetailPage = ({ role = 'professional' }) => {
                         <Button
                           onClick={handleExportRegistrations}
                           disabled={isExporting}
-                          className="w-full rounded-lg bg-white text-[#0d9488] border border-[#0d9488] text-xs font-bold uppercase tracking-widest py-2.5 transition-colors hover:bg-[#0d9488]/5"
+                          className="w-full rounded-lg bg-white !text-[#0d9488] border border-[#0d9488] text-xs font-bold uppercase tracking-widest py-2.5 transition-colors hover:bg-[#0d9488]/5"
                         >
                           {isExporting ? 'Exporting...' : 'Download CSV'}
                         </Button>

@@ -307,6 +307,7 @@ export const eventApi = api.injectEndpoints({
         method: 'POST',
         body: { token },
       }),
+      invalidatesTags: (result, error, { eventId }) => [{ type: 'Events', id: `invites-${eventId}` }],
     }),
 
     getEventInvites: builder.query({
@@ -321,6 +322,24 @@ export const eventApi = api.injectEndpoints({
       query: ({ eventId, inviteId }) => ({
         url: `/events/${eventId}/invites/${inviteId}`,
         method: 'DELETE',
+      }),
+      invalidatesTags: (result, error, { eventId }) => [{ type: 'Events', id: `invites-${eventId}` }],
+    }),
+
+    requestEventInvite: builder.mutation({
+      query: ({ eventId, userNote }) => ({
+        url: `/events/${eventId}/request-invite`,
+        method: 'POST',
+        body: { userNote },
+      }),
+      invalidatesTags: (result, error, { eventId }) => [{ type: 'Events', id: `invites-${eventId}` }, { type: 'Events', id: eventId }, 'Events'],
+    }),
+
+    rejectEventInviteRequest: builder.mutation({
+      query: ({ eventId, inviteId, adminNote }) => ({
+        url: `/events/${eventId}/invites/${inviteId}/reject`,
+        method: 'PUT',
+        body: { adminNote },
       }),
       invalidatesTags: (result, error, { eventId }) => [{ type: 'Events', id: `invites-${eventId}` }],
     }),
@@ -365,5 +384,7 @@ export const {
   useAcceptEventInviteMutation,
   useGetEventInvitesQuery,
   useRevokeEventInviteMutation,
+  useRequestEventInviteMutation,
+  useRejectEventInviteRequestMutation,
   useScanAttendeePassMutation,
 } = eventApi;

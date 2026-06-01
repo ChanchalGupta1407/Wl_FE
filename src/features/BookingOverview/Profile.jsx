@@ -9,7 +9,7 @@ import {
   useUpdateNotificationPreferencesMutation,
 } from '@/store/services/userApi';
 import { useUploadFileMutation } from '@/store/services/api';
-import { RequiredLabel } from '@/utils/helperFunctions';
+import { RequiredLabel, isLinkedInUrl, isInstagramUrl, isValidUrl } from '@/utils/helperFunctions';
 import { reverseGeocode } from '@/utils/geocoding';
 import Loading from '../../components/Loading';
 import { addCurrentUser } from '@/store/slices/currentUserSlice';
@@ -134,6 +134,21 @@ const ProfessionalProfile = () => {
 
     if (!linkedin?.trim() && !instagram?.trim()) {
       toastService.error('Please enter either a LinkedIn Profile URL or an Instagram Profile URL.');
+      return;
+    }
+
+    if (linkedin?.trim() && !isLinkedInUrl(linkedin.trim())) {
+      toastService.error('Please enter a valid LinkedIn Profile URL.');
+      return;
+    }
+
+    if (instagram?.trim() && !isInstagramUrl(instagram.trim())) {
+      toastService.error('Please enter a valid Instagram Profile URL.');
+      return;
+    }
+
+    if (website?.trim() && !isValidUrl(website.trim())) {
+      toastService.error('Please enter a valid Personal Website URL.');
       return;
     }
 

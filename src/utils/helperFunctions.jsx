@@ -1,4 +1,4 @@
-﻿import toastService from './toastService';
+import toastService from './toastService';
 import { jsPDF } from 'jspdf';
 
 // Utility debounce function
@@ -15,12 +15,9 @@ export const RequiredLabel = () => {
 export const isValidUrl = (url) => {
   if (!url) return true; // allow empty
 
-  try {
-    const parsed = new URL(url);
-    return ['http:', 'https:'].includes(parsed.protocol);
-  } catch {
-    return false;
-  }
+  // Basic URL regex allowing optional http:// or https://
+  const basicUrlRegex = /^(https?:\/\/)?([\w-]+\.)+([a-z]{2,})(\/[\w-./?%&=]*)?$/i;
+  return basicUrlRegex.test(url);
 };
 const linkedInDomains = ['linkedin.com', 'linkedin.in'];
 const instagramDomains = ['instagram.com', 'instagram.in'];

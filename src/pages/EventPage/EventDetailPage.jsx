@@ -768,8 +768,7 @@ const EventDetailPage = ({ role = 'professional' }) => {
     !isHostedView &&
     (eventType === 'joined' || attendeeRecord?.joinedStatus === 'Confirmed');
   const isProfessionalUser = currentUserRole === 'professional';
-  const canAccessRegistrationFlow = !isAuthenticated || isProfessionalUser;
-  const shouldShowRegistrationCta = !isAdminView && !isHostedView && canAccessRegistrationFlow;
+  const shouldShowRegistrationCta = !isAdminView && !isHostedView;
   const shouldBlockCreatorJoin = isAuthenticated && isEventCreator && !isAdminView;
   const isPastEvent = getEventDateStatus(event) === 'past';
   const isFull = Number(event.remainingSeats || 0) <= 0;
@@ -956,11 +955,6 @@ const EventDetailPage = ({ role = 'professional' }) => {
   const handleRegister = () => {
     if (!isAuthenticated) {
       setAuthModal({ open: true, action: 'join', eventTitle: event.title });
-      return;
-    }
-
-    if (!isProfessionalUser) {
-      toastService.error('Only working professionals can join events.');
       return;
     }
 
@@ -1535,12 +1529,6 @@ const EventDetailPage = ({ role = 'professional' }) => {
                       <p className="text-center text-xs font-medium text-black">
                         You cannot join your own event with the same account. Use a different
                         account if you want to join it.
-                      </p>
-                    )}
-
-                    {isAuthenticated && !isProfessionalUser && !isAdminView && !isHostedView && (
-                      <p className="text-center text-xs font-medium text-black">
-                        Only working professionals can join events from this page.
                       </p>
                     )}
 

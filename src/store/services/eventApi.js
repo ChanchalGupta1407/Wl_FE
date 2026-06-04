@@ -307,7 +307,11 @@ export const eventApi = api.injectEndpoints({
         method: 'POST',
         body: { token },
       }),
-      invalidatesTags: (result, error, { eventId }) => [{ type: 'Events', id: `invites-${eventId}` }],
+      invalidatesTags: (result, error, { eventId }) => [
+        { type: 'Events', id: `invites-${eventId}` },
+        { type: 'Events', id: eventId },
+        'Events',
+      ],
     }),
 
     getEventInvites: builder.query({

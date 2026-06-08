@@ -1,20 +1,11 @@
-﻿import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 
 const PrivacyPolicy = ({ onClose }) => {
   const navigate = useNavigate();
   return (
     <div className="font-sans">
       {/* Header Section */}
-      <header
-        className="relative w-full h-fit bg-cover bg-center py-4"
-        // style={{
-        //     backgroundImage:
-        //         'url("https://images.unsplash.com/photo-1445116572660-236099ec97a0?q=80&w=2942&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D")',
-        // }}
-      >
-        {/* Black Overlay */}
-        {/* <div className="absolute inset-0 bg-black bg-opacity-50"></div> */}
-
+      <header className="relative w-full h-fit bg-cover bg-center py-4">
         {/* Content inside Header */}
         <div className="relative flex items-center justify-between h-full px-8 rounded-lg">
           {/* Back Button */}
@@ -23,26 +14,22 @@ const PrivacyPolicy = ({ onClose }) => {
             onClick={() => {
               if (onClose) onClose();
               else navigate(-1);
-            }} 
+            }}
           >
             ← Back
           </button>
 
-          {/* Logo */}
-          {/* <img
-                        src="https://workleisure-entity-fe.s3.ap-south-1.amazonaws.com/latestLogo.webpp"
-                        alt="WorkLeisure Logo"
-                        className="h-14 lg:h-20 rounded-[50%]"
-                    /> */}
-
           {/* Title */}
-          <h1 className="text-white text-2xl  font-bold">Privacy Policy</h1>
+          <h1 className="text-white text-2xl font-bold">Privacy Policy</h1>
         </div>
       </header>
 
       <div className="p-8 bg-white">
-        <section className="mb-6 ">
-          <h2 className="text-xl font-semibold mb-2 text-teal-500">Introduction</h2>
+        <section className="mb-6">
+          <div className="flex items-center justify-between mb-2">
+            <h2 className="text-xl font-semibold text-teal-500">Introduction</h2>
+            <p className="text-black font-bold text-sm">Last Updated: 4 June, 2025</p>
+          </div>
           <p className="text-gray-700">
             Welcome to WorkLeisure. Your privacy is critically important to us, and we are committed
             to protecting it. This Privacy Policy explains how we collect, use, and safeguard your
@@ -75,7 +62,20 @@ const PrivacyPolicy = ({ onClose }) => {
             <li>Username and password (encrypted)</li>
           </ul>
 
-          <h3 className="font-medium mt-4">1.3 Usage Information:</h3>
+          <h3 className="font-medium mt-4">1.3 Payment and Transaction Information:</h3>
+          <ul className="list-disc list-inside text-gray-700">
+            <li>
+              Payment details are processed securely by our payment gateway partner, Razorpay. We do
+              not store your full card number or bank credentials on our servers.
+            </li>
+            <li>
+              Transaction history including booking amounts, subscription purchases, wallet credits,
+              and refund records.
+            </li>
+            <li>UPI IDs, net banking session identifiers, and wallet balance information.</li>
+          </ul>
+
+          <h3 className="font-medium mt-4">1.4 Usage Information:</h3>
           <ul className="list-disc list-inside text-gray-700">
             <li>
               Details of your visits, including access times, pages viewed, and actions taken within
@@ -84,7 +84,7 @@ const PrivacyPolicy = ({ onClose }) => {
             <li>IP address and device information.</li>
           </ul>
 
-          <h3 className="font-medium mt-4">1.4 Cookies and Tracking Technologies:</h3>
+          <h3 className="font-medium mt-4">1.5 Cookies and Tracking Technologies:</h3>
           <p className="text-gray-700">
             We use cookies to improve your experience, such as remembering your login session.
           </p>
@@ -100,6 +100,9 @@ const PrivacyPolicy = ({ onClose }) => {
           <ul className="list-disc list-inside text-gray-700">
             <li>Provide, maintain, and improve the functionality of WorkLeisure.</li>
             <li>Facilitate account creation, login, and personalization.</li>
+            <li>
+              Process payments, issue refunds, and manage wallet credits and subscription billing.
+            </li>
             <li>Communicate with you about updates, promotions, or issues.</li>
             <li>Monitor and analyze usage trends for performance improvements.</li>
             <li>Ensure compliance with legal obligations.</li>
@@ -116,8 +119,12 @@ const PrivacyPolicy = ({ onClose }) => {
           </p>
           <ul className="list-disc list-inside text-gray-700">
             <li>
-              <strong>With Service Providers:</strong> To perform certain business-related
-              functions, such as hosting and analytics.
+              <strong>With Payment Processors:</strong> We share necessary transaction data with
+              Razorpay to process payments, subscriptions, and refunds securely.
+            </li>
+            <li>
+              <strong>With Service Providers:</strong> To perform certain business-related functions,
+              such as hosting and analytics.
             </li>
             <li>
               <strong>With Your Consent:</strong> When you authorize us to share your information.
@@ -132,7 +139,118 @@ const PrivacyPolicy = ({ onClose }) => {
         <hr className="border-gray-300 my-6" />
 
         <section className="mb-6">
-          <h2 className="text-xl font-semibold mb-2 text-teal-500">4. Your Rights and Choices</h2>
+          <h2 className="text-xl font-semibold mb-2 text-teal-500">
+            4. Cancellation &amp; Refund Policy
+          </h2>
+          <p className="text-gray-700 mb-3">
+            WorkLeisure allows users to cancel workspace bookings subject to the following
+            conditions:
+          </p>
+
+          <h3 className="font-medium mt-4 mb-2">4.1 Cancellation Window</h3>
+          <ul className="list-disc list-inside text-gray-700">
+            <li>
+              <strong>No refund</strong> if cancelled less than 2 hours before the booking start
+              time.
+            </li>
+            <li>
+              If cancelled at least 2 hours before the start time, you may choose between a{' '}
+              <strong>cash refund</strong> or <strong>wallet credit refund</strong>.
+            </li>
+          </ul>
+
+          <h3 className="font-medium mt-4 mb-2">4.2 Cash Refund (Time-Tiered)</h3>
+          <p className="text-gray-700 mb-2">
+            Cash refunds are calculated as a percentage of the amount paid, based on how far in
+            advance you cancel:
+          </p>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm text-left text-gray-700 border border-gray-200 rounded-lg">
+              <thead className="bg-teal-50 text-teal-700">
+                <tr>
+                  <th className="px-4 py-2 border-b">Cancellation Window</th>
+                  <th className="px-4 py-2 border-b">Refund Percentage</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr className="border-b">
+                  <td className="px-4 py-2">24+ hours before start</td>
+                  <td className="px-4 py-2">100%</td>
+                </tr>
+                <tr className="border-b">
+                  <td className="px-4 py-2">12–24 hours before start</td>
+                  <td className="px-4 py-2">75%</td>
+                </tr>
+                <tr className="border-b">
+                  <td className="px-4 py-2">6–12 hours before start</td>
+                  <td className="px-4 py-2">50%</td>
+                </tr>
+                <tr>
+                  <td className="px-4 py-2">2–6 hours before start</td>
+                  <td className="px-4 py-2">25%</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3 className="font-medium mt-4 mb-2">4.3 Wallet Credit Refund (Flat Slab)</h3>
+          <p className="text-gray-700 mb-2">
+            Alternatively, you may opt for wallet credits regardless of cancellation timing (as long
+            as it is at least 2 hours before start). The credit amount is based on the amount
+            originally paid:
+          </p>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm text-left text-gray-700 border border-gray-200 rounded-lg">
+              <thead className="bg-teal-50 text-teal-700">
+                <tr>
+                  <th className="px-4 py-2 border-b">Amount Paid</th>
+                  <th className="px-4 py-2 border-b">Wallet Credit</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr className="border-b">
+                  <td className="px-4 py-2">Under ₹100</td>
+                  <td className="px-4 py-2">₹50</td>
+                </tr>
+                <tr className="border-b">
+                  <td className="px-4 py-2">₹100 – ₹249</td>
+                  <td className="px-4 py-2">₹100</td>
+                </tr>
+                <tr className="border-b">
+                  <td className="px-4 py-2">₹250 – ₹499</td>
+                  <td className="px-4 py-2">₹150</td>
+                </tr>
+                <tr className="border-b">
+                  <td className="px-4 py-2">₹500 – ₹999</td>
+                  <td className="px-4 py-2">₹300</td>
+                </tr>
+                <tr className="border-b">
+                  <td className="px-4 py-2">₹1,000 – ₹2,499</td>
+                  <td className="px-4 py-2">₹600</td>
+                </tr>
+                <tr>
+                  <td className="px-4 py-2">₹2,500+</td>
+                  <td className="px-4 py-2">₹1,000</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p className="text-gray-700 mt-2 text-sm italic">
+            Wallet credits never expire and can be used towards future bookings.
+          </p>
+
+          <h3 className="font-medium mt-4 mb-2">4.4 Subscriptions</h3>
+          <p className="text-gray-700">
+            Subscription plans (Day Pass, Weekly, Monthly) are non-refundable once activated. Unused
+            hours within a subscription period do not carry over. Subscribers may cancel future
+            renewals at any time, which will take effect at the end of the current billing period.
+          </p>
+        </section>
+
+        <hr className="border-gray-300 my-6" />
+
+        <section className="mb-6">
+          <h2 className="text-xl font-semibold mb-2 text-teal-500">5. Your Rights and Choices</h2>
           <p className="text-gray-700">You have the following rights regarding your information:</p>
           <ul className="list-disc list-inside text-gray-700">
             <li>
@@ -152,25 +270,25 @@ const PrivacyPolicy = ({ onClose }) => {
         <hr className="border-gray-300 my-6" />
 
         <section className="mb-6">
-          <h2 className="text-xl font-semibold mb-2 text-teal-500 text-teal-500">
-            5. Data Retention
-          </h2>
+          <h2 className="text-xl font-semibold mb-2 text-teal-500">6. Data Retention</h2>
           <p className="text-gray-700">
             We retain your personal information for as long as necessary to provide our services,
-            comply with legal obligations, resolve disputes, and enforce our agreements.
+            comply with legal obligations, resolve disputes, and enforce our agreements. Payment
+            transaction records are retained as required by applicable financial regulations.
           </p>
         </section>
 
         <section className="mb-6">
-          <h2 className="text-xl font-semibold mb-2 text-teal-500">6. Data Security</h2>
+          <h2 className="text-xl font-semibold mb-2 text-teal-500">7. Data Security</h2>
           <p className="text-gray-700">
-            We implement appropriate technical and organizational measures to safeguard your
-            personal information. However, no online service can guarantee absolute security.
+            We implement appropriate technical and organizational measures to safeguard your personal
+            information. All payment transactions are processed through Razorpay's PCI-DSS compliant
+            infrastructure. However, no online service can guarantee absolute security.
           </p>
         </section>
 
         <section className="mb-6">
-          <h2 className="text-xl font-semibold mb-2 text-teal-500">7. Third-Party Links</h2>
+          <h2 className="text-xl font-semibold mb-2 text-teal-500">8. Third-Party Links</h2>
           <p className="text-gray-700">
             WorkLeisure may contain links to third-party websites. We are not responsible for the
             privacy practices of these external sites and encourage you to review their policies.
@@ -178,7 +296,7 @@ const PrivacyPolicy = ({ onClose }) => {
         </section>
 
         <section className="mb-6">
-          <h2 className="text-xl font-semibold mb-2 text-teal-500">8. Updates to This Policy</h2>
+          <h2 className="text-xl font-semibold mb-2 text-teal-500">9. Updates to This Policy</h2>
           <p className="text-gray-700">
             We may update this Privacy Policy from time to time. Any changes will be effective upon
             posting the revised policy. We encourage you to review this page periodically.
@@ -186,7 +304,7 @@ const PrivacyPolicy = ({ onClose }) => {
         </section>
 
         <section className="mb-6">
-          <h2 className="text-xl font-semibold mb-2 text-teal-500">9. Contact Us</h2>
+          <h2 className="text-xl font-semibold mb-2 text-teal-500">10. Contact Us</h2>
           <p className="text-gray-700">
             If you have any questions about this Privacy Policy, please contact us at:
           </p>

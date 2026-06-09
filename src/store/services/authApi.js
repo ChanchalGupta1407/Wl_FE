@@ -41,9 +41,10 @@ export const authApi = api.injectEndpoints({
       }),
     }),
     logout: builder.mutation({
-      query: () => ({
+      query: (body) => ({
         url: 'logout',
         method: 'POST',
+        body,
       }),
       async onQueryStarted(arg, { dispatch, queryFulfilled }) {
         try {
@@ -87,8 +88,11 @@ function performLogoutCleanup(dispatch) {
     dispatch(resetCurrentUserData());
     dispatch(logout());
 
-    // 2. Clear ALL localStorage
-    localStorage.clear();
+    // 2. Clear ONLY auth-related localStorage keys
+    localStorage.removeItem('access_token');
+    localStorage.removeItem('refresh_token');
+    localStorage.removeItem('auth');
+    localStorage.removeItem('User_Data');
 
     // 3. Dispatch PURGE to clear redux-persist
     dispatch({ type: PURGE, key: 'root', result: () => null });
@@ -97,11 +101,14 @@ function performLogoutCleanup(dispatch) {
     dispatch(api.util.resetApiState());
   } catch (error) {
     console.error('Error during logout cleanup:', error);
-    // Even if cleanup fails, ensure localStorage is cleared
+    // Even if cleanup fails, ensure localStorage is cleared of auth keys
     try {
-      localStorage.clear();
+      localStorage.removeItem('access_token');
+      localStorage.removeItem('refresh_token');
+      localStorage.removeItem('auth');
+      localStorage.removeItem('User_Data');
     } catch (e) {
-      console.error('Failed to clear localStorage:', e);
+      console.error('Failed to clear auth keys from localStorage:', e);
     }
   }
 }

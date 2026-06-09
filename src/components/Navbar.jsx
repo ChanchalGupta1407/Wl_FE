@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { useSelector } from 'react-redux';
 import { HashLink } from 'react-router-hash-link';
 import Button from './common/Button';
 import Logo from '../../public/latestLogo.webp';
@@ -7,6 +8,20 @@ import Icon from './Icon/Icon';
 export default function Navbar() {
   const [open, setOpen] = useState(false);
   const location = useLocation();
+
+  const isAuthenticated = useSelector((store) => store?.auth?.isAuthenticated);
+  const role = useSelector((store) => store?.auth?.user?.role);
+  
+  const getDashboardPath = () => {
+    const lowerCaseRole = role?.toLowerCase()?.trim();
+    if (lowerCaseRole === 'entity_manager') return '/entity-manager';
+    if (lowerCaseRole === 'referral_partner') return '/referral-partner';
+    if (lowerCaseRole === 'admin') return '/admin';
+    if (lowerCaseRole === 'professional') return '/booking/profile';
+    if (lowerCaseRole === 'organisation') return '/org/dashboard';
+    if (lowerCaseRole === 'employee') return '/employee/dashboard';
+    return '/booking/profile';
+  };
 
   useEffect(() => {
     document.body.style.overflow = open ? 'hidden' : '';
@@ -90,18 +105,18 @@ export default function Navbar() {
                   </Link>
                   <Link
                     className="md:text-lg lg:text-lg font-medium text-black transition-colors duration-200 hover:text-[#0d9488] underline-offset-4 whitespace-nowrap"
-                    to="/signin"
+                    to={isAuthenticated ? getDashboardPath() : "/signin"}
                   >
-                    Sign In
+                    {isAuthenticated ? 'Dashboard' : 'Sign In'}
                   </Link>
                 </>
               ) : showMinimal ? (
                 <>
                   <Link
                     className="md:text-lg lg:text-lg font-medium text-black transition-colors duration-200 hover:text-[#0d9488] underline-offset-4 whitespace-nowrap"
-                    to="/signin"
+                    to={isAuthenticated ? getDashboardPath() : "/signin"}
                   >
-                    Sign In
+                    {isAuthenticated ? 'Dashboard' : 'Sign In'}
                   </Link>
                   <Link
                     className="md:text-lg lg:text-lg font-medium text-black transition-colors duration-200 hover:text-[#0d9488] underline-offset-4 whitespace-nowrap"
@@ -154,9 +169,9 @@ export default function Navbar() {
                   </Link>
                   </div>
 
-                  <Link to="/register">
+                  <Link to={isAuthenticated ? getDashboardPath() : "/signin"}>
                     <Button className="flex gap-2 md:px-10 lg:px-4 md:text-lg lg:text-lg font-medium hover:shadow-[0_0_12px_2px_rgba(20,184,166,0.8)] hover:-translate-y-[2px] transition-all duration-300 bg-[#0d9488] text-white">
-                      Register
+                      {isAuthenticated ? 'Dashboard' : 'Sign In'}
                       <Icon name="RightArrowWhite" className="w-8 h-8 fill-white" />
                     </Button>
                   </Link>
@@ -212,18 +227,18 @@ export default function Navbar() {
                   </Link>
                   <Link
                     className="md:text-lg lg:text-lg font-medium text-white underline-offset-4 whitespace-nowrap"
-                    to="/signin"
+                    to={isAuthenticated ? getDashboardPath() : "/signin"}
                   >
-                    Sign In
+                    {isAuthenticated ? 'Dashboard' : 'Sign In'}
                   </Link>
                 </>
               ) : showMinimal ? (
                 <>
                   <Link
                     className="md:text-lg lg:text-lg font-medium text-white underline-offset-4 whitespace-nowrap"
-                    to="/signin"
+                    to={isAuthenticated ? getDashboardPath() : "/signin"}
                   >
-                    Sign In
+                    {isAuthenticated ? 'Dashboard' : 'Sign In'}
                   </Link>
                   <Link
                     className="md:text-lg lg:text-lg font-medium text-white underline-offset-4 whitespace-nowrap"
@@ -276,9 +291,9 @@ export default function Navbar() {
                     </Link>
                   </div>
 
-                  <Link to="/register">
+                  <Link to={isAuthenticated ? getDashboardPath() : "/signin"}>
                     <Button className="flex gap-2 md:px-9 lg:px-4 md:text-lg lg:text-lg font-medium hover:shadow-[0_0_12px_2px_rgba(20,184,166,0.8)] hover:-translate-y-[2px] transition-all duration-300 bg-[#0d9488]">
-                      Register
+                      {isAuthenticated ? 'Dashboard' : 'Sign In'}
                       <Icon name="RightArrowWhite" className="w-8 h-8 fill-white" />
                     </Button>
                   </Link>
@@ -360,21 +375,21 @@ export default function Navbar() {
                   Home
                 </Link>
                 <Link
-                  to="/signin"
+                  to={isAuthenticated ? getDashboardPath() : "/signin"}
                   onClick={() => setOpen(false)}
                   className="block py-3 text-base font-semibold"
                 >
-                  Sign In
+                  {isAuthenticated ? 'Dashboard' : 'Sign In'}
                 </Link>
               </>
             ) : showMinimal ? (
               <>
                 <Link
-                  to="/signin"
+                  to={isAuthenticated ? getDashboardPath() : "/signin"}
                   onClick={() => setOpen(false)}
                   className="block py-3 text-base font-semibold"
                 >
-                  Sign In
+                  {isAuthenticated ? 'Dashboard' : 'Sign In'}
                 </Link>
                 <Link
                   to={subscriptionPath}
@@ -421,12 +436,12 @@ export default function Navbar() {
 
                   </Link>
                 </div>
-                <Link to="/signin">
+                <Link to={isAuthenticated ? getDashboardPath() : "/signin"}>
                   <Button
                     variant="teal"
                     className="flex gap-2 px-0 md:text-lg lg:text-lg font-medium hover:shadow-[0_0_12px_2px_rgba(20,184,166,0.8)] hover:-translate-y-[2px] transition-all duration-300"
                   >
-                    Sign In
+                    {isAuthenticated ? 'Dashboard' : 'Sign In'}
                     <Icon name="RightArrowWhite" className="h-10 w-6 relative bottom-1.5" />
                   </Button>
                 </Link>

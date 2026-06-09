@@ -67,22 +67,21 @@ function AdminPortalHeader({ title, onHandleClick, showButton }) {
     navigate('/change-profile-password');
   };
 
-  const handleConfirmLogout = () => {
+  const handleConfirmLogout = async () => {
     if (isLoggingOut) return;
 
     setIsLoggingOut(true);
-    setTimeout(async () => {
-      try {
-        await handleLogout();
+    try {
+      await handleLogout();
 
-        setIsModalOpen(false);
-        setDropdownOpen(false);
+      setIsModalOpen(false);
+      setDropdownOpen(false);
 
-        navigate('/signin', { replace: true });
-      } catch (e) {
-        setIsLoggingOut(false);
-      }
-    }, 300);
+      navigate('/signin', { replace: true });
+    } catch (e) {
+      setIsLoggingOut(false);
+      navigate('/signin', { replace: true });
+    }
   };
 
   const handleLogoutClose = () => {

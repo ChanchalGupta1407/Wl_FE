@@ -41,6 +41,7 @@ const FOOD_TYPE_COLORS = {
 const MenuTabContent = ({ entityId, entityName }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const [activeCategory, setActiveCategory] = useState('All');
   const isAuthenticated = useSelector((s) => s?.auth?.isAuthenticated);
   const { data: menuData, isLoading } = useGetEntityMenuQuery({ entityId }, { skip: !entityId });
   const { data: confirmedBookingsData } = useGetConfirmedBookingsForEntityQuery(entityId, {
@@ -58,26 +59,36 @@ const MenuTabContent = ({ entityId, entityName }) => {
   const categories = menuData?.categories || [];
   if (categories.length === 0) {
     return (
-      <Card className="py-6 mt-0 md:mt-10">
+      <Card className="py-6 mt-0 md:mt-10 border-0 shadow-lg bg-white/50 backdrop-blur-xl">
         <CardContent>
-          <div className="text-center py-8 text-gray-400">
-            <MdRestaurantMenu className="mx-auto text-5xl mb-3 opacity-30" />
-            <p>No menu available for this workspace</p>
+          <div className="text-center py-12 text-gray-400">
+            <div className="w-24 h-24 mx-auto mb-4 bg-gray-100 rounded-full flex items-center justify-center">
+              <MdRestaurantMenu className="text-4xl opacity-50" />
+            </div>
+            <p className="text-lg font-medium text-gray-600">No menu available for this workspace</p>
+            <p className="text-sm mt-1">Please check back later.</p>
           </div>
         </CardContent>
       </Card>
     );
   }
 
+  const displayedCategories = activeCategory === 'All'
+    ? categories
+    : categories.filter(c => c.category === activeCategory);
+
   return (
-    <Card className="py-6 mt-0 md:mt-10">
-      <CardHeader>
+    <Card className="py-6 mt-0 md:mt-10 border-0 shadow-xl bg-white/60 backdrop-blur-2xl rounded-3xl overflow-hidden">
+      <CardHeader className="pb-4">
         <div className="flex items-center justify-between">
-          <CardTitle>Food Menu</CardTitle>
+          <div>
+            <CardTitle className="text-2xl font-bold bg-gradient-to-r from-gray-900 to-gray-600 bg-clip-text text-transparent">Food Menu</CardTitle>
+            <p className="text-sm text-gray-500 mt-1">Explore our delicious offerings</p>
+          </div>
           {isAuthenticated && hasConfirmedBooking ? (
             <Button
               onClick={() => dispatch(openFoodModal({ entityId, entityName }))}
-              className="bg-[#0d9488] text-white px-4 py-1.5 text-sm font-medium rounded-lg"
+              className="bg-gradient-to-r from-[#0d9488] to-[#128a6d] hover:from-[#0f766e] hover:to-[#0d9488] text-white px-5 py-2 text-sm font-semibold rounded-xl shadow-lg shadow-[#0d9488]/20 transition-all hover:scale-105"
             >
               🛒 Order Food
             </Button>
@@ -92,7 +103,7 @@ const MenuTabContent = ({ entityId, entityName }) => {
                     dispatch(openFoodModal({ entityId, entityName }));
                   }
                 }}
-                className="bg-gray-200 text-gray-500 px-4 py-1.5 text-sm font-medium rounded-lg cursor-pointer"
+                className="bg-gray-100 hover:bg-gray-200 text-gray-600 px-5 py-2 text-sm font-semibold rounded-xl cursor-pointer transition-colors"
               >
                 📋 Book to Order
               </Button>
@@ -100,41 +111,103 @@ const MenuTabContent = ({ entityId, entityName }) => {
           )}
         </div>
       </CardHeader>
-      <CardContent>
-        <div className="space-y-6">
+      <CardContent className="p-0">
+        {/* Category Pills */}
+        <div className="flex gap-2 overflow-x-auto pb-4 mb-4 scrollbar-hide px-6 pt-2">
+          <button
+            onClick={() => setActiveCategory('All')}
+            className={`px-5 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition-all duration-300 ${
+              activeCategory === 'All'
+                ? 'bg-[#0d9488] text-white shadow-lg shadow-[#0d9488]/30 scale-105'
+                : 'bg-white text-gray-600 border border-gray-100 hover:border-[#0d9488]/30 hover:bg-[#0d9488]/5'
+            }`}
+          >
+            All Items
+          </button>
           {categories.map((cat) => (
-            <div key={cat.category}>
-              <h3 className="text-lg font-semibold text-gray-700 mb-3 px-6">{cat.category}</h3>
-              <div className="space-y-2 px-6">
+            <button
+              key={cat.category}
+              onClick={() => setActiveCategory(cat.category)}
+              className={`px-5 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition-all duration-300 flex items-center gap-2 ${
+                activeCategory === cat.category
+                  ? 'bg-[#0d9488] text-white shadow-lg shadow-[#0d9488]/30 scale-105'
+                  : 'bg-white text-gray-600 border border-gray-100 hover:border-[#0d9488]/30 hover:bg-[#0d9488]/5'
+              }`}
+            >
+              {cat.category}
+              <span className={`px-2 py-0.5 rounded-md text-[10px] ${activeCategory === cat.category ? 'bg-white/20 text-white' : 'bg-gray-100 text-gray-500'}`}>
+                {cat.items.length}
+              </span>
+            </button>
+          ))}
+        </div>
+
+        <div className="space-y-10 px-4 sm:px-6 pb-6">
+          {displayedCategories.map((cat) => (
+            <div key={cat.category} className="animate-in fade-in slide-in-from-bottom-4 duration-500">
+              <div className="flex items-center gap-4 mb-5">
+                <h3 className="text-xl font-bold text-gray-800">{cat.category}</h3>
+                <div className="h-px bg-gradient-to-r from-gray-200 to-transparent flex-1"></div>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 lg:gap-6">
                 {cat.items?.map((item) => (
                   <div
                     key={item._id}
-                    className="flex items-center gap-4 p-3 rounded-xl border border-gray-100 hover:border-[#20B08E]/30 transition"
+                    className="flex gap-4 p-4 rounded-2xl bg-white/70 backdrop-blur-xl border border-white hover:border-[#0d9488]/30 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.05)] hover:shadow-[0_8px_30px_-10px_rgba(13,148,136,0.2)] hover:-translate-y-1 transition-all duration-300 group"
                   >
-                    <div className="relative w-16 h-16 rounded-lg overflow-hidden bg-gray-100 flex-shrink-0">
+                    {/* Image Container */}
+                    <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-xl overflow-hidden bg-gray-50 flex-shrink-0 shadow-inner">
                       {item.image ? (
                         <img
                           src={item.image}
                           alt={item.name}
-                          className="w-full h-full object-cover"
+                          className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                         />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center">
-                          <MdRestaurantMenu className="text-xl text-gray-300" />
+                          <MdRestaurantMenu className="text-3xl text-gray-300 group-hover:text-gray-400 transition-colors" />
                         </div>
                       )}
-                      <span
-                        className="absolute top-0.5 left-0.5 w-2.5 h-2.5 rounded-sm border border-white"
-                        style={{ backgroundColor: FOOD_TYPE_COLORS[item.foodType] || '#22c55e' }}
-                      />
+                      
+                      {/* Standard Indian Veg/Non-veg Indicator */}
+                      <div className="absolute top-2 left-2 w-4 h-4 rounded-sm bg-white shadow-sm border border-gray-200 flex items-center justify-center">
+                        <span
+                          className="w-2 h-2 rounded-full"
+                          style={{ backgroundColor: FOOD_TYPE_COLORS[item.foodType] || '#22c55e' }}
+                        />
+                      </div>
                     </div>
-                    <div className="flex-1 min-w-0">
-                      <h4 className="font-medium text-gray-800 text-sm">{item.name}</h4>
-                      {item.description && (
-                        <p className="text-xs text-gray-500 line-clamp-1">{item.description}</p>
-                      )}
+
+                    {/* Content Container */}
+                    <div className="flex flex-col flex-1 min-w-0 justify-between py-1">
+                      <div>
+                        <div className="flex justify-between items-start gap-2 mb-1">
+                          <h4 className="font-bold text-gray-800 text-base leading-tight group-hover:text-[#0d9488] transition-colors">{item.name}</h4>
+                          <span className="font-extrabold text-[#0d9488] whitespace-nowrap text-base">₹{item.price}</span>
+                        </div>
+                        {item.description && (
+                          <p className="text-xs text-gray-500 line-clamp-2 leading-relaxed mt-1">{item.description}</p>
+                        )}
+                      </div>
+
+                      <div className="flex items-center gap-2 mt-3 flex-wrap">
+                        {item.isRecommended && (
+                          <span className="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-700 bg-amber-50 border border-amber-200/50 rounded-md shadow-sm">
+                            ⭐ Bestseller
+                          </span>
+                        )}
+                        {item.customizations?.length > 0 && (
+                          <span className="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-teal-700 bg-teal-50 border border-teal-200/50 rounded-md shadow-sm">
+                            🛠 Customizable
+                          </span>
+                        )}
+                        {item.preparationTime && (
+                          <span className="text-[10px] font-medium text-gray-400 flex items-center gap-1">
+                            ⏱ {item.preparationTime} min
+                          </span>
+                        )}
+                      </div>
                     </div>
-                    <span className="font-bold text-[#20B08E]">₹{item.price}</span>
                   </div>
                 ))}
               </div>

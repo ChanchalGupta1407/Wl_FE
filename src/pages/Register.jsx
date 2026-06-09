@@ -43,6 +43,7 @@ const Register = () => {
   const invitedEmail = location.state?.email; // Get email from navigation state
   const invitedCompanyName = location.state?.companyName; // Get company name from navigation state
   const invitedRole = location.state?.role; // Get role from navigation state
+  const invitedPassword = location.state?.password; // Get password from navigation state
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [showVerificationMessage, setShowVerificationMessage] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -66,7 +67,7 @@ const Register = () => {
   const initialFormData = {
     name: '',
     email: invitedEmail || '',
-    password: '',
+    password: invitedPassword || '',
     entity_name: '',
     companyName: invitedCompanyName || '',
     address: {
@@ -390,6 +391,10 @@ const Register = () => {
     }
 
     if (formData.role === 'entity_manager') {
+      if (!hasRealLocation) {
+        toastService.error('Entity Location is required. Please allow location access or use the "Find my location" button.');
+        return;
+      }
       if (!formData.entity_name) {
         toastService.error('Entity Name is required.');
         return;
@@ -524,8 +529,13 @@ const Register = () => {
     }
   };
 
+  const [wasAlreadyAuthenticated] = useState(isAuthenticated);
+
   useEffect(() => {
     if (isAuthenticated) {
+      if (wasAlreadyAuthenticated) {
+        toastService.info('You are already logged in.');
+      }
       if (roleFromAuth === 'entity_manager') {
         navigate('/entity-manager');
       } else if (roleFromAuth === 'referral_partner') {
@@ -538,9 +548,11 @@ const Register = () => {
         navigate('/org/dashboard');
       } else if (roleFromAuth === 'employee') {
         navigate('/employee/dashboard');
+      } else {
+        navigate('/');
       }
     }
-  }, [isAuthenticated, roleFromAuth, navigate]);
+  }, [isAuthenticated, roleFromAuth, navigate, wasAlreadyAuthenticated]);
 
   const requestLocationSilently = () => {
     if (!navigator.geolocation) {
@@ -556,8 +568,10 @@ const Register = () => {
         });
       },
       (error) => {
-        // eslint-disable-next-line no-console
-        console.error('Error getting location:', error);
+        if (error.code !== 1) {
+          // eslint-disable-next-line no-console
+          console.warn('Error getting location:', error.message);
+        }
         // Set default coordinates if location access is denied
         setUserLocation(null);
       },
@@ -629,7 +643,10 @@ const Register = () => {
         }
       },
       (error) => {
-        console.error('Geolocation error:', error);
+        if (error.code !== 1) {
+          // eslint-disable-next-line no-console
+          console.warn('Geolocation error:', error.message);
+        }
         toastService.dismiss(toastId);
         setShowLocationErrorModal(true);
       },

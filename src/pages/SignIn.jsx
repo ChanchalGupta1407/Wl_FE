@@ -29,7 +29,7 @@ import { RiArrowRightDoubleFill } from 'react-icons/ri';
 import Button from '../components/common/Button';
 
 const OTP_LENGTH = 6;
-const OTP_DURATION_SECONDS = 60;
+const OTP_DURATION_SECONDS = 120;
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const SignIn = () => {
@@ -151,8 +151,13 @@ const SignIn = () => {
       });
   }, [dispatch, googleLogin]);
 
+  const [wasAlreadyAuthenticated] = useState(isAuthenticated);
+
   useEffect(() => {
     if (isAuthenticated && role) {
+      if (wasAlreadyAuthenticated) {
+        toastService.info('You are already logged in.');
+      }
       const lowerCaseRole = role.toLowerCase().trim();
 
       if (lowerCaseRole === 'professional' && profileComplete === false) {
@@ -236,6 +241,7 @@ const SignIn = () => {
     dispatch,
     redirectFrom,
     location.state,
+    wasAlreadyAuthenticated,
   ]);
 
   const onHandleClick = () => {
@@ -648,14 +654,38 @@ const SignIn = () => {
         const errorData = responseAction.error.data || {};
         const errorMessage = errorData.message || 'Login failed. Please try again.';
         dispatch(loginRejected(responseAction.error));
-        toastService.error(errorMessage);
+        
+        if (errorMessage === 'User not found' || errorMessage === 'User not found.') {
+          toastService.info('Account not found. Redirecting to registration...');
+          navigate('/register', { 
+            state: { 
+              email: formData.email, 
+              password: formData.password,
+              role: 'professional' 
+            } 
+          });
+        } else {
+          toastService.error(errorMessage);
+        }
       } else {
         throw new Error('Unexpected response format from server');
       }
     } catch (err) {
       const errorMessage = err.data?.message || 'Login failed. Please check your credentials.';
       dispatch(loginRejected(err.data));
-      toastService.error(errorMessage);
+      
+      if (errorMessage === 'User not found' || errorMessage === 'User not found.') {
+        toastService.info('Account not found. Redirecting to registration...');
+        navigate('/register', { 
+          state: { 
+            email: formData.email, 
+            password: formData.password,
+            role: 'professional' 
+          } 
+        });
+      } else {
+        toastService.error(errorMessage);
+      }
     } finally {
       setIsLoading(false);
     }
@@ -786,11 +816,15 @@ const SignIn = () => {
             OTP sent successfully to your email.
           </div>
 
-          <div className="rounded-lg border border-gray-200 px-3 sm:px-4 py-2 sm:py-3 text-center">
-            <p className="text-xs sm:text-sm text-gray-500">OTP valid for</p>
-            <p className="text-lg sm:text-xl font-bold text-gray-900">
-              00:{String(secondsLeft).padStart(2, '0')}
+          <div className={`rounded-lg border px-3 sm:px-4 py-2 sm:py-3 text-center ${secondsLeft === 0 ? 'border-red-200 bg-red-50' : 'border-gray-200'}`}>
+            <p className={`text-xs sm:text-sm ${secondsLeft === 0 ? 'text-red-600 font-semibold' : 'text-gray-500'}`}>
+              {secondsLeft === 0 ? 'OTP has expired' : 'OTP valid for'}
             </p>
+            {secondsLeft > 0 && (
+              <p className="text-lg sm:text-xl font-bold text-gray-900">
+                {String(Math.floor(secondsLeft / 60)).padStart(2, '0')}:{String(secondsLeft % 60).padStart(2, '0')}
+              </p>
+            )}
           </div>
 
           <div className="space-y-2">
@@ -827,8 +861,8 @@ const SignIn = () => {
           <button
             type="button"
             onClick={handleVerifyOtp}
-            className="button w-full text-white py-2 bg-[#0d9488] rounded-lg text-lg font-semibold transition-transform duration-300 ease-in-out"
-            disabled={isVerifyingOtp || isSendingOtp || isResendingOtp}
+            className={`button w-full text-white py-2 rounded-lg text-lg font-semibold transition-transform duration-300 ease-in-out ${secondsLeft === 0 ? 'bg-gray-400 cursor-not-allowed' : 'bg-[#0d9488]'}`}
+            disabled={isVerifyingOtp || isSendingOtp || isResendingOtp || secondsLeft === 0}
           >
             {isVerifyingOtp ? 'Verifying..' : 'Verify OTP'}
           </button>

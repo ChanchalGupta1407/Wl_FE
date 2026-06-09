@@ -99,20 +99,19 @@ const DashboardHeader = ({ title, backPath }) => {
     }
   };
 
-  const handleConfirmLogout = () => {
+  const handleConfirmLogout = async () => {
     if (isLoggingOut) return;
 
     setIsLoggingOut(true);
-    setTimeout(async () => {
-      try {
-        await handleLogout();
-        setIsModalOpen(false);
-        setDropdownOpen(false);
-        navigate('/signin', { replace: true });
-      } catch (e) {
-        setIsLoggingOut(false);
-      }
-    }, 300);
+    try {
+      await handleLogout();
+      setIsModalOpen(false);
+      setDropdownOpen(false);
+      navigate('/signin', { replace: true });
+    } catch (e) {
+      setIsLoggingOut(false);
+      navigate('/signin', { replace: true });
+    }
   };
 
   // Derive user initials for avatar

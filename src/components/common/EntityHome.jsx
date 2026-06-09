@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import Navbar from '../../components/Navbar';
 import { Link } from 'react-router-dom';
 import ReferralCard from '../../components/ref partner/ReferralCard';
@@ -111,7 +111,7 @@ venue booking India"
               </p>
 
               <div className="flex justify-center md:justify-start md:ml-[70px] lg:ml-0 xl:ml-0 lg:justify-start">
-                <Link to="/register" onClick={() => dispatch(addRole('entity_manager'))}>
+                <Link to="/signin" onClick={() => dispatch(addRole('entity_manager'))}>
                   <button
                     className={`
                       bg-[#0d9488] text-white font-semibold
@@ -121,7 +121,7 @@ venue booking India"
                       ml-0 lg:ml-8 xl:ml-28
                     `}
                   >
-                    Register Now
+                    Sign In
                   </button>
                 </Link>
               </div>

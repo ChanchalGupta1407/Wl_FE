@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import Navbar from '../../components/Navbar';
 import { Link } from 'react-router-dom';
 import ReferralCard from '../../components/ref partner/ReferralCard';
@@ -111,7 +111,7 @@ work leisure venues"
                   flex justify-center md:justify-start md:ml-[70px] lg:ml-0 lg:justify-start
                 `}
               >
-                <Link to="/register" onClick={() => dispatch(addRole('professional'))}>
+                <Link to="/signin" onClick={() => dispatch(addRole('professional'))}>
                   <button
                     className={`
                       bg-[#0d9488] text-white font-semibold
@@ -162,12 +162,12 @@ work leisure venues"
 
                 <div className="absolute inset-0 flex items-center justify-center mt-14">
                   <Link
-                    to="/register"
+                    to="/signin"
                     onClick={() => dispatch(addRole('professional'))}
                     className="pointer-events-auto"
                   >
                     <button className="bg-[#0d9488] text-white font-semibold px-6 py-1 rounded-[20px] focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)] tracking-wider lg:text-lg">
-                      Register Now
+                      Sign In
                     </button>
                   </Link>
                 </div>

@@ -85,18 +85,37 @@ export const baseQueryWithAuth = async (args, api, extraOptions) => {
     const isBackgroundGet = args.method === 'GET' || args.method === undefined;
     const shouldShowModal = !isAuthPage && (isProtectedRoute || !isBackgroundGet);
 
-    if (!refreshToken) {
-      // Capture authentication status before dispatching logout (which synchronously clears it)
-      const wasAuthenticated = api.getState().auth?.isAuthenticated;
-      // No refresh token available, logout directly
+    const performForcedLogout = async (wasAuthenticated, message) => {
+      try {
+        const { getFCMToken } = await import('./fcmBridge');
+        const fcmToken = await getFCMToken();
+        if (fcmToken) {
+          // Notify backend to remove FCM token globally
+          await baseQuery({
+            url: 'logout',
+            method: 'POST',
+            body: { fcmToken }
+          }, api, extraOptions);
+        }
+      } catch (err) {
+        console.error('Failed to notify backend of forced logout:', err);
+      }
+
       api.dispatch(logout());
       
       if (shouldShowModal && wasAuthenticated) {
         api.dispatch(openGatingModal({
           gatingType: 'auth',
-          message: 'Please login to access this feature.',
+          message,
         }));
       }
+    };
+
+    if (!refreshToken) {
+      // Capture authentication status before dispatching logout (which synchronously clears it)
+      const wasAuthenticated = api.getState().auth?.isAuthenticated;
+      // No refresh token available, logout directly
+      await performForcedLogout(wasAuthenticated, 'Please login to access this feature.');
       return result;
     }
 
@@ -121,14 +140,7 @@ export const baseQueryWithAuth = async (args, api, extraOptions) => {
       // Capture authentication status before dispatching logout (which synchronously clears it)
       const wasAuthenticated = api.getState().auth?.isAuthenticated;
       // Refresh token failed, log out the user
-      api.dispatch(logout());
-      
-      if (shouldShowModal && wasAuthenticated) {
-        api.dispatch(openGatingModal({
-          gatingType: 'auth',
-          message: 'Your session has expired. Please login again to continue.',
-        }));
-      }
+      await performForcedLogout(wasAuthenticated, 'Your session has expired. Please login again to continue.');
     }
   }
 

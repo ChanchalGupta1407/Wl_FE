@@ -93,6 +93,18 @@ const MenuManagement = () => {
     });
   }, [items, searchQuery, activeCategory, foodTypeFilter]);
 
+  const groupedItems = useMemo(() => {
+    const grouped = {};
+    filteredItems.forEach((item) => {
+      const cat = (item.buyingCategory && item.buyingCategory !== 'Other')
+        ? item.buyingCategory
+        : (item.category || 'Other');
+      if (!grouped[cat]) grouped[cat] = [];
+      grouped[cat].push(item);
+    });
+    return grouped;
+  }, [filteredItems]);
+
   const handleDelete = async () => {
     if (!deleteModal.id) return;
     setIsDeleting(true);
@@ -217,132 +229,146 @@ const MenuManagement = () => {
             <p className="text-sm mt-1">Try adjusting your filters or add new items.</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-            {filteredItems.map((item) => (
-              <div
-                key={item._id}
-                className={`bg-white/70 backdrop-blur-xl rounded-lg overflow-hidden shadow-lg shadow-gray-900/20 border border-white/60 hover:shadow-[0_20px_40px_-15px_rgba(32,176,142,0.15)] hover:-translate-y-1.5 transition-all duration-300 group ${
-                  !item.isAvailable ? 'opacity-70 grayscale-[0.5]' : ''
-                }`}
-              >
-                {/* Image */}
-                <div className="relative h-36 sm:h-44 bg-gray-100 overflow-hidden">
-                  {item.image ? (
-                    <img
-                      src={item.image}
-                      alt={item.name}
-                      className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
-                    />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center">
-                      <MdRestaurantMenu className="text-3xl sm:text-4xl text-gray-300" />
-                    </div>
-                  )}
-
-                  {/* Food Type Badge */}
-                  <span
-                    className="absolute top-3 left-3 px-2 py-0.5 text-[10px] sm:text-xs font-semibold text-white rounded"
-                    style={{ backgroundColor: FOOD_TYPE_COLORS[item.foodType] || '#6b7280' }}
-                  >
-                    {FOOD_TYPE_LABELS[item.foodType] || 'Veg'}
-                  </span>
-
-                  {/* Recommended Badge */}
-                  {item.isRecommended && (
-                    <span className="absolute top-3 right-3 px-3 py-1 text-[10px] font-semibold tracking-widest uppercase text-amber-900 bg-amber-100/80 backdrop-blur-md rounded-full shadow-sm border border-amber-200/50">
-                      ⭐ Featured
-                    </span>
-                  )}
-
-                  {/* Customizations Badge */}
-                  {item.customizations?.length > 0 && (
-                    <span className="absolute top-3 left-3 px-3 py-1 text-[10px] font-semibold tracking-widest uppercase text-teal-900 bg-teal-100/80 backdrop-blur-md rounded-full shadow-sm border border-teal-200/50">
-                      🛠 Customizable
-                    </span>
-                  )}
-
-                  {/* Availability Toggle */}
-                  <button
-                    onClick={() => handleToggle(item._id)}
-                    className={`absolute bottom-3 right-3 px-3 py-1 text-[10px] font-semibold tracking-widest uppercase rounded-full backdrop-blur-md border transition-all duration-300 ${
-                      item.isAvailable
-                        ? 'bg-green-100/80 text-green-700 border-green-200/50'
-                        : 'bg-red-100/80 text-red-700 border-red-200/50'
-                    }`}
-                  >
-                    {item.isAvailable ? 'Active' : 'Hidden'}
-                  </button>
-                </div>
-
-                {/* Content */}
-                <div className="p-4">
-                  <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 mb-2">
-                    <h3 className="font-semibold text-gray-800 text-base sm:text-lg leading-tight line-clamp-1 group-hover:text-[#20B08E] transition-colors min-w-0">
-                      {item.name}
-                    </h3>
-                    <span className="font-semibold text-[#20B08E] text-base sm:text-lg whitespace-nowrap ml-0 sm:ml-2">
-                      ₹{item.price}
+          <div className="space-y-8">
+            {Object.entries(groupedItems)
+              .sort(([a], [b]) => a.localeCompare(b))
+              .map(([categoryName, itemsInCategory]) => (
+                <div key={categoryName}>
+                  <div className="flex items-center gap-3 mb-4">
+                    <h2 className="text-xl font-bold text-gray-800">{categoryName}</h2>
+                    <span className="px-2.5 py-1 text-xs font-semibold bg-[#0d9488]/10 text-[#0d9488] rounded-full">
+                      {itemsInCategory.length} {itemsInCategory.length === 1 ? 'Item' : 'Items'}
                     </span>
                   </div>
-
-                  {item.description && (
-                    <p className="text-[11px] sm:text-sm text-gray-500 mb-2 line-clamp-2">{item.description}</p>
-                  )}
-
-                  <div className="flex flex-wrap items-center gap-2 mb-4">
-                    <span className="px-2.5 py-1 text-[10px] sm:text-xs font-semibold uppercase tracking-wider bg-white/50 text-gray-500 rounded-lg border border-gray-100">
-                      {item.buyingCategory || item.category}
-                    </span>
-                    {item.preparationTime && (
-                      <span className="text-[10px] sm:text-xs font-semibold text-gray-400 uppercase tracking-wider flex items-center gap-1">
-                        ⏱ {item.preparationTime} min
-                      </span>
-                    )}
-                  </div>
-
-                  {/* Tags */}
-                  {item.tags?.length > 0 && (
-                    <div className="flex gap-1 mb-3 flex-wrap">
-                      {item.tags.slice(0, 3).map((tag, i) => (
-                        <span
-                          key={i}
-                          className="px-2 py-0.5 text-xs bg-blue-50 text-blue-600 rounded"
-                        >
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-                  )}
-
-                  {/* Actions */}
-                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-3 border-t border-gray-100">
-                    <Link
-                      to={`/entity-manager/menu-items-details/${item._id}`}
-                      className="flex items-center gap-1 text-xs sm:text-sm text-gray-500 hover:text-[#20B08E] transition"
-                    >
-                      <IoEyeOutline className="text-sm sm:text-base" />
-                      <span>View</span>
-                    </Link>
-                    <div className="flex items-center gap-2">
-                      <button
-                        onClick={() => setMenuModal({ isOpen: true, item })}
-                        className="p-2 sm:p-2.5 text-gray-400 hover:text-blue-500 hover:bg-blue-50 rounded-lg transition-all"
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+                    {itemsInCategory.map((item) => (
+                      <div
+                        key={item._id}
+                        className={`bg-white/70 backdrop-blur-xl rounded-lg overflow-hidden shadow-lg shadow-gray-900/20 border border-white/60 hover:shadow-[0_20px_40px_-15px_rgba(32,176,142,0.15)] hover:-translate-y-1.5 transition-all duration-300 group ${
+                          !item.isAvailable ? 'opacity-70 grayscale-[0.5]' : ''
+                        }`}
                       >
-                        <FiEdit2 size={18} />
-                      </button>
-                      <button
-                        onClick={() =>
-                          setDeleteModal({ isOpen: true, id: item._id, name: item.name })
-                        }
-                        className="p-2 sm:p-2.5 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all"
-                      >
-                        <FiTrash2 size={18} />
-                      </button>
-                    </div>
+                        {/* Image */}
+                        <div className="relative h-36 sm:h-44 bg-gray-100 overflow-hidden">
+                          {item.image ? (
+                            <img
+                              src={item.image}
+                              alt={item.name}
+                              className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+                            />
+                          ) : (
+                            <div className="w-full h-full flex items-center justify-center">
+                              <MdRestaurantMenu className="text-3xl sm:text-4xl text-gray-300" />
+                            </div>
+                          )}
+
+                          {/* Food Type Badge */}
+                          <span
+                            className="absolute top-3 left-3 px-2 py-0.5 text-[10px] sm:text-xs font-semibold text-white rounded"
+                            style={{ backgroundColor: FOOD_TYPE_COLORS[item.foodType] || '#6b7280' }}
+                          >
+                            {FOOD_TYPE_LABELS[item.foodType] || 'Veg'}
+                          </span>
+
+                          {/* Recommended Badge */}
+                          {item.isRecommended && (
+                            <span className="absolute top-3 right-3 px-3 py-1 text-[10px] font-semibold tracking-widest uppercase text-amber-900 bg-amber-100/80 backdrop-blur-md rounded-full shadow-sm border border-amber-200/50">
+                              ⭐ Featured
+                            </span>
+                          )}
+
+                          {/* Customizations Badge */}
+                          {item.customizations?.length > 0 && (
+                            <span className="absolute top-3 left-3 px-3 py-1 text-[10px] font-semibold tracking-widest uppercase text-teal-900 bg-teal-100/80 backdrop-blur-md rounded-full shadow-sm border border-teal-200/50">
+                              🛠 Customizable
+                            </span>
+                          )}
+
+                          {/* Availability Toggle */}
+                          <button
+                            onClick={() => handleToggle(item._id)}
+                            className={`absolute bottom-3 right-3 px-3 py-1 text-[10px] font-semibold tracking-widest uppercase rounded-full backdrop-blur-md border transition-all duration-300 ${
+                              item.isAvailable
+                                ? 'bg-green-100/80 text-green-700 border-green-200/50'
+                                : 'bg-red-100/80 text-red-700 border-red-200/50'
+                            }`}
+                          >
+                            {item.isAvailable ? 'Active' : 'Hidden'}
+                          </button>
+                        </div>
+
+                        {/* Content */}
+                        <div className="p-4">
+                          <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 mb-2">
+                            <h3 className="font-semibold text-gray-800 text-base sm:text-lg leading-tight line-clamp-1 group-hover:text-[#20B08E] transition-colors min-w-0">
+                              {item.name}
+                            </h3>
+                            <span className="font-semibold text-[#20B08E] text-base sm:text-lg whitespace-nowrap ml-0 sm:ml-2">
+                              ₹{item.price}
+                            </span>
+                          </div>
+
+                          {item.description && (
+                            <p className="text-[11px] sm:text-sm text-gray-500 mb-2 line-clamp-2">{item.description}</p>
+                          )}
+
+                          <div className="flex flex-wrap items-center gap-2 mb-4">
+                            <span className="px-2.5 py-1 text-[10px] sm:text-xs font-semibold uppercase tracking-wider bg-white/50 text-gray-500 rounded-lg border border-gray-100">
+                              {item.buyingCategory || item.category}
+                            </span>
+                            {item.preparationTime && (
+                              <span className="text-[10px] sm:text-xs font-semibold text-gray-400 uppercase tracking-wider flex items-center gap-1">
+                                ⏱ {item.preparationTime} min
+                              </span>
+                            )}
+                          </div>
+
+                          {/* Tags */}
+                          {item.tags?.length > 0 && (
+                            <div className="flex gap-1 mb-3 flex-wrap">
+                              {item.tags.slice(0, 3).map((tag, i) => (
+                                <span
+                                  key={i}
+                                  className="px-2 py-0.5 text-xs bg-blue-50 text-blue-600 rounded"
+                                >
+                                  {tag}
+                                </span>
+                              ))}
+                            </div>
+                          )}
+
+                          {/* Actions */}
+                          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-3 border-t border-gray-100">
+                            <Link
+                              to={`/entity-manager/menu-items-details/${item._id}`}
+                              className="flex items-center gap-1 text-xs sm:text-sm text-gray-500 hover:text-[#20B08E] transition"
+                            >
+                              <IoEyeOutline className="text-sm sm:text-base" />
+                              <span>View</span>
+                            </Link>
+                            <div className="flex items-center gap-2">
+                              <button
+                                onClick={() => setMenuModal({ isOpen: true, item })}
+                                className="p-2 sm:p-2.5 text-gray-400 hover:text-blue-500 hover:bg-blue-50 rounded-lg transition-all"
+                              >
+                                <FiEdit2 size={18} />
+                              </button>
+                              <button
+                                onClick={() =>
+                                  setDeleteModal({ isOpen: true, id: item._id, name: item.name })
+                                }
+                                className="p-2 sm:p-2.5 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all"
+                              >
+                                <FiTrash2 size={18} />
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
                   </div>
                 </div>
-              </div>
-            ))}
+              ))}
           </div>
         )}
       </div>

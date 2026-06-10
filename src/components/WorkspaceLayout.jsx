@@ -1,8 +1,9 @@
 import React from 'react';
-import { Outlet, Link, useNavigate } from 'react-router-dom';
+import { Outlet, Link, NavLink, useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { MdDashboard } from 'react-icons/md';
 import Button from './common/Button';
+import WLLogo from '../assets/WL_Logo.webp';
 
 /**
  * WorkspaceLayout - Lightweight layout wrapper for /workspace pages.
@@ -40,13 +41,38 @@ const WorkspaceLayout = () => {
       <header className="sticky top-0 z-30 bg-white border-b border-gray-200 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-6">
           <div className="flex items-center justify-between h-14 sm:h-16">
-            {/* Left: Logo / Brand */}
-            <Link
-              to="/workspace"
-              className="flex items-center gap-2 text-teal-700 hover:text-teal-800 transition-colors"
-            >
-              <span className="text-lg sm:text-xl font-bold tracking-tight">WorkLeisure</span>
-            </Link>
+            {/* Left: Logo / Brand and Links */}
+            <div className="flex items-center gap-6">
+              <Link
+                to="/"
+                className="flex items-center gap-2 transition-transform hover:scale-105"
+              >
+                <img 
+                  src={WLLogo} 
+                  alt="WL" 
+                  className="h-8 w-8 sm:h-10 sm:w-10 object-contain"
+                />
+                <span className="text-lg sm:text-xl font-bold tracking-tight text-teal-700">WorkLeisure</span>
+              </Link>
+              <div className="hidden md:flex items-center gap-6 ml-2">
+                <NavLink 
+                  to="/workspace" 
+                  className={({ isActive }) => 
+                    `text-sm font-medium transition-colors ${isActive ? 'text-teal-700' : 'text-slate-600 hover:text-teal-700'}`
+                  }
+                >
+                  Workspaces
+                </NavLink>
+                <NavLink 
+                  to="/events" 
+                  className={({ isActive }) => 
+                    `text-sm font-medium transition-colors ${isActive ? 'text-teal-700' : 'text-slate-600 hover:text-teal-700'}`
+                  }
+                >
+                  Events
+                </NavLink>
+              </div>
+            </div>
 
             {/* Right: Auth-based navigation */}
             <div className="flex items-center gap-2 sm:gap-2">
@@ -59,12 +85,20 @@ const WorkspaceLayout = () => {
                     <MdDashboard size={16} />
                     <span className="hidden sm:inline">Dashboard</span>
                   </Button>
-                  <Button
-                    className="text-xs sm:text-sm px-3 text-white py-1.5 bg-[#0d9488] flex items-center gap-1.5"
-                    onClick={() => navigate('/booking/my-bookings')}
-                  >
-                    <span>My Bookings</span>
-                  </Button>
+                  <div className="hidden sm:flex gap-2">
+                    <Button
+                      className="text-xs sm:text-sm px-3 text-white py-1.5 bg-[#0d9488] flex items-center gap-1.5"
+                      onClick={() => navigate('/booking/my-bookings')}
+                    >
+                      <span>My Bookings</span>
+                    </Button>
+                    <Button
+                      className="text-xs sm:text-sm px-3 text-white py-1.5 bg-[#0d9488] flex items-center gap-1.5"
+                      onClick={() => navigate('/booking/my-events')}
+                    >
+                      <span>My Events</span>
+                    </Button>
+                  </div>
                 </>
               ) : (
                 <>

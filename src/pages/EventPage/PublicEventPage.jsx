@@ -1,4 +1,4 @@
-﻿import { useMemo, useState, useEffect, useRef } from 'react';
+import { useMemo, useState, useEffect, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { Button } from '../../features/BookingOverview/ui/button';
@@ -875,6 +875,7 @@ const PublicEventsPage = () => {
         open={authModal.open}
         action={authModal.action}
         eventTitle={authModal.eventTitle}
+        eventId={authModal.selectedEventId}
         onClose={() =>
           setAuthModal({ open: false, action: '', selectedEventId: null, eventTitle: '' })
         }

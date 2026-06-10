@@ -2979,6 +2979,7 @@ const EventDetailPage = ({ role = 'professional' }) => {
           open={authModal.open}
           action={authModal.action}
           eventTitle={authModal.eventTitle}
+          eventId={event?._id}
           onClose={() => setAuthModal({ open: false, action: '', eventTitle: '' })}
           onVerified={handleAuthVerified}
         />

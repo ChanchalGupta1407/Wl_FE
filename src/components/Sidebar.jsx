@@ -9,6 +9,7 @@ import { getS3url } from '../utils/Constant';
 import Icon from './Icon/Icon';
 import useHandleLogout from '../hooks/useHandleLogout';
 import ConfirmationModal from './ConfirmationModal';
+import WLLogo from '../assets/WL_Logo.webp';
 
 const Sidebar = ({ collapsed, setCollapsed }) => {
   const location = useLocation();
@@ -335,23 +336,39 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
       }}
     >
       {/* ── Header: logo + toggle ── */}
-      <div className="flex items-center px-4 py-4 flex-shrink-0">
-        {!collapsed && (
-          <p className="text-lg font-bold whitespace-nowrap tracking-tight">WorkLeisure</p>
+      <div className="flex items-center px-4 py-4 flex-shrink-0 relative group min-h-[64px]">
+        {collapsed ? (
+          <div className="w-full flex justify-center items-center">
+            {/* Show Logo by default when collapsed */}
+            <img 
+              src={WLLogo} 
+              alt="WL" 
+              className="w-8 h-8 rounded-lg shadow-sm transition-all duration-200 group-hover:opacity-0 group-hover:scale-75" 
+            />
+            {/* Show Toggle Button on hover when collapsed */}
+            <button
+              onClick={toggleSidebar}
+              className="absolute inset-0 m-auto w-8 h-8 rounded-full bg-white/10 border border-white/20 flex items-center justify-center transition-all duration-200 opacity-0 scale-75 group-hover:opacity-100 group-hover:scale-100 hover:bg-white/20"
+              aria-label="Expand sidebar"
+            >
+              <LiaChevronCircleRightSolid size={18} />
+            </button>
+          </div>
+        ) : (
+          <>
+            <div className="flex items-center gap-2.5">
+              <img src={WLLogo} alt="WL" className="w-8 h-8 rounded-lg shadow-sm" />
+              <span className="text-lg font-bold whitespace-nowrap tracking-tight">WorkLeisure</span>
+            </div>
+            <button
+              onClick={toggleSidebar}
+              className="w-8 h-8 rounded-full bg-white/10 border border-white/20 flex items-center justify-center transition-colors hover:bg-white/20 flex-shrink-0 ml-auto"
+              aria-label="Collapse sidebar"
+            >
+              <LiaChevronCircleLeftSolid size={18} />
+            </button>
+          </>
         )}
-        <button
-          onClick={toggleSidebar}
-          className={`w-8 h-8 rounded-full bg-white/10 border border-white/20 flex items-center justify-center transition-colors hover:bg-white/20 flex-shrink-0 ${
-            collapsed ? 'mx-auto' : 'ml-auto'
-          }`}
-          aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-        >
-          {collapsed ? (
-            <LiaChevronCircleRightSolid size={18} />
-          ) : (
-            <LiaChevronCircleLeftSolid size={18} />
-          )}
-        </button>
       </div>
 
       {/* ── User identity ── */}

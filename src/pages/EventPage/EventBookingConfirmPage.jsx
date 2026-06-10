@@ -100,18 +100,8 @@ const EventBookingConfirmPage = () => {
       return;
     }
 
-    const isProfileComplete =
-      profileUser?.profileComplete === true ||
-      currentUser?.profileComplete === true ||
-      Boolean(currentUser?.name && currentUser?.email && currentUser?.contact_no);
-
-    if (!isProfileComplete) {
-      toastService.info('Please complete your profile before joining an event.');
-      navigate('/booking/profile', {
-        replace: true,
-        state: { from: `/events/${event._id}` },
-      });
-    }
+    // Profile completion check removed as per requirements, 
+    // users can join events without completing their profile.
   }, [
     backState,
     backTarget,

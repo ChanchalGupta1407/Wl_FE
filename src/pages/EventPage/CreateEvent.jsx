@@ -1021,6 +1021,11 @@ const CreateEvent = ({ role = 'professional' }) => {
       return;
     }
 
+    if (!formData.images || formData.images.length === 0) {
+      toastService.error('At least one event image is required');
+      return;
+    }
+
     if (!formData.date) {
       toastService.error('Event date is required');
       return;

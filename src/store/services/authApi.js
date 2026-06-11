@@ -89,6 +89,13 @@ export const authApi = api.injectEndpoints({
         body,
       }),
     }),
+    magicLogin: builder.mutation({
+      query: (body) => ({
+        url: 'magic-login',
+        method: 'POST',
+        body,
+      }),
+    }),
   }),
 });
 
@@ -138,4 +145,5 @@ export const {
   useGoogleLoginMutation,
   useRequestEventMagicLinkMutation,
   useVerifyEventMagicLinkMutation,
+  useMagicLoginMutation,
 } = authApi;

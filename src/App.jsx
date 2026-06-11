@@ -48,6 +48,7 @@ const Home = lazy(() => import('./pages/Home'));
 const Register = lazy(() => import('./pages/Register'));
 const OtpLogin = lazy(() => import('./pages/OtpLogin.jsx'));
 const SignIn = lazy(() => import('./pages/SignIn'));
+const MagicLogin = lazy(() => import('./pages/MagicLogin'));
 const AboutUs = lazy(() => import('./pages/AboutUs'));
 const MenuItemsDetails = lazy(() => import('./features/EntityManager/Menu/MenuItemsDetails'));
 const MenuManagement = lazy(() => import('./features/EntityManager/Menu/MenuManagement'));
@@ -285,6 +286,10 @@ const router = createBrowserRouter([
           {
             path: 'signin',
             element: <SignIn />,
+          },
+          {
+            path: 'magic-login',
+            element: <MagicLogin />,
           },
           {
             path: 'verify-email/:token',

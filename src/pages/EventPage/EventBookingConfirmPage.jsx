@@ -70,6 +70,15 @@ const EventBookingConfirmPage = () => {
     return window.sessionStorage.getItem(PRICE_API_UNAVAILABLE_KEY) === '1';
   });
 
+  const userId = currentUser?.id || currentUser?._id;
+  const attendeeRecord = useMemo(() => {
+    if (!event || !userId) return null;
+    return (event.attendees || []).find(
+      (attendee) => String(attendee.userId?._id || attendee.userId || '') === String(userId),
+    );
+  }, [event, userId]);
+  const hasReservedEvent = Boolean(attendeeRecord);
+
   useEffect(() => {
     if (!currentUserRole) {
       return;
@@ -100,18 +109,8 @@ const EventBookingConfirmPage = () => {
       return;
     }
 
-    const isProfileComplete =
-      profileUser?.profileComplete === true ||
-      currentUser?.profileComplete === true ||
-      Boolean(currentUser?.name && currentUser?.email && currentUser?.contact_no);
-
-    if (!isProfileComplete) {
-      toastService.info('Please complete your profile before joining an event.');
-      navigate('/booking/profile', {
-        replace: true,
-        state: { from: `/events/${event._id}` },
-      });
-    }
+    // Profile completion check removed as per requirements, 
+    // users can join events without completing their profile.
   }, [
     backState,
     backTarget,
@@ -126,7 +125,7 @@ const EventBookingConfirmPage = () => {
   const isFreeEvent = (event?.pricingType || 'Free') === 'Free';
   const isFull = Number(event?.remainingSeats || 0) <= 0;
   const appliedCouponCode = appliedCoupon?.code || '';
-  const groupingOffers = [...(event?.groupingOffers || [])].sort(
+  const groupingOffers = event?.visibility === 'invite_only' ? [] : [...(event?.groupingOffers || [])].sort(
     (a, b) => Number(a.people) - Number(b.people),
   );
   const bestOffer = groupingOffers
@@ -451,13 +450,14 @@ const EventBookingConfirmPage = () => {
                         type="text"
                         value={couponCode}
                         onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
+                        disabled={hasReservedEvent}
                         placeholder="Enter coupon code"
-                        className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-slate-900 outline-none transition focus:border-[#0d9488] focus:ring-4 focus:ring-[#0d9488]/15"
+                        className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-slate-900 outline-none transition focus:border-[#0d9488] focus:ring-4 focus:ring-[#0d9488]/15 disabled:bg-slate-50 disabled:text-slate-400"
                       />
                       <Button
                         type="button"
                         onClick={handleApplyCoupon}
-                        disabled={isCalculatingPrice || !!appliedCoupon}
+                        disabled={isCalculatingPrice || !!appliedCoupon || hasReservedEvent}
                         className="rounded-2xl bg-[#0d9488] px-5 py-3 text-white hover:bg-[#0f766e]"
                       >
                         {isCalculatingPrice ? 'Applying...' : 'Apply'}
@@ -503,7 +503,7 @@ const EventBookingConfirmPage = () => {
                     <button
                       type="button"
                       onClick={() => setSelectedSeats((prev) => Math.max(prev - 1, 1))}
-                      disabled={selectedSeats === 1}
+                      disabled={selectedSeats === 1 || hasReservedEvent}
                       className="h-10 w-10 rounded-xl border border-slate-300 text-lg font-bold disabled:opacity-50"
                     >
                       -
@@ -518,12 +518,17 @@ const EventBookingConfirmPage = () => {
                           Math.min(prev + 1, Math.max(Number(event.remainingSeats || 1), 1)),
                         )
                       }
-                      disabled={selectedSeats >= Number(event.remainingSeats || 0) || isFull}
+                      disabled={selectedSeats >= Number(event.remainingSeats || 0) || isFull || event?.visibility === 'invite_only' || hasReservedEvent}
                       className="h-10 w-10 rounded-xl border border-slate-300 text-lg font-bold disabled:opacity-50"
                     >
                       +
                     </button>
                   </div>
+                  {event?.visibility === 'invite_only' && (
+                    <p className="mt-3 text-xs text-amber-600">
+                      Invite-only events are restricted to 1 seat per user.
+                    </p>
+                  )}
                 </div>
 
                 <div className="mt-4 rounded-2xl bg-white p-4">
@@ -568,17 +573,25 @@ const EventBookingConfirmPage = () => {
                 <Button
                   type="button"
                   onClick={handleContinue}
-                  disabled={isFull || (!isFreeEvent && isCalculatingPrice)}
+                  disabled={isFull || hasReservedEvent || (!isFreeEvent && isCalculatingPrice)}
                   className={`mt-5 w-full rounded-2xl px-6 py-3 text-white ${
-                    isFull ? 'cursor-not-allowed bg-slate-300' : 'bg-[#0d9488] hover:bg-[#0f766e]'
+                    isFull || hasReservedEvent ? 'cursor-not-allowed bg-slate-300' : 'bg-[#0d9488] hover:bg-[#0f766e]'
                   }`}
                 >
-                  {isFreeEvent
-                    ? 'Confirm Free Booking'
-                    : isCalculatingPrice
-                      ? 'Calculating...'
-                      : 'Continue To Payment'}
+                  {hasReservedEvent
+                    ? 'Already Registered'
+                    : isFreeEvent
+                      ? 'Confirm Free Booking'
+                      : isCalculatingPrice
+                        ? 'Calculating...'
+                        : 'Continue To Payment'}
                 </Button>
+
+                {hasReservedEvent && (
+                  <p className="mt-3 text-center text-sm font-semibold text-red-500">
+                    You are already registered for this event.
+                  </p>
+                )}
 
                 {!isFreeEvent && (
                   <p className="mt-3 text-center text-xs text-slate-500">

@@ -61,6 +61,8 @@ const MenuManagement = () => {
   const entityId = useSelector(
     (s) =>
       s?.entities?.currentEntityId ||
+      s?.currentUserData?.currentUser?.entity_id ||
+      s?.currentUserData?.currentUser?.entityId ||
       s?.auth?.user?.entityId ||
       s?.auth?.user?.entity_id ||
       s?.auth?.entity_id,
@@ -395,6 +397,7 @@ const MenuManagement = () => {
         isOpen={menuModal.isOpen}
         onClose={() => setMenuModal({ isOpen: false, item: null })}
         item={menuModal.item}
+        entityId={entityId}
       />
     </>
   );

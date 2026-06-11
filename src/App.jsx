@@ -211,6 +211,7 @@ import WorkspaceEventsPage from './pages/EventPage/WorkspaceEventsPage';
 import EntityEvent from './features/AdminPortal/Entity/EntityEvent.jsx';
 import PublicEventsPage from './pages/EventPage/PublicEventPage.jsx';
 import PastEventsPage from './pages/EventPage/PastEventsPage.jsx';
+import EventMagicLoginHandler from './pages/EventPage/EventMagicLoginHandler.jsx';
 
 const GlobalWrapper = () => {
   const { user } = useSelector((state) => state.auth);
@@ -347,30 +348,15 @@ const router = createBrowserRouter([
             element: <Unauthorized />,
           },
           {
-            path: 'events',
-            element: <PublicEventsPage />,
-          },
-          {
-            path: 'events/past',
-            element: <PastEventsPage />,
-          },
-          {
-            path: 'events/detail',
-            element: <EventDetailPage />,
-          },
-          {
-            path: 'events/payment',
-            element: <EventPaymentPage />,
-          },
-          {
-            path: 'events/:eventId',
-            element: <EventDetailPage role="public" />,
-          },
-          {
             element: <WorkspaceLayout />,
             children: [
               { path: 'workspace', element: <WorkspaceListingPage /> },
               { path: 'workspace/:id', element: <WorkspaceDetailPage /> },
+              { path: 'events', element: <PublicEventsPage /> },
+              { path: 'events/past', element: <PastEventsPage /> },
+              { path: 'events/payment', element: <EventPaymentPage /> },
+              { path: 'events/magic-login/:token', element: <EventMagicLoginHandler /> },
+              { path: 'events/:eventId', element: <EventDetailPage role="public" /> },
               { path: 'events/create', element: <CreateEvent /> },
               { path: 'events/detail', element: <EventDetailPage /> },
               { path: 'my-events', element: <MyEventsPage /> },

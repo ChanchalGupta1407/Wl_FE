@@ -789,9 +789,11 @@ const PublicEventsPage = () => {
                         >
                           {isFull
                             ? 'Event Full'
-                            : isAuthenticated && isProfessionalProfileComplete
-                              ? 'Join Now'
-                              : 'Register'}
+                            : event?.visibility === 'invite_only'
+                              ? 'Show Interest'
+                              : isAuthenticated && isProfessionalProfileComplete
+                                ? 'Join Now'
+                                : 'Register'}
                         </Button>
                       </div>
                     </div>

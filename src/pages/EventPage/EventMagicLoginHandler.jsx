@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import { useVerifyEventMagicLinkMutation } from '../../store/services/authApi';
@@ -13,30 +13,44 @@ const EventMagicLoginHandler = () => {
   const dispatch = useDispatch();
   const [verifyEventMagicLink] = useVerifyEventMagicLinkMutation();
   const [status, setStatus] = useState('verifying'); // verifying, success, error
+  const initiatedRef = useRef(false);
 
   useEffect(() => {
     if (!token) {
       setStatus('error');
-      toastService.error('Invalid magic link');
+      toastService.error('Invalid login link');
       return;
     }
+
+    if (initiatedRef.current) return;
+    initiatedRef.current = true;
 
     verifyEventMagicLink({ token })
       .unwrap()
       .then((response) => {
         dispatch(loginFulfilled(response));
         setStatus('success');
-        toastService.success('Successfully logged in');
         
-        if (eventId) {
-          navigate(`/events/confirm-booking?eventId=${eventId}`, { replace: true });
+        const inviteStatus = response?.user?.inviteStatus;
+        if (inviteStatus === 'requested' || inviteStatus === 'pending') {
+          toastService.success('Interest expressed successfully! Your request is under review.');
+          if (eventId) {
+            navigate(`/events/${eventId}`, { replace: true });
+          } else {
+            navigate('/events', { replace: true });
+          }
         } else {
-          navigate('/events', { replace: true });
+          toastService.success('Successfully logged in');
+          if (eventId) {
+            navigate(`/events/confirm-booking?eventId=${eventId}`, { replace: true });
+          } else {
+            navigate('/events', { replace: true });
+          }
         }
       })
       .catch((error) => {
         setStatus('error');
-        toastService.error(error?.data?.message || 'Failed to verify magic link');
+        toastService.error(error?.data?.message || 'Failed to verify login link');
       });
   }, [token, eventId, verifyEventMagicLink, dispatch, navigate]);
 

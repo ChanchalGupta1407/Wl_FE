@@ -228,6 +228,7 @@ const AdminMenuManagement = () => {
         isOpen={menuModal.isOpen}
         onClose={() => setMenuModal({ isOpen: false, item: null })}
         item={menuModal.item}
+        entityId={entityFilter !== 'all' ? entityFilter : null}
       />
       <ConfirmationModal
         isOpen={deleteModal.isOpen}
@@ -275,7 +276,13 @@ const AdminMenuManagement = () => {
             </div>
             
             <button
-              onClick={() => setMenuModal({ isOpen: true, item: null })}
+              onClick={() => {
+                if (entityFilter === 'all') {
+                  toastService.info('Please select a specific entity from the dropdown to add an item.');
+                  return;
+                }
+                setMenuModal({ isOpen: true, item: null });
+              }}
               className="flex items-center justify-center gap-2.5 px-6 py-3.5 bg-slate-900 text-white rounded-2xl font-black uppercase tracking-widest text-[11px] shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all"
             >
               <IoAddCircleOutline size={20} />

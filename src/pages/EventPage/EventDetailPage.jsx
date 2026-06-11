@@ -22,6 +22,7 @@ import { EVENT_FORM_CATEGORY_OPTIONS } from './eventConstants';
 import {
   formatCategoryLabel,
   formatCurrency,
+  formatPrice,
   formatDate,
   formatTimeRange,
   getEventDateStatus,
@@ -43,7 +44,7 @@ import {
   useRejectEventInviteRequestMutation,
 } from '../../store/services/eventApi';
 import { useGetCurrentUserDetailsQuery } from '../../store/services/userApi';
-
+import { getSocket } from '../../utils/socketService';
 const statusClasses = {
   Approved: 'bg-emerald-100 text-emerald-700',
   Confirmed: 'bg-emerald-100 text-emerald-700',
@@ -435,6 +436,7 @@ const buildRequestedFieldPayload = (sections = [], requestedFields = {}) =>
             const expiryTime = String(coupon?.expiryTime || '').trim();
             const formattedExpiry = formatCouponExpiryDate(expiryDate, expiryTime);
             const isActive = coupon?.isActive === false ? 'No' : 'Yes';
+            const isHidden = coupon?.isHidden ? 'Yes' : 'No';
             if (!code && !discountValue) return '';
             return [
               `Coupon ${index + 1}`,
@@ -445,6 +447,7 @@ const buildRequestedFieldPayload = (sections = [], requestedFields = {}) =>
               maxUsesPerUser ? `Max Uses Per User: ${maxUsesPerUser}` : '',
               expiryDate ? `Expiry: ${formattedExpiry}` : '',
               `Active: ${isActive}`,
+              `Hidden: ${isHidden}`,
             ]
               .filter(Boolean)
               .join('\n');
@@ -547,14 +550,14 @@ const EventDetailPage = ({ role = 'professional' }) => {
     [eventType, isAdminView, location.state, role],
   );
 
-  const { data: fetchedEventResponse, isLoading: isFetchedEventLoading } = useGetEventByIdQuery(
+  const { data: fetchedEventResponse, isLoading: isFetchedEventLoading, refetch: refetchEvent } = useGetEventByIdQuery(
     resolvedEventId,
     {
       skip: !resolvedEventId || isAdminView,
     },
   );
 
-  const { data: fetchedAdminEventResponse, isLoading: isFetchedAdminEventLoading } =
+  const { data: fetchedAdminEventResponse, isLoading: isFetchedAdminEventLoading, refetch: refetchAdminEvent } =
     useGetAdminEventByIdQuery(resolvedEventId, {
       skip: !resolvedEventId || !isAdminView,
     });
@@ -589,9 +592,6 @@ const EventDetailPage = ({ role = 'professional' }) => {
   const [requestEventInvite, { isLoading: isRequestingInvite }] = useRequestEventInviteMutation();
   const [rejectEventInviteRequest, { isLoading: isRejectingInvite }] = useRejectEventInviteRequestMutation();
   const { data: invitesResponse, refetch: refetchInvites } = useGetEventInvitesQuery({ eventId: resolvedEventId }, { skip: !resolvedEventId || (!isAdminView && !isHostedView) || event?.visibility !== 'invite_only' });
-
-  const [showInviteRequestModal, setShowInviteRequestModal] = useState(false);
-  const [inviteUserNote, setInviteUserNote] = useState('');
   
   const [rejectInviteModalId, setRejectInviteModalId] = useState(null);
   const [inviteAdminNote, setInviteAdminNote] = useState('');
@@ -729,6 +729,22 @@ const EventDetailPage = ({ role = 'professional' }) => {
     }).catch(() => {});
   }, [getAllEntities]);
 
+  useEffect(() => {
+    const socket = getSocket();
+    if (!socket) return;
+
+    const handleNotification = (data) => {
+      if (data.type === 'INVITE_UPDATE' && data.data?.eventId === resolvedEventId) {
+        if (refetchEvent) refetchEvent();
+        if (refetchAdminEvent) refetchAdminEvent();
+        if (refetchInvites) refetchInvites();
+      }
+    };
+
+    socket.on('notification', handleNotification);
+    return () => socket.off('notification', handleNotification);
+  }, [resolvedEventId, refetchEvent, refetchAdminEvent, refetchInvites]);
+
   if (!event && (isFetchedEventLoading || isFetchedAdminEventLoading)) {
     return (
       <div className="min-h-screen bg-[#f8fffe] px-4 py-10">
@@ -786,7 +802,7 @@ const EventDetailPage = ({ role = 'professional' }) => {
       expiryDateTime &&
       new Date(expiryDateTime) < new Date()
     );
-    return coupon.isActive && !isExpired;
+    return coupon.isActive && !isExpired && !coupon.isHidden;
   });
   const canRequestChange =
     isHostedView && String(event.status || '').trim().toLowerCase() === 'approved' && !isPastEvent;
@@ -929,30 +945,22 @@ const EventDetailPage = ({ role = 'professional' }) => {
       },
     }));
   };
-  const professionalProfile = professionalProfileResponse?.data?.user;
-  const isProfessionalProfileComplete =
-    currentUserRole !== 'professional' ||
-    professionalProfile?.profileComplete === true ||
-    currentUser?.profileComplete === true ||
-    Boolean(currentUser?.name && currentUser?.email && currentUser?.contact_no);
   const primaryCtaLabel = (() => {
     if (hasReservedEvent) return 'Reserved';
     if (event?.visibility === 'invite_only') {
       if (event?.userInvite?.status === 'accepted') {
-        return isAuthenticated && currentUserRole === 'professional' && isProfessionalProfileComplete
-          ? 'Register / Buy Ticket'
-          : 'Register / Buy Ticket';
+        return 'Register / Buy Ticket';
       }
-      if (event?.userInvite?.status === 'requested') return 'Request Under Review';
-      if (event?.userInvite?.status === 'rejected') return 'Invite Request Rejected';
-      return 'Request Invite';
+      if (event?.userInvite?.status === 'requested') return 'Interest Under Review';
+      if (event?.userInvite?.status === 'rejected') return 'Interest Rejected';
+      return isRequestingInvite ? 'Submitting...' : 'Show Interest';
     }
-    return isAuthenticated && currentUserRole === 'professional' && isProfessionalProfileComplete
+    return isAuthenticated && currentUserRole === 'professional'
       ? 'Join Now'
       : 'Register / Book';
   })();
 
-  const handleRegister = () => {
+  const handleRegister = async () => {
     if (!isAuthenticated) {
       setAuthModal({ open: true, action: 'join', eventTitle: event.title });
       return;
@@ -967,21 +975,20 @@ const EventDetailPage = ({ role = 'professional' }) => {
 
     if (event?.visibility === 'invite_only' && event?.userInvite?.status !== 'accepted') {
       if (event?.userInvite?.status === 'requested') {
-        toastService.error('Your invite request is already under review.');
+        toastService.error('Your interest is already under review.');
         return;
       }
       if (event?.userInvite?.status === 'rejected') {
-        toastService.error('Your invite request has been rejected by the host.');
+        toastService.error('Your interest has been rejected by the host.');
         return;
       }
-      setShowInviteRequestModal(true);
-      return;
-    }
-
-    if (!isProfessionalProfileComplete) {
-      navigate('/booking/profile', {
-        state: { from: `/events/${event._id}` },
-      });
+      
+      try {
+        await requestEventInvite({ eventId: event._id, userNote: '' }).unwrap();
+        toastService.success('Interest expressed successfully!');
+      } catch (error) {
+        toastService.error(error?.data?.message || 'Failed to express interest');
+      }
       return;
     }
 
@@ -993,16 +1000,6 @@ const EventDetailPage = ({ role = 'professional' }) => {
   };
 
   const handleAuthVerified = (authResponse) => {
-    const isProfileComplete =
-      authResponse?.data?.user?.profileComplete ?? authResponse?.user?.profileComplete;
-
-    if (isProfileComplete === false) {
-      navigate('/booking/profile', {
-        state: { from: `/events/${event._id}` },
-      });
-      return;
-    }
-
     navigate(`${rolePaths.booking}?eventId=${event._id}`, {
       state: {
         eventId: event._id,
@@ -1118,22 +1115,6 @@ const EventDetailPage = ({ role = 'professional' }) => {
       toastService.success(response.message || 'Event broadcasted successfully');
     } catch (error) {
       toastService.error(error?.data?.message || 'Failed to broadcast event');
-    }
-  };
-
-  const handleRequestInviteSubmit = async () => {
-    if (!isAuthenticated) {
-      setAuthModal({ open: true, action: 'join', eventTitle: event.title });
-      return;
-    }
-    try {
-      await requestEventInvite({ eventId: event._id, userNote: inviteUserNote }).unwrap();
-      toastService.success('Invite request submitted successfully');
-      setShowInviteRequestModal(false);
-      setInviteUserNote('');
-      // Refetch event to get updated userInvite state (usually done by invalidating tags in RTK)
-    } catch (error) {
-      toastService.error(error?.data?.message || 'Failed to request invite');
     }
   };
 
@@ -1334,7 +1315,7 @@ const EventDetailPage = ({ role = 'professional' }) => {
                       <div className="text-right">
                         <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">Ticket Price</p>
                         <p className="mt-1 text-xl font-extrabold text-[#0d9488]">
-                          {event.pricingType === 'Free' ? 'Free' : formatCurrency(event.price)}
+                          {formatPrice(event)}
                         </p>
                       </div>
                     </div>
@@ -1508,9 +1489,21 @@ const EventDetailPage = ({ role = 'professional' }) => {
                       <Button
                         type="button"
                         onClick={handleRegister}
-                        disabled={hasReservedEvent || isFull || isPastEvent}
+                        disabled={
+                          hasReservedEvent ||
+                          isFull ||
+                          isPastEvent ||
+                          event?.userInvite?.status === 'requested' ||
+                          event?.userInvite?.status === 'rejected' ||
+                          isRequestingInvite
+                        }
                         className={`w-full rounded-2xl px-6 py-3 text-white ${
-                          hasReservedEvent || isFull || isPastEvent
+                          hasReservedEvent ||
+                          isFull ||
+                          isPastEvent ||
+                          event?.userInvite?.status === 'requested' ||
+                          event?.userInvite?.status === 'rejected' ||
+                          isRequestingInvite
                             ? 'cursor-not-allowed bg-slate-300'
                             : 'bg-[#0d9488] hover:bg-[#0f766e]'
                         }`}
@@ -2385,7 +2378,7 @@ const EventDetailPage = ({ role = 'professional' }) => {
                       Ticketing & Offers
                     </h2>
                     <div className="mt-5 space-y-5">
-                      {event.groupingOffers?.length ? (
+                      {event.groupingOffers?.length && event.visibility !== 'invite_only' ? (
                         <div>
                           <p className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Grouping offers</p>
                           <div className="grid gap-3 sm:grid-cols-2">
@@ -2433,6 +2426,9 @@ const EventDetailPage = ({ role = 'professional' }) => {
                                         )}
                                         {!coupon.isActive && (
                                           <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-500">Inactive</span>
+                                        )}
+                                        {coupon.isHidden && (
+                                          <span className="rounded-full bg-purple-50 px-2 py-0.5 text-[10px] font-bold text-purple-600">Hidden</span>
                                         )}
                                       </div>
                                     </div>
@@ -2891,46 +2887,6 @@ const EventDetailPage = ({ role = 'professional' }) => {
             </div>
           </section>
         </div>
-
-        {/* Invite Request Modal */}
-        {showInviteRequestModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm animate-in fade-in duration-200">
-            <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl animate-in zoom-in-95 duration-200">
-              <div className="mb-6">
-                <h3 className="text-xl font-bold text-slate-900">Request Invite</h3>
-                <p className="text-sm text-slate-500 mt-1">This is an invite-only event. Please let the host know why you'd like to attend.</p>
-              </div>
-              <div className="mb-6">
-                <label className="block text-sm font-medium text-slate-700 mb-2">Note to Host (Optional)</label>
-                <textarea
-                  value={inviteUserNote}
-                  onChange={(e) => setInviteUserNote(e.target.value)}
-                  placeholder="E.g. I am very interested in this topic and would love to network..."
-                  className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-[#0d9488] focus:ring-1 focus:ring-[#0d9488] min-h-[100px] resize-y transition-all"
-                  maxLength={500}
-                />
-                <div className="text-right mt-1 text-xs text-slate-400">
-                  {inviteUserNote.length}/500
-                </div>
-              </div>
-              <div className="flex justify-end gap-3">
-                <button
-                  onClick={() => setShowInviteRequestModal(false)}
-                  className="rounded-xl px-5 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-100 transition-colors"
-                >
-                  Cancel
-                </button>
-                <button
-                  onClick={handleRequestInviteSubmit}
-                  disabled={isRequestingInvite}
-                  className="rounded-xl bg-[#0d9488] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#0f766e] transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
-                >
-                  {isRequestingInvite ? 'Submitting...' : 'Submit Request'}
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
 
         {/* Reject Invite Request Modal */}
         {rejectInviteModalId && (

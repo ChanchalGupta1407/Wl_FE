@@ -33,7 +33,7 @@ const FOOD_TYPES = [
   { value: 'vegan', label: 'Vegan', color: '#10b981' },
 ];
 
-const AddEditMenuModal = ({ isOpen, onClose, item = null }) => {
+const AddEditMenuModal = ({ isOpen, onClose, item = null, entityId: propEntityId }) => {
   const isEdit = !!item;
   const [addMenuItem, { isLoading: isAdding }] = useAddMenuItemMutation();
   const [editMenuItem, { isLoading: isEditing }] = useEditMenuItemMutation();
@@ -41,13 +41,17 @@ const AddEditMenuModal = ({ isOpen, onClose, item = null }) => {
   const [generateDescription, { isLoading: isGeneratingDesc }] =
     useGenerateMenuItemDescriptionMutation();
   const [generateImage, { isLoading: isGeneratingImg }] = useGenerateMenuItemImageMutation();
-  const entityId = useSelector(
+  const storeEntityId = useSelector(
     (s) =>
       s?.entities?.currentEntityId ||
+      s?.currentUserData?.currentUser?.entity_id ||
+      s?.currentUserData?.currentUser?.entityId ||
       s?.auth?.user?.entityId ||
       s?.auth?.user?.entity_id ||
       s?.auth?.entity_id,
   );
+  
+  const entityId = propEntityId || storeEntityId;
 
   const [form, setForm] = useState({
     name: '',
@@ -218,6 +222,11 @@ const AddEditMenuModal = ({ isOpen, onClose, item = null }) => {
     e.preventDefault();
     if (!form.name || !form.price || !form.category) {
       toastService.error('Please fill in required fields');
+      return;
+    }
+    
+    if (!entityId) {
+      toastService.error('Entity context is missing. Please ensure you are logged into an entity account or an entity is selected.');
       return;
     }
 

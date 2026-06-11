@@ -46,8 +46,15 @@ const EventAuthModal = ({ open, action, eventTitle, onClose, onVerified, eventId
   const handleSendLink = async () => {
     if (isSendingLink) return;
 
+    const trimmedName = name.trim();
     const trimmedEmail = email.trim();
     const trimmedPhone = phoneNumber.trim();
+
+    if (!trimmedName) {
+      setEmailError('Display Name is required.');
+      toastService.error('Display Name is required');
+      return;
+    }
 
     if (!trimmedEmail) {
       setEmailError('Email is required.');
@@ -78,17 +85,17 @@ const EventAuthModal = ({ open, action, eventTitle, onClose, onVerified, eventId
     requestEventMagicLink({
       email: trimmedEmail,
       phone: trimmedPhone,
-      name: name.trim(),
+      name: trimmedName,
       eventId: eventId || new URLSearchParams(window.location.search).get('eventId') || window.location.pathname.split('/').pop(),
     })
       .unwrap()
       .then(() => {
         setEmailError('');
-        toastService.success('Magic link sent to your email');
+        toastService.success('Verification link sent to your email');
         setStep('success');
       })
       .catch((err) => {
-        const errorMessage = err?.data?.message || 'Failed to send magic link';
+        const errorMessage = err?.data?.message || 'Failed to send verification link';
         setEmailError(errorMessage);
         toastService.error(errorMessage);
       })
@@ -138,10 +145,10 @@ const EventAuthModal = ({ open, action, eventTitle, onClose, onVerified, eventId
             </h2>
             {step === 'entry' ? (
               <p className="mt-4 text-sm text-[#0d9488]">
-                Provide your details to receive a magic login link.
+                Provide your basic details for registration.
               </p>
             ) : (
-              <p className="mt-4 text-sm text-[#0d9488]">We have sent a login link to your email.</p>
+              <p className="mt-4 text-sm text-[#0d9488]">We have sent a verification link to your email.</p>
             )}
             {eventTitle && (
               <p className="mt-2 break-words text-sm tracking-[0.18em] font-bold text-[#0d9488] underline">
@@ -162,7 +169,7 @@ const EventAuthModal = ({ open, action, eventTitle, onClose, onVerified, eventId
                 onChange={(e) => {
                   setName(e.target.value);
                 }}
-                placeholder="Display Name (Optional)"
+                placeholder="Display Name"
                 style={textInputStyle}
                 className={`pointer-events-auto h-12 w-full rounded-lg border bg-white px-4 text-base text-slate-900 outline-none placeholder:text-slate-400 focus:border-[#14b8a6] focus:ring-2 focus:ring-[#14b8a6]/25 border-slate-200`}
               />
@@ -205,7 +212,7 @@ const EventAuthModal = ({ open, action, eventTitle, onClose, onVerified, eventId
               disabled={isSendingLink}
               className="h-12 w-full rounded-lg !bg-[#0d9488] text-base font-bold uppercase tracking-[0.02em] !text-white hover:opacity-95 border border-white disabled:opacity-60"
             >
-              {isSendingLink ? 'Sending...' : 'Send Magic Link'}
+              {isSendingLink ? 'Sending...' : 'Verify your email'}
             </Button>
 
             <p className="text-center text-sm leading-6 text-[#0d9488]">
@@ -215,7 +222,7 @@ const EventAuthModal = ({ open, action, eventTitle, onClose, onVerified, eventId
         ) : (
           <div className="relative z-10 mt-3 space-y-4">
             <div className="rounded-lg border border-primary bg-[#0d9488] text-center py-4 px-2 text-base font-medium text-[#fff]">
-              A magic link has been sent to your email address. Please check your inbox and click the link to automatically sign in and continue your event registration.
+              A verification link has been sent to your email address. Please check your inbox and click the link to proceed with your event booking.
             </div>
 
             <div className="space-y-4 mt-6">

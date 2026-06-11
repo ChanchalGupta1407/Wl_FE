@@ -1700,7 +1700,11 @@ const CreateEvent = ({ role = 'professional' }) => {
                 </span>
                 <Select
                   value={formData.visibility}
-                  onValueChange={(value) => setFormData((prev) => ({ ...prev, visibility: value }))}
+                  onValueChange={(value) => setFormData((prev) => ({ 
+                    ...prev, 
+                    visibility: value,
+                    ...(value === 'invite_only' && { enableGroupingOffers: false })
+                  }))}
                   variant="modern"
                 >
                   <SelectTrigger className={inputClass}>
@@ -1732,6 +1736,7 @@ const CreateEvent = ({ role = 'professional' }) => {
                 pricingType={formData.pricingType}
                 price={formData.price}
                 enableGroupingOffers={formData.enableGroupingOffers}
+                disabled={formData.visibility === 'invite_only'}
                 onToggle={(checked) =>
                   setFormData((prev) => ({
                     ...prev,

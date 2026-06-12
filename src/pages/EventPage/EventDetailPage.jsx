@@ -22,6 +22,7 @@ import { EVENT_FORM_CATEGORY_OPTIONS } from './eventConstants';
 import {
   formatCategoryLabel,
   formatCurrency,
+  formatPrice,
   formatDate,
   formatTimeRange,
   getEventDateStatus,
@@ -39,9 +40,11 @@ import {
   useGetEventInvitesQuery,
   useRevokeEventInviteMutation,
   useAcceptEventInviteMutation,
+  useRequestEventInviteMutation,
+  useRejectEventInviteRequestMutation,
 } from '../../store/services/eventApi';
 import { useGetCurrentUserDetailsQuery } from '../../store/services/userApi';
-
+import { getSocket } from '../../utils/socketService';
 const statusClasses = {
   Approved: 'bg-emerald-100 text-emerald-700',
   Confirmed: 'bg-emerald-100 text-emerald-700',
@@ -433,6 +436,7 @@ const buildRequestedFieldPayload = (sections = [], requestedFields = {}) =>
             const expiryTime = String(coupon?.expiryTime || '').trim();
             const formattedExpiry = formatCouponExpiryDate(expiryDate, expiryTime);
             const isActive = coupon?.isActive === false ? 'No' : 'Yes';
+            const isHidden = coupon?.isHidden ? 'Yes' : 'No';
             if (!code && !discountValue) return '';
             return [
               `Coupon ${index + 1}`,
@@ -443,6 +447,7 @@ const buildRequestedFieldPayload = (sections = [], requestedFields = {}) =>
               maxUsesPerUser ? `Max Uses Per User: ${maxUsesPerUser}` : '',
               expiryDate ? `Expiry: ${formattedExpiry}` : '',
               `Active: ${isActive}`,
+              `Hidden: ${isHidden}`,
             ]
               .filter(Boolean)
               .join('\n');
@@ -545,14 +550,14 @@ const EventDetailPage = ({ role = 'professional' }) => {
     [eventType, isAdminView, location.state, role],
   );
 
-  const { data: fetchedEventResponse, isLoading: isFetchedEventLoading } = useGetEventByIdQuery(
+  const { data: fetchedEventResponse, isLoading: isFetchedEventLoading, refetch: refetchEvent } = useGetEventByIdQuery(
     resolvedEventId,
     {
       skip: !resolvedEventId || isAdminView,
     },
   );
 
-  const { data: fetchedAdminEventResponse, isLoading: isFetchedAdminEventLoading } =
+  const { data: fetchedAdminEventResponse, isLoading: isFetchedAdminEventLoading, refetch: refetchAdminEvent } =
     useGetAdminEventByIdQuery(resolvedEventId, {
       skip: !resolvedEventId || !isAdminView,
     });
@@ -584,7 +589,12 @@ const EventDetailPage = ({ role = 'professional' }) => {
   const [sendEventInvites, { isLoading: isSendingInvites }] = useSendEventInvitesMutation();
   const [revokeEventInvite] = useRevokeEventInviteMutation();
   const [acceptEventInvite] = useAcceptEventInviteMutation();
+  const [requestEventInvite, { isLoading: isRequestingInvite }] = useRequestEventInviteMutation();
+  const [rejectEventInviteRequest, { isLoading: isRejectingInvite }] = useRejectEventInviteRequestMutation();
   const { data: invitesResponse, refetch: refetchInvites } = useGetEventInvitesQuery({ eventId: resolvedEventId }, { skip: !resolvedEventId || (!isAdminView && !isHostedView) || event?.visibility !== 'invite_only' });
+  
+  const [rejectInviteModalId, setRejectInviteModalId] = useState(null);
+  const [inviteAdminNote, setInviteAdminNote] = useState('');
 
   const inviteToken = searchParams.get('invite');
 
@@ -719,6 +729,22 @@ const EventDetailPage = ({ role = 'professional' }) => {
     }).catch(() => {});
   }, [getAllEntities]);
 
+  useEffect(() => {
+    const socket = getSocket();
+    if (!socket) return;
+
+    const handleNotification = (data) => {
+      if (data.type === 'INVITE_UPDATE' && data.data?.eventId === resolvedEventId) {
+        if (refetchEvent) refetchEvent();
+        if (refetchAdminEvent) refetchAdminEvent();
+        if (refetchInvites) refetchInvites();
+      }
+    };
+
+    socket.on('notification', handleNotification);
+    return () => socket.off('notification', handleNotification);
+  }, [resolvedEventId, refetchEvent, refetchAdminEvent, refetchInvites]);
+
   if (!event && (isFetchedEventLoading || isFetchedAdminEventLoading)) {
     return (
       <div className="min-h-screen bg-[#f8fffe] px-4 py-10">
@@ -758,8 +784,7 @@ const EventDetailPage = ({ role = 'professional' }) => {
     !isHostedView &&
     (eventType === 'joined' || attendeeRecord?.joinedStatus === 'Confirmed');
   const isProfessionalUser = currentUserRole === 'professional';
-  const canAccessRegistrationFlow = !isAuthenticated || isProfessionalUser;
-  const shouldShowRegistrationCta = !isAdminView && !isHostedView && canAccessRegistrationFlow;
+  const shouldShowRegistrationCta = !isAdminView && !isHostedView;
   const shouldBlockCreatorJoin = isAuthenticated && isEventCreator && !isAdminView;
   const isPastEvent = getEventDateStatus(event) === 'past';
   const isFull = Number(event.remainingSeats || 0) <= 0;
@@ -777,7 +802,7 @@ const EventDetailPage = ({ role = 'professional' }) => {
       expiryDateTime &&
       new Date(expiryDateTime) < new Date()
     );
-    return coupon.isActive && !isExpired;
+    return coupon.isActive && !isExpired && !coupon.isHidden;
   });
   const canRequestChange =
     isHostedView && String(event.status || '').trim().toLowerCase() === 'approved' && !isPastEvent;
@@ -920,26 +945,24 @@ const EventDetailPage = ({ role = 'professional' }) => {
       },
     }));
   };
-  const professionalProfile = professionalProfileResponse?.data?.user;
-  const isProfessionalProfileComplete =
-    currentUserRole !== 'professional' ||
-    professionalProfile?.profileComplete === true ||
-    currentUser?.profileComplete === true ||
-    Boolean(currentUser?.name && currentUser?.email && currentUser?.contact_no);
-  const primaryCtaLabel = hasReservedEvent
-    ? 'Reserved'
-    : isAuthenticated && currentUserRole === 'professional' && isProfessionalProfileComplete
+  const primaryCtaLabel = (() => {
+    if (hasReservedEvent) return 'Reserved';
+    if (event?.visibility === 'invite_only') {
+      if (event?.userInvite?.status === 'accepted') {
+        return 'Register / Buy Ticket';
+      }
+      if (event?.userInvite?.status === 'requested') return 'Interest Under Review';
+      if (event?.userInvite?.status === 'rejected') return 'Interest Rejected';
+      return isRequestingInvite ? 'Submitting...' : 'Show Interest';
+    }
+    return isAuthenticated && currentUserRole === 'professional'
       ? 'Join Now'
       : 'Register / Book';
+  })();
 
-  const handleRegister = () => {
+  const handleRegister = async () => {
     if (!isAuthenticated) {
       setAuthModal({ open: true, action: 'join', eventTitle: event.title });
-      return;
-    }
-
-    if (!isProfessionalUser) {
-      toastService.error('Only working professionals can join events.');
       return;
     }
 
@@ -950,10 +973,22 @@ const EventDetailPage = ({ role = 'professional' }) => {
       return;
     }
 
-    if (!isProfessionalProfileComplete) {
-      navigate('/booking/profile', {
-        state: { from: `/events/${event._id}` },
-      });
+    if (event?.visibility === 'invite_only' && event?.userInvite?.status !== 'accepted') {
+      if (event?.userInvite?.status === 'requested') {
+        toastService.error('Your interest is already under review.');
+        return;
+      }
+      if (event?.userInvite?.status === 'rejected') {
+        toastService.error('Your interest has been rejected by the host.');
+        return;
+      }
+      
+      try {
+        await requestEventInvite({ eventId: event._id, userNote: '' }).unwrap();
+        toastService.success('Interest expressed successfully!');
+      } catch (error) {
+        toastService.error(error?.data?.message || 'Failed to express interest');
+      }
       return;
     }
 
@@ -965,16 +1000,6 @@ const EventDetailPage = ({ role = 'professional' }) => {
   };
 
   const handleAuthVerified = (authResponse) => {
-    const isProfileComplete =
-      authResponse?.data?.user?.profileComplete ?? authResponse?.user?.profileComplete;
-
-    if (isProfileComplete === false) {
-      navigate('/booking/profile', {
-        state: { from: `/events/${event._id}` },
-      });
-      return;
-    }
-
     navigate(`${rolePaths.booking}?eventId=${event._id}`, {
       state: {
         eventId: event._id,
@@ -1090,6 +1115,19 @@ const EventDetailPage = ({ role = 'professional' }) => {
       toastService.success(response.message || 'Event broadcasted successfully');
     } catch (error) {
       toastService.error(error?.data?.message || 'Failed to broadcast event');
+    }
+  };
+
+  const handleRejectInviteRequestSubmit = async () => {
+    if (!rejectInviteModalId) return;
+    try {
+      await rejectEventInviteRequest({ eventId: event._id, inviteId: rejectInviteModalId, adminNote: inviteAdminNote }).unwrap();
+      toastService.success('Invite request rejected');
+      setRejectInviteModalId(null);
+      setInviteAdminNote('');
+      refetchInvites();
+    } catch (error) {
+      toastService.error(error?.data?.message || 'Failed to reject request');
     }
   };
 
@@ -1277,7 +1315,7 @@ const EventDetailPage = ({ role = 'professional' }) => {
                       <div className="text-right">
                         <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">Ticket Price</p>
                         <p className="mt-1 text-xl font-extrabold text-[#0d9488]">
-                          {event.pricingType === 'Free' ? 'Free' : formatCurrency(event.price)}
+                          {formatPrice(event)}
                         </p>
                       </div>
                     </div>
@@ -1451,9 +1489,21 @@ const EventDetailPage = ({ role = 'professional' }) => {
                       <Button
                         type="button"
                         onClick={handleRegister}
-                        disabled={hasReservedEvent || isFull || isPastEvent}
+                        disabled={
+                          hasReservedEvent ||
+                          isFull ||
+                          isPastEvent ||
+                          event?.userInvite?.status === 'requested' ||
+                          event?.userInvite?.status === 'rejected' ||
+                          isRequestingInvite
+                        }
                         className={`w-full rounded-2xl px-6 py-3 text-white ${
-                          hasReservedEvent || isFull || isPastEvent
+                          hasReservedEvent ||
+                          isFull ||
+                          isPastEvent ||
+                          event?.userInvite?.status === 'requested' ||
+                          event?.userInvite?.status === 'rejected' ||
+                          isRequestingInvite
                             ? 'cursor-not-allowed bg-slate-300'
                             : 'bg-[#0d9488] hover:bg-[#0f766e]'
                         }`}
@@ -1472,12 +1522,6 @@ const EventDetailPage = ({ role = 'professional' }) => {
                       <p className="text-center text-xs font-medium text-black">
                         You cannot join your own event with the same account. Use a different
                         account if you want to join it.
-                      </p>
-                    )}
-
-                    {isAuthenticated && !isProfessionalUser && !isAdminView && !isHostedView && (
-                      <p className="text-center text-xs font-medium text-black">
-                        Only working professionals can join events from this page.
                       </p>
                     )}
 
@@ -2334,7 +2378,7 @@ const EventDetailPage = ({ role = 'professional' }) => {
                       Ticketing & Offers
                     </h2>
                     <div className="mt-5 space-y-5">
-                      {event.groupingOffers?.length ? (
+                      {event.groupingOffers?.length && event.visibility !== 'invite_only' ? (
                         <div>
                           <p className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Grouping offers</p>
                           <div className="grid gap-3 sm:grid-cols-2">
@@ -2382,6 +2426,9 @@ const EventDetailPage = ({ role = 'professional' }) => {
                                         )}
                                         {!coupon.isActive && (
                                           <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-500">Inactive</span>
+                                        )}
+                                        {coupon.isHidden && (
+                                          <span className="rounded-full bg-purple-50 px-2 py-0.5 text-[10px] font-bold text-purple-600">Hidden</span>
                                         )}
                                       </div>
                                     </div>
@@ -2743,14 +2790,59 @@ const EventDetailPage = ({ role = 'professional' }) => {
                             </Button>
                           </div>
 
-                          {invitesResponse?.data?.length > 0 && (
+                          {invitesResponse?.data?.filter(i => i.status === 'requested').length > 0 && (
                             <div className="mt-4 pt-4 border-t border-[#0d9488]/10">
-                              <h4 className="mb-3 text-[10px] font-bold uppercase tracking-wider text-slate-500">Sent Invitations ({invitesResponse.data.length})</h4>
+                              <h4 className="mb-3 text-[10px] font-bold uppercase tracking-wider text-slate-500">Invite Requests ({invitesResponse.data.filter(i => i.status === 'requested').length})</h4>
                               <div className="max-h-[250px] overflow-y-auto space-y-2">
-                                {invitesResponse.data.map(invite => (
+                                {invitesResponse.data.filter(i => i.status === 'requested').map(invite => (
                                   <div key={invite._id} className="flex items-center justify-between rounded-lg border border-slate-100 bg-white p-2.5 shadow-sm">
                                     <div className="min-w-0 flex-1 mr-3">
                                       <p className="truncate text-xs font-semibold text-slate-800">{invite.email}</p>
+                                      {invite.userNote && (
+                                        <p className="text-[10px] text-slate-500 italic mt-0.5 break-all">"{invite.userNote}"</p>
+                                      )}
+                                      <div className="mt-0.5 flex gap-2">
+                                        <span className="inline-flex items-center rounded-full px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider bg-blue-100 text-blue-700">
+                                          Requested
+                                        </span>
+                                      </div>
+                                    </div>
+                                    <div className="flex items-center gap-2">
+                                      <button
+                                        onClick={() => sendEventInvites({ eventId: event._id, emails: [invite.email] }).unwrap().then(() => { toastService.success('Invite approved and sent!'); refetchInvites(); }).catch((err) => toastService.error(err?.data?.message || 'Failed to approve invite'))}
+                                        disabled={isSendingInvites}
+                                        className="shrink-0 flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 transition-colors disabled:opacity-50"
+                                        title="Accept Request"
+                                      >
+                                        <Icon name="Checkmark" className="h-3.5 w-3.5" />
+                                        Accept
+                                      </button>
+                                      <button
+                                        onClick={() => setRejectInviteModalId(invite._id)}
+                                        className="shrink-0 flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-bold text-white bg-red-500 hover:bg-red-600 transition-colors"
+                                        title="Reject Request"
+                                      >
+                                        <Icon name="Close" className="h-3.5 w-3.5" />
+                                        Reject
+                                      </button>
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+
+                          {invitesResponse?.data?.filter(i => i.status !== 'requested').length > 0 && (
+                            <div className="mt-4 pt-4 border-t border-[#0d9488]/10">
+                              <h4 className="mb-3 text-[10px] font-bold uppercase tracking-wider text-slate-500">Sent Invitations ({invitesResponse.data.filter(i => i.status !== 'requested').length})</h4>
+                              <div className="max-h-[250px] overflow-y-auto space-y-2">
+                                {invitesResponse.data.filter(i => i.status !== 'requested').map(invite => (
+                                  <div key={invite._id} className="flex items-center justify-between rounded-lg border border-slate-100 bg-white p-2.5 shadow-sm">
+                                    <div className="min-w-0 flex-1 mr-3">
+                                      <p className="truncate text-xs font-semibold text-slate-800">{invite.email}</p>
+                                      {invite.adminNote && (
+                                        <p className="text-[10px] text-slate-500 italic mt-0.5">Note: {invite.adminNote}</p>
+                                      )}
                                       <div className="mt-0.5 flex gap-2">
                                         <span className={`inline-flex items-center rounded-full px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider
                                           ${invite.status === 'accepted' ? 'bg-emerald-100 text-emerald-700' : 
@@ -2767,7 +2859,7 @@ const EventDetailPage = ({ role = 'professional' }) => {
                                         className="shrink-0 rounded p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-500 transition-colors"
                                         title="Revoke Invite"
                                       >
-                                        <Icon name="Cross" className="h-3 w-3" />
+                                        <Icon name="Close" className="h-3 w-3" />
                                       </button>
                                     )}
                                   </div>
@@ -2796,10 +2888,54 @@ const EventDetailPage = ({ role = 'professional' }) => {
           </section>
         </div>
 
+        {/* Reject Invite Request Modal */}
+        {rejectInviteModalId && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm animate-in fade-in duration-200">
+            <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl animate-in zoom-in-95 duration-200">
+              <div className="mb-6">
+                <h3 className="text-xl font-bold text-red-600">Reject Invite Request</h3>
+                <p className="text-sm text-slate-500 mt-1">You are about to reject this invite request. You can optionally provide a reason.</p>
+              </div>
+              <div className="mb-6">
+                <label className="block text-sm font-medium text-slate-700 mb-2">Rejection Reason (Optional)</label>
+                <textarea
+                  value={inviteAdminNote}
+                  onChange={(e) => setInviteAdminNote(e.target.value)}
+                  placeholder="E.g. Event is at full capacity..."
+                  className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500 min-h-[100px] resize-y transition-all"
+                  maxLength={500}
+                />
+                <div className="text-right mt-1 text-xs text-slate-400">
+                  {inviteAdminNote.length}/500
+                </div>
+              </div>
+              <div className="flex justify-end gap-3">
+                <button
+                  onClick={() => {
+                    setRejectInviteModalId(null);
+                    setInviteAdminNote('');
+                  }}
+                  className="rounded-xl px-5 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-100 transition-colors"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={handleRejectInviteRequestSubmit}
+                  disabled={isRejectingInvite}
+                  className="rounded-xl bg-red-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-red-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+                >
+                  {isRejectingInvite ? 'Rejecting...' : 'Reject Request'}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
         <EventAuthModal
           open={authModal.open}
           action={authModal.action}
           eventTitle={authModal.eventTitle}
+          eventId={event?._id}
           onClose={() => setAuthModal({ open: false, action: '', eventTitle: '' })}
           onVerified={handleAuthVerified}
         />

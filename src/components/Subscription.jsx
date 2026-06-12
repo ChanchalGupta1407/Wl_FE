@@ -257,7 +257,7 @@ export default function Subscription({ userType }) {
     useCreateSubscriptionMutation();
   const [changeSubscription, { isLoading: isChangingSubscription }] =
     useChangeSubscriptionMutation();
-  const [verifySubscriptionPayment] = useVerifySubscriptionPaymentMutation();
+  const [verifySubscriptionPayment, { isLoading: isVerifyingPayment }] = useVerifySubscriptionPaymentMutation();
   const { data: pastPaymentsData, isLoading: isLoadingPastPayments } = useGetPastPaymentsQuery(
     undefined,
     { skip: !isAuthenticated },
@@ -320,7 +320,7 @@ export default function Subscription({ userType }) {
 
         const options = {
           key: import.meta.env.VITE_RAZORPAY_KEY_ID,
-          amount: plan.planPrice * 100,
+          amount: Math.round(plan.planPrice * 100), // Prevent floating point errors
           currency: 'INR',
           name: plan.name,
           description: plan.description,
@@ -379,6 +379,13 @@ export default function Subscription({ userType }) {
           },
           theme: {
             color: selectedPlan.displayColor || '#3399CC',
+          },
+          modal: {
+            ondismiss: function () {
+              console.log('Razorpay payment modal dismissed by user');
+              // We could also do toastService.info("Payment cancelled") or state resets here
+              toastService.info('Payment was cancelled.');
+            },
           },
         };
 
@@ -1027,16 +1034,16 @@ export default function Subscription({ userType }) {
                 {/* Action Button */}
                 <button
                   onClick={handleUpgradeClick}
-                  disabled={isCreatingSubscription || isChangingSubscription}
-                  className={`w-full py-4 rounded-xl font-bold text-white shadow-lg shadow-teal-500/20 hover:shadow-teal-500/30 transition-all active:scale-[0.98] flex items-center justify-center gap-2 text-xs md:text-sm lg:text-base ${isCreatingSubscription || isChangingSubscription
+                  disabled={isCreatingSubscription || isChangingSubscription || isVerifyingPayment}
+                  className={`w-full py-4 rounded-xl font-bold text-white shadow-lg shadow-teal-500/20 hover:shadow-teal-500/30 transition-all active:scale-[0.98] flex items-center justify-center gap-2 text-xs md:text-sm lg:text-base ${isCreatingSubscription || isChangingSubscription || isVerifyingPayment
                     ? 'opacity-70 cursor-not-allowed'
                     : 'hover:-translate-y-0.5'
                     }`}
                   style={{ backgroundColor: selectedPlan.displayColor || '#14b8a6' }}
                 >
-                  {isCreatingSubscription || isChangingSubscription ? (
+                  {isCreatingSubscription || isChangingSubscription || isVerifyingPayment ? (
                     <>
-                      <Icon name="Loading" className="w-4 h-4 md:w-5 md:h-5 animate-spin" /> Processing...
+                      <Icon name="Loading" className="w-4 h-4 md:w-5 md:h-5 animate-spin" /> {isVerifyingPayment ? 'Verifying Payment...' : 'Processing...'}
                     </>
                   ) : (
                     <>

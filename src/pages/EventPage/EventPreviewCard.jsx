@@ -6,6 +6,7 @@ import {
   formatTimeRange,
   getEventStatusLabel,
   getEventSchedule,
+  formatPrice,
 } from './eventPageUtils';
 
 const statusClasses = {
@@ -63,7 +64,7 @@ const EventPreviewCard = ({ event, onViewEvent, onJoinEvent }) => {
           <div>
             <p className="text-xs uppercase tracking-[0.14em] text-slate-400">Price</p>
             <p className="mt-1 font-semibold text-slate-900">
-              {event.pricingType === 'Free' ? 'Free' : formatCurrency(event.price)}
+              {formatPrice(event)}
             </p>
           </div>
         </div>

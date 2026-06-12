@@ -7,6 +7,7 @@ import {
   useChangeUserRoleMutation,
   useDeleteUserMutation,
   useRestoreUserMutation,
+  useGenerateMagicLinkMutation,
 } from '@services/adminApi';
 import DataTable from '../../../components/DataTable';
 import Loading from '../../../components/Loading';
@@ -85,8 +86,23 @@ function AdminUserManagement() {
   const [changeUserRole] = useChangeUserRoleMutation();
   const [deleteUser] = useDeleteUserMutation();
   const [restoreUser] = useRestoreUserMutation();
+  const [generateMagicLink] = useGenerateMagicLinkMutation();
 
   if (isLoading) return <Loading />;
+
+  const handleMagicLogin = async (userId) => {
+    try {
+      const result = await generateMagicLink(userId).unwrap();
+      if (result?.token) {
+        window.open(window.location.origin + '/magic-login?token=' + result.token, '_blank');
+      } else {
+        toastService.error('Failed to get magic link token');
+      }
+    } catch (error) {
+      console.error('Error generating magic link:', error);
+      toastService.error(`Error: ${error.data?.message || 'Failed to generate magic link'}`);
+    }
+  };
 
   const handleConfirmAction = async () => {
     setShowConfirmationModal(false);
@@ -251,6 +267,11 @@ function AdminUserManagement() {
               label: 'View Details',
               icon: <Icon name="EyeVisible" className="w-10 h-10" />,
               onClick: () => handleViewUser(row),
+            },
+            {
+              label: 'Login as User',
+              icon: <Icon name="Incognito" className="w-10 h-10" />,
+              onClick: () => handleMagicLogin(row.id),
             },
 
             {

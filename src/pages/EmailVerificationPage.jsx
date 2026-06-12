@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useVerifyEmailMutation } from '@/store/services/authApi';
 import AuthLayout from '../components/AuthLayout'; // Assuming you have a layout
@@ -10,9 +10,13 @@ const EmailVerificationPage = () => {
   const navigate = useNavigate();
   const [verifyEmail, { isLoading, isSuccess, isError, error }] = useVerifyEmailMutation();
   const [verificationStatus, setVerificationStatus] = useState('Verifying your email...');
+  const initiatedRef = useRef(false);
 
   useEffect(() => {
     if (token) {
+      if (initiatedRef.current) return;
+      initiatedRef.current = true;
+
       verifyEmail(token)
         .unwrap()
         .then((response) => {

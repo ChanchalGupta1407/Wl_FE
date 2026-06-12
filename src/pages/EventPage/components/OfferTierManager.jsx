@@ -12,6 +12,7 @@ const OfferTierManager = ({
   onResetOfferTiers,
   inputClass,
   cardClass,
+  disabled,
 }) => {
   if (pricingType !== 'Paid') {
     return null;
@@ -22,7 +23,7 @@ const OfferTierManager = ({
       <label className="flex items-center gap-3 text-sm font-semibold text-slate-700">
         <input
           type="checkbox"
-          disabled={!price}
+          disabled={!price || disabled}
           checked={enableGroupingOffers}
           onChange={(e) => onToggle(e.target.checked)}
           className="h-4 w-4 accent-[#0d9488]"

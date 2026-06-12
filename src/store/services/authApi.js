@@ -26,6 +26,20 @@ export const authApi = api.injectEndpoints({
         body,
       }),
     }),
+    requestEventMagicLink: builder.mutation({
+      query: (body) => ({
+        url: '/event-magic-link',
+        method: 'POST',
+        body,
+      }),
+    }),
+    verifyEventMagicLink: builder.mutation({
+      query: (body) => ({
+        url: '/verify-magic-link',
+        method: 'POST',
+        body,
+      }),
+    }),
     login: builder.mutation({
       query: (credentials) => ({
         url: 'login',
@@ -41,9 +55,10 @@ export const authApi = api.injectEndpoints({
       }),
     }),
     logout: builder.mutation({
-      query: () => ({
+      query: (body) => ({
         url: 'logout',
         method: 'POST',
+        body,
       }),
       async onQueryStarted(arg, { dispatch, queryFulfilled }) {
         try {
@@ -74,6 +89,13 @@ export const authApi = api.injectEndpoints({
         body,
       }),
     }),
+    magicLogin: builder.mutation({
+      query: (body) => ({
+        url: 'magic-login',
+        method: 'POST',
+        body,
+      }),
+    }),
   }),
 });
 
@@ -87,8 +109,11 @@ function performLogoutCleanup(dispatch) {
     dispatch(resetCurrentUserData());
     dispatch(logout());
 
-    // 2. Clear ALL localStorage
-    localStorage.clear();
+    // 2. Clear ONLY auth-related localStorage keys
+    localStorage.removeItem('access_token');
+    localStorage.removeItem('refresh_token');
+    localStorage.removeItem('auth');
+    localStorage.removeItem('User_Data');
 
     // 3. Dispatch PURGE to clear redux-persist
     dispatch({ type: PURGE, key: 'root', result: () => null });
@@ -97,11 +122,14 @@ function performLogoutCleanup(dispatch) {
     dispatch(api.util.resetApiState());
   } catch (error) {
     console.error('Error during logout cleanup:', error);
-    // Even if cleanup fails, ensure localStorage is cleared
+    // Even if cleanup fails, ensure localStorage is cleared of auth keys
     try {
-      localStorage.clear();
+      localStorage.removeItem('access_token');
+      localStorage.removeItem('refresh_token');
+      localStorage.removeItem('auth');
+      localStorage.removeItem('User_Data');
     } catch (e) {
-      console.error('Failed to clear localStorage:', e);
+      console.error('Failed to clear auth keys from localStorage:', e);
     }
   }
 }
@@ -115,4 +143,7 @@ export const {
   useLogoutMutation,
   useVerifyEmailMutation,
   useGoogleLoginMutation,
+  useRequestEventMagicLinkMutation,
+  useVerifyEventMagicLinkMutation,
+  useMagicLoginMutation,
 } = authApi;

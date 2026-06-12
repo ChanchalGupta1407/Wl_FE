@@ -238,6 +238,12 @@ export const adminApi = api.injectEndpoints({
       }),
       invalidatesTags: (result, error, userId) => ['Users', { type: 'User', id: userId }],
     }),
+    generateMagicLink: builder.mutation({
+      query: (userId) => ({
+        url: `/admin/users/${userId}/magic-link`,
+        method: 'POST',
+      }),
+    }),
 
     approveRejectEntity: builder.mutation({
       query: ({ entityId, status }) => ({
@@ -718,6 +724,7 @@ export const {
   useChangeUserRoleMutation,
   useDeleteUserMutation,
   useRestoreUserMutation,
+  useGenerateMagicLinkMutation,
   useGetAllAdminSubscriptionsQuery,
   useGetAdminSubscriptionByIdQuery,
   useGetAdminSupportTicketsQuery,

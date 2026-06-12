@@ -48,6 +48,7 @@ const Home = lazy(() => import('./pages/Home'));
 const Register = lazy(() => import('./pages/Register'));
 const OtpLogin = lazy(() => import('./pages/OtpLogin.jsx'));
 const SignIn = lazy(() => import('./pages/SignIn'));
+const MagicLogin = lazy(() => import('./pages/MagicLogin'));
 const AboutUs = lazy(() => import('./pages/AboutUs'));
 const MenuItemsDetails = lazy(() => import('./features/EntityManager/Menu/MenuItemsDetails'));
 const MenuManagement = lazy(() => import('./features/EntityManager/Menu/MenuManagement'));
@@ -210,6 +211,7 @@ import WorkspaceEventsPage from './pages/EventPage/WorkspaceEventsPage';
 import EntityEvent from './features/AdminPortal/Entity/EntityEvent.jsx';
 import PublicEventsPage from './pages/EventPage/PublicEventPage.jsx';
 import PastEventsPage from './pages/EventPage/PastEventsPage.jsx';
+import EventMagicLoginHandler from './pages/EventPage/EventMagicLoginHandler.jsx';
 
 const GlobalWrapper = () => {
   const { user } = useSelector((state) => state.auth);
@@ -286,6 +288,10 @@ const router = createBrowserRouter([
             element: <SignIn />,
           },
           {
+            path: 'magic-login',
+            element: <MagicLogin />,
+          },
+          {
             path: 'verify-email/:token',
             element: <EmailVerificationPage />,
           },
@@ -342,30 +348,15 @@ const router = createBrowserRouter([
             element: <Unauthorized />,
           },
           {
-            path: 'events',
-            element: <PublicEventsPage />,
-          },
-          {
-            path: 'events/past',
-            element: <PastEventsPage />,
-          },
-          {
-            path: 'events/detail',
-            element: <EventDetailPage />,
-          },
-          {
-            path: 'events/payment',
-            element: <EventPaymentPage />,
-          },
-          {
-            path: 'events/:eventId',
-            element: <EventDetailPage role="public" />,
-          },
-          {
             element: <WorkspaceLayout />,
             children: [
               { path: 'workspace', element: <WorkspaceListingPage /> },
               { path: 'workspace/:id', element: <WorkspaceDetailPage /> },
+              { path: 'events', element: <PublicEventsPage /> },
+              { path: 'events/past', element: <PastEventsPage /> },
+              { path: 'events/payment', element: <EventPaymentPage /> },
+              { path: 'events/magic-login/:token', element: <EventMagicLoginHandler /> },
+              { path: 'events/:eventId', element: <EventDetailPage role="public" /> },
               { path: 'events/create', element: <CreateEvent /> },
               { path: 'events/detail', element: <EventDetailPage /> },
               { path: 'my-events', element: <MyEventsPage /> },

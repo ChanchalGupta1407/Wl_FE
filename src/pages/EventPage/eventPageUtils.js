@@ -136,8 +136,26 @@ export const formatDate = (dateString) => {
 
 export const formatCurrency = (amount = 0) => `Rs. ${Number(amount || 0)}`;
 
-export const formatPrice = (event = {}) =>
-  (event.pricingType || 'Free') === 'Free' ? 'Free' : formatCurrency(event.price);
+export const formatPrice = (event = {}) => {
+  if ((event.pricingType || 'Free') === 'Free') return 'Free';
+  
+  const basePrice = Number(event.price || 0);
+  
+  if (event.groupingOffers && event.groupingOffers.length > 0) {
+    const validOfferPrices = event.groupingOffers
+      .map((offer) => Number(offer.price || 0))
+      .filter((price) => price > 0);
+      
+    if (validOfferPrices.length > 0) {
+      const minPrice = Math.min(basePrice, ...validOfferPrices);
+      if (minPrice < basePrice) {
+        return `Starting from Rs. ${minPrice}`;
+      }
+    }
+  }
+  
+  return formatCurrency(basePrice);
+};
 
 export const formatCategoryLabel = (category) =>
   Array.isArray(category) ? category.join(', ') : category || '-';

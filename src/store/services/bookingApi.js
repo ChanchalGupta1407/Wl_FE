@@ -34,13 +34,12 @@ export const bookingApi = api.injectEndpoints({
       invalidatesTags: ['Bookings', 'ProfessionalDashboard'],
     }),
     getTransactions: builder.query({
-      query: (userId) => ({
+      query: ({ userId, page = 1, limit = 10 }) => ({
         url: '/payment/transactions',
         method: 'GET',
-        params: { userId },
+        params: { userId, page, limit },
       }),
       providesTags: ['Transactions'],
-      // Only refetch if userId changes
       forceRefetch: ({ currentArg, previousArg }) => {
         return currentArg !== previousArg;
       },
@@ -164,9 +163,10 @@ export const bookingApi = api.injectEndpoints({
       providesTags: ['UserBookings'],
     }),
     getUserCreditHistory: builder.query({
-      query: (userId) => ({
+      query: ({ userId, page = 1, limit = 10 }) => ({
         url: `/user/${userId}/history`,
         method: 'GET',
+        params: { page, limit },
       }),
       providesTags: ['UserBookings'],
     }),
@@ -212,6 +212,7 @@ export const {
   useCreateBookingMutation,
   useCreatePaymentOrderMutation,
   useVerifyPaymentAndCreateBookingMutation,
+  useGetTransactionsQuery,
   useGetUserBookingsQuery,
   useCancelBookingMutation,
   useSubmitFeedbackMutation,

@@ -53,6 +53,14 @@ export const walletApi = api.injectEndpoints({
       }),
       invalidatesTags: ['CashoutRequests', 'WalletTransactions'],
     }),
+    manualSettleCashout: builder.mutation({
+      query: (transactionId) => ({
+        url: '/wallet/cashout-manual-settle',
+        method: 'POST',
+        body: { transactionId },
+      }),
+      invalidatesTags: ['CashoutRequests', 'WalletTransactions'],
+    }),
     rejectCashout: builder.mutation({
       query: (transactionId) => ({
         url: '/wallet/cashout-reject',
@@ -71,6 +79,7 @@ export const {
   useCreateCashoutRequestMutation,
   useGetAllCashoutRequestsQuery,
   useCompleteCashoutMutation,
+  useManualSettleCashoutMutation,
   useRejectCashoutMutation,
   useCreateSendMoneyOrderMutation,
   useVerifySendMoneyPaymentMutation,

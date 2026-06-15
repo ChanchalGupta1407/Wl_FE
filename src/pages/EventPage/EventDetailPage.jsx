@@ -413,7 +413,7 @@ const buildRequestedFieldPayload = (sections = [], requestedFields = {}) =>
           .map((tier) => {
             const people = String(tier?.people || '').trim();
             const price = String(tier?.price || '').trim();
-            return people && price ? `${people} people - Rs. ${price} per person` : '';
+            return people && price ? `${people} people - ₹ ${price} per person` : '';
           })
           .filter(Boolean)
           .join('\n')

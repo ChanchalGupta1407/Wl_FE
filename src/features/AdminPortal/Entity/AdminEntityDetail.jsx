@@ -951,6 +951,39 @@ const AdminEntityDetail = () => {
               </div>
             </div>
 
+            {/* Bank Details Card */}
+            {entityData?.data?.bankDetails && (
+              <div className="bg-white rounded-xl shadow-md p-6 sm:p-8">
+                <h2 className="text-2xl font-bold text-gray-600 mb-6 border-b pb-3">Bank Details</h2>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div>
+                    <Label className="block text-sm font-medium text-gray-600 mb-1">Beneficiary Name</Label>
+                    <p className="mt-1 px-3 py-2 border border-gray-100 rounded-md bg-gray-50 sm:text-sm">
+                      {entityData.data.bankDetails.beneficiaryName || 'N/A'}
+                    </p>
+                  </div>
+                  <div>
+                    <Label className="block text-sm font-medium text-gray-600 mb-1">Account Number</Label>
+                    <p className="mt-1 px-3 py-2 border border-gray-100 rounded-md bg-gray-50 sm:text-sm">
+                      {entityData.data.bankDetails.accountNumber || 'N/A'}
+                    </p>
+                  </div>
+                  <div>
+                    <Label className="block text-sm font-medium text-gray-600 mb-1">IFSC Code</Label>
+                    <p className="mt-1 px-3 py-2 border border-gray-100 rounded-md bg-gray-50 sm:text-sm">
+                      {entityData.data.bankDetails.ifsc || 'N/A'}
+                    </p>
+                  </div>
+                  <div>
+                    <Label className="block text-sm font-medium text-gray-600 mb-1">Bank Name</Label>
+                    <p className="mt-1 px-3 py-2 border border-gray-100 rounded-md bg-gray-50 sm:text-sm">
+                      {entityData.data.bankDetails.bankName || 'N/A'}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
+
             {/* WiFi Details Card */}
             <div className="bg-white rounded-xl shadow-md p-6 sm:p-8">
               <h2 className="text-2xl font-bold text-gray-600 mb-6 border-b pb-3">WiFi Details</h2>

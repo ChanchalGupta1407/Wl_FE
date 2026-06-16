@@ -94,7 +94,36 @@ function AdminUserManagement() {
     try {
       const result = await generateMagicLink(userId).unwrap();
       if (result?.token) {
-        window.open(window.location.origin + '/magic-login?token=' + result.token, '_blank');
+        const magicLink = window.location.origin + '/magic-login?token=' + result.token;
+        setModalContent({
+          title: 'Magic Login Link',
+          message: 'You are about to login as this user. This will log you out of your admin account in the target tab.',
+          confirmButtonText: 'Open & Login',
+          confirmButtonClass: 'bg-[#0d9488] hover:bg-[#0f766e]',
+          type: 'magicLogin',
+          action: () => {
+            window.open(magicLink, '_blank');
+          },
+          customContent: (
+            <div className="mt-4 text-left">
+              <p className="text-sm text-gray-600 mb-2">This link expires in 10 minutes. You can copy it to share or use it in another browser.</p>
+              <div className="flex items-center gap-2">
+                <input type="text" readOnly value={magicLink} className="flex-1 p-2 border border-gray-300 rounded text-sm bg-gray-50 focus:outline-none" />
+                <button 
+                  type="button"
+                  onClick={() => { 
+                    navigator.clipboard.writeText(magicLink); 
+                    toastService.success("Copied to clipboard!"); 
+                  }}
+                  className="px-4 py-2 bg-gray-200 text-gray-700 font-medium rounded hover:bg-gray-300 transition-colors"
+                >
+                  Copy
+                </button>
+              </div>
+            </div>
+          ),
+        });
+        setShowConfirmationModal(true);
       } else {
         toastService.error('Failed to get magic link token');
       }
@@ -116,6 +145,9 @@ function AdminUserManagement() {
         } else {
           toastService.info('Role change cancelled.');
         }
+      } else if (modalContent.type === 'magicLogin') {
+        modalContent.action();
+        return; // skip toast and refetch
       } else {
         await modalContent.action();
         toastService.success('Action completed successfully!');

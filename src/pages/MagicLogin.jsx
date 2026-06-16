@@ -2,10 +2,12 @@ import React, { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import { useMagicLoginMutation } from '../store/services/authApi';
-import { loginFulfilled } from '../store/slices/authSlice';
+import { loginFulfilled, logout } from '../store/slices/authSlice';
+import { api } from '../store/services/api';
 import toastService from '../utils/toastService';
 import Loading from '../components/Loading';
 import { closeGatingModal } from '../store/slices/uiSlice';
+import { PURGE } from 'redux-persist';
 
 const MagicLogin = () => {
   const location = useLocation();
@@ -30,6 +32,9 @@ const MagicLogin = () => {
         if (responseAction.data && responseAction.data.success) {
           const responseData = responseAction.data;
           
+          dispatch(logout());
+          dispatch({ type: PURGE, key: 'root', result: () => null });
+          dispatch(api.util.resetApiState());
           dispatch(loginFulfilled(responseData));
           dispatch(closeGatingModal());
           

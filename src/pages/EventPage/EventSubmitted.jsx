@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { useGetEventByIdQuery } from '../../store/services/eventApi';
+import { useDispatch } from 'react-redux';
+import { useGetEventByIdQuery, eventApi } from '../../store/services/eventApi';
+import { getSocket } from '../../utils/socketService';
 import { Button } from '../../features/BookingOverview/ui/button';
 import {
   formatCategoryLabel,
@@ -20,7 +22,11 @@ const EventSubmitted = ({ role = 'professional' }) => {
   const [searchParams] = useSearchParams();
   const eventId = searchParams.get('eventId');
 
-  const { data: fetchedEventResponse, isLoading } = useGetEventByIdQuery(eventId, { skip: !eventId });
+  const dispatch = useDispatch();
+
+  const { data: fetchedEventResponse, isLoading } = useGetEventByIdQuery(eventId, { 
+    skip: !eventId
+  });
   const fetchedEvent = fetchedEventResponse?.data || fetchedEventResponse;
   const eventData = fetchedEvent || location.state?.eventData;
   const schedule = getEventSchedule(eventData || {});
@@ -38,6 +44,30 @@ const EventSubmitted = ({ role = 'professional' }) => {
   useEffect(() => {
     setVisibleFaqCount(INITIAL_FAQ_VISIBLE_COUNT);
   }, [eventData?.questionnaire]);
+
+  // Listen to WebSocket for real-time status updates via MongoDB Change Streams
+  useEffect(() => {
+    const socket = getSocket();
+    if (!socket || !eventId) return;
+
+    const onEventUpdate = (payload) => {
+      if (payload?.event?._id === eventId) {
+        dispatch(
+          eventApi.util.updateQueryData('getEventById', eventId, (draft) => {
+            const draftData = draft.data || draft;
+            if (draftData) {
+              Object.assign(draftData, payload.event);
+            }
+          })
+        );
+      }
+    };
+
+    socket.on('event_update', onEventUpdate);
+    return () => {
+      socket.off('event_update', onEventUpdate);
+    };
+  }, [eventId, dispatch]);
 
   if (isLoading) {
     return (
@@ -70,6 +100,47 @@ const EventSubmitted = ({ role = 'professional' }) => {
           hostedFilter: 'pending',
         };
 
+  const status = eventData?.status || 'Pending Approval';
+  const config = {
+    'Pending Approval': {
+      label: 'Event Submitted',
+      title: 'Your event is now pending approval',
+      desc: 'Once approved, it will appear on the venue page and the public events list.',
+      color: 'text-[#0d9488]',
+      next: 'Once approved, the event will appear in the venue upcoming-events section and public events listing.',
+      icon: <path d="M20 6 9 17l-5-5" />,
+      headerBg: 'bg-[#0d9488]',
+    },
+    'Approved': {
+      label: 'Event Approved',
+      title: 'Your event is live!',
+      desc: 'Your event has been approved and is now visible to the public.',
+      color: 'text-green-600',
+      next: 'You can now share your event link and track registrations.',
+      icon: <path d="M20 6 9 17l-5-5" />,
+      headerBg: 'bg-green-600',
+    },
+    'Rejected': {
+      label: 'Event Rejected',
+      title: 'Your event was not approved',
+      desc: 'Please review the guidelines or contact support for more details.',
+      color: 'text-red-600',
+      next: 'Review our event guidelines and create a new event, or contact support for clarification.',
+      icon: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />,
+      headerBg: 'bg-red-600',
+    },
+    'Cancelled': {
+      label: 'Event Cancelled',
+      title: 'Your event has been cancelled',
+      desc: 'This event will no longer be visible to the public.',
+      color: 'text-gray-600',
+      next: 'You can create a new event if needed.',
+      icon: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />,
+      headerBg: 'bg-gray-600',
+    }
+  };
+  const currentConfig = config[status] || config['Pending Approval'];
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#e6fffb] via-white to-[#f0fdfa] px-4 py-4">
       <div className="mx-auto max-w-6xl px-1">
@@ -89,7 +160,7 @@ const EventSubmitted = ({ role = 'professional' }) => {
         </div>
 
         <section className="overflow-hidden rounded-[30px] border border-slate-200 bg-white shadow-sm">
-          <div className="bg-[#0d9488] px-6 py-8 text-center text-white">
+          <div className={`${currentConfig.headerBg} px-6 py-8 text-center text-white transition-colors duration-500`}>
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-white/15">
               <svg
                 className="h-7 w-7"
@@ -100,17 +171,17 @@ const EventSubmitted = ({ role = 'professional' }) => {
                 strokeLinecap="round"
                 strokeLinejoin="round"
               >
-                <path d="M20 6 9 17l-5-5" />
+                {currentConfig.icon}
               </svg>
             </div>
             <p className="mt-4 text-sm font-semibold uppercase tracking-[0.2em] text-white/75">
-              Event Submitted
+              {currentConfig.label}
             </p>
             <h1 className="mt-2 md:text-3xl text-xl font-bold">
-              Your event is now pending approval
+              {currentConfig.title}
             </h1>
             <p className="mx-auto mt-2 max-w-2xl text-sm text-white/85">
-              Once approved, it will appear on the venue page and the public events list.
+              {currentConfig.desc}
             </p>
           </div>
 
@@ -298,7 +369,7 @@ const EventSubmitted = ({ role = 'professional' }) => {
                 <div className="mt-4 space-y-3 text-sm text-slate-600">
                   <div className="rounded-2xl bg-white p-4">
                     <p className="font-semibold text-slate-900">Current status</p>
-                    <p className="mt-1 text-[#0d9488]">Pending Approval</p>
+                    <p className={`mt-1 font-medium ${currentConfig.color}`}>{status}</p>
                   </div>
                   <div className="rounded-2xl bg-white p-4">
                     <p className="font-semibold text-slate-900">Notifications</p>
@@ -308,8 +379,7 @@ const EventSubmitted = ({ role = 'professional' }) => {
                   <div className="rounded-2xl bg-white p-4">
                     <p className="font-semibold text-slate-900">Next step</p>
                     <p className="mt-1">
-                      Once approved, the event will appear in the venue upcoming-events section and
-                      public events listing.
+                      {currentConfig.next}
                     </p>
                   </div>
                 </div>

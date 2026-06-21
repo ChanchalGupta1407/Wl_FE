@@ -65,13 +65,15 @@ export const useEventPayment = () => {
           amount: order.amount,
           currency: order.currency,
           ...options,
-          handler: (response) => {
-            resolve({
-              orderId: order.id,
-              paymentId: response.razorpay_payment_id,
-              signature: response.razorpay_signature,
-            });
-          },
+          ...(options.callback_url ? { callback_url: options.callback_url, redirect: true } : {
+            handler: (response) => {
+              resolve({
+                orderId: order.id,
+                paymentId: response.razorpay_payment_id,
+                signature: response.razorpay_signature,
+              });
+            }
+          }),
           modal: {
             ondismiss: () => {
               reject(new Error('Payment cancelled by user'));

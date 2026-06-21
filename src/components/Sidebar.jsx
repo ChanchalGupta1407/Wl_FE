@@ -275,7 +275,7 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
         { title: 'Master Data', path: '/admin/master-data' },
         { title: 'Referrals', path: '/admin/referral-management' },
         { title: 'Community', path: '/admin/community-moderation' },
-        { title: 'Cron Jobs', path: '/admin/cron-management' },
+        { title: 'Background Jobs', path: '/admin/agenda-management' },
         { title: 'Performance Metrics', path: '/admin/performance' },
         { title: 'Help & Support', path: '/admin/support-tickets' },
       ]

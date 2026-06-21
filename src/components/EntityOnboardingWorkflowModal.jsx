@@ -111,21 +111,8 @@ const EntityOnboardingWorkflowModal = ({ open, onClose, entityId, paymentStatus,
         name: entityName || 'WorkLeisure',
         description: 'Entity Onboarding Fee',
         order_id: orderId,
-        handler: async (paymentResponse) => {
-          try {
-            await verifyPayment({
-              entityId,
-              orderId: paymentResponse.razorpay_order_id,
-              paymentId: paymentResponse.razorpay_payment_id,
-              signature: paymentResponse.razorpay_signature,
-            }).unwrap();
-
-            toastService.success('Payment Successful! You are one step closer to going live.');
-          } catch (err) {
-            console.error('Payment verification failed:', err);
-            toastService.error('Payment verification failed. Please contact support.');
-          }
-        },
+        callback_url: `${import.meta.env.VITE_API_BASE_URL}/payment/razorpay-callback?redirect_url=${encodeURIComponent(window.location.href)}`,
+        redirect: true,
         theme: {
           color: '#3399CC',
         },

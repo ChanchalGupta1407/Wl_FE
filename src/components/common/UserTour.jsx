@@ -116,8 +116,8 @@ const UserTour = () => {
 
   const skip = useCallback(() => {
     setVisible(false);
-    sessionStorage.setItem(sessionKey, 'skipped');
-  }, [sessionKey]);
+    localStorage.setItem(doneKey, 'true');
+  }, [doneKey]);
 
   useEffect(() => {
     if (!user) {

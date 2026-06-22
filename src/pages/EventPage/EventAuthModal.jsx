@@ -82,11 +82,19 @@ const EventAuthModal = ({ open, action, eventTitle, onClose, onVerified, eventId
 
     setIsSendingLink(true);
 
+    let finalEventId = eventId || new URLSearchParams(window.location.search).get('eventId');
+    if (!finalEventId) {
+      const pathPart = window.location.pathname.split('/').pop();
+      if (/^[0-9a-fA-F]{24}$/.test(pathPart)) {
+        finalEventId = pathPart;
+      }
+    }
+
     requestEventMagicLink({
       email: trimmedEmail,
       phone: trimmedPhone,
       name: trimmedName,
-      eventId: eventId || new URLSearchParams(window.location.search).get('eventId') || window.location.pathname.split('/').pop(),
+      ...(finalEventId && { eventId: finalEventId }),
     })
       .unwrap()
       .then(() => {

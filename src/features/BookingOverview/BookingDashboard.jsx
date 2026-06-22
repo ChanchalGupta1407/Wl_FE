@@ -100,7 +100,7 @@ const BookingDashboardForUser = () => {
               : '',
         label: 'Total Spent',
         accentColor: 'bg-[#0d9488]',
-        tooltipText: 'Total amount of money spent on completed bookings.',
+        tooltipText: 'Total amount of money spent on your bookings.',
       },
     ],
     [

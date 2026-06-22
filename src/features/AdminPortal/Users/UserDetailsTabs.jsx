@@ -1,6 +1,6 @@
 /* Tab content components for UserDetailsPage */
 import CountryPhoneInput from '@/components/common/CountryPhoneInput';
-import UserCreditHistory from './UserCreditHistory';
+// Note: UserCreditHistory has been moved to Finance → Credits Ledger tab for better admin visibility
 import {
   DetailField, EditableInput, EditableTextarea, EditableSelect,
   ToggleSwitch, Badge, SectionCard,
@@ -187,8 +187,14 @@ export const SystemPreferencesTab = ({
         <DetailField label="Referral Code" value={user.referral_code} />
       </div>
 
-      {/* Credit History */}
-      <UserCreditHistory userId={user._id} />
+      {/* Credit History — moved to Finance → Credits Ledger */}
+      <div className="mt-6 border-t pt-4">
+        <p className="text-sm text-gray-500">
+          📊 Credit history for this user is available in the{' '}
+          <strong>Finance Dashboard → Credits Ledger</strong> tab, where you can view aggregate
+          balances and full transaction history across all users.
+        </p>
+      </div>
     </SectionCard>
   );
 };

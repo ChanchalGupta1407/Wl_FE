@@ -31,7 +31,7 @@ const WorkspaceListingPage = () => {
   const [workspacesBuffer, setWorkspacesBuffer] = useState(undefined);
   const [hasMore, setHasMore] = useState(true);
 
-  const itemPerPage = useAdaptiveLimit({ mobileLimit: 5, desktopLimit: 9 });
+  const itemPerPage = useAdaptiveLimit({ mobileLimit: 5, desktopLimit: 12 });
 
   // ✅ Fetch data from API
   const [getAllEntities, { data: entitiesData, isLoading, isError, error }] =

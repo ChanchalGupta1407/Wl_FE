@@ -1,6 +1,7 @@
-﻿import { useRef, useEffect, useState } from 'react';
+import { useRef, useEffect, useState } from 'react';
 import NotificationIcon from './NotificationIcon';
 import NotificationItem from './NotificationItem';
+import { getBaseurl } from '../utils/Constant';
 
 const Notifications = () => {
   const [notifications, setNotifications] = useState([]);
@@ -32,7 +33,7 @@ const Notifications = () => {
   const toggleDropdown = () => setIsOpen(!isOpen);
 
   const updateStatus = (id, status) => {
-    fetch(`http://localhost:3000/api/bookings/${id}/status`, {
+    fetch(`${getBaseurl()}/bookings/${id}/status`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ status }),

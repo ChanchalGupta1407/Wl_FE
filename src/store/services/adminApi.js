@@ -537,17 +537,41 @@ export const adminApi = api.injectEndpoints({
       invalidatesTags: ['SupportTickets'],
     }),
 
-    // Cron Management
-    getCrons: builder.query({
-      query: () => '/cron',
-      providesTags: ['Crons'],
-    }),
-    triggerCron: builder.mutation({
-      query: (cronId) => ({
-        url: '/cron/trigger',
-        method: 'POST',
-        body: { cronId },
+    // Agenda Management
+    getAgendaJobs: builder.query({
+      query: (params) => ({
+        url: '/agenda/jobs',
+        params,
       }),
+      providesTags: ['AgendaJobs'],
+    }),
+    getAgendaStats: builder.query({
+      query: () => '/agenda/stats',
+      providesTags: ['AgendaJobs'],
+    }),
+    triggerAgendaJob: builder.mutation({
+      query: ({ jobName, data }) => ({
+        url: '/agenda/trigger',
+        method: 'POST',
+        body: { jobName, data },
+      }),
+      invalidatesTags: ['AgendaJobs'],
+    }),
+    cancelAgendaJob: builder.mutation({
+      query: ({ jobId }) => ({
+        url: '/agenda/cancel',
+        method: 'POST',
+        body: { jobId },
+      }),
+      invalidatesTags: ['AgendaJobs'],
+    }),
+    toggleAgendaJob: builder.mutation({
+      query: ({ jobId, disable }) => ({
+        url: '/agenda/toggle',
+        method: 'POST',
+        body: { jobId, disable },
+      }),
+      invalidatesTags: ['AgendaJobs'],
     }),
 
     // Transaction Management
@@ -601,7 +625,7 @@ export const adminApi = api.injectEndpoints({
         url: '/admin/cache/invalidate',
         method: 'POST',
       }),
-      invalidatesTags: ['Entities', 'Amenities', 'Spaces', 'MasterData', 'Bookings', 'AdminDashboard', 'Crons'],
+      invalidatesTags: ['Entities', 'Amenities', 'Spaces', 'MasterData', 'Bookings', 'AdminDashboard', 'AgendaJobs'],
     }),
     getWebVitalsSummary: builder.query({
       query: ({ startDate, endDate } = {}) => {
@@ -665,6 +689,26 @@ export const adminApi = api.injectEndpoints({
         body,
       }),
       invalidatesTags: ['WebVitals'],
+    }),
+
+    // Credits Ledger: aggregate credit balances across all users
+    getAdminCreditsSummary: builder.query({
+      query: ({ page = 1, limit = 20, search, role, userId, sortBy, sortOrder } = {}) => {
+        const params = new URLSearchParams({ page, limit });
+        if (search) params.append('search', search);
+        if (role) params.append('role', role);
+        if (userId) params.append('userId', userId);
+        if (sortBy) params.append('sortBy', sortBy);
+        if (sortOrder) params.append('sortOrder', sortOrder);
+        return `/admin/transactions/credits?${params.toString()}`;
+      },
+      providesTags: ['CreditLedger'],
+    }),
+
+    // Per-user credit detail drill-down
+    getAdminUserCreditDetail: builder.query({
+      query: (userId) => `/admin/transactions/credits/${userId}`,
+      providesTags: (result, error, userId) => [{ type: 'CreditLedger', id: userId }],
     }),
   }),
 });
@@ -731,8 +775,11 @@ export const {
   useGetAdminSupportTicketByIdQuery,
   useUpdateSupportTicketStatusMutation,
   useRespondToSupportTicketMutation,
-  useGetCronsQuery,
-  useTriggerCronMutation,
+  useGetAgendaJobsQuery,
+  useGetAgendaStatsQuery,
+  useTriggerAgendaJobMutation,
+  useCancelAgendaJobMutation,
+  useToggleAgendaJobMutation,
   useGetAdminPaymentTransactionsQuery,
   useGetAdminWalletTransactionsQuery,
   useIssueAdminRefundMutation,
@@ -746,6 +793,8 @@ export const {
   useUpdatePerformanceConfigMutation,
   useDeleteRawMetricMutation,
   useClearMetricsMutation,
+  useGetAdminCreditsSummaryQuery,
+  useGetAdminUserCreditDetailQuery,
 } = adminApi;
 
 export const useGetAllMasterDataQuery = adminApi.useGetAllMasterDataQuery;

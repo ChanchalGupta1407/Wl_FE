@@ -9,6 +9,7 @@ const EventMagicLoginHandler = () => {
   const { token } = useParams();
   const [searchParams] = useSearchParams();
   const eventId = searchParams.get('eventId');
+  const action = searchParams.get('action');
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const [verifyEventMagicLink] = useVerifyEventMagicLinkMutation();
@@ -43,6 +44,8 @@ const EventMagicLoginHandler = () => {
           toastService.success('Successfully logged in');
           if (eventId) {
             navigate(`/events/confirm-booking?eventId=${eventId}`, { replace: true });
+          } else if (action === 'create') {
+            navigate('/booking/events/create', { replace: true });
           } else {
             navigate('/events', { replace: true });
           }

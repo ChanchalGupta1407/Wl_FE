@@ -172,7 +172,7 @@ const EventBookingConfirmPage = () => {
           couponCode: appliedCouponCode,
         }).unwrap();
         if (!isCancelled) {
-          setServerPricing(response?.data || null);
+          setServerPricing(response?.success ? response : null);
         }
       } catch (_error) {
         if (_error?.status === 404 || _error?.originalStatus === 404) {
@@ -208,6 +208,30 @@ const EventBookingConfirmPage = () => {
     serverPricing?.groupOfferPeople ?? (bestOffer?.people || 0),
   );
   const hasAppliedGroupOffer = !isFreeEvent && appliedGroupOfferPeople > 0;
+
+  const getCouponExpiryDateTime = (coupon) => {
+    if (!coupon) return null;
+    if (coupon.valid_until) return coupon.valid_until;
+    if (coupon.expiryDateTime) return coupon.expiryDateTime;
+    if (coupon.expiryDate) {
+      const timeStr = coupon.expiryTime || '23:59';
+      return `${coupon.expiryDate}T${timeStr}:00`;
+    }
+    return null;
+  };
+
+  const visibleCoupons = useMemo(() => {
+    if (!event?.coupons) return [];
+    return event.coupons.filter((coupon) => {
+      if (coupon.isHidden) return false;
+      const expiryDateTime = getCouponExpiryDateTime(coupon);
+      const isExpired = Boolean(
+        expiryDateTime &&
+        new Date(expiryDateTime) < new Date()
+      );
+      return coupon.isActive && !isExpired;
+    });
+  }, [event?.coupons]);
 
   if (!event && isEventLoading) {
     return (
@@ -255,7 +279,7 @@ const EventBookingConfirmPage = () => {
         couponCode: normalizedCode,
       }).unwrap();
 
-      const pricing = response?.data;
+      const pricing = response?.success ? response : null;
       if (pricing) {
         setServerPricing(pricing);
         const matchedCoupon = (event.coupons || []).find((item) => {
@@ -313,7 +337,7 @@ const EventBookingConfirmPage = () => {
         couponCode: '',
       }).unwrap();
 
-      setServerPricing(response?.data || null);
+      setServerPricing(response?.success ? response : null);
       toastService.success('Coupon removed');
     } catch {
       setServerPricing(null);
@@ -476,6 +500,58 @@ const EventBookingConfirmPage = () => {
                         >
                           Remove
                         </button>
+                      </div>
+                    )}
+                    
+                    {visibleCoupons.length > 0 && (
+                      <div className="mt-6 border-t border-slate-100 pt-5">
+                        <p className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Available coupons</p>
+                        <div className="grid gap-3">
+                          {visibleCoupons.map((coupon) => {
+                            const expiryDateTime = getCouponExpiryDateTime(coupon);
+                            const isExpired = Boolean(
+                              expiryDateTime &&
+                              new Date(expiryDateTime) < new Date()
+                            );
+                            
+                            const isUsable = coupon.isActive && !isExpired && !appliedCoupon;
+                            
+                            return (
+                              <button
+                                key={coupon.id || coupon.code}
+                                type="button"
+                                onClick={() => {
+                                  if (isUsable) {
+                                    setCouponCode(coupon.code);
+                                  }
+                                }}
+                                disabled={!isUsable}
+                                className={`group w-full text-left rounded-xl border transition-all ${!coupon.isActive || isExpired ? 'opacity-60 border-slate-100 bg-slate-50 cursor-not-allowed' : 'border-slate-100 bg-white hover:border-[#0d9488]/30 hover:shadow-md cursor-pointer'} p-4`}
+                              >
+                                <div className="flex items-center justify-between">
+                                  <div className="flex items-center gap-3">
+                                    <div className="rounded-lg bg-[#f0fdfa] px-3 py-1 font-mono text-sm font-bold text-[#0d9488]">
+                                      {coupon.code}
+                                    </div>
+                                    <div className="flex gap-1">
+                                      {isExpired && (
+                                        <span className="rounded-full bg-red-50 px-2 py-0.5 text-[10px] font-bold text-red-500">Expired</span>
+                                      )}
+                                      {!coupon.isActive && (
+                                        <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-500">Inactive</span>
+                                      )}
+                                    </div>
+                                  </div>
+                                  <p className="text-sm font-bold text-slate-900">
+                                    {coupon.discountType === 'Percentage'
+                                      ? `${coupon.discountValue}% OFF`
+                                      : `${formatCurrency(coupon.discountValue)} OFF`}
+                                  </p>
+                                </div>
+                              </button>
+                            );
+                          })}
+                        </div>
                       </div>
                     )}
                   </section>

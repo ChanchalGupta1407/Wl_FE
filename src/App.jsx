@@ -125,7 +125,7 @@ const AdminTransactions = lazy(
   () => import('./features/AdminPortal/Transactions/AdminTransactions.jsx'),
 );
 const MyTickets = lazy(() => import('./features/BookingOverview/MyTickets.jsx'));
-const CronManagement = lazy(() => import('./features/AdminPortal/Cron/CronManagement.jsx'));
+const AgendaManagement = lazy(() => import('./features/AdminPortal/Agenda/AgendaManagement.jsx'));
 const AdminMenuManagement = lazy(
   () => import('./features/AdminPortal/Menu/AdminMenuManagement.jsx'),
 );
@@ -551,7 +551,7 @@ const router = createBrowserRouter([
 
                   { path: 'cashout-requests', element: <Navigate to="/admin/transactions" replace /> },
                   { path: 'transactions', element: <AdminTransactions /> },
-                  { path: 'cron-management', element: <CronManagement /> },
+                  { path: 'agenda-management', element: <AgendaManagement /> },
                   { path: 'menu-management', element: <AdminMenuManagement /> },
                   { path: 'food-orders', element: <AdminFoodOrders /> },
                 ],

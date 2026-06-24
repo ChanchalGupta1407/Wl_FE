@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useCallback, useRef } from 'react';
 
 /**
  * Hook to manage infinite scroll state and observer logic.
@@ -17,7 +17,7 @@ export const useInfiniteScroll = ({
   threshold = 0.1 
 }) => {
   const [page, setPage] = useState(initialPage);
-  const observerTarget = useRef(null);
+  const observer = useRef(null);
 
   const reset = useCallback(() => {
     setPage(initialPage);
@@ -25,27 +25,25 @@ export const useInfiniteScroll = ({
 
   const hasMoreValue = typeof hasMore === 'function' ? hasMore(page) : hasMore;
 
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0].isIntersecting && hasMoreValue && !isLoading) {
-          setPage((prev) => prev + 1);
-        }
-      },
-      { threshold }
-    );
+  const observerTarget = useCallback(
+    (node) => {
+      if (isLoading) return;
+      if (observer.current) observer.current.disconnect();
 
-    const currentTarget = observerTarget.current;
-    if (currentTarget) {
-      observer.observe(currentTarget);
-    }
-
-    return () => {
-      if (currentTarget) {
-        observer.unobserve(currentTarget);
+      if (node) {
+        observer.current = new IntersectionObserver(
+          (entries) => {
+            if (entries[0].isIntersecting && hasMoreValue) {
+              setPage((prev) => prev + 1);
+            }
+          },
+          { threshold }
+        );
+        observer.current.observe(node);
       }
-    };
-  }, [hasMoreValue, isLoading, threshold]);
+    },
+    [isLoading, hasMoreValue, threshold]
+  );
 
   return { 
     page, 

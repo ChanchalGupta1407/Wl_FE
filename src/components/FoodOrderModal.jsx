@@ -286,27 +286,14 @@ const FoodOrderModal = () => {
           name: selectedEntityName || 'WorkLeisure Restaurant',
           description: `Food Order ${res.data.order.orderNumber}`,
           order_id: rpOrder.id,
+          callback_url: `${import.meta.env.VITE_API_BASE_URL}/payment/razorpay-callback?redirect_url=${encodeURIComponent(window.location.href)}`,
+          redirect: true,
           prefill: {
             name: currentUser?.name || '',
             email: currentUser?.email || '',
             contact: currentUser?.contact_no || '',
           },
           theme: { color: '#20B08E' },
-          handler: async (response) => {
-            try {
-              await verifyPayment({
-                foodOrderId,
-                orderId: response.razorpay_order_id,
-                paymentId: response.razorpay_payment_id,
-                signature: response.razorpay_signature,
-              }).unwrap();
-
-              toastService.success('Payment successful! Order placed. 🎉');
-              dispatch(resetFoodOrder());
-            } catch (vErr) {
-              toastService.error(vErr?.data?.message || 'Payment verification failed.');
-            }
-          },
           modal: {
             ondismiss: () => {
               toastService.info('Payment cancelled. You can retry from your orders.');

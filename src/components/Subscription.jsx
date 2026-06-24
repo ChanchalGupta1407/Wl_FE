@@ -327,47 +327,8 @@ export default function Subscription({ userType }) {
           ...(isOneTime ? {} : { subscription_id: razorpaySubscription.id }),
           ...(isOneTime ? { order_id: razorpayOrder.id } : {}),
 
-          handler: async (razorpayResponse) => {
-            try {
-              const verificationPayload = {
-                razorpay_payment_id: razorpayResponse.razorpay_payment_id,
-                razorpay_signature: razorpayResponse.razorpay_signature,
-                subscriptionId: response.data.subscription._id,
-              };
-
-              if (isOneTime) {
-                verificationPayload.razorpay_order_id = razorpayResponse.razorpay_order_id;
-              } else {
-                verificationPayload.razorpay_subscription_id =
-                  razorpayResponse.razorpay_subscription_id;
-              }
-
-              const verificationResponse =
-                await verifySubscriptionPayment(verificationPayload).unwrap();
-
-              const paymentStatus =
-                verificationResponse.status ||
-                (verificationResponse.message &&
-                  verificationResponse.message.includes('Payment authorized, awaiting capture')
-                  ? 'AUTHORIZED_AWAITING_CAPTURE'
-                  : 'CAPTURED');
-
-              if (paymentStatus === 'AUTHORIZED_AWAITING_CAPTURE') {
-                toastService.info(
-                  'Payment authorized, awaiting capture. Your subscription will be activated shortly.',
-                );
-              } else if (paymentStatus === 'CAPTURED') {
-                toastService.success('Payment Successful! Your subscription is now active.');
-              } else {
-                toastService.error('Payment verification status unknown. Please contact support.');
-                console.error('Unknown payment verification status:', verificationResponse);
-              }
-              resetModal();
-            } catch (err) {
-              console.error('Error verifying payment:', err);
-              toastService.error('Payment verification failed. Please contact support.');
-            }
-          },
+          callback_url: `${import.meta.env.VITE_API_BASE_URL}/payment/razorpay-callback?redirect_url=${encodeURIComponent(window.location.href)}`,
+          redirect: true,
           prefill: {
             name: currentUser?.name,
             email: currentUser?.email,

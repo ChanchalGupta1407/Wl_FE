@@ -172,7 +172,7 @@ const EventBookingConfirmPage = () => {
           couponCode: appliedCouponCode,
         }).unwrap();
         if (!isCancelled) {
-          setServerPricing(response?.success ? response : null);
+          setServerPricing(response?.success ? (response.data || response) : null);
         }
       } catch (_error) {
         if (_error?.status === 404 || _error?.originalStatus === 404) {
@@ -203,7 +203,7 @@ const EventBookingConfirmPage = () => {
   const effectivePrice = Number(serverPricing?.seatPrice ?? localSeatPrice);
   const subtotal = Number(serverPricing?.subtotal ?? localSubtotal);
   const couponDiscount = Number(serverPricing?.couponDiscount ?? localCouponDiscount);
-  const totalAmount = Number(serverPricing?.finalAmount ?? localFinalAmount);
+  const totalAmount = Number(serverPricing?.amount ?? serverPricing?.finalAmount ?? localFinalAmount);
   const appliedGroupOfferPeople = Number(
     serverPricing?.groupOfferPeople ?? (bestOffer?.people || 0),
   );
@@ -279,7 +279,7 @@ const EventBookingConfirmPage = () => {
         couponCode: normalizedCode,
       }).unwrap();
 
-      const pricing = response?.success ? response : null;
+      const pricing = response?.success ? (response.data || response) : null;
       if (pricing) {
         setServerPricing(pricing);
         const matchedCoupon = (event.coupons || []).find((item) => {
@@ -337,7 +337,7 @@ const EventBookingConfirmPage = () => {
         couponCode: '',
       }).unwrap();
 
-      setServerPricing(response?.success ? response : null);
+      setServerPricing(response?.success ? (response.data || response) : null);
       toastService.success('Coupon removed');
     } catch {
       setServerPricing(null);

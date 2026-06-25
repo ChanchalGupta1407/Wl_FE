@@ -25,7 +25,7 @@ import {
   useUpdateEventMutation,
 } from '../../store/services/eventApi';
 import { EVENT_FORM_CATEGORY_OPTIONS } from './eventConstants';
-import { parseParticipantFaq } from './eventPageUtils';
+import { parseParticipantFaq, getTimeZoneParts } from './eventPageUtils';
 import CouponManager from './components/CouponManager';
 import EventScheduleFields from './components/EventScheduleFields';
 import OfferTierManager from './components/OfferTierManager';
@@ -276,10 +276,22 @@ const buildEventFormState = ({
         ),
         maxTotalUses: String(coupon.maxTotalUses ?? ''),
         maxUsesPerUser: String(coupon.maxUsesPerUser ?? ''),
-        expiryDate: coupon.expiryDateTime ? coupon.expiryDateTime.split('T')[0] : '',
-        expiryTime: coupon.expiryDateTime
-          ? (coupon.expiryDateTime.split('T')[1] || '').substring(0, 5)
-          : '23:59',
+        expiryDate: (() => {
+          const raw = coupon.expiryDate || coupon.expiryDateTime || coupon.valid_until;
+          if (!raw) return '';
+          const d = new Date(raw);
+          if (Number.isNaN(d.getTime())) return raw.split('T')[0];
+          const parts = getTimeZoneParts(d);
+          return `${parts.year}-${parts.month}-${parts.day}`;
+        })(),
+        expiryTime: (() => {
+          const raw = coupon.expiryDate || coupon.expiryDateTime || coupon.valid_until;
+          if (!raw) return '23:59';
+          const d = new Date(raw);
+          if (Number.isNaN(d.getTime())) return coupon.expiryTime || (raw.split('T')[1] || '').substring(0, 5) || '23:59';
+          const parts = getTimeZoneParts(d);
+          return `${parts.hour}:${parts.minute}`;
+        })(),
         isActive: Boolean(coupon.isActive),
         isHidden: Boolean(coupon.isHidden),
       }))

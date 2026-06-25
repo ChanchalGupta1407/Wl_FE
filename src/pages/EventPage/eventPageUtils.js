@@ -18,7 +18,7 @@ const parseDateOnlyAsLocal = (value) => {
   return new Date(year, month - 1, day);
 };
 
-const getTimeZoneParts = (date, timeZone = EVENT_TIME_ZONE) => {
+export const getTimeZoneParts = (date, timeZone = EVENT_TIME_ZONE) => {
   const formatter = new Intl.DateTimeFormat('en-CA', {
     timeZone,
     year: 'numeric',

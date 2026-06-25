@@ -96,6 +96,7 @@ const getCouponExpiryDateTime = (coupon) => {
   if (coupon.expiryDateTime) return coupon.expiryDateTime;
   // Handle legacy format with expiryDate and expiryTime
   if (coupon.expiryDate) {
+    if (coupon.expiryDate.includes('T')) return coupon.expiryDate;
     const timeStr = coupon.expiryTime || '23:59';
     return `${coupon.expiryDate}T${timeStr}:00`;
   }
@@ -2451,8 +2452,10 @@ const EventDetailPage = ({ role = 'professional' }) => {
                                       </div>
                                     </div>
                                   ) : (
-                                    getCouponExpiryDateTime(coupon) && (
+                                    getCouponExpiryDateTime(coupon) ? (
                                       <p className="mt-2 text-sm text-slate-500">Valid until {formatCouponExpiryDate(getCouponExpiryDateTime(coupon))}</p>
+                                    ) : (
+                                      <p className="mt-2 text-sm text-slate-500">No expiry</p>
                                     )
                                   )}
                                 </div>

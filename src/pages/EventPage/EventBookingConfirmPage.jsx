@@ -214,6 +214,7 @@ const EventBookingConfirmPage = () => {
     if (coupon.valid_until) return coupon.valid_until;
     if (coupon.expiryDateTime) return coupon.expiryDateTime;
     if (coupon.expiryDate) {
+      if (coupon.expiryDate.includes('T')) return coupon.expiryDate;
       const timeStr = coupon.expiryTime || '23:59';
       return `${coupon.expiryDate}T${timeStr}:00`;
     }
@@ -304,6 +305,7 @@ const EventBookingConfirmPage = () => {
         });
 
         setAppliedCoupon(
+          pricing.couponDetails ||
           matchedCoupon || {
             code: normalizedCode,
             isActive: true,
@@ -489,9 +491,20 @@ const EventBookingConfirmPage = () => {
                     </div>
                     {appliedCoupon && (
                       <div className="mt-3 flex items-center justify-between gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm">
-                        <p className="text-emerald-700">
-                          {appliedCoupon.code} applied successfully.
-                        </p>
+                        <div className="flex flex-col gap-1">
+                          <p className="text-emerald-700">
+                            {appliedCoupon.code} applied successfully.
+                          </p>
+                          {getCouponExpiryDateTime(appliedCoupon) ? (
+                            <p className="text-xs text-emerald-600">
+                              Valid until {formatDate(getCouponExpiryDateTime(appliedCoupon))}
+                            </p>
+                          ) : (
+                            <p className="text-xs text-emerald-600">
+                              No expiry
+                            </p>
+                          )}
+                        </div>
                         <button
                           type="button"
                           onClick={handleRemoveCoupon}
@@ -529,18 +542,29 @@ const EventBookingConfirmPage = () => {
                                 className={`group w-full text-left rounded-xl border transition-all ${!coupon.isActive || isExpired ? 'opacity-60 border-slate-100 bg-slate-50 cursor-not-allowed' : 'border-slate-100 bg-white hover:border-[#0d9488]/30 hover:shadow-md cursor-pointer'} p-4`}
                               >
                                 <div className="flex items-center justify-between">
-                                  <div className="flex items-center gap-3">
-                                    <div className="rounded-lg bg-[#f0fdfa] px-3 py-1 font-mono text-sm font-bold text-[#0d9488]">
-                                      {coupon.code}
+                                  <div className="flex flex-col gap-1">
+                                    <div className="flex items-center gap-3">
+                                      <div className="rounded-lg bg-[#f0fdfa] px-3 py-1 font-mono text-sm font-bold text-[#0d9488]">
+                                        {coupon.code}
+                                      </div>
+                                      <div className="flex gap-1">
+                                        {isExpired && (
+                                          <span className="rounded-full bg-red-50 px-2 py-0.5 text-[10px] font-bold text-red-500">Expired</span>
+                                        )}
+                                        {!coupon.isActive && (
+                                          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-500">Inactive</span>
+                                        )}
+                                      </div>
                                     </div>
-                                    <div className="flex gap-1">
-                                      {isExpired && (
-                                        <span className="rounded-full bg-red-50 px-2 py-0.5 text-[10px] font-bold text-red-500">Expired</span>
-                                      )}
-                                      {!coupon.isActive && (
-                                        <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-500">Inactive</span>
-                                      )}
-                                    </div>
+                                    {expiryDateTime && !isExpired ? (
+                                      <p className="text-xs text-slate-500 font-medium">
+                                        Valid until {formatDate(expiryDateTime)}
+                                      </p>
+                                    ) : !isExpired ? (
+                                      <p className="text-xs text-slate-500 font-medium">
+                                        No expiry
+                                      </p>
+                                    ) : null}
                                   </div>
                                   <p className="text-sm font-bold text-slate-900">
                                     {coupon.discountType === 'Percentage'

@@ -11,6 +11,7 @@ import {
   useCalculateBookingPriceMutation,
   useRescheduleBookingMutation,
 } from '../../store/services/bookingApi';
+import { useGetPromoCodesByEntityQuery } from '../../store/services/promoCodeApi';
 import {
   useGetAvailableTablesQuery,
   useGetEntityDetailsQuery,
@@ -263,6 +264,16 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
       skip: !isReschedule,
     },
   );
+
+  const { data: promoCodesData } = useGetPromoCodesByEntityQuery(
+    { entityId: formData.entity_id, is_active: true },
+    { skip: !formData.entity_id || isReschedule }
+  );
+
+  const availablePromos = useMemo(() => {
+    if (!promoCodesData?.data) return [];
+    return promoCodesData.data.filter((promo) => promo.apply_to_bookings && !promo.is_hidden);
+  }, [promoCodesData]);
 
   const displayWorkspace = isReschedule ? entityData?.data || workspace : workspace;
 
@@ -1886,6 +1897,42 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                       </div>
 
                       {promoError && <p className="text-red-500 text-sm mt-2">{promoError}</p>}
+
+                      {!promoApplied && availablePromos.length > 0 && (
+                        <div className="mt-3">
+                          <p className="text-xs text-gray-500 mb-2 font-medium">Available Offers</p>
+                          <div 
+                            className="flex gap-2 overflow-x-auto pb-1" 
+                            style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+                          >
+                            <style>{`.hide-scrollbar::-webkit-scrollbar { display: none; }`}</style>
+                            <div className="flex gap-2 hide-scrollbar">
+                              {availablePromos.map((promo) => (
+                                <button
+                                  key={promo._id}
+                                  type="button"
+                                  onClick={() => {
+                                    setPromoCode(promo.code);
+                                    setPromoError('');
+                                  }}
+                                  className="flex-shrink-0 bg-teal-50 border border-teal-100 hover:border-[#0d9488] rounded-md px-3 py-1.5 text-left transition-colors"
+                                >
+                                  <div className="text-xs font-bold text-[#0d9488]">{promo.code}</div>
+                                  <div className="text-[10px] text-teal-700 mt-0.5 whitespace-nowrap">
+                                    {promo.discount_type === 'percentage'
+                                      ? `${promo.discount_value}% OFF`
+                                      : promo.discount_type === 'fixed_amount'
+                                      ? `₹${promo.discount_value} OFF`
+                                      : promo.discount_type === 'free_hours'
+                                      ? `${promo.free_hours_value || promo.discount_value} Hours Free`
+                                      : 'Special Offer'}
+                                  </div>
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+                      )}
 
                       {promoApplied && (
                         <div className="mt-3 p-2 bg-green-50 rounded-lg">

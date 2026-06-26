@@ -375,6 +375,18 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
     return 0;
   }, [priceData]);
 
+  const calculatedPointsEarned = useMemo(() => {
+    if (!priceData || !payableAmount) return 0;
+    let hours = 0;
+    if (formData.booking_start_date && formData.booking_start_time && formData.booking_end_time) {
+      const start = new Date(`${formData.booking_start_date}T${formData.booking_start_time}`);
+      const end = new Date(`${formData.booking_end_date || formData.booking_start_date}T${formData.booking_end_time}`);
+      hours = Math.ceil((end - start) / (1000 * 60 * 60));
+    }
+    let pts = hours >= 3 ? Math.floor(payableAmount) : hours * 50;
+    return Math.max(0, Math.min(pts, Math.floor(payableAmount)));
+  }, [priceData, payableAmount, formData.booking_start_date, formData.booking_end_date, formData.booking_start_time, formData.booking_end_time]);
+
   // Extract promo info from price calculation
   useEffect(() => {
     if (priceData) {
@@ -2039,11 +2051,11 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                           Base Booking Fare
                           {priceData?.payableHours > 0 && formData.booking_type === 'Day' && (
                             <div className="text-xs text-gray-400 mt-0.5">
-                              {priceData.payableHours} hours × ₹{Math.round(baseAmount / priceData.payableHours)}/hr avg
+                              {priceData.payableHours} hours × ₹{Math.round((priceData.originalAmount || baseAmount) / priceData.payableHours)}/hr avg
                             </div>
                           )}
                         </div>
-                        <span className="font-medium text-gray-800">₹{isReschedule ? 0 : baseAmount}</span>
+                        <span className="font-medium text-gray-800">₹{isReschedule ? 0 : (priceData?.originalAmount || baseAmount)}</span>
                       </div>
 
                       {promoApplied && (
@@ -2087,7 +2099,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                   </div>
 
                   {/* Points Earned Banner */}
-                  {priceData?.pointsEarned > 0 && payableAmount > 0 && !isReschedule && (
+                  {calculatedPointsEarned > 0 && payableAmount > 0 && !isReschedule && (
                     <div className="bg-gradient-to-r from-teal-50 to-emerald-50 border border-emerald-200 rounded-xl p-4 flex items-center justify-between shadow-sm mt-2">
                       <div className="flex items-start gap-3">
                         <div className="bg-white p-2 rounded-full shadow-sm">
@@ -2096,7 +2108,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                         <div>
                           <p className="font-semibold text-emerald-800 text-sm">Earn Cashback!</p>
                           <p className="text-xs text-emerald-600 mt-1">
-                            You will get <span className="font-bold">{priceData.pointsEarned} credit points</span> (worth ₹{priceData.pointsEarned}) back after this booking.
+                            You will get <span className="font-bold">{calculatedPointsEarned} credit points</span> (worth ₹{calculatedPointsEarned}) back after this booking.
                           </p>
                         </div>
                       </div>

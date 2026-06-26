@@ -157,14 +157,14 @@ export const bookingApi = api.injectEndpoints({
     }),
     getUserCreditBalance: builder.query({
       query: (userId) => ({
-        url: `/user/${userId}/balance`,
+        url: `/creditpoint/user/${userId}/balance`,
         method: 'GET',
       }),
       providesTags: ['UserBookings'],
     }),
     getUserCreditHistory: builder.query({
       query: ({ userId, page = 1, limit = 10 }) => ({
-        url: `/user/${userId}/history`,
+        url: `/creditpoint/user/${userId}/history`,
         method: 'GET',
         params: { page, limit },
       }),

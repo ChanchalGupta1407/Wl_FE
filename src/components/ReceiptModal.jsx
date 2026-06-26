@@ -1,4 +1,4 @@
-﻿import React, { useRef } from 'react';
+import React, { useRef } from 'react';
 import html2canvas from 'html2canvas';
 import { Button } from '../features/BookingOverview/ui/button';
 import Icon from './Icon/Icon';
@@ -126,7 +126,13 @@ const ReceiptModal = ({ booking, onClose }) => {
             </Section>
 
             <Section title="Payment Details">
-              <ReceiptItem label="Total Price" value={`₹${booking.total_price || 0}`} highlight />
+              <ReceiptItem label="Total Fare" value={`₹${booking.total_price || 0}`} highlight={!booking.points_redeemed} />
+              {booking.points_redeemed > 0 && (
+                <>
+                  <ReceiptItem label="Credits Used" value={`-₹${booking.redeemPointsValueInINR || booking.points_redeemed}`} />
+                  <ReceiptItem label="Amount Paid" value={`₹${(booking.total_price || 0) - (booking.redeemPointsValueInINR || booking.points_redeemed)}`} highlight />
+                </>
+              )}
               <ReceiptItem
                 label="Payment Status"
                 value={<StatusBadge status={booking.payment_status} />}

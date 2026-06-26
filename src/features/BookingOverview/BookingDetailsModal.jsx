@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import { Button } from '@/features/BookingOverview/ui/button';
 import Icon from '@/components/Icon/Icon';
 import WL_Logo from 'src/assets/WL_Logo.webp';
@@ -56,10 +56,23 @@ const BookingDetailsModal = ({ booking, onClose }) => {
 
           <Section title="Payment Details">
             <DetailLabelValue
-              label="Total Price"
+              label="Total Fare"
               value={`₹${booking.total_price || 0}`}
-              highlight
+              highlight={!booking.points_redeemed}
             />
+            {booking.points_redeemed > 0 && (
+              <>
+                <DetailLabelValue
+                  label="Credits Used"
+                  value={`-₹${booking.redeemPointsValueInINR || booking.points_redeemed}`}
+                />
+                <DetailLabelValue
+                  label="Amount Paid"
+                  value={`₹${(booking.total_price || 0) - (booking.redeemPointsValueInINR || booking.points_redeemed)}`}
+                  highlight
+                />
+              </>
+            )}
             <DetailLabelValue
               label="Payment Status"
               value={<StatusBadge status={booking.payment_status} />}

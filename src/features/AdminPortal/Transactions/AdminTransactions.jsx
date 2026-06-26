@@ -3,7 +3,9 @@ import {
   useGetAdminPaymentTransactionsQuery,
   useGetAdminWalletTransactionsQuery,
   useIssueAdminRefundMutation,
-  useGetTransactionStatsQuery
+  useGetTransactionStatsQuery,
+  useGetAdminCreditsSummaryQuery,
+  useGetAdminUserCreditDetailQuery,
 } from '../../../store/services/adminApi';
 import {
   useGetAllCashoutRequestsQuery,
@@ -105,6 +107,11 @@ const AdminTransactions = () => {
   const [refundModal, setRefundModal] = useState({ isOpen: false, transactionId: null, amount: 0 });
   const [cashoutModal, setCashoutModal] = useState({ isOpen: false, type: null, requestId: null });
 
+  // Credits Ledger state
+  const [creditsPage, setCreditsPage] = useState(1);
+  const [creditsFilters, setCreditsFilters] = useState({ search: '', role: '' });
+  const [expandedCreditUser, setExpandedCreditUser] = useState(null);
+
   const ITEMS_PER_PAGE = 20;
 
   // Reset pages when filters change
@@ -128,6 +135,16 @@ const AdminTransactions = () => {
   const [completeCashout] = useCompleteCashoutMutation();
   const [manualSettleCashout] = useManualSettleCashoutMutation();
   const [rejectCashout] = useRejectCashoutMutation();
+
+  // Credits Ledger queries
+  const { data: creditsData, isLoading: creditsLoading } = useGetAdminCreditsSummaryQuery(
+    { page: creditsPage, limit: ITEMS_PER_PAGE, ...creditsFilters },
+    { skip: activeTab !== 'credits' }
+  );
+  const { data: creditDetailData, isLoading: creditDetailLoading } = useGetAdminUserCreditDetailQuery(
+    expandedCreditUser,
+    { skip: !expandedCreditUser }
+  );
 
   // Refund Logic
   const handleRefund = (row) => {
@@ -257,15 +274,76 @@ const AdminTransactions = () => {
       render: (entity) => entity?.name || entity?.business_name || 'N/A',
     },
     {
-      label: 'Amount',
+      label: 'Paid By (User)',
+      field: 'professionalId',
+      render: (user) => (
+        <div>
+          <div className="font-medium text-sm">{user?.name || 'N/A'}</div>
+          <div className="text-xs text-gray-500">{user?.email || ''}</div>
+        </div>
+      ),
+    },
+    {
+      label: 'Total Amount',
       field: 'amount',
       render: (amount) => <span className="font-semibold text-teal-600">₹{(amount / 100).toFixed(2)}</span>,
+    },
+    {
+      // Payment breakdown: credits vs real Razorpay money
+      // Only meaningful for 'purchase' type — cashout rows have no point-redemption concept
+      label: 'Payment Breakdown',
+      field: 'pointsRedeemed',
+      render: (pointsRedeemed, row) => {
+        const isPurchase = row.type === 'purchase';
+        if (!isPurchase) {
+          return <span className="text-xs text-gray-400">—</span>;
+        }
+        const isCreditOnly = row.paymentId === 'CREDIT_ONLY';
+        const creditsUsed = pointsRedeemed || 0;
+        const razorpayAmount = (row.amount - creditsUsed * 100) / 100;
+        if (isCreditOnly) {
+          return <span className="px-2 py-1 bg-purple-100 text-purple-700 rounded-full text-xs font-medium">Credits Only</span>;
+        }
+        return (
+          <div className="flex flex-col gap-1">
+            {creditsUsed > 0 && (
+              <span className="px-2 py-0.5 bg-green-100 text-green-700 rounded text-xs">
+                💳 ₹{creditsUsed.toFixed(2)} credits
+              </span>
+            )}
+            {razorpayAmount > 0 && (
+              <span className="px-2 py-0.5 bg-blue-100 text-blue-700 rounded text-xs">
+                🏦 ₹{razorpayAmount.toFixed(2)} Razorpay
+              </span>
+            )}
+          </div>
+        );
+      },
+    },
+    {
+      label: 'Razorpay ID',
+      field: 'paymentId',
+      render: (paymentId) => {
+        // null/undefined = no payment captured yet (e.g. cashout pending, or order never completed)
+        if (!paymentId) {
+          return <span className="text-xs text-gray-400">—</span>;
+        }
+        // 'CREDIT_ONLY' is a sentinel value meaning the purchase was paid entirely by credits
+        if (paymentId === 'CREDIT_ONLY') {
+          return <span className="text-xs text-purple-500 italic">Credits Only</span>;
+        }
+        return (
+          <span className="text-xs font-mono text-gray-600" title={paymentId}>
+            {paymentId.slice(-12)}
+          </span>
+        );
+      },
     },
     {
       label: 'Type',
       field: 'type',
       render: (type) => (
-        <span className={`px-2 py-1 rounded-full text-xs capitalize ${type.includes('cashout') ? 'bg-yellow-100 text-yellow-800' : 'bg-blue-100 text-blue-800'}`}>
+        <span className={`px-2 py-1 rounded-full text-xs capitalize ${type?.includes('cashout') ? 'bg-yellow-100 text-yellow-800' : 'bg-blue-100 text-blue-800'}`}>
           {type?.replace(/-/g, ' ')}
         </span>
       ),
@@ -285,6 +363,12 @@ const AdminTransactions = () => {
       render: (date) => new Date(date).toLocaleDateString('en-GB'),
     },
   ];
+
+  // TODO (Option B — Long-term): To show QR/wallet Razorpay charges in the Payment Transactions tab,
+  // implement a dual-write pattern in walletFinalizationService.js: whenever a WalletTransaction is
+  // finalized with a real Razorpay paymentId (not 'CREDIT_ONLY'), also create a PaymentTransaction
+  // record with type: 'wallet_topup'. This would give a single unified payments ledger.
+  // Estimated effort: ~2-3 hours backend + update frontend payment columns to handle wallet_topup type.
 
   const cashoutColumns = [
     {
@@ -427,11 +511,82 @@ const AdminTransactions = () => {
     curPage = cashoutPage;
   }
 
+  // Credits Ledger columns
+  const creditUserColumns = [
+    {
+      label: 'User',
+      field: 'userName',
+      render: (name, row) => (
+        <div>
+          <div className="font-medium text-sm">{name || 'N/A'}</div>
+          <div className="text-xs text-gray-500">{row.userEmail || ''}</div>
+        </div>
+      ),
+    },
+    {
+      label: 'Role',
+      field: 'userRole',
+      render: (role) => (
+        <span className={`px-2 py-1 rounded-full text-xs font-medium ${
+          role === 'entity_manager' ? 'bg-orange-100 text-orange-700' : 'bg-teal-100 text-teal-700'
+        }`}>
+          {role?.replace(/_/g, ' ')}
+        </span>
+      ),
+    },
+    {
+      label: 'Active Credits',
+      field: 'totalActiveCredits',
+      render: (credits, row) => (
+        <div className="flex flex-col">
+          <span className="font-bold text-green-600 text-base">{(credits || 0).toFixed(0)} pts</span>
+          <span className="text-xs text-gray-400">≈ ₹{(credits || 0).toFixed(2)}</span>
+          {row.userRole === 'entity_manager' && (
+            <span className="text-xs text-orange-500 mt-0.5">★ Non-expiring</span>
+          )}
+        </div>
+      ),
+    },
+    {
+      label: 'Expiring (30 days)',
+      field: 'expiringCredits',
+      render: (credits, row) => {
+        if (row.userRole === 'entity_manager') return <span className="text-xs text-gray-400">—</span>;
+        return credits > 0
+          ? <span className="text-orange-600 font-semibold text-sm">{credits.toFixed(0)} pts</span>
+          : <span className="text-gray-400 text-xs">None</span>;
+      },
+    },
+    {
+      label: 'Total Redeemed',
+      field: 'totalRedeemedPoints',
+      render: (pts) => <span className="text-gray-600 text-sm">{(pts || 0).toFixed(0)} pts</span>,
+    },
+    {
+      label: 'Last Activity',
+      field: 'lastActivity',
+      render: (date) => date ? new Date(date).toLocaleDateString('en-GB') : '—',
+    },
+    {
+      label: '',
+      field: 'userId',
+      render: (userId) => (
+        <button
+          onClick={() => setExpandedCreditUser(expandedCreditUser === userId ? null : userId)}
+          className="text-xs text-teal-600 hover:text-teal-800 font-medium underline"
+        >
+          {expandedCreditUser === userId ? 'Hide' : 'Details'}
+        </button>
+      ),
+    },
+  ];
+
   const tabs = [
     { id: 'payments', label: 'Payment Transactions', icon: CreditCardIcon },
     { id: 'wallets', label: 'Wallet Transactions', icon: WalletIcon },
     { id: 'cashouts', label: 'Cashout Requests', badge: pendingCashouts.length, icon: CoinsIcon },
     { id: 'payouts', label: 'Payout History', icon: RupeeIcon },
+    { id: 'credits', label: 'Credits Ledger', icon: CoinsIcon },
   ];
 
   return (
@@ -455,7 +610,7 @@ const AdminTransactions = () => {
                 {tabs.map((tab) => (
                   <button
                     key={tab.id}
-                    onClick={() => { setActiveTab(tab.id); setCashoutPage(1); }}
+                    onClick={() => { setActiveTab(tab.id); setCashoutPage(1); setCreditsPage(1); }}
                     className={`flex items-center justify-between px-4 py-3 rounded-lg text-sm font-medium transition-colors whitespace-nowrap lg:whitespace-normal ${
                       activeTab === tab.id
                         ? 'bg-teal-50 text-teal-700'
@@ -488,7 +643,145 @@ const AdminTransactions = () => {
             </div>
             
             <div className="p-4 flex-1">
-              {isLoadingData ? (
+              {activeTab === 'credits' ? (
+                // ─── Credits Ledger Tab ───
+                creditsLoading ? (
+                  <div className="py-20 flex justify-center"><Loading /></div>
+                ) : (
+                  <div>
+                    {/* Platform stats card */}
+                    {creditsData?.platformStats && (
+                      <div className="grid grid-cols-2 gap-4 mb-6">
+                        <div className="bg-green-50 border border-green-100 rounded-xl p-4">
+                          <p className="text-xs font-medium text-green-700 uppercase tracking-wider">Total Credits in Circulation</p>
+                          <p className="text-2xl font-bold text-green-800 mt-1">
+                            {(creditsData.platformStats.totalCreditsInCirculation || 0).toFixed(0)} pts
+                          </p>
+                          <p className="text-sm text-green-600">≈ ₹{(creditsData.platformStats.totalCreditsInCirculation || 0).toFixed(2)}</p>
+                        </div>
+                        <div className="bg-teal-50 border border-teal-100 rounded-xl p-4">
+                          <p className="text-xs font-medium text-teal-700 uppercase tracking-wider">Users With Active Credits</p>
+                          <p className="text-2xl font-bold text-teal-800 mt-1">
+                            {creditsData.platformStats.uniqueUsersWithCredits || 0}
+                          </p>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Filters */}
+                    <div className="flex flex-wrap gap-3 mb-4">
+                      <input
+                        type="text"
+                        placeholder="Search user name or email…"
+                        value={creditsFilters.search}
+                        onChange={(e) => { setCreditsFilters(f => ({ ...f, search: e.target.value })); setCreditsPage(1); }}
+                        className="border border-gray-200 rounded-lg px-3 py-2 text-sm flex-1 min-w-[200px] focus:outline-none focus:ring-2 focus:ring-teal-300"
+                      />
+                      <select
+                        value={creditsFilters.role}
+                        onChange={(e) => { setCreditsFilters(f => ({ ...f, role: e.target.value })); setCreditsPage(1); }}
+                        className="border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-300"
+                      >
+                        <option value="">All Roles</option>
+                        <option value="professional">Professional</option>
+                        <option value="individual">Individual</option>
+                        <option value="entity_manager">Entity Manager</option>
+                        <option value="employee">Employee</option>
+                        <option value="org_admin">Org Admin</option>
+                      </select>
+                      <button
+                        onClick={() => { setCreditsFilters({ search: '', role: '' }); setCreditsPage(1); setExpandedCreditUser(null); }}
+                        className="px-3 py-2 text-xs text-gray-500 hover:text-gray-800 border border-gray-200 rounded-lg"
+                      >
+                        Reset
+                      </button>
+                    </div>
+
+                    {/* Credits table */}
+                    <DataTable
+                      columns={creditUserColumns}
+                      data={creditsData?.data || []}
+                      keyField="userId"
+                      itemsPerPage={ITEMS_PER_PAGE}
+                      page={creditsPage}
+                      totalCount={creditsData?.pagination?.total || 0}
+                      onPageChange={setCreditsPage}
+                      emptyMessage="No credit data found."
+                    />
+
+                    {/* Per-user drill-down panel */}
+                    {expandedCreditUser && (
+                      <div className="mt-6 border border-teal-200 rounded-xl bg-teal-50/30 p-5">
+                        <div className="flex justify-between items-center mb-4">
+                          <h3 className="text-base font-bold text-teal-800">Credit Detail</h3>
+                          <button
+                            onClick={() => setExpandedCreditUser(null)}
+                            className="text-gray-400 hover:text-gray-700 text-xl font-bold"
+                          >×</button>
+                        </div>
+                        {creditDetailLoading ? (
+                          <Loading />
+                        ) : creditDetailData?.data ? (
+                          <>
+                            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-5">
+                              {[
+                                { label: 'Active Credits', value: `${(creditDetailData.data.summary?.totalActiveCredits || 0).toFixed(0)} pts`, color: 'text-green-700' },
+                                { label: 'Redeemed', value: `${(creditDetailData.data.summary?.totalRedeemedPoints || 0).toFixed(0)} pts`, color: 'text-blue-700' },
+                                { label: 'Expired', value: `${(creditDetailData.data.summary?.expiredCredits || 0).toFixed(0)} pts`, color: 'text-red-600' },
+                                { label: 'Total Entries', value: creditDetailData.data.summary?.totalEntries || 0, color: 'text-gray-700' },
+                              ].map(s => (
+                                <div key={s.label} className="bg-white rounded-lg p-3 border border-gray-100">
+                                  <p className="text-xs text-gray-500">{s.label}</p>
+                                  <p className={`text-lg font-bold ${s.color}`}>{s.value}</p>
+                                </div>
+                              ))}
+                            </div>
+                            <div className="overflow-x-auto">
+                              <table className="w-full text-sm">
+                                <thead>
+                                  <tr className="border-b border-gray-200">
+                                    {['Date', 'Source', 'Points', 'Redeemed', 'Status', 'Expires', 'Remarks'].map(h => (
+                                      <th key={h} className="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider py-2 px-3">{h}</th>
+                                    ))}
+                                  </tr>
+                                </thead>
+                                <tbody>
+                                  {(creditDetailData.data.history || []).map((entry, i) => (
+                                    <tr key={entry._id || i} className="border-b border-gray-100 hover:bg-white/60">
+                                      <td className="py-2 px-3 text-xs text-gray-500">{new Date(entry.createdAt).toLocaleDateString('en-GB')}</td>
+                                      <td className="py-2 px-3">
+                                        <span className="px-2 py-0.5 bg-gray-100 text-gray-700 rounded text-xs">{entry.source || '—'}</span>
+                                      </td>
+                                      <td className="py-2 px-3 font-semibold text-green-700">{entry.points}</td>
+                                      <td className="py-2 px-3 text-blue-600">{entry.redeemedPoints || 0}</td>
+                                      <td className="py-2 px-3">
+                                        <span className={`px-2 py-0.5 rounded-full text-xs ${
+                                          entry.status === 'ACTIVE' ? 'bg-green-100 text-green-700'
+                                          : entry.status === 'EXPIRED' ? 'bg-red-100 text-red-700'
+                                          : 'bg-gray-100 text-gray-600'
+                                        }`}>{entry.status}</span>
+                                      </td>
+                                      <td className="py-2 px-3 text-xs">
+                                        {entry.expiryDate
+                                          ? <span className={new Date(entry.expiryDate) < new Date() ? 'text-red-500' : 'text-gray-500'}>
+                                              {new Date(entry.expiryDate).toLocaleDateString('en-GB')}
+                                            </span>
+                                          : <span className="text-gray-300">—</span>
+                                        }
+                                      </td>
+                                      <td className="py-2 px-3 text-xs text-gray-500 max-w-[200px] truncate" title={entry.remarks}>{entry.remarks || '—'}</td>
+                                    </tr>
+                                  ))}
+                                </tbody>
+                              </table>
+                            </div>
+                          </>
+                        ) : null}
+                      </div>
+                    )}
+                  </div>
+                )
+              ) : isLoadingData ? (
                 <div className="py-20 flex justify-center"><Loading /></div>
               ) : (
                 <DataTable

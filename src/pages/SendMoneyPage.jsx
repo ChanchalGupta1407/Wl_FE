@@ -125,16 +125,41 @@ const SendMoneyPage = () => {
     }
 
     try {
+      // Fetch latest wallet balance before proceeding to prevent race conditions
+      const { data: latestWalletData, isError, error } = await refetchWalletBalance();
+      if (isError) {
+        toastService.error(error?.data?.message || 'Failed to verify current wallet balance.');
+        return;
+      }
+      
+      const actualBalance = latestWalletData?.creditBalance || 0;
+      
+      if (creditsToRedeem > actualBalance) {
+        toastService.error(`Your balance has changed. You only have ₹${actualBalance.toFixed(2)} credits available. Please adjust your amount.`);
+        setCurrentBalance(actualBalance);
+        setCreditsToRedeem(Math.min(actualBalance, payableAmount));
+        return;
+      }
+
       const orderRes = await createSendMoneyOrder({
         entityId,
         amount: payableAmount,
         pointsToRedeem: creditsToRedeem,
       }).unwrap();
 
-      const { order, transactionId, finalAmount } = orderRes;
+      const { order, transactionId, finalAmount, completed } = orderRes;
+
+      if (completed) {
+        toastService.success(`Successfully sent ₹${payableAmount.toFixed(2)} to ${entityName}.`);
+        refetchWalletBalance();
+        setAmountToSend('');
+        setCreditsToRedeem(0);
+        navigate('/booking/credits');
+        return;
+      }
 
       if (finalAmount === 0) {
-        // Fully paid with credits
+        // Fully paid with credits (fallback for older API versions)
         await verifyPaymentBackend({
           transactionId,
           orderId: order.id,
@@ -156,15 +181,8 @@ const SendMoneyPage = () => {
         name: 'WorkLeisure',
         description: `Send Money to ${entityName}`,
         order_id: order.id,
-        handler: async function (response) {
-          await verifyPaymentBackend({
-            transactionId,
-            orderId: response.razorpay_order_id,
-            paymentId: response.razorpay_payment_id,
-            signature: response.razorpay_signature,
-            pointsToRedeem: creditsToRedeem,
-          });
-        },
+        callback_url: `${import.meta.env.VITE_API_BASE_URL}/payment/razorpay-callback?redirect_url=${encodeURIComponent(window.location.origin + '/booking/credits')}`,
+        redirect: true,
         prefill: {
           name: currentUser?.name || '',
           email: currentUser?.email || '',

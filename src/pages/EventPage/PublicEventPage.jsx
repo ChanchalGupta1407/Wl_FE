@@ -32,6 +32,7 @@ const PublicEventsPage = () => {
   const isAuthenticated = useSelector((state) => state?.auth?.isAuthenticated);
   const currentUser = useSelector((state) => state?.auth?.user);
   const currentUserRole = String(currentUser?.role || '').toLowerCase().trim();
+  const globalSelectedCity = useSelector((state) => state?.workspaceFilter?.selectedCity || 'Jaipur');
 
   const { data: userDetailsResponse } = useGetCurrentUserDetailsQuery(undefined, {
     skip: !isAuthenticated || currentUserRole !== 'professional',
@@ -79,7 +80,7 @@ const PublicEventsPage = () => {
     data: eventsResponse,
     isLoading: isEventsLoading,
     isError: isEventsError,
-  } = useGetEventsQuery({ limit: 1000 });
+  } = useGetEventsQuery({ limit: 1000, city: globalSelectedCity });
 
   const publicEvents = useMemo(() => eventsResponse?.data || [], [eventsResponse]);
   const upcomingPublicEvents = useMemo(

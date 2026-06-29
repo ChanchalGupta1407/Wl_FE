@@ -95,6 +95,7 @@ const WorkspaceListingPage = () => {
           amenities: currentFilters.amenities.join(','),
           priceRange: currentFilters.priceRange,
           nearby: currentFilters.nearby,
+          city: currentFilters.selectedCity,
         };
 
         if (currentFilters.nearby && currentUserLocation) {
@@ -213,6 +214,7 @@ const WorkspaceListingPage = () => {
         selectedDate: filters.selectedDate,
         selectedFrom: filters.selectedFrom,
         selectedTo: filters.selectedTo,
+        city: filters.selectedCity,
       };
 
       // Add location data if nearby filter is active and we have user location

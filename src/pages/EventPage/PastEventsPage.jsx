@@ -1,5 +1,6 @@
 import { useMemo, useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useSelector } from 'react-redux';
 import { Button } from '../../features/BookingOverview/ui/button';
 import PastEventsSection from './PastEventsSection';
 import { useGetEventsQuery } from '../../store/services/eventApi';
@@ -11,7 +12,8 @@ const EVENTS_PER_PAGE = 4;
 
 const PastEventsPage = () => {
   const navigate = useNavigate();
-  const { data: eventsResponse, isLoading, isError } = useGetEventsQuery({ limit: 1000 });
+  const globalSelectedCity = useSelector((state) => state?.workspaceFilter?.selectedCity || 'Jaipur');
+  const { data: eventsResponse, isLoading, isError } = useGetEventsQuery({ limit: 1000, city: globalSelectedCity });
 
   useEffect(() => {
     window.scrollTo(0, 0);

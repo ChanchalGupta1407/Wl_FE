@@ -15,6 +15,8 @@ import {
 } from '../../features/BookingOverview/ui/select';
 import { useGetEventsQuery } from '../../store/services/eventApi';
 import { useGetCurrentUserDetailsQuery } from '../../store/services/userApi';
+import { useGetActiveServiceLocationsQuery } from '../../store/services/masterDataApi';
+import ComingSoon from '../ComingSoon';
 import {
   formatDate,
   formatPrice,
@@ -32,6 +34,7 @@ const PublicEventsPage = () => {
   const isAuthenticated = useSelector((state) => state?.auth?.isAuthenticated);
   const currentUser = useSelector((state) => state?.auth?.user);
   const currentUserRole = String(currentUser?.role || '').toLowerCase().trim();
+  const globalSelectedCity = useSelector((state) => state?.workspaceFilter?.selectedCity || 'Jaipur');
 
   const { data: userDetailsResponse } = useGetCurrentUserDetailsQuery(undefined, {
     skip: !isAuthenticated || currentUserRole !== 'professional',
@@ -79,7 +82,15 @@ const PublicEventsPage = () => {
     data: eventsResponse,
     isLoading: isEventsLoading,
     isError: isEventsError,
-  } = useGetEventsQuery({ limit: 1000 });
+  } = useGetEventsQuery({ limit: 1000, city: globalSelectedCity });
+
+  const { data: activeLocationsData } = useGetActiveServiceLocationsQuery();
+  const isCityActive = useMemo(() => {
+    if (!globalSelectedCity || !activeLocationsData?.data) return true; // Default to true if no data
+    return activeLocationsData.data.some(
+      (loc) => loc.city.toLowerCase() === globalSelectedCity.toLowerCase()
+    );
+  }, [globalSelectedCity, activeLocationsData]);
 
   const publicEvents = useMemo(() => eventsResponse?.data || [], [eventsResponse]);
   const upcomingPublicEvents = useMemo(
@@ -372,8 +383,14 @@ const PublicEventsPage = () => {
         </button>
       </div>
 
-      <section className="relative overflow-hidden rounded-xl bg-[#0d9488]">
-        <div className="absolute inset-0">
+      {!isCityActive ? (
+        <div className="flex-1 w-full flex items-center justify-center -mt-10 mb-20">
+          <ComingSoon />
+        </div>
+      ) : (
+        <>
+          <section className="relative overflow-hidden rounded-xl bg-[#0d9488]">
+            <div className="absolute inset-0">
           <img
             src="https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?auto=format&fit=crop&w=1600&q=80"
             alt="Events"
@@ -872,7 +889,10 @@ const PublicEventsPage = () => {
           </div>
         </section>
       </div>
+      </>
+      )}
 
+      {/* Auth Modal */}
       <EventAuthModal
         open={authModal.open}
         action={authModal.action}

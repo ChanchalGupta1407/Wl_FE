@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import Icon from '../../components/Icon/Icon';
 import { useSelector, useDispatch } from 'react-redux';
 import { useGetAllEntityDataMutation } from '../../store/services/bookingApi';
-import { useGetAmenitiesQuery, useGetSpaceTypesQuery } from '../../store/services/masterDataApi'; // Import useGetAmenitiesQuery
+import { useGetAmenitiesQuery, useGetSpaceTypesQuery, useGetActiveServiceLocationsQuery } from '../../store/services/masterDataApi';
 import { useGetPromoCodesQuery } from '../../store/services/promoCodeApi';
 import toastService from '../../utils/toastService';
 import { debounce } from '../../utils/helperFunctions';
@@ -14,6 +14,7 @@ import SEO from '../../components/common/SEO';
 import Footer from '../../components/Footer';
 import LoadingIndicator from '../../components/common/LoadingIndicator';
 import WorkspaceSkeleton from '../../components/skeletons/WorkspaceSkeleton';
+import ComingSoon from '../../pages/ComingSoon';
 import Button from '../../components/common/Button';
 import NEARBY_CONFIG from '../../config/nearbyConfig';
 import { useAdaptiveLimit } from '../../hooks/useAdaptiveLimit';
@@ -82,6 +83,14 @@ const WorkspaceListingPage = () => {
   const allAmenities = amenitiesData?.masterData?.map((amenity) => amenity.value) || [];
   const allSpaceTypes = spaceTypesData?.masterData?.map((spaceType) => spaceType.value) || [];
 
+  const { data: activeLocationsData } = useGetActiveServiceLocationsQuery();
+  const isCityActive = React.useMemo(() => {
+    if (!filters.selectedCity || !activeLocationsData?.data) return true; // Default to true if no city or data
+    return activeLocationsData.data.some(
+      (loc) => loc.city.toLowerCase() === filters.selectedCity.toLowerCase()
+    );
+  }, [filters.selectedCity, activeLocationsData]);
+
   // Extracted fetch logic
   const fetchWorkspaces = React.useCallback(
     async (query, currentFilters, currentUserLocation, currentPage, currentLimit) => {
@@ -95,6 +104,7 @@ const WorkspaceListingPage = () => {
           amenities: currentFilters.amenities.join(','),
           priceRange: currentFilters.priceRange,
           nearby: currentFilters.nearby,
+          city: currentFilters.selectedCity,
         };
 
         if (currentFilters.nearby && currentUserLocation) {
@@ -140,13 +150,20 @@ const WorkspaceListingPage = () => {
     setPage(1); // Reset page immediately on filter/search change
     
     if (isInitialLoad.current) {
-      fetchWorkspaces(searchTerm, filters, userLocation, 1, itemPerPage);
+      if (isCityActive) {
+        fetchWorkspaces(searchTerm, filters, userLocation, 1, itemPerPage);
+      }
       isInitialLoad.current = false;
     } else {
       setIsDebouncing(true);
-      debouncedFetch(searchTerm, filters, userLocation, 1, itemPerPage);
+      if (isCityActive) {
+        debouncedFetch(searchTerm, filters, userLocation, 1, itemPerPage);
+      } else {
+        setIsDebouncing(false);
+        setWorkspacesBuffer({ data: [], pagination: { total: 0 } });
+      }
     }
-  }, [searchTerm, filters, userLocation, itemPerPage]);
+  }, [searchTerm, filters, userLocation, itemPerPage, isCityActive]);
 
   // Effect for page increment (Infinite Scroll)
   useEffect(() => {
@@ -213,6 +230,7 @@ const WorkspaceListingPage = () => {
         selectedDate: filters.selectedDate,
         selectedFrom: filters.selectedFrom,
         selectedTo: filters.selectedTo,
+        city: filters.selectedCity,
       };
 
       // Add location data if nearby filter is active and we have user location
@@ -300,6 +318,10 @@ const WorkspaceListingPage = () => {
               <WorkspaceSkeleton key={i} />
             ))}
           </div>
+        </div>
+      ) : !isCityActive ? (
+        <div className="flex-1 w-full flex items-center justify-center -mt-20">
+          <ComingSoon />
         </div>
       ) : (
         <>

@@ -9,6 +9,7 @@ const initialState = {
   selectedDate: '',
   selectedFrom: '',
   selectedTo: '',
+  selectedCity: localStorage.getItem('wl_city') || 'Jaipur',
 };
 
 const workspaceFilterSlice = createSlice({
@@ -44,6 +45,10 @@ const workspaceFilterSlice = createSlice({
     setSelectedTo: (state, action) => {
       state.selectedTo = action.payload;
     },
+    setSelectedCity: (state, action) => {
+      state.selectedCity = action.payload;
+      localStorage.setItem('wl_city', action.payload);
+    },
     clearAllFilters: (state) => {
       Object.assign(state, initialState);
     },
@@ -63,6 +68,7 @@ export const {
   setSelectedDate,
   setSelectedFrom,
   setSelectedTo,
+  setSelectedCity,
   clearAllFilters,
   setFilters,
 } = workspaceFilterSlice.actions;

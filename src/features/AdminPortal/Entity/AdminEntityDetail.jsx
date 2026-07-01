@@ -973,12 +973,6 @@ const AdminEntityDetail = () => {
                     {entityData?.data?.bankDetails?.ifsc || 'N/A'}
                   </p>
                 </div>
-                <div>
-                  <Label className="block text-sm font-medium text-gray-600 mb-1">Bank Name</Label>
-                  <p className="mt-1 px-3 py-2 border border-gray-100 rounded-md bg-gray-50 sm:text-sm">
-                    {entityData?.data?.bankDetails?.bankName || 'N/A'}
-                  </p>
-                </div>
               </div>
             </div>
 

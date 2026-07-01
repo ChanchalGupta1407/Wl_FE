@@ -348,10 +348,30 @@ const EventSubmitted = ({ role = 'professional' }) => {
                             key={coupon.id || coupon.code}
                             className="rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700"
                           >
-                            <span className="font-semibold text-slate-900">{coupon.code}</span>{' '}
-                            {coupon.discountType === 'Percentage'
-                              ? `(${coupon.discountValue}% off)`
-                              : `(${formatCurrency(coupon.discountValue)} off)`}
+                            <div className="flex flex-col gap-1">
+                              <p>
+                                <span className="font-semibold text-slate-900">{coupon.code}</span>{' '}
+                                {coupon.discountType === 'Percentage'
+                                  ? `(${coupon.discountValue}% off)`
+                                  : `(${formatCurrency(coupon.discountValue)} off)`}
+                              </p>
+                              {(() => {
+                                let dtString = coupon.valid_until || coupon.expiryDateTime;
+                                if (!dtString && coupon.expiryDate) {
+                                  if (coupon.expiryDate.includes('T')) dtString = coupon.expiryDate;
+                                  else dtString = `${coupon.expiryDate}T${coupon.expiryTime || '23:59'}:00`;
+                                }
+                                return dtString ? (
+                                  <p className="text-xs text-slate-500 font-medium">
+                                    Valid until {formatDate(dtString)}
+                                  </p>
+                                ) : (
+                                  <p className="text-xs text-slate-500 font-medium">
+                                    No expiry
+                                  </p>
+                                );
+                              })()}
+                            </div>
                           </div>
                         ))}
                       </div>

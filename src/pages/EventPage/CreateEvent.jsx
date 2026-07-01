@@ -25,7 +25,7 @@ import {
   useUpdateEventMutation,
 } from '../../store/services/eventApi';
 import { EVENT_FORM_CATEGORY_OPTIONS } from './eventConstants';
-import { parseParticipantFaq } from './eventPageUtils';
+import { parseParticipantFaq, getTimeZoneParts } from './eventPageUtils';
 import CouponManager from './components/CouponManager';
 import EventScheduleFields from './components/EventScheduleFields';
 import OfferTierManager from './components/OfferTierManager';
@@ -280,10 +280,22 @@ const buildEventFormState = ({
         ),
         maxTotalUses: String(coupon.maxTotalUses ?? ''),
         maxUsesPerUser: String(coupon.maxUsesPerUser ?? ''),
-        expiryDate: coupon.expiryDateTime ? coupon.expiryDateTime.split('T')[0] : '',
-        expiryTime: coupon.expiryDateTime
-          ? (coupon.expiryDateTime.split('T')[1] || '').substring(0, 5)
-          : '23:59',
+        expiryDate: (() => {
+          const raw = coupon.expiryDate || coupon.expiryDateTime || coupon.valid_until;
+          if (!raw) return '';
+          const d = new Date(raw);
+          if (Number.isNaN(d.getTime())) return raw.split('T')[0];
+          const parts = getTimeZoneParts(d);
+          return `${parts.year}-${parts.month}-${parts.day}`;
+        })(),
+        expiryTime: (() => {
+          const raw = coupon.expiryDate || coupon.expiryDateTime || coupon.valid_until;
+          if (!raw) return '23:59';
+          const d = new Date(raw);
+          if (Number.isNaN(d.getTime())) return coupon.expiryTime || (raw.split('T')[1] || '').substring(0, 5) || '23:59';
+          const parts = getTimeZoneParts(d);
+          return `${parts.hour}:${parts.minute}`;
+        })(),
         isActive: Boolean(coupon.isActive),
         isHidden: Boolean(coupon.isHidden),
       }))
@@ -698,7 +710,10 @@ const CreateEvent = ({ role = 'professional' }) => {
           ...coupon,
           discountValue: clampNumericString(coupon.discountValue, {
             min: 0,
-            max: nextPrice === '' ? undefined : Number(nextPrice),
+            // Percentage: cap at 100; Flat (rupees): cap at event price
+            max: coupon.discountType === 'Flat'
+              ? (nextPrice === '' ? undefined : Number(nextPrice))
+              : 100,
           }),
         })),
       }));
@@ -830,20 +845,33 @@ const CreateEvent = ({ role = 'professional' }) => {
 
     setFormData((prev) => ({
       ...prev,
-      coupons: prev.coupons.map((coupon, i) =>
-        i === index
-          ? {
-              ...coupon,
-              [field]:
-                field === 'discountValue'
-                  ? clampNumericString(value, {
-                      min: 0,
-                      max: Number.isFinite(basePrice) && basePrice > 0 ? basePrice : undefined,
-                    })
-                  : value,
-            }
-          : coupon,
-      ),
+      coupons: prev.coupons.map((coupon, i) => {
+        if (i !== index) return coupon;
+
+        // Determine the effective discountType after this update
+        const effectiveType = field === 'discountType' ? value : coupon.discountType;
+        const maxForType =
+          effectiveType === 'Flat'
+            ? (Number.isFinite(basePrice) && basePrice > 0 ? basePrice : undefined)
+            : 100; // Percentage max is always 100
+
+        const updatedCoupon = { ...coupon, [field]: value };
+
+        // When discountValue changes, clamp to the type's boundary
+        if (field === 'discountValue') {
+          updatedCoupon.discountValue = clampNumericString(value, { min: 0, max: maxForType });
+        }
+
+        // When discountType changes, re-clamp the existing discountValue
+        if (field === 'discountType') {
+          updatedCoupon.discountValue = clampNumericString(coupon.discountValue, {
+            min: 0,
+            max: maxForType,
+          });
+        }
+
+        return updatedCoupon;
+      }),
     }));
   };
 
@@ -1167,15 +1195,20 @@ const CreateEvent = ({ role = 'professional' }) => {
     // }
 
     if (formData.enableCoupons) {
-      const hasInvalidCouponValue = formData.coupons.some(
-        (coupon) => Number(coupon.discountValue || 0) > Number(formData.price),
-      );
+      const hasInvalidCouponValue = formData.coupons.some((coupon) => {
+        const val = Number(coupon.discountValue || 0);
+        if (coupon.discountType === 'Flat') {
+          return val > Number(formData.price);
+        }
+        // Percentage: must be 1–100
+        return val > 100;
+      });
       const hasCouponExpiryAfterEventDate = formData.coupons.some(
         (coupon) => coupon.expiryDate && formData.date && coupon.expiryDate > formData.date,
       );
 
       if (hasInvalidCouponValue) {
-        toastService.error('Discount value cannot be more than base price');
+        toastService.error('Discount value invalid: Flat discount cannot exceed the base price, Percentage discount cannot exceed 100%');
         return;
       }
 

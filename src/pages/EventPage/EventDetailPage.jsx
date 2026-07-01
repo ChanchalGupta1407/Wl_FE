@@ -96,6 +96,7 @@ const getCouponExpiryDateTime = (coupon) => {
   if (coupon.expiryDateTime) return coupon.expiryDateTime;
   // Handle legacy format with expiryDate and expiryTime
   if (coupon.expiryDate) {
+    if (coupon.expiryDate.includes('T')) return coupon.expiryDate;
     const timeStr = coupon.expiryTime || '23:59';
     return `${coupon.expiryDate}T${timeStr}:00`;
   }
@@ -2443,7 +2444,7 @@ const EventDetailPage = ({ role = 'professional' }) => {
                                     <div className="mt-4 grid grid-cols-2 gap-y-3 border-t border-slate-50 pt-3 text-[11px]">
                                       <div>
                                         <p className="font-bold uppercase tracking-wider text-slate-400">Expiry</p>
-                                        <p className="mt-0.5 font-semibold text-slate-600">{formatCouponExpiryDate(getCouponExpiryDateTime(coupon))}</p>
+                                        <p className="mt-0.5 font-semibold text-slate-600">{getCouponExpiryDateTime(coupon) ? formatCouponExpiryDate(getCouponExpiryDateTime(coupon)) : 'No expiry'}</p>
                                       </div>
                                       <div>
                                         <p className="font-bold uppercase tracking-wider text-slate-400">Max Uses</p>
@@ -2451,7 +2452,11 @@ const EventDetailPage = ({ role = 'professional' }) => {
                                       </div>
                                     </div>
                                   ) : (
-                                    <p className="mt-2 text-sm">Valid until {formatCouponExpiryDate(getCouponExpiryDateTime(coupon))}</p>
+                                    getCouponExpiryDateTime(coupon) ? (
+                                      <p className="mt-2 text-sm text-slate-500">Valid until {formatCouponExpiryDate(getCouponExpiryDateTime(coupon))}</p>
+                                    ) : (
+                                      <p className="mt-2 text-sm text-slate-500">No expiry</p>
+                                    )
                                   )}
                                 </div>
                               );

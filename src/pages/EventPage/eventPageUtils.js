@@ -18,7 +18,7 @@ const parseDateOnlyAsLocal = (value) => {
   return new Date(year, month - 1, day);
 };
 
-const getTimeZoneParts = (date, timeZone = EVENT_TIME_ZONE) => {
+export const getTimeZoneParts = (date, timeZone = EVENT_TIME_ZONE) => {
   const formatter = new Intl.DateTimeFormat('en-CA', {
     timeZone,
     year: 'numeric',
@@ -136,24 +136,72 @@ export const formatDate = (dateString) => {
 
 export const formatCurrency = (amount = 0) => `Rs. ${Number(amount || 0)}`;
 
+/**
+ * Given an event's active, non-expired, non-hidden coupons, compute the lowest
+ * effective per-seat price that a user could pay after applying one coupon.
+ * Returns null if no valid coupon discount can be computed.
+ */
+const getLowestCouponPrice = (basePrice, coupons = []) => {
+  const now = new Date();
+  let lowestPrice = null;
+
+  for (const coupon of coupons) {
+    // Skip hidden, inactive, or expired coupons
+    if (coupon.isHidden || coupon.isActive === false) continue;
+
+    const expiryRaw = coupon.expiryDate || coupon.expiryDateTime || coupon.valid_until;
+    if (expiryRaw && new Date(expiryRaw) < now) continue;
+
+    const discountVal = Number(coupon.discountValue || 0);
+    if (discountVal <= 0) continue;
+
+    let effectivePrice;
+    if (coupon.discountType === 'Flat' || coupon.discount_type === 'fixed_amount') {
+      effectivePrice = Math.max(0, basePrice - discountVal);
+    } else {
+      // Percentage
+      effectivePrice = Math.max(0, basePrice - Math.round((basePrice * discountVal) / 100));
+    }
+
+    if (lowestPrice === null || effectivePrice < lowestPrice) {
+      lowestPrice = effectivePrice;
+    }
+  }
+
+  return lowestPrice;
+};
+
 export const formatPrice = (event = {}) => {
   if ((event.pricingType || 'Free') === 'Free') return 'Free';
-  
+
   const basePrice = Number(event.price || 0);
-  
+
+  // Determine the floor price from group offers (1-seat baseline stays at basePrice)
+  let floorFromOffers = basePrice;
   if (event.groupingOffers && event.groupingOffers.length > 0) {
     const validOfferPrices = event.groupingOffers
       .map((offer) => Number(offer.price || 0))
       .filter((price) => price > 0);
-      
+
     if (validOfferPrices.length > 0) {
-      const minPrice = Math.min(basePrice, ...validOfferPrices);
-      if (minPrice < basePrice) {
-        return `Starting from Rs. ${minPrice}`;
-      }
+      floorFromOffers = Math.min(basePrice, ...validOfferPrices);
     }
   }
-  
+
+  // Compute the best (lowest) coupon-adjusted price from the base seat price
+  const activeCoupons = Array.isArray(event.coupons) ? event.coupons : [];
+  const lowestCouponPrice = getLowestCouponPrice(basePrice, activeCoupons);
+
+  // Pick the absolute minimum across offers and coupons
+  const displayPrice =
+    lowestCouponPrice !== null
+      ? Math.min(floorFromOffers, lowestCouponPrice)
+      : floorFromOffers;
+
+  if (displayPrice < basePrice) {
+    return `Starting from Rs. ${displayPrice}`;
+  }
+
   return formatCurrency(basePrice);
 };
 

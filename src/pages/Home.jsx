@@ -451,7 +451,7 @@ premium hospitality space for work India,"
                   </div>
                 );
               })}
-            </div>>
+            </div>
           </div>
         </section>
 

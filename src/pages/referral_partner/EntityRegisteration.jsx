@@ -11,6 +11,7 @@ import Modal from '../../components/Modal';
 import CountryPhoneInput from '@/components/common/CountryPhoneInput';
 
 import { useSelector } from 'react-redux'; // Import useSelector
+import LocationSelector from '../../components/common/LocationSelector';
 
 const EntityRegistration = () => {
   const navigate = useNavigate();
@@ -110,13 +111,26 @@ const EntityRegistration = () => {
   };
 
   const handleAddressChange = (e) => {
-    setFormData({
-      ...formData,
+    const { name, value } = e.target;
+    setFormData((prevData) => ({
+      ...prevData,
       address: {
-        ...formData.address,
-        [e.target.name]: e.target.value,
+        ...prevData.address,
+        [name]: value,
       },
-    });
+    }));
+  };
+
+  const handleCountryChange = (country) => {
+    setFormData((prev) => ({ ...prev, address: { ...prev.address, country, state: '', city: '' } }));
+  };
+
+  const handleStateChange = (state) => {
+    setFormData((prev) => ({ ...prev, address: { ...prev.address, state, city: '' } }));
+  };
+
+  const handleCityChange = (city) => {
+    setFormData((prev) => ({ ...prev, address: { ...prev.address, city } }));
   };
 
   const handleMultiSelectChange = (name, item) => {
@@ -371,37 +385,14 @@ const EntityRegistration = () => {
                   />
                 </div>
                 <div className="mt-4">
-                  <label
-                    htmlFor="city"
-                    className="block text-gray-600 text-sm sm:text-base font-medium"
-                  >
-                    City <span className="text-red-500">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    id="city"
-                    name="city"
-                    value={formData.address.city}
-                    onChange={handleAddressChange}
-                    className="w-full mt-1 p-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 text-sm sm:text-base"
-                    placeholder="Enter city"
-                  />
-                </div>
-                <div className="mt-4">
-                  <label
-                    htmlFor="state"
-                    className="block text-gray-600 text-sm sm:text-base font-medium"
-                  >
-                    State <span className="text-red-500">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    id="state"
-                    name="state"
-                    value={formData.address.state}
-                    onChange={handleAddressChange}
-                    className="w-full mt-1 p-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 text-sm sm:text-base"
-                    placeholder="Enter state"
+                  <LocationSelector
+                    selectedCountry={formData.address.country}
+                    selectedState={formData.address.state}
+                    selectedCity={formData.address.city}
+                    onCountryChange={handleCountryChange}
+                    onStateChange={handleStateChange}
+                    onCityChange={handleCityChange}
+                    layout="vertical"
                   />
                 </div>
                 <div className="mt-4">
@@ -419,23 +410,6 @@ const EntityRegistration = () => {
                     onChange={handleAddressChange}
                     className="w-full mt-1 p-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 text-sm sm:text-base"
                     placeholder="Enter pincode"
-                  />
-                </div>
-                <div className="mt-4">
-                  <label
-                    htmlFor="country"
-                    className="block text-gray-600 text-sm sm:text-base font-medium"
-                  >
-                    Country <span className="text-red-500">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    id="country"
-                    name="country"
-                    value={formData.address.country}
-                    onChange={handleAddressChange}
-                    className="w-full mt-1 p-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 text-sm sm:text-base"
-                    placeholder="Enter country"
                   />
                 </div>
               </div>

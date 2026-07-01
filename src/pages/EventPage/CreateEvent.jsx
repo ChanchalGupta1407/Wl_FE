@@ -156,6 +156,7 @@ const getAddressDetails = (source = {}) => {
     fullAddress,
     city: address.city || '',
     state: address.state || '',
+    country: address.country || 'India',
     postalCode:
       address.pincode ||
       address.postalCode ||
@@ -180,6 +181,7 @@ const buildWorkspacePrefill = (workspace) => {
     fullAddress: addressDetails.fullAddress,
     city: addressDetails.city,
     state: addressDetails.state,
+    country: addressDetails.country,
     postalCode: addressDetails.postalCode,
     capacity: capacity > 0 ? String(capacity) : '',
   };
@@ -246,6 +248,8 @@ const buildEventFormState = ({
   city: editEvent?.location?.city || (isEntityRole && !isEditMode ? entityPrefill?.city : '') || '',
   state:
     editEvent?.location?.state || (isEntityRole && !isEditMode ? entityPrefill?.state : '') || '',
+  country:
+    editEvent?.location?.country || (isEntityRole && !isEditMode ? entityPrefill?.country : '') || 'India',
   postalCode:
     editEvent?.location?.postalCode ||
     (isEntityRole && !isEditMode ? entityPrefill?.postalCode : '') ||
@@ -716,6 +720,16 @@ const CreateEvent = ({ role = 'professional' }) => {
       [name]: value,
     }));
   };
+
+  const handleLocationChange = useCallback((name, value) => {
+    setHasManualEdits(true);
+    setFormData((prev) => ({
+      ...prev,
+      [name]: value,
+      ...(name === 'country' ? { state: '', city: '' } : {}),
+      ...(name === 'state' ? { city: '' } : {}),
+    }));
+  }, []);
 
   const handleImageUpload = async (e) => {
     const files = Array.from(e.target.files || []);
@@ -1584,6 +1598,7 @@ const CreateEvent = ({ role = 'professional' }) => {
                 inputClass={inputClass}
                 isSelectedWorkspaceVenueLocked={isSelectedWorkspaceVenueLocked}
                 isFieldLocked={isFieldLocked}
+                onLocationChange={handleLocationChange}
               />
 
               <PricingSection

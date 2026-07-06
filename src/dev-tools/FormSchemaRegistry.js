@@ -295,3 +295,105 @@ registerSchema('register', {
    */
   generatePassword: () => `Password@123`,
 });
+
+const eventPersonas = {
+  admin: [
+    {
+      name: 'Tech Startup Mixer (Public+Paid)',
+      title: 'Tech Startup Mixer',
+      tagline: 'Connect with local founders and developers',
+      description: 'Join us for an evening of networking, idea sharing, and pizza. A great place to find your next co-founder or get feedback on your MVP.',
+      date: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+      startTime: '18:00',
+      endTime: '21:00',
+      capacity: '50',
+      category: ['Networking'],
+      rules: '1. No aggressive sales pitches.\n2. Be respectful and inclusive.',
+      locationSearch: 'Bengaluru',
+      fullAddress: '12th Main Road, Indiranagar, Bengaluru, Karnataka, 560038, India',
+      city: 'Bengaluru',
+      state: 'Karnataka',
+      country: 'India',
+      postalCode: '560038',
+      price: '499',
+      pricingType: 'Paid',
+      venueName: 'The Tech Brew Cafe',
+      visibility: 'public',
+      allowBroadcast: true,
+      enableQuestionnaire: true,
+      questionnaire: 'Question: Do I need to bring a laptop?\nAnswer: Not required, but helpful if you want to demo.\n\nQuestion: Is food included?\nAnswer: Yes, pizza and drinks are covered.',
+    },
+    {
+      name: 'Founders Round Table (Invite-Only+Free)',
+      title: 'Founders Round Table',
+      tagline: 'Intimate discussion for early-stage founders',
+      description: 'A closed-door session for founders to discuss challenges, fundraising, and growth strategies.',
+      date: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+      startTime: '10:00',
+      endTime: '12:00',
+      capacity: '15',
+      category: ['Founder Meetup'],
+      rules: 'Chatham House Rule applies. Confidentiality is expected.',
+      locationSearch: 'Gurugram',
+      fullAddress: 'Cyber City, Phase 3, Gurugram, Haryana, 122002, India',
+      city: 'Gurugram',
+      state: 'Haryana',
+      country: 'India',
+      postalCode: '122002',
+      price: '0',
+      pricingType: 'Free',
+      venueName: 'Green Workspace Hub',
+      visibility: 'invite-only',
+      allowBroadcast: false,
+    },
+    {
+      name: 'Board Game Night (Public+Free)',
+      title: 'Weekend Board Game Marathon',
+      tagline: 'Unwind with strategy and party games',
+      description: 'Bring your favorite board games or join in on ours. Perfect way to relax and meet new people.',
+      date: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+      startTime: '16:00',
+      endTime: '20:00',
+      capacity: '30',
+      category: ['Board Games'],
+      rules: 'Treat games with care. Have fun!',
+      locationSearch: 'Mumbai',
+      fullAddress: 'High Street, Powai, Mumbai, Maharashtra, 400076, India',
+      city: 'Mumbai',
+      state: 'Maharashtra',
+      country: 'India',
+      postalCode: '400076',
+      price: '0',
+      pricingType: 'Free',
+      venueName: 'Urban Zone',
+      visibility: 'public',
+      allowBroadcast: true,
+    }
+  ]
+};
+
+// ─── Register the "createEvent" form schema ──────────────────────────────────
+registerSchema('createEvent', {
+  formId: 'createEvent',
+  label: 'Create Event Form',
+  resolveRole: (role) => role,
+  getPersonas: (role) => eventPersonas.admin, // Use admin personas for all event creators for now
+  getRoleGenerator: () => (faker) => {
+    const isPaid = faker.datatype.boolean();
+    return {
+      title: `${faker.company.catchPhraseAdjective()} ${faker.helpers.arrayElement(['Meetup', 'Workshop', 'Mixer', 'Session'])}`,
+      tagline: faker.company.catchPhrase(),
+      description: faker.lorem.paragraphs(2),
+      date: faker.date.soon({ days: 30 }).toISOString().split('T')[0],
+      startTime: '14:00',
+      endTime: '17:00',
+      capacity: String(faker.number.int({ min: 10, max: 100 })),
+      category: [faker.helpers.arrayElement(['Networking', 'Workshop', 'Community'])],
+      price: isPaid ? String(faker.number.int({ min: 100, max: 2000 })) : '0',
+      pricingType: isPaid ? 'Paid' : 'Free',
+      visibility: faker.helpers.arrayElement(['public', 'invite-only']),
+    };
+  },
+  generateEmail: () => '',
+  generatePassword: () => '',
+});

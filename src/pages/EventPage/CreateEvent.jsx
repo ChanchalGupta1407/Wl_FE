@@ -31,6 +31,7 @@ import EventScheduleFields from './components/EventScheduleFields';
 import OfferTierManager from './components/OfferTierManager';
 import PricingSection from './components/PricingSection';
 import VenueSelector from './components/VenueSelector';
+import AutofillPanel from '../../dev-tools/AutofillPanel';
 
 const categoryOptions = EVENT_FORM_CATEGORY_OPTIONS.map((item) => ({
   label: item,
@@ -1921,6 +1922,22 @@ const CreateEvent = ({ role = 'professional' }) => {
           </form>
         </div>
       </div>
+      {import.meta.env.DEV && (
+        <AutofillPanel
+          formId="createEvent"
+          formData={formData}
+          setFormData={setFormData}
+          devEmail={currentUser?.email}
+          initialFormData={buildEventFormState({
+            editEvent,
+            isEntityRole,
+            isEditMode,
+            entityPrefill,
+            workspaceId,
+            currentUser,
+          })}
+        />
+      )}
     </div>
   );
 };

@@ -50,7 +50,9 @@ const workspaceFilterSlice = createSlice({
       localStorage.setItem('wl_city', action.payload);
     },
     clearAllFilters: (state) => {
+      const currentCity = state.selectedCity;
       Object.assign(state, initialState);
+      state.selectedCity = currentCity;
     },
     setFilters: (state, action) => {
       Object.assign(state, action.payload);

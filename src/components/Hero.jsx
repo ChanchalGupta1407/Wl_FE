@@ -12,12 +12,6 @@ import NEARBY_CONFIG from '../config/nearbyConfig';
 
 const S3_BASE = import.meta.env.VITE_S3_ASSETS_URL || '';
 
-const CITIES = [
-  { name: 'Jaipur', emoji: '🏰' },
-  { name: 'Ahmedabad', emoji: '🏛️' },
-  { name: 'Kota', emoji: '🏭' },
-];
-
 const SPACE_TYPES = ['All Spaces', 'Cafe', 'Meeting Room', 'Coworking', 'Hotel', 'Bar'];
 
 const STATS = [
@@ -33,48 +27,24 @@ const QUICK_ACTIONS = [
     iconName: 'Coffee',
     label: 'Book a Cafe',
     desc: 'Quiet corners with premium coffee',
-    color: 'teal',
-    gradientFrom: 'from-teal-500/20',
-    border: 'hover:border-teal-400/60',
-    glow: 'hover:shadow-[0_8px_40px_-8px_rgba(20,184,166,0.5)]',
-    iconBg: 'bg-teal-500/20',
-    iconColor: 'text-teal-300',
   },
   {
     to: '/events/create',
     iconName: 'LiveMusic',
     label: 'Host an Event',
     desc: 'Perfect venues for meetups',
-    color: 'purple',
-    gradientFrom: 'from-purple-500/20',
-    border: 'hover:border-purple-400/60',
-    glow: 'hover:shadow-[0_8px_40px_-8px_rgba(168,85,247,0.5)]',
-    iconBg: 'bg-purple-500/20',
-    iconColor: 'text-purple-300',
   },
   {
     to: '/working-professional/subscription-plans',
     iconName: '247Access',
     label: 'Memberships',
     desc: 'Day passes & rolling plans',
-    color: 'amber',
-    gradientFrom: 'from-amber-500/20',
-    border: 'hover:border-amber-400/60',
-    glow: 'hover:shadow-[0_8px_40px_-8px_rgba(245,158,11,0.5)]',
-    iconBg: 'bg-amber-500/20',
-    iconColor: 'text-amber-300',
   },
   {
     to: '/organisation',
     iconName: 'MeetingRoom',
     label: 'Corporate Plans',
     desc: 'WorkLeisure for your team',
-    color: 'blue',
-    gradientFrom: 'from-blue-500/20',
-    border: 'hover:border-blue-400/60',
-    glow: 'hover:shadow-[0_8px_40px_-8px_rgba(59,130,246,0.5)]',
-    iconBg: 'bg-blue-500/20',
-    iconColor: 'text-blue-300',
   },
 ];
 
@@ -98,10 +68,6 @@ export default function Hero({ title, description }) {
 
   const { data: locationsData } = useGetActiveServiceLocationsQuery();
   const dynamicCities = locationsData?.locations?.filter(loc => loc.isActive)?.map(loc => loc.city) || ['Jaipur', 'Ahmedabad', 'Kota'];
-  const dynamicCitiesWithEmojis = dynamicCities.map(city => {
-    const existing = CITIES.find(c => c.name === city);
-    return existing ? existing : { name: city, emoji: '📍' };
-  });
 
   useEffect(() => {
     if (heroEntitiesData) {
@@ -303,22 +269,29 @@ export default function Hero({ title, description }) {
                 </svg>
               </button>
               {cityDropdownOpen && (
-                <div className="absolute top-full left-0 mt-2 w-full bg-[#0f2a24] border border-teal-500/30 rounded-2xl shadow-2xl z-50 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
-                  {dynamicCitiesWithEmojis.map((city) => (
-                    <button
-                      key={city.name}
-                      onClick={() => handleCitySelect(city.name)}
-                      className={`w-full px-4 py-3 flex items-center gap-3 hover:bg-teal-500/20 transition-colors text-left ${selectedCity === city.name ? 'bg-teal-500/15 text-teal-300' : 'text-white'}`}
-                    >
-                      <span>{city.emoji}</span>
-                      <span className="font-semibold">{city.name}</span>
-                      {selectedCity === city.name && (
-                        <svg className="w-4 h-4 text-teal-400 ml-auto" fill="currentColor" viewBox="0 0 20 20">
-                          <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                        </svg>
-                      )}
-                    </button>
-                  ))}
+                <div className="absolute top-full left-0 mt-2 w-full bg-[#0f2a24]/95 backdrop-blur-xl border border-white/15 rounded-2xl shadow-[0_24px_80px_rgba(0,0,0,0.6)] z-50 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
+                  <div className="py-2">
+                    {dynamicCities.map((city) => (
+                      <button
+                        key={city}
+                        onClick={() => handleCitySelect(city)}
+                        className={`w-full px-4 py-3 flex items-center gap-3 hover:bg-white/10 transition-colors text-left group ${selectedCity === city ? 'bg-white/5 text-teal-300' : 'text-white'}`}
+                      >
+                        <div className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors ${selectedCity === city ? 'bg-teal-500/20 text-teal-300' : 'bg-white/5 text-white/50 group-hover:bg-white/10 group-hover:text-white/80'}`}>
+                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                          </svg>
+                        </div>
+                        <span className="font-medium">{city}</span>
+                        {selectedCity === city && (
+                          <svg className="w-4 h-4 text-teal-400 ml-auto" fill="currentColor" viewBox="0 0 20 20">
+                            <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                          </svg>
+                        )}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               )}
             </div>
@@ -345,21 +318,23 @@ export default function Hero({ title, description }) {
                 </svg>
               </button>
               {typeDropdownOpen && (
-                <div className="absolute top-full left-0 mt-2 w-full bg-[#0f2a24] border border-teal-500/30 rounded-2xl shadow-2xl z-50 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
-                  {SPACE_TYPES.map((type) => (
-                    <button
-                      key={type}
-                      onClick={() => { setSpaceType(type); setTypeDropdownOpen(false); }}
-                      className={`w-full px-4 py-3 flex items-center gap-3 hover:bg-teal-500/20 transition-colors text-left ${spaceType === type ? 'bg-teal-500/15 text-teal-300' : 'text-white'}`}
-                    >
-                      <span className="font-semibold">{type}</span>
-                      {spaceType === type && (
-                        <svg className="w-4 h-4 text-teal-400 ml-auto" fill="currentColor" viewBox="0 0 20 20">
-                          <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                        </svg>
-                      )}
-                    </button>
-                  ))}
+                <div className="absolute top-full left-0 mt-2 w-full bg-[#0f2a24]/95 backdrop-blur-xl border border-white/15 rounded-2xl shadow-[0_24px_80px_rgba(0,0,0,0.6)] z-50 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
+                  <div className="py-2">
+                    {SPACE_TYPES.map((type) => (
+                      <button
+                        key={type}
+                        onClick={() => { setSpaceType(type); setTypeDropdownOpen(false); }}
+                        className={`w-full px-4 py-3 flex items-center gap-3 hover:bg-white/10 transition-colors text-left ${spaceType === type ? 'bg-white/5 text-teal-300' : 'text-white'}`}
+                      >
+                        <span className="font-medium">{type}</span>
+                        {spaceType === type && (
+                          <svg className="w-4 h-4 text-teal-400 ml-auto" fill="currentColor" viewBox="0 0 20 20">
+                            <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                          </svg>
+                        )}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               )}
             </div>
@@ -442,26 +417,36 @@ export default function Hero({ title, description }) {
         </div>
 
         {/* ─── Quick Action Dock ─── */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4 animate-in fade-in slide-in-from-bottom-10 duration-700 delay-500">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5 animate-in fade-in slide-in-from-bottom-10 duration-700 delay-500 relative z-20">
           {QUICK_ACTIONS.map((action) => (
             <Link
               key={action.label}
               to={action.to}
-              className={`group relative flex flex-col items-center text-center bg-white/8 hover:bg-white/15 backdrop-blur-md rounded-3xl p-5 md:p-6 border border-white/10 ${action.border} transition-all duration-300 ${action.glow} hover:-translate-y-1.5 overflow-hidden`}
+              className="group relative flex flex-col items-start bg-white hover:bg-gray-50 rounded-2xl p-6 border border-gray-100 shadow-[0_8px_30px_rgba(0,0,0,0.12)] hover:shadow-[0_20px_40px_rgba(0,0,0,0.2)] hover:border-teal-500/30 transition-all duration-500 hover:-translate-y-2 overflow-hidden"
             >
-              <div className={`absolute inset-0 opacity-0 group-hover:opacity-100 bg-gradient-to-b ${action.gradientFrom} to-transparent transition-opacity duration-500`} />
-              <div className={`relative w-12 h-12 ${action.iconBg} rounded-2xl flex items-center justify-center mb-3 group-hover:scale-110 transition-transform duration-300 border border-white/10`}>
-                <Icon name={action.iconName} className={`w-6 h-6 ${action.iconColor}`} />
+              
+              <div className="flex items-start justify-between w-full mb-6">
+                <div className="w-14 h-14 rounded-2xl flex items-center justify-center bg-teal-50 border border-teal-100 group-hover:bg-teal-600 transition-colors duration-500 shadow-sm">
+                  <Icon name={action.iconName} className="w-7 h-7 text-teal-600 group-hover:text-white transition-colors" />
+                </div>
+                {/* Arrow icon that fades in */}
+                <div className="w-8 h-8 rounded-full flex items-center justify-end text-teal-600/0 group-hover:text-teal-600 transition-all duration-300 transform -translate-x-2 group-hover:translate-x-0">
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                  </svg>
+                </div>
               </div>
-              <h3 className="relative text-white font-bold text-sm md:text-base mb-1">{action.label}</h3>
-              <p className="relative text-teal-100/50 text-xs leading-snug">{action.desc}</p>
+
+              <h3 className="text-gray-900 font-bold text-lg mb-1.5 transition-colors group-hover:text-teal-700">
+                {action.label}
+              </h3>
+              <p className="text-gray-500 text-sm font-medium leading-relaxed">
+                {action.desc}
+              </p>
             </Link>
           ))}
         </div>
       </div>
-
-      {/* Bottom fade-out to white */}
-      <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-white to-transparent pointer-events-none z-10" />
     </section>
   );
 }

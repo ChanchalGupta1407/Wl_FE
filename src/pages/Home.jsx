@@ -411,7 +411,7 @@ premium hospitality space for work India,"
         </section>
 
         {/* Workspace Offering Carousel */}
-        <section
+        {/* <section
           className="py-16 px-4 bg-gray-50 content-visibility-auto border-t border-gray-200"
           data-aos="fade-up"
           data-aos-duration="1000"
@@ -453,7 +453,7 @@ premium hospitality space for work India,"
               })}
             </div>
           </div>
-        </section>
+        </section> */}
 
         {/* Featured Workspace */}
         <section

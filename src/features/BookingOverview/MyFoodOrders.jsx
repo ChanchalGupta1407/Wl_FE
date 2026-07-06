@@ -94,8 +94,8 @@ const MyFoodOrders = () => {
             <Card className="rounded-2xl p-12 text-center border-dashed border-2 border-slate-200 bg-white/50">
               <CardContent className="p-0">
                 <Icon name="Restaurant" className="mx-auto w-16 h-16 text-slate-200 mb-4" />
-                <p className="text-slate-500 font-bold uppercase tracking-widest text-sm">No active orders</p>
-                <p className="text-xs text-slate-400 mt-2 font-medium">Order something delicious while you work!</p>
+                <p className="text-slate-800 font-bold text-lg mb-1 tracking-tight">Craving something?</p>
+                <p className="text-xs text-slate-500 mt-1 font-medium">Order something delicious while you work!</p>
               </CardContent>
             </Card>
           ) : (

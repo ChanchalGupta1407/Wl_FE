@@ -252,7 +252,7 @@ const NetworkingDashboard = () => {
                       <div className="w-16 h-16 bg-white rounded-lg shadow-sm flex items-center justify-center mx-auto mb-4 border border-slate-100">
                         <Icon name="BellGrey" className="w-8 h-8 text-teal-400" />
                       </div>
-                      <h3 className="text-xl font-bold text-slate-800">No Connection Interests Yet</h3>
+                      <h3 className="text-xl font-bold text-slate-800">You're all caught up</h3>
                       <p className="text-slate-400 mt-2 max-w-xs mx-auto">When other professionals want to connect with you, they'll appear here.</p>
                     </div>
                   )}

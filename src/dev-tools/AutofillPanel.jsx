@@ -286,7 +286,7 @@ const AutofillPanel = ({
               >
                 <span className="font-bold text-teal-700">{p.name}</span>
                 <span className="text-[10px] text-gray-600 truncate">
-                  {p.entity_name || p.companyName || p.address.city}
+                  {p.entity_name || p.companyName || p.address?.city || p.city}
                 </span>
               </button>
             ))}

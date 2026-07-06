@@ -29,9 +29,17 @@ export const masterDataApi = api.injectEndpoints({
     }),
     updateServiceLocationStatus: builder.mutation({
       query: ({ id, isActive }) => ({
-        url: `/service-locations/${id}/status`,
+        url: `/service-locations/${id}`,
         method: 'PUT',
         body: { isActive },
+      }),
+      invalidatesTags: ['ServiceLocations'],
+    }),
+    updateServiceLocationOnboardingCharge: builder.mutation({
+      query: ({ id, onboardingCharge }) => ({
+        url: `/service-locations/${id}/onboarding-charge`,
+        method: 'PUT',
+        body: { onboardingCharge },
       }),
       invalidatesTags: ['ServiceLocations'],
     }),
@@ -80,6 +88,7 @@ export const {
   useGetAllServiceLocationsQuery,
   useAddServiceLocationMutation,
   useUpdateServiceLocationStatusMutation,
+  useUpdateServiceLocationOnboardingChargeMutation,
   useDeleteServiceLocationMutation,
   useGetSpaceTypesQuery,
   useGetKeyHighlightsQuery,

@@ -2,6 +2,7 @@ import React from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { setSelectedCity } from '../store/slices/workspaceFilterSlice';
 import { useNavigate } from 'react-router-dom';
+import { useGetActiveServiceLocationsQuery } from '../store/services/masterDataApi';
 
 const CITIES = [
   {
@@ -41,6 +42,23 @@ export default function CityStrip() {
   const navigate = useNavigate();
   const selectedCity = useSelector((store) => store?.workspaceFilter?.selectedCity || 'Jaipur');
 
+  const { data: locationsData } = useGetActiveServiceLocationsQuery();
+  const dynamicCities = locationsData?.locations?.filter(loc => loc.isActive)?.map(loc => loc.city) || ['Jaipur', 'Ahmedabad', 'Kota'];
+
+  const dynamicCitiesData = dynamicCities.map(city => {
+    const existing = CITIES.find(c => c.name === city);
+    return existing ? existing : {
+      name: city,
+      tagline: 'Discover Workspaces',
+      venues: '10+',
+      emoji: '📍',
+      image: 'https://images.unsplash.com/photo-1506744626753-1fa28f673b0c?auto=format&fit=crop&q=80&w=1200', // Default generic city image
+      gradient: 'from-blue-900/70 via-blue-800/40 to-transparent',
+      accent: 'bg-blue-400',
+      badge: null,
+    };
+  });
+
   const handleCitySelect = (cityName) => {
     dispatch(setSelectedCity(cityName));
     navigate('/workspace');
@@ -60,7 +78,7 @@ export default function CityStrip() {
           <h2 className="text-4xl md:text-5xl font-extrabold text-slate-900 leading-tight mb-4">
             Now Live Across{' '}
             <span className="text-transparent bg-clip-text bg-[linear-gradient(to_right,#20b08e,#0d9488)]">
-              3 Cities
+              {dynamicCities.length} Cities
             </span>
           </h2>
           <p className="text-slate-500 text-lg max-w-xl mx-auto">
@@ -70,7 +88,7 @@ export default function CityStrip() {
 
         {/* City Cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5 lg:gap-6" data-aos="fade-up" data-aos-delay="100">
-          {CITIES.map((city, i) => (
+          {dynamicCitiesData.map((city, i) => (
             <button
               key={city.name}
               id={`city-strip-${city.name.toLowerCase()}`}

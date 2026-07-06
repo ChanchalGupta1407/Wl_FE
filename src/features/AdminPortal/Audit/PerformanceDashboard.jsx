@@ -17,6 +17,7 @@ import Loading from '@/components/Loading';
 import ConfirmationModal from '@/components/ConfirmationModal';
 import toastService from '@/utils/toastService';
 import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from '@/components/ui/tooltip';
+import AdminPortalHeader from '@/components/AdminPortalHeader';
 
 const METRIC_INFO = {
   LCP: {
@@ -293,13 +294,14 @@ export default function PerformanceDashboard() {
 
   return (
     <TooltipProvider>
-      <div className="p-6 bg-gray-50 min-h-screen">
-      <div className="flex justify-between items-center mb-6">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">Performance Metrics</h1>
-          <p className="text-sm text-gray-500 mt-1">Core Web Vitals & Real User Monitoring</p>
-        </div>
-        <div className="flex gap-4">
+      <div className="w-full flex flex-col h-full bg-gray-50 min-h-screen">
+        <AdminPortalHeader title="Performance Metrics" />
+        <div className="p-6">
+          <div className="flex justify-between items-center mb-6">
+            <div>
+              <p className="text-sm text-gray-500 mt-1">Core Web Vitals & Real User Monitoring</p>
+            </div>
+            <div className="flex gap-4">
           <div className="flex items-center gap-2 text-xs font-medium text-gray-500 bg-white border border-gray-200 rounded-lg px-3 py-1.5 shadow-sm">
             <span className="w-2 h-2 rounded-full bg-emerald-500"></span> Good
             <span className="w-2 h-2 rounded-full bg-amber-500 ml-2"></span> Needs Improvement
@@ -943,6 +945,7 @@ export default function PerformanceDashboard() {
           </div>
         </div>
       )}
+      </div>
     </div>
     </TooltipProvider>
   );

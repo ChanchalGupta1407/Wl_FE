@@ -5,6 +5,7 @@ import { setSelectedCity } from '../store/slices/workspaceFilterSlice';
 import { HashLink } from 'react-router-hash-link';
 import Button from './common/Button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../features/BookingOverview/ui/select';
+import { useGetActiveServiceLocationsQuery } from '../store/services/masterDataApi';
 import Logo from '../../public/latestLogo.webp';
 import Icon from './Icon/Icon';
 export default function Navbar() {
@@ -16,6 +17,9 @@ export default function Navbar() {
   const selectedCity = useSelector((store) => store?.workspaceFilter?.selectedCity || 'Jaipur');
   const dispatch = useDispatch();
   
+  const { data: locationsData } = useGetActiveServiceLocationsQuery();
+  const dynamicCities = locationsData?.locations?.filter(loc => loc.isActive)?.map(loc => loc.city) || ['Jaipur', 'Ahmedabad', 'Kota'];
+
   const getDashboardPath = () => {
     const lowerCaseRole = role?.toLowerCase()?.trim();
     if (lowerCaseRole === 'entity_manager') return '/entity-manager';
@@ -179,7 +183,7 @@ export default function Navbar() {
                         <SelectValue placeholder="City" />
                       </SelectTrigger>
                       <SelectContent className="z-[999999]">
-                        {['Jaipur', 'Ahmedabad', 'Kota'].map(city => (
+                        {dynamicCities.map(city => (
                           <SelectItem key={city} value={city}>{city}</SelectItem>
                         ))}
                       </SelectContent>

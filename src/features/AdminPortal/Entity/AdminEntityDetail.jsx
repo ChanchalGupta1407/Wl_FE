@@ -9,6 +9,7 @@ import {
   useGetAdminAmenityMasterDataQuery,
   useGetAdminSpaceMasterDataQuery,
 } from '@/store/services/adminApi';
+import { useGetActiveServiceLocationsQuery } from '@/store/services/masterDataApi';
 import Loading from '@/components/Loading';
 import toastService from '@/utils/toastService';
 import SectionHeader from '@/components/SectionHeader';
@@ -58,6 +59,8 @@ const AdminEntityDetail = () => {
   } = useGetEntityDetailsQuery({ id: entityId });
   const { data: masterDataAmenities = {} } = useGetAdminAmenityMasterDataQuery();
   const { data: masterDataSpaceTypes = {} } = useGetAdminSpaceMasterDataQuery();
+  const { data: locationsData } = useGetActiveServiceLocationsQuery();
+  const dynamicCities = locationsData?.locations?.map(loc => loc.city) || [];
 
   const [updateEntityDetails] = useUpdateEntityDetailsMutation();
   const [downloadEntityQRCode, { isLoading: isDownloadingQR }] = useDownloadEntityQRCodeMutation();
@@ -910,13 +913,28 @@ const AdminEntityDetail = () => {
                 </div>
                 <div>
                   <Label className="block text-sm font-medium text-gray-600 mb-1">City</Label>
-                  <input
-                    type="text"
-                    name="city"
+                  <Select
+                    variant="modern"
                     value={formData.address.city}
-                    onChange={handleAddressChange}
-                    className="mt-1 block w-full px-3 py-2 border border-gray-100 rounded-md shadow-sm focus:outline-none focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)]  sm:text-sm"
-                  />
+                    onValueChange={(val) => handleAddressChange({ target: { name: 'city', value: val } })}
+                  >
+                    <SelectTrigger className="mt-1 w-full pl-3 pr-10 py-2 text-sm border border-gray-100 rounded-md focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)]">
+                      <SelectValue placeholder="Select City" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {dynamicCities.map((city) => (
+                        <SelectItem key={city} value={city}>
+                          {city}
+                        </SelectItem>
+                      ))}
+                      {/* Allow retaining existing city if not in the active list */}
+                      {formData.address.city && !dynamicCities.includes(formData.address.city) && (
+                        <SelectItem key={formData.address.city} value={formData.address.city}>
+                          {formData.address.city}
+                        </SelectItem>
+                      )}
+                    </SelectContent>
+                  </Select>
                 </div>
                 <div>
                   <Label className="block text-sm font-medium text-gray-600 mb-1">State</Label>

@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState, useRef } from 'react';
 import { clearAllFilters, setSelectedCity } from '../store/slices/workspaceFilterSlice';
 import { useDispatch, useSelector } from 'react-redux';
 import { useGetAllEntityDataMutation } from '../store/services/bookingApi';
+import { useGetActiveServiceLocationsQuery } from '../store/services/masterDataApi';
 import { Link, useNavigate } from 'react-router-dom';
 import Icon from './Icon/Icon';
 import WorkspaceHeroSlider from './WorkspaceHeroSlider';
@@ -94,6 +95,13 @@ export default function Hero({ title, description }) {
 
   const [getAllEntities, { data: heroEntitiesData }] = useGetAllEntityDataMutation();
   const [heroWorkspacesBuffer, setHeroWorkspacesBuffer] = useState(undefined);
+
+  const { data: locationsData } = useGetActiveServiceLocationsQuery();
+  const dynamicCities = locationsData?.locations?.filter(loc => loc.isActive)?.map(loc => loc.city) || ['Jaipur', 'Ahmedabad', 'Kota'];
+  const dynamicCitiesWithEmojis = dynamicCities.map(city => {
+    const existing = CITIES.find(c => c.name === city);
+    return existing ? existing : { name: city, emoji: '📍' };
+  });
 
   useEffect(() => {
     if (heroEntitiesData) {
@@ -245,7 +253,7 @@ export default function Hero({ title, description }) {
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-teal-400 opacity-75" />
               <span className="relative inline-flex rounded-full h-2 w-2 bg-teal-400" />
             </span>
-            NOW LIVE IN 3 CITIES&nbsp;·&nbsp;Jaipur&nbsp;·&nbsp;Ahmedabad&nbsp;·&nbsp;Kota
+            NOW LIVE IN {dynamicCities.length} CITIES&nbsp;·&nbsp;{dynamicCities.join('\u00A0·\u00A0')}
           </div>
         </div>
 
@@ -296,7 +304,7 @@ export default function Hero({ title, description }) {
               </button>
               {cityDropdownOpen && (
                 <div className="absolute top-full left-0 mt-2 w-full bg-[#0f2a24] border border-teal-500/30 rounded-2xl shadow-2xl z-50 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
-                  {CITIES.map((city) => (
+                  {dynamicCitiesWithEmojis.map((city) => (
                     <button
                       key={city.name}
                       onClick={() => handleCitySelect(city.name)}

@@ -7,10 +7,13 @@ import {
   useDeleteServiceLocationMutation 
 } from '../../../store/services/masterDataApi';
 import { FiCheck, FiX, FiTrash2, FiPlus, FiEdit2 } from 'react-icons/fi';
+import AdminPortalHeader from '../../../components/AdminPortalHeader';
 import LocationSelector from '../../../components/common/LocationSelector';
+import DeleteConfirmationModal from '../../../components/common/DeleteConfirmationModal';
 
 const ServiceLocationsManager = () => {
   const [showAddModal, setShowAddModal] = useState(false);
+  const [deleteModalData, setDeleteModalData] = useState({ isOpen: false, locationId: null, locationName: '' });
 
   // New location state
   const [newCountry, setNewCountry] = useState('India');
@@ -24,7 +27,7 @@ const ServiceLocationsManager = () => {
   const [updateStatus] = useUpdateServiceLocationStatusMutation();
   const [deleteLocation] = useDeleteServiceLocationMutation();
 
-  const locations = locationsResponse?.data || [];
+  const locations = locationsResponse?.locations || [];
 
   const handleToggleStatus = async (id, isActive) => {
     try {
@@ -35,13 +38,21 @@ const ServiceLocationsManager = () => {
     }
   };
 
-  const handleDelete = async (id) => {
-    if (!window.confirm('Are you sure you want to delete this location?')) return;
+  const handleDeleteClick = (id, locationName) => {
+    setDeleteModalData({ isOpen: true, locationId: id, locationName });
+  };
+
+  const handleConfirmDelete = async () => {
+    const { locationId } = deleteModalData;
+    if (!locationId) return;
+    
     try {
-      await deleteLocation(id).unwrap();
+      await deleteLocation(locationId).unwrap();
       toastService.success('Location deleted');
+      setDeleteModalData({ isOpen: false, locationId: null, locationName: '' });
     } catch (err) {
       toastService.error('Error deleting location');
+      setDeleteModalData({ isOpen: false, locationId: null, locationName: '' });
     }
   };
 
@@ -63,10 +74,11 @@ const ServiceLocationsManager = () => {
   };
 
   return (
-    <div className="p-6">
-      <div className="flex justify-between items-center mb-6">
-        <h1 className="text-2xl font-bold">Manage Service Locations</h1>
-        <button
+    <div className="w-full flex flex-col h-full bg-gray-50">
+      <AdminPortalHeader title="Manage Service Locations" />
+      <div className="p-6">
+        <div className="flex justify-end items-center mb-6">
+          <button
           onClick={() => setShowAddModal(true)}
           className="flex items-center gap-2 px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700"
         >
@@ -112,7 +124,7 @@ const ServiceLocationsManager = () => {
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
                     <button
-                      onClick={() => handleDelete(loc._id)}
+                      onClick={() => handleDeleteClick(loc._id, loc.city)}
                       className="p-2 text-red-600 bg-red-50 rounded-full hover:bg-red-100"
                       title="Delete"
                     >
@@ -172,6 +184,15 @@ const ServiceLocationsManager = () => {
           </div>
         </div>
       )}
+
+      <DeleteConfirmationModal
+        isOpen={deleteModalData.isOpen}
+        onClose={() => setDeleteModalData({ isOpen: false, locationId: null, locationName: '' })}
+        onConfirm={handleConfirmDelete}
+        itemType="service location"
+        itemName={deleteModalData.locationName}
+      />
+      </div>
     </div>
   );
 };

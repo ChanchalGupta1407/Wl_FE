@@ -5,6 +5,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '../../../features/BookingOverview/ui/select';
+import LocationSelector from '../../../components/common/LocationSelector';
 
 const VenueSelector = ({
   venueSelection,
@@ -18,6 +19,7 @@ const VenueSelector = ({
   inputClass,
   isSelectedWorkspaceVenueLocked,
   isFieldLocked,
+  onLocationChange,
 }) => (
   <>
     <div className="md:col-span-1">
@@ -140,41 +142,15 @@ const VenueSelector = ({
       />
     </div>
 
-    <div>
-      <label htmlFor="event-city" className="mb-2 block text-sm font-semibold text-slate-700">
-        City <span className="text-red-500">*</span>
-      </label>
-      <input
-        id="event-city"
-        type="text"
-        name="city"
-        required
-        value={formData.city}
-        onChange={onFieldChange}
-        disabled={isFieldLocked(formData.city)}
-        placeholder="City"
-        className={`${inputClass} ${
-          isFieldLocked(formData.city) ? 'cursor-not-allowed bg-slate-100 text-slate-500' : ''
-        }`}
-      />
-    </div>
-
-    <div>
-      <label htmlFor="event-state" className="mb-2 block text-sm font-semibold text-slate-700">
-        State <span className="text-red-500">*</span>
-      </label>
-      <input
-        id="event-state"
-        type="text"
-        name="state"
-        required
-        value={formData.state}
-        onChange={onFieldChange}
-        disabled={isFieldLocked(formData.state)}
-        placeholder="State"
-        className={`${inputClass} ${
-          isFieldLocked(formData.state) ? 'cursor-not-allowed bg-slate-100 text-slate-500' : ''
-        }`}
+    <div className="md:col-span-1">
+      <LocationSelector
+        selectedCountry={formData.country}
+        selectedState={formData.state}
+        selectedCity={formData.city}
+        onCountryChange={(val) => onLocationChange('country', val)}
+        onStateChange={(val) => onLocationChange('state', val)}
+        onCityChange={(val) => onLocationChange('city', val)}
+        disabled={isFieldLocked(formData.city) || isFieldLocked(formData.state)}
       />
     </div>
 

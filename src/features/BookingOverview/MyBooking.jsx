@@ -369,9 +369,9 @@ const MyBooking = () => {
   const NoData = () => (
     <div className="col-span-full flex flex-col items-center justify-center py-16 text-center">
       <img src={nodata} alt="No Bookings" className="w-40 h-40 mb-6 opacity-50" />
-      <h2 className="text-2xl font-bold text-gray-600 mb-2">No Bookings Found</h2>
-      <p className="text-gray-600 mb-4">
-        You currently have no {tab} bookings
+      <h2 className="text-2xl font-bold text-gray-800 mb-2">Your schedule is clear</h2>
+      <p className="text-gray-500 mb-6 max-w-md">
+        Ready to book your next workspace? You currently have no {tab} bookings
         {filter !== 'all' && ` for ${filter}`}.
       </p>
       <Button className="bg-[#0d9488] !text-white px-6 py-1.5" onClick={() => navigate('/workspace')}>

@@ -9,6 +9,10 @@ import {
   useGetAdminAmenityMasterDataQuery,
   useGetAdminSpaceMasterDataQuery,
 } from '@/store/services/adminApi';
+import {
+  useGetActiveServiceLocationsQuery,
+  useUpdateServiceLocationOnboardingChargeMutation,
+} from '@/store/services/masterDataApi';
 import Loading from '@/components/Loading';
 import toastService from '@/utils/toastService';
 import SectionHeader from '@/components/SectionHeader';
@@ -58,6 +62,8 @@ const AdminEntityDetail = () => {
   } = useGetEntityDetailsQuery({ id: entityId });
   const { data: masterDataAmenities = {} } = useGetAdminAmenityMasterDataQuery();
   const { data: masterDataSpaceTypes = {} } = useGetAdminSpaceMasterDataQuery();
+  const { data: locationsData } = useGetActiveServiceLocationsQuery();
+  const dynamicCities = locationsData?.locations?.map(loc => loc.city) || [];
 
   const [updateEntityDetails] = useUpdateEntityDetailsMutation();
   const [downloadEntityQRCode, { isLoading: isDownloadingQR }] = useDownloadEntityQRCodeMutation();
@@ -574,6 +580,39 @@ const AdminEntityDetail = () => {
   };
 
   const [waivePayment, { isLoading: isWaivingPayment }] = useWaiveOnboardingPaymentMutation();
+  const [updateOnboardingCharge, { isLoading: isUpdatingCharge }] =
+    useUpdateServiceLocationOnboardingChargeMutation();
+
+  // City-specific onboarding charge state
+  const entityCity = entityData?.data?.address?.city;
+  const cityLocation = locationsData?.locations?.find((loc) => loc.city === entityCity);
+  const [cityChargeInput, setCityChargeInput] = useState('');
+
+  useEffect(() => {
+    if (cityLocation?.onboardingCharge !== undefined) {
+      setCityChargeInput(String(cityLocation.onboardingCharge));
+    } else {
+      setCityChargeInput('1000');
+    }
+  }, [cityLocation]);
+
+  const handleUpdateCityCharge = async () => {
+    if (!cityLocation) {
+      toastService.error('City service location not found. Please ensure the entity has a city set.');
+      return;
+    }
+    const newCharge = Number(cityChargeInput);
+    if (isNaN(newCharge) || newCharge < 0) {
+      toastService.error('Please enter a valid non-negative amount.');
+      return;
+    }
+    try {
+      await updateOnboardingCharge({ id: cityLocation._id, onboardingCharge: newCharge }).unwrap();
+      toastService.success(`Onboarding charge for ${entityCity} updated to ₹${newCharge}.`);
+    } catch (err) {
+      toastService.error(err?.data?.message || 'Failed to update onboarding charge.');
+    }
+  };
 
   const handleWaivePayment = async () => {
     try {
@@ -638,13 +677,22 @@ const AdminEntityDetail = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <p className="text-sm text-gray-500">Amount</p>
-                <p className="font-semibold text-lg">
-                  ₹{(entityData?.data?.onboardingPayment?.amount || 100000) / 100}
-                </p>
+                <div className="flex items-center gap-2 mt-1">
+                  <p className={`font-semibold text-lg ${entityData?.data?.onboardingPayment?.status === 'waived' ? 'line-through text-gray-400' : ''}`}>
+                    ₹{entityData?.data?.onboardingPayment?.amount ?? 1000}
+                  </p>
+                  {entityData?.data?.onboardingPayment?.status === 'waived' && (
+                    <span className="text-xs font-semibold text-blue-600 bg-blue-50 border border-blue-200 rounded-full px-2 py-0.5">
+                      Waived Off
+                    </span>
+                  )}
+                </div>
               </div>
               {entityData?.data?.onboardingPayment?.paidAt && (
                 <div>
-                  <p className="text-sm text-gray-500">Paid At</p>
+                  <p className="text-sm text-gray-500">
+                    {entityData?.data?.onboardingPayment?.status === 'waived' ? 'Waived At' : 'Paid At'}
+                  </p>
                   <p className="font-semibold">
                     {new Date(entityData?.data?.onboardingPayment?.paidAt).toLocaleString()}
                   </p>
@@ -670,6 +718,51 @@ const AdminEntityDetail = () => {
                 </Button>
               </div>
             )}
+
+            {/* City-specific Onboarding Charge Management */}
+            <div className="mt-6 pt-4 border-t border-gray-100">
+              <h3 className="text-sm font-semibold text-gray-600 mb-2">
+                City Onboarding Charge
+                {entityCity && (
+                  <span className="ml-2 text-xs font-normal text-gray-400">
+                    (for <span className="font-medium text-gray-600">{entityCity}</span>)
+                  </span>
+                )}
+              </h3>
+              {entityCity ? (
+                cityLocation ? (
+                  <div className="flex items-center gap-3 flex-wrap">
+                    <div className="relative">
+                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 font-medium text-sm">₹</span>
+                      <input
+                        id="cityChargeInput"
+                        type="number"
+                        min="0"
+                        value={cityChargeInput}
+                        onChange={(e) => setCityChargeInput(e.target.value)}
+                        className="pl-7 pr-3 py-2 border border-gray-200 rounded-md text-sm w-36 focus:outline-none focus:ring-2 focus:ring-[#0d9488] focus:border-transparent"
+                      />
+                    </div>
+                    <Button
+                      onClick={handleUpdateCityCharge}
+                      disabled={isUpdatingCharge}
+                      className="bg-[#0d9488] text-white text-sm px-4 py-2"
+                    >
+                      {isUpdatingCharge ? 'Saving...' : 'Update for City'}
+                    </Button>
+                    <p className="text-xs text-gray-400">
+                      This applies to all new onboarding payments in {entityCity}.
+                    </p>
+                  </div>
+                ) : (
+                  <p className="text-xs text-amber-600 bg-amber-50 border border-amber-200 rounded px-3 py-2">
+                    City &quot;{entityCity}&quot; is not in the active service locations list. Add it first to manage its onboarding charge.
+                  </p>
+                )
+              ) : (
+                <p className="text-xs text-gray-400">Set the entity&apos;s city to manage city-specific onboarding charges.</p>
+              )}
+            </div>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-6">
@@ -910,13 +1003,28 @@ const AdminEntityDetail = () => {
                 </div>
                 <div>
                   <Label className="block text-sm font-medium text-gray-600 mb-1">City</Label>
-                  <input
-                    type="text"
-                    name="city"
+                  <Select
+                    variant="modern"
                     value={formData.address.city}
-                    onChange={handleAddressChange}
-                    className="mt-1 block w-full px-3 py-2 border border-gray-100 rounded-md shadow-sm focus:outline-none focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)]  sm:text-sm"
-                  />
+                    onValueChange={(val) => handleAddressChange({ target: { name: 'city', value: val } })}
+                  >
+                    <SelectTrigger className="mt-1 w-full pl-3 pr-10 py-2 text-sm border border-gray-100 rounded-md focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)]">
+                      <SelectValue placeholder="Select City" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {dynamicCities.map((city) => (
+                        <SelectItem key={city} value={city}>
+                          {city}
+                        </SelectItem>
+                      ))}
+                      {/* Allow retaining existing city if not in the active list */}
+                      {formData.address.city && !dynamicCities.includes(formData.address.city) && (
+                        <SelectItem key={formData.address.city} value={formData.address.city}>
+                          {formData.address.city}
+                        </SelectItem>
+                      )}
+                    </SelectContent>
+                  </Select>
                 </div>
                 <div>
                   <Label className="block text-sm font-medium text-gray-600 mb-1">State</Label>
@@ -971,12 +1079,6 @@ const AdminEntityDetail = () => {
                   <Label className="block text-sm font-medium text-gray-600 mb-1">IFSC Code</Label>
                   <p className="mt-1 px-3 py-2 border border-gray-100 rounded-md bg-gray-50 sm:text-sm">
                     {entityData?.data?.bankDetails?.ifsc || 'N/A'}
-                  </p>
-                </div>
-                <div>
-                  <Label className="block text-sm font-medium text-gray-600 mb-1">Bank Name</Label>
-                  <p className="mt-1 px-3 py-2 border border-gray-100 rounded-md bg-gray-50 sm:text-sm">
-                    {entityData?.data?.bankDetails?.bankName || 'N/A'}
                   </p>
                 </div>
               </div>

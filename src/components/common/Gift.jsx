@@ -1,4 +1,4 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
 import DashboardHeader from '../DashboardHeader';
 import { useGetPromoCodesQuery } from '../../store/services/promoCodeApi';
 import Loading from '../Loading';
@@ -157,7 +157,9 @@ export default function Gift() {
 
   const promoList = Array.isArray(promoData?.data) ? promoData.data : [];
 
-  const listToShow = promoList;
+  const listToShow = promoList.filter(
+    (voucher) => !voucher.apply_to_events && !voucher.event_id
+  );
 
   return (
     <>

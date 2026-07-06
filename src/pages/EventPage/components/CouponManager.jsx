@@ -117,15 +117,16 @@ const CouponManager = ({
                       id={`coupon-discount-value-${index}`}
                       type="number"
                       min="0"
-                      max={price || undefined}
+                      max={coupon.discountType === 'Flat' ? (price || undefined) : 100}
                       value={coupon.discountValue}
                       disabled={isExpired}
                       onChange={(e) => {
                         const basePrice = Number(price);
                         let val = e.target.value;
 
-                        if (Number(val) > basePrice) {
-                          val = basePrice;
+                        const limit = coupon.discountType === 'Flat' ? basePrice : 100;
+                        if (Number(val) > limit) {
+                          val = limit;
                         }
 
                         onUpdateCoupon(index, 'discountValue', val);
@@ -135,9 +136,13 @@ const CouponManager = ({
                       }}
                       className={`${inputClass} ${isExpired ? 'bg-slate-100 cursor-not-allowed opacity-70' : ''}`}
                     />
-                    {Number(coupon.discountValue) > Number(price) && (
-                      <p className="mt-1 text-xs text-red-500">Cannot exceed ₹{price}</p>
-                    )}
+                    {coupon.discountType === 'Percentage'
+                      ? Number(coupon.discountValue) > 100 && (
+                          <p className="mt-1 text-xs text-red-500">Cannot exceed 100%</p>
+                        )
+                      : Number(coupon.discountValue) > Number(price) && (
+                          <p className="mt-1 text-xs text-red-500">Cannot exceed ₹{price}</p>
+                        )}
                   </div>
 
                   <div>

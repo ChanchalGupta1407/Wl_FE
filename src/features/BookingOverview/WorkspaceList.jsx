@@ -296,15 +296,15 @@ const WorkspaceList = ({
           <div className="col-span-full text-center py-16">
             <Icon name="Search" className="w-10 h-10 mx-auto text-gray-300 mb-4" />
 
-            <div className="text-gray-700 text-lg font-semibold mb-1">No workspaces found</div>
+            <div className="text-gray-700 text-lg font-semibold mb-1">Coming Soon...</div>
 
             {filters?.nearby ? (
-              <p className="text-gray-500 text-sm">
-                No workspaces within {NEARBY_CONFIG.DEFAULT_RADIUS_KM} km of your location.
+              <p className="text-gray-500 text-sm max-w-md mx-auto leading-relaxed">
+                We're rapidly expanding our network. Currently, no workspaces are available within {NEARBY_CONFIG.DEFAULT_RADIUS_KM} km of your location.
               </p>
             ) : (
-              <p className="text-gray-500 text-sm">
-                Try adjusting filters or searching another location.
+              <p className="text-gray-500 text-sm max-w-md mx-auto leading-relaxed">
+                We're working hard to bring premium workspaces to this area. In the meantime, try exploring other locations or adjusting your filters.
               </p>
             )}
           </div>

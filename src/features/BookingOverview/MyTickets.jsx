@@ -1,4 +1,4 @@
-﻿import React, { useState } from 'react';
+import React, { useState } from 'react';
 import { useSelector } from 'react-redux';
 import Icon from '../../components/Icon/Icon';
 import { useGetUserSupportTicketsQuery } from '../../store/services/supportTicketApi';
@@ -139,12 +139,12 @@ const MyTickets = () => {
             <h3 className="text-base md:text-lg font-medium text-gray-700 mt-4">
               {statusFilter
                 ? `No ${statusFilter.replace('_', ' ').toLowerCase()} tickets found`
-                : 'No tickets yet'}
+                : 'All caught up!'}
             </h3>
-            <p className="text-xs md:text-sm text-gray-500 mt-2">
+            <p className="text-xs md:text-sm text-gray-500 mt-2 max-w-md mx-auto leading-relaxed">
               {statusFilter
                 ? 'Try changing the filter or raise a new ticket.'
-                : "Having an issue? Raise a support ticket and we'll help you out."}
+                : "You have no active support tickets. Having an issue? Raise a ticket and we'll help you out."}
             </p>
             <button
               onClick={() => setShowRaiseModal(true)}

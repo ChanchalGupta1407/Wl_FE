@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useForgetPasswordMutation } from '@/store/services/userApi';
 import EmailPage from '../components/EmailPage';
@@ -123,8 +123,8 @@ const ForgotPassword = () => {
             <button
               type="submit"
               disabled={!isValidEmail}
-              className={`w-full text-white py-2 rounded-lg text-lg bg-[#0d9488] font-semibold transition duration-200 ${
-                isValidEmail ? 'button cursor-pointer' : 'bg-gray-50 cursor-not-allowed'
+              className={`w-full py-2 rounded-lg text-lg font-semibold transition duration-200 ${
+                isValidEmail ? 'bg-[#0d9488] text-white cursor-pointer hover:opacity-90' : 'bg-gray-200 text-gray-400 cursor-not-allowed'
               }`}
             >
               Next
@@ -138,8 +138,8 @@ const ForgotPassword = () => {
             <button
               type="submit"
               disabled={isLoading}
-              className={`w-full text-white py-2 bg-[#0d9488] rounded-lg text-lg font-semibold transition duration-200 ${
-                !isLoading ? 'button cursor-pointer' : 'bg-gray-50 cursor-not-allowed'
+              className={`w-full py-2 rounded-lg text-lg font-semibold transition duration-200 ${
+                !isLoading ? 'bg-[#0d9488] text-white cursor-pointer hover:opacity-90' : 'bg-gray-200 text-gray-400 cursor-not-allowed'
               }`}
             >
               {isLoading ? 'Sending...' : 'Send Reset Link'}

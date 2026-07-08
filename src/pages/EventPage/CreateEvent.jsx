@@ -1557,37 +1557,52 @@ const CreateEvent = ({ role = 'professional' }) => {
                     </p>
                   </div>
                   <p className="mt-3 text-sm font-medium text-slate-600">
-                    Only image files up to 1 MB are allowed.
+                    Only image files up to 1 MB are allowed. Recommended aspect ratio is 16:9 for best visibility on the event detail page.
                   </p>
 
                   {formData.images.length > 0 && (
-                    <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                      {formData.images.map((imageUrl, index) => (
-                        <div
-                          key={`${imageUrl}-${index + 1}`}
-                          className="mx-auto w-full max-w-[280px] overflow-hidden rounded-2xl border border-slate-200 bg-white"
-                        >
-                          <div className="aspect-[4/3] w-full overflow-hidden bg-slate-100">
-                            <img
-                              src={imageUrl}
-                              alt={`Event upload ${index + 1}`}
-                              className="h-full w-full object-cover"
-                            />
-                          </div>
-                          <div className="flex items-center justify-between px-3 py-2 text-xs">
-                            <span className="font-semibold text-slate-600">
-                              {index === 0 ? 'Cover image' : `Image ${index + 1}`}
-                            </span>
-                            <button
-                              type="button"
-                              onClick={() => handleRemoveImage(imageUrl)}
-                              className="font-semibold text-red-500"
-                            >
-                              Remove
-                            </button>
-                          </div>
+                    <div className="mt-6">
+                      <div className="mb-4">
+                        <p className="text-sm font-semibold text-slate-700">Cover Image Preview (Event Detail Page)</p>
+                        <p className="text-xs text-slate-500 mb-2">This is exactly how your cover image will be cropped on the event page (16:9 ratio).</p>
+                        <div className="relative w-full overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 aspect-video max-h-[400px]">
+                          <img
+                            src={formData.images[0]}
+                            alt="Cover Preview"
+                            className="h-full w-full object-cover"
+                          />
                         </div>
-                      ))}
+                      </div>
+                      
+                      <p className="text-sm font-semibold text-slate-700 mb-2">All Uploaded Images</p>
+                      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                        {formData.images.map((imageUrl, index) => (
+                          <div
+                            key={`${imageUrl}-${index + 1}`}
+                            className="w-full overflow-hidden rounded-2xl border border-slate-200 bg-white"
+                          >
+                            <div className="aspect-[4/3] w-full overflow-hidden bg-slate-100 relative group">
+                              <img
+                                src={imageUrl}
+                                alt={`Event upload ${index + 1}`}
+                                className="h-full w-full object-cover"
+                              />
+                            </div>
+                            <div className="flex items-center justify-between px-3 py-2 text-xs">
+                              <span className="font-semibold text-slate-600">
+                                {index === 0 ? 'Cover image' : `Image ${index + 1}`}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => handleRemoveImage(imageUrl)}
+                                className="font-semibold text-red-500"
+                              >
+                                Remove
+                              </button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
                     </div>
                   )}
                 </div>

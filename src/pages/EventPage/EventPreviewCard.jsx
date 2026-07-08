@@ -1,4 +1,5 @@
 import Button from '../../components/common/Button';
+import { EVENT_CATEGORY_IMAGES, EVENT_DEFAULT_IMAGE } from './eventConstants';
 import {
   formatCategoryLabel,
   formatCurrency,
@@ -30,7 +31,7 @@ const EventPreviewCard = ({ event, onViewEvent, onJoinEvent }) => {
     <article className="group overflow-hidden rounded-[28px] border border-slate-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl">
       <div className="relative aspect-[4/3] w-full overflow-hidden bg-slate-100">
         <img
-          src={event.images?.[0] || event.image}
+          src={event.image || EVENT_CATEGORY_IMAGES[Array.isArray(event.category) ? event.category[0] : event.category] || EVENT_DEFAULT_IMAGE}
           alt={event.title}
           className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
         />

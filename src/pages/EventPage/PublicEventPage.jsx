@@ -26,7 +26,7 @@ import {
   getEventSortTime,
   getTimeBucket,
 } from './eventPageUtils';
-import { EVENT_TIME_OPTIONS } from './eventConstants';
+import { EVENT_TIME_OPTIONS, EVENT_CATEGORY_IMAGES, EVENT_DEFAULT_IMAGE } from './eventConstants';
 
 const PublicEventsPage = () => {
   const navigate = useNavigate();
@@ -645,15 +645,14 @@ const PublicEventsPage = () => {
                     key={category}
                     type="button"
                     onClick={() => setSelectedCategory(category)}
-                    className="group relative overflow-hidden rounded-2xl"
+                    className="group relative flex h-40 flex-col items-center justify-center overflow-hidden rounded-2xl bg-[#0f291e] transition-colors hover:bg-[#133628]"
                   >
                     <img
-                      src={event?.image}
+                      src={EVENT_CATEGORY_IMAGES[category] || EVENT_DEFAULT_IMAGE}
                       alt={category}
-                      className="h-40 w-full object-cover transition duration-500 group-hover:scale-105"
+                      className="mb-4 h-20 w-20 rounded-full object-cover shadow-lg transition duration-500 group-hover:scale-110"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 to-transparent" />
-                    <div className="absolute inset-x-0 bottom-0 p-4 text-left text-white">
+                    <div className="absolute inset-x-0 bottom-0 p-3 text-center text-white">
                       <p className="text-lg font-bold">{category}</p>
                     </div>
                   </button>
@@ -716,7 +715,7 @@ const PublicEventsPage = () => {
                   >
                     <div className="relative">
                       <img
-                        src={event.image}
+                        src={event.image || EVENT_CATEGORY_IMAGES[Array.isArray(event.category) ? event.category[0] : event.category] || EVENT_DEFAULT_IMAGE}
                         alt={event.title}
                         className="h-56 w-full object-cover"
                       />

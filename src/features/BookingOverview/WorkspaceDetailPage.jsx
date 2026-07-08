@@ -441,9 +441,16 @@ const WorkspaceDetailPage = () => {
   };
 
   const openGoogleMapsByCoords = (lat, lng) => {
-    if (!lat || !lng) return;
+    let destination = '';
+    if (isAddressAvailable && workspaceAddress) {
+      destination = encodeURIComponent(workspaceAddress);
+    } else if (lat && lng) {
+      destination = `${lat},${lng}`;
+    } else {
+      return;
+    }
 
-    const url = `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
+    const url = `https://www.google.com/maps/dir/?api=1&destination=${destination}`;
     window.open(url, '_blank');
   };
 

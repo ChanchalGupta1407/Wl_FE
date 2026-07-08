@@ -6,6 +6,7 @@ import {
   formatTimeRange,
   getEventSchedule,
 } from './eventPageUtils';
+import { EVENT_CATEGORY_IMAGES, EVENT_DEFAULT_IMAGE } from './eventConstants';
 
 const PastEventsSection = ({ events, compact }) => {
   const [lightboxSrc, setLightboxSrc] = useState(null);
@@ -75,7 +76,7 @@ const PastEventsSection = ({ events, compact }) => {
                 <div className="grid gap-0 lg:grid-cols-[1.1fr_0.9fr]">
                   <div className="relative min-h-[240px] sm:min-h-[320px] overflow-hidden">
                     <img
-                      src={event.images?.[0] || event.image}
+                      src={event.images?.[0] || event.image || EVENT_CATEGORY_IMAGES[Array.isArray(event.category) ? event.category[0] : event.category] || EVENT_DEFAULT_IMAGE}
                       alt={event.title}
                       className="h-full w-full object-cover grayscale-[40%] transition-all hover:grayscale-0"
                     />

@@ -156,9 +156,9 @@ const WorkspaceCard = ({
           <span className="truncate">
             {workspace.address?.formattedAddress || 'Location not specified'}
           </span>
-          {hasCoords && workspace?.address?.formattedAddress && (
+          {workspace?.address?.formattedAddress && (
             <a
-              href={`https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`}
+              href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(workspace.address.formattedAddress)}`}
               target="_blank"
               rel="noopener noreferrer"
               className="text-xs text-[#0d9488] underline whitespace-nowrap shrink-0"

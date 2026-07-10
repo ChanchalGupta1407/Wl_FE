@@ -177,7 +177,7 @@ const CTA = () => {
               <Link
                 to="/workspace"
                 id="cta-find-workspaces"
-                className="inline-flex items-center gap-2 bg-white hover:bg-gray-50 text-slate-900 font-bold px-6 py-3.5 rounded-2xl shadow-[0_4px_20px_rgba(255,255,255,0.15)] hover:shadow-[0_6px_30px_rgba(255,255,255,0.25)] transition-all duration-300 hover:-translate-y-0.5"
+                className="inline-flex items-center gap-2 bg-[linear-gradient(135deg,#20b08e,#0d9488)] hover:bg-[linear-gradient(135deg,#24c9a0,#13c2b3)] text-white font-bold px-6 py-3.5 rounded-2xl shadow-[0_4px_20px_rgba(13,148,136,0.4)] hover:shadow-[0_6px_30px_rgba(13,148,136,0.6)] transition-all duration-300 hover:-translate-y-0.5"
               >
                 Find Workspaces <LuArrowRight className="w-4 h-4" />
               </Link>

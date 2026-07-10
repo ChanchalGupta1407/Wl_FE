@@ -77,11 +77,17 @@ const FAQ = () => {
                       )}
                     </div>
                   </Button>
-                  {isOpen && (
-                    <div className="px-6 pb-6 pt-0 text-gray-600 animate-accordion-down">
-                      <p>{faq.answer}</p>
+                  <div
+                    className={`grid transition-all duration-300 ease-in-out ${
+                      isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+                    }`}
+                  >
+                    <div className="overflow-hidden">
+                      <div className="px-6 pb-6 pt-0 text-gray-600">
+                        <p>{faq.answer}</p>
+                      </div>
                     </div>
-                  )}
+                  </div>
                 </div>
               </div>
             );

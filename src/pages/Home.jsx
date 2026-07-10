@@ -270,6 +270,16 @@ const Home = () => {
       title: 'Prime Locations',
       description: 'Work from convenient locations across the city',
     },
+    {
+      icon: '247Access',
+      title: 'Flexible Booking',
+      description: 'Book by the hour, day, week, or month — pay only for what you use',
+    },
+    {
+      icon: 'MeetingRoom',
+      title: 'Vibrant Community',
+      description: 'Join a growing network of remote professionals, freelancers, and creators',
+    },
   ];
 
   const entities = [
@@ -386,7 +396,7 @@ premium hospitality space for work India,"
         </div>
 
         {/* Additional Benefits Section */}
-        <section className="py-16 px-4 content-visibility-auto relative overflow-hidden bg-gradient-to-b from-[#0d9488] to-[#0b7e74]">
+        <section className="py-24 px-4 content-visibility-auto relative overflow-hidden bg-gradient-to-b from-[#0d9488] to-[#0b7e74]">
           {/* Subtle texture orbs */}
           <div className="absolute inset-0 pointer-events-none">
             <div className="absolute -top-20 -left-20 w-80 h-80 bg-white/5 rounded-full blur-[80px]" />
@@ -400,11 +410,14 @@ premium hospitality space for work India,"
             />
           </div>
           <div className="container mx-auto relative z-10">
-            <h2 className="text-lg md:text-xl lg:text-2xl xl:text-3xl font-bold text-center text-white mb-4 fade-in">
+            <h2 className="text-lg md:text-xl lg:text-2xl xl:text-3xl font-bold text-center text-white mb-3 fade-in">
               EXCLUSIVE BENEFITS
             </h2>
-            <div className="w-full max-w-3xl mx-auto h-px bg-white/30 mb-12 fade-in"></div>
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+            <p className="text-teal-100/70 text-center text-sm md:text-base max-w-lg mx-auto mb-4 fade-in">
+              Every workspace comes loaded with perks designed for productive, comfortable work sessions.
+            </p>
+            <div className="w-full max-w-3xl mx-auto h-px bg-white/30 mb-14 fade-in"></div>
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
               {benefits.map((benefit, index) => (
                 <div
                   key={index}
@@ -472,12 +485,12 @@ premium hospitality space for work India,"
 
         {/* Featured Workspace */}
         <section
-          className="py-10 px-4 content-visibility-auto bg-white"
+          className="py-20 px-4 content-visibility-auto bg-white"
           data-aos="fade-up"
           data-aos-duration="1000"
           data-aos-easing="ease-in-out"
         >
-          <div className="container mx-auto">
+          <div className="container mx-auto max-w-6xl">
             <div className="bg-[#0d9488] rounded-3xl overflow-hidden shadow-2xl fade-in">
               <div className="flex flex-col md:flex-row">
                 <div className="md:w-1/2 relative overflow-hidden">
@@ -493,18 +506,38 @@ premium hospitality space for work India,"
                     FEATURED
                   </div>
                 </div>
-                <div className="md:w-1/2 p-8 text-white flex flex-col justify-center">
+                <div className="md:w-1/2 p-10 md:p-12 text-white flex flex-col justify-center">
                   <h3 className="text-lg md:text-xl lg:text-2xl font-bold mb-4">
                     Premium Workspace Experience
                   </h3>
-                  <p className="mb-6 text-[#ccfbf1]">
+                  <p className="mb-6 text-[#ccfbf1] leading-relaxed">
                     Experience a new level of productivity in our premium workspaces designed for
                     focus and collaboration. Enjoy ergonomic furniture, high-speed internet, and a
                     vibrant community of professionals.
                   </p>
+                  <ul className="space-y-3 mb-8">
+                    <li className="flex items-center gap-3 text-teal-100/90 text-sm">
+                      <span className="w-5 h-5 rounded-full bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
+                        <svg className="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" /></svg>
+                      </span>
+                      High-speed Wi-Fi & unlimited charging stations
+                    </li>
+                    <li className="flex items-center gap-3 text-teal-100/90 text-sm">
+                      <span className="w-5 h-5 rounded-full bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
+                        <svg className="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" /></svg>
+                      </span>
+                      Ergonomic seating & quiet work zones
+                    </li>
+                    <li className="flex items-center gap-3 text-teal-100/90 text-sm">
+                      <span className="w-5 h-5 rounded-full bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
+                        <svg className="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" /></svg>
+                      </span>
+                      Community of 10K+ professionals & growing
+                    </li>
+                  </ul>
                   <div className="flex space-x-4">
                     <Link to="/signin">
-                      <div className="inline-flex items-center justify-center gap-2 whitespace-nowrap bg-white text-[#0d9488] hover:bg-teal-50 transition-colors font-semibold rounded-full px-6 py-2 flex">
+                      <div className="inline-flex items-center justify-center gap-2 whitespace-nowrap bg-white text-[#0d9488] hover:bg-teal-50 transition-colors font-semibold rounded-full px-6 py-2.5 flex">
                         Book Now
                         <IoArrowForwardSharp className="h-5 w-5 ml-2" />
                       </div>

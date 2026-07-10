@@ -4,6 +4,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useGetAllEntityDataMutation } from '../store/services/bookingApi';
 import { useGetActiveServiceLocationsQuery } from '../store/services/masterDataApi';
 import { Link, useNavigate } from 'react-router-dom';
+import { HashLink } from 'react-router-hash-link';
 import Icon from './Icon/Icon';
 import WorkspaceHeroSlider from './WorkspaceHeroSlider';
 import toastService from '../utils/toastService';
@@ -26,33 +27,34 @@ const QUICK_ACTIONS = [
     to: '/workspace',
     iconName: 'Coffee',
     label: 'Book a Cafe',
-    desc: 'Quiet corners with premium coffee',
-    color: 'from-teal-400 to-teal-600',
-    glow: 'rgba(45,212,191,0.6)',
+    desc: 'Find quiet corners with premium coffee & fast Wi-Fi',
+    color: 'from-[#0d9488] to-[#0b7e74]',
+    glow: 'rgba(13,148,136,0.5)',
   },
   {
-    to: '/events/create',
+    to: '/events',
     iconName: 'LiveMusic',
     label: 'Host an Event',
-    desc: 'Perfect venues for meetups',
-    color: 'from-purple-400 to-purple-600',
-    glow: 'rgba(168,85,247,0.6)',
+    desc: 'Curated venues for meetups, workshops & networking',
+    color: 'from-[#107a70] to-[#0a6b62]',
+    glow: 'rgba(16,122,112,0.5)',
   },
   {
     to: '/working-professional/subscription-plans',
     iconName: '247Access',
     label: 'Memberships',
-    desc: 'Day passes & rolling plans',
-    color: 'from-amber-400 to-amber-600',
-    glow: 'rgba(251,191,36,0.6)',
+    desc: 'Flexible day passes & rolling subscription plans',
+    color: 'from-[#14a898] to-[#0d9488]',
+    glow: 'rgba(20,168,152,0.5)',
   },
   {
-    to: '/organisation',
+    to: '#organisation-teaser',
     iconName: 'MeetingRoom',
     label: 'Corporate Plans',
-    desc: 'WorkLeisure for your team',
-    color: 'from-blue-400 to-blue-600',
-    glow: 'rgba(96,165,250,0.6)',
+    desc: 'Workspace solutions designed for your entire team',
+    color: 'from-[#0e8880] to-[#0a6b62]',
+    glow: 'rgba(14,136,128,0.5)',
+    comingSoon: true,
   },
 ];
 
@@ -398,8 +400,28 @@ export default function Hero({ title, description }) {
           </div>
         </div>
 
+        {/* ─── How It Works Strip ─── */}
+        <div className="flex justify-center mb-10 animate-in fade-in duration-700 delay-250">
+          <div className="inline-flex items-center gap-3 sm:gap-5 text-teal-200/70 text-xs sm:text-sm font-medium">
+            <span className="flex items-center gap-2">
+              <span className="w-6 h-6 rounded-full bg-teal-500/20 border border-teal-400/30 text-teal-300 text-xs font-bold flex items-center justify-center">1</span>
+              Choose a city
+            </span>
+            <svg className="w-4 h-4 text-teal-400/40 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg>
+            <span className="flex items-center gap-2">
+              <span className="w-6 h-6 rounded-full bg-teal-500/20 border border-teal-400/30 text-teal-300 text-xs font-bold flex items-center justify-center">2</span>
+              Pick a workspace
+            </span>
+            <svg className="w-4 h-4 text-teal-400/40 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg>
+            <span className="flex items-center gap-2">
+              <span className="w-6 h-6 rounded-full bg-teal-500/20 border border-teal-400/30 text-teal-300 text-xs font-bold flex items-center justify-center">3</span>
+              Book & work
+            </span>
+          </div>
+        </div>
+
         {/* ─── Stats Row ─── */}
-        <div className="flex justify-center mb-14 animate-in fade-in duration-700 delay-300">
+        <div className="flex justify-center mb-20 animate-in fade-in duration-700 delay-300">
           <div className="flex flex-wrap justify-center gap-x-8 gap-y-4">
             {STATS.map((stat, i) => (
               <div key={i} className="flex items-center gap-2.5 text-center">
@@ -439,9 +461,13 @@ export default function Hero({ title, description }) {
         </div>
 
         {/* ─── macOS Dock — Quick Action Dock ─── */}
+        {/* ─── Explore More Label ─── */}
+        <div className="text-center mb-4 animate-in fade-in duration-700 delay-450">
+          <p className="text-teal-300/50 text-xs font-medium uppercase tracking-[0.2em]">Quick Actions</p>
+        </div>
         <div className="flex justify-center animate-in fade-in slide-in-from-bottom-10 duration-700 delay-500 relative z-20">
           <div
-            className="inline-flex items-end gap-1 sm:gap-2 px-3 sm:px-5 py-3 rounded-2xl"
+            className="inline-flex items-end gap-5 sm:gap-8 px-6 sm:px-10 py-5 rounded-[2rem]"
             style={{
               background: 'rgba(255,255,255,0.10)',
               backdropFilter: 'blur(20px)',
@@ -455,7 +481,8 @@ export default function Hero({ title, description }) {
               const scale = getDockScale(hoveredDockIndex, i);
               const isHovered = hoveredDockIndex === i;
               return (
-                <Link
+                <HashLink
+                  smooth
                   key={action.label}
                   to={action.to}
                   title={action.desc}
@@ -469,7 +496,7 @@ export default function Hero({ title, description }) {
                 >
                   {/* Icon container */}
                   <div
-                    className={`relative w-12 h-12 sm:w-14 sm:h-14 rounded-2xl flex items-center justify-center bg-gradient-to-br ${action.color} shadow-lg`}
+                    className={`relative w-32 h-32 sm:w-40 sm:h-40 rounded-3xl flex items-center justify-center bg-gradient-to-br ${action.color} shadow-lg`}
                     style={{
                       boxShadow: isHovered
                         ? `0 0 0 2px rgba(255,255,255,0.3), 0 8px 24px ${action.glow}`
@@ -477,18 +504,23 @@ export default function Hero({ title, description }) {
                       transition: 'box-shadow 0.2s ease',
                     }}
                   >
-                    <Icon name={action.iconName} className="w-7 h-7 sm:w-8 sm:h-8 text-white drop-shadow" />
+                    <Icon name={action.iconName} className="w-16 h-16 sm:w-20 sm:h-20 text-white drop-shadow" />
+                    {action.comingSoon && (
+                      <div className="absolute top-2 right-2 sm:top-3 sm:right-3 px-2 py-0.5 rounded-full bg-white/20 backdrop-blur-md border border-white/30 text-white text-[9px] sm:text-[10px] font-bold uppercase tracking-wider shadow-sm z-10 whitespace-nowrap">
+                        Coming Soon
+                      </div>
+                    )}
                     {/* Glossy top shine */}
                     <div className="absolute inset-x-1 top-1 h-1/3 rounded-t-xl bg-white/20 blur-sm pointer-events-none" />
                   </div>
                   {/* Label */}
                   <span
-                    className="text-white/80 font-medium leading-tight text-center"
-                    style={{ fontSize: '10px', maxWidth: '56px' }}
+                    className="text-white/80 font-medium leading-tight text-center whitespace-pre-wrap mt-2"
+                    style={{ fontSize: '14px', maxWidth: '120px' }}
                   >
                     {action.label}
                   </span>
-                </Link>
+                </HashLink>
               );
             })}
           </div>

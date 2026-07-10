@@ -381,15 +381,29 @@ premium hospitality space for work India,"
         <CityStrip />
 
         {/* WP Toolkit Section */}
-        <ProfessionalToolkit />
+        <div className="bg-gradient-to-b from-slate-50 to-white">
+          <ProfessionalToolkit />
+        </div>
 
         {/* Additional Benefits Section */}
-        <section className="py-10 px-4 bg-white content-visibility-auto">
-          <div className="container mx-auto">
-            <h2 className="text-lg md:text-xl lg:text-2xl xl:text-3xl font-bold text-center text-teal-400 mb-4 fade-in">
+        <section className="py-16 px-4 content-visibility-auto relative overflow-hidden bg-gradient-to-b from-[#0d9488] to-[#0b7e74]">
+          {/* Subtle texture orbs */}
+          <div className="absolute inset-0 pointer-events-none">
+            <div className="absolute -top-20 -left-20 w-80 h-80 bg-white/5 rounded-full blur-[80px]" />
+            <div className="absolute -bottom-20 -right-20 w-80 h-80 bg-white/5 rounded-full blur-[80px]" />
+            <div
+              className="absolute inset-0 opacity-[0.03]"
+              style={{
+                backgroundImage: `radial-gradient(circle at 1px 1px, white 1px, transparent 0)`,
+                backgroundSize: '32px 32px',
+              }}
+            />
+          </div>
+          <div className="container mx-auto relative z-10">
+            <h2 className="text-lg md:text-xl lg:text-2xl xl:text-3xl font-bold text-center text-white mb-4 fade-in">
               EXCLUSIVE BENEFITS
             </h2>
-            <div className="w-full max-w-3xl mx-auto h-px bg-[#0d9488] mb-12 fade-in"></div>
+            <div className="w-full max-w-3xl mx-auto h-px bg-white/30 mb-12 fade-in"></div>
             <div className="grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
               {benefits.map((benefit, index) => (
                 <div
@@ -403,6 +417,7 @@ premium hospitality space for work India,"
                     icon={benefit.icon}
                     title={benefit.title}
                     description={benefit.description}
+                    darkMode={true}
                   />
                 </div>
               ))}
@@ -457,13 +472,13 @@ premium hospitality space for work India,"
 
         {/* Featured Workspace */}
         <section
-          className="py-10 px-4 content-visibility-auto"
+          className="py-10 px-4 content-visibility-auto bg-white"
           data-aos="fade-up"
           data-aos-duration="1000"
           data-aos-easing="ease-in-out"
         >
           <div className="container mx-auto">
-            <div className="bg-white border border-gray-200 rounded-3xl overflow-hidden shadow-xl fade-in">
+            <div className="bg-[#0d9488] rounded-3xl overflow-hidden shadow-2xl fade-in">
               <div className="flex flex-col md:flex-row">
                 <div className="md:w-1/2 relative overflow-hidden">
                   <img
@@ -474,22 +489,22 @@ premium hospitality space for work India,"
                     className="w-full h-full object-cover transition-transform duration-700 hover:scale-110"
                     loading="lazy"
                   />
-                  <div className="absolute top-4 left-4 bg-teal-600 text-white px-4 py-2 rounded-full text-sm lg:text-base lg:font-bold">
+                  <div className="absolute top-4 left-4 bg-white/20 backdrop-blur-sm text-white px-4 py-2 rounded-full text-sm lg:text-base lg:font-bold border border-white/30">
                     FEATURED
                   </div>
                 </div>
-                <div className="md:w-1/2 p-8 text-gray-900 flex flex-col justify-center">
+                <div className="md:w-1/2 p-8 text-white flex flex-col justify-center">
                   <h3 className="text-lg md:text-xl lg:text-2xl font-bold mb-4">
                     Premium Workspace Experience
                   </h3>
-                  <p className="mb-6 text-gray-600">
+                  <p className="mb-6 text-[#ccfbf1]">
                     Experience a new level of productivity in our premium workspaces designed for
                     focus and collaboration. Enjoy ergonomic furniture, high-speed internet, and a
                     vibrant community of professionals.
                   </p>
                   <div className="flex space-x-4">
                     <Link to="/signin">
-                      <div className="inline-flex items-center justify-center gap-2 whitespace-nowrap bg-teal-600 hover:bg-teal-700 text-white transition-colors rounded-full px-6 py-2 flex ">
+                      <div className="inline-flex items-center justify-center gap-2 whitespace-nowrap bg-white text-[#0d9488] hover:bg-teal-50 transition-colors font-semibold rounded-full px-6 py-2 flex">
                         Book Now
                         <IoArrowForwardSharp className="h-5 w-5 ml-2" />
                       </div>
@@ -506,7 +521,7 @@ premium hospitality space for work India,"
           <OrgPortalTeaser />
         </section>
 
-        <div>
+        <div className="bg-gray-50 border-t border-gray-100">
           <FAQ />
         </div>
 

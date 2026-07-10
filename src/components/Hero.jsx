@@ -27,26 +27,47 @@ const QUICK_ACTIONS = [
     iconName: 'Coffee',
     label: 'Book a Cafe',
     desc: 'Quiet corners with premium coffee',
+    color: 'from-teal-400 to-teal-600',
+    glow: 'rgba(45,212,191,0.6)',
   },
   {
     to: '/events/create',
     iconName: 'LiveMusic',
     label: 'Host an Event',
     desc: 'Perfect venues for meetups',
+    color: 'from-purple-400 to-purple-600',
+    glow: 'rgba(168,85,247,0.6)',
   },
   {
     to: '/working-professional/subscription-plans',
     iconName: '247Access',
     label: 'Memberships',
     desc: 'Day passes & rolling plans',
+    color: 'from-amber-400 to-amber-600',
+    glow: 'rgba(251,191,36,0.6)',
   },
   {
     to: '/organisation',
     iconName: 'MeetingRoom',
     label: 'Corporate Plans',
     desc: 'WorkLeisure for your team',
+    color: 'from-blue-400 to-blue-600',
+    glow: 'rgba(96,165,250,0.6)',
   },
 ];
+
+/**
+ * Calculates the scale multiplier for a dock item based on its distance
+ * from the currently hovered item index. Mimics macOS Dock magnification.
+ */
+function getDockScale(hoveredIndex, itemIndex) {
+  if (hoveredIndex === null) return 1;
+  const dist = Math.abs(hoveredIndex - itemIndex);
+  if (dist === 0) return 1.6;
+  if (dist === 1) return 1.25;
+  if (dist === 2) return 1.1;
+  return 1;
+}
 
 export default function Hero({ title, description }) {
   const [searchTerm, setSearchTerm] = useState('');
@@ -54,6 +75,7 @@ export default function Hero({ title, description }) {
   const [userLocation, setUserLocation] = useState(null);
   const [cityDropdownOpen, setCityDropdownOpen] = useState(false);
   const [typeDropdownOpen, setTypeDropdownOpen] = useState(false);
+  const [hoveredDockIndex, setHoveredDockIndex] = useState(null);
 
   const cityDropdownRef = useRef(null);
   const typeDropdownRef = useRef(null);
@@ -416,35 +438,60 @@ export default function Hero({ title, description }) {
           />
         </div>
 
-        {/* ─── Quick Action Dock ─── */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5 animate-in fade-in slide-in-from-bottom-10 duration-700 delay-500 relative z-20">
-          {QUICK_ACTIONS.map((action) => (
-            <Link
-              key={action.label}
-              to={action.to}
-              className="group relative flex flex-col items-start bg-white hover:bg-gray-50 rounded-2xl p-6 border border-gray-100 shadow-[0_8px_30px_rgba(0,0,0,0.12)] hover:shadow-[0_20px_40px_rgba(0,0,0,0.2)] hover:border-teal-500/30 transition-all duration-500 hover:-translate-y-2 overflow-hidden"
-            >
-              
-              <div className="flex items-start justify-between w-full mb-6">
-                <div className="w-14 h-14 rounded-2xl flex items-center justify-center bg-teal-50 border border-teal-100 group-hover:bg-teal-600 transition-colors duration-500 shadow-sm">
-                  <Icon name={action.iconName} className="w-7 h-7 text-teal-600 group-hover:text-white transition-colors" />
-                </div>
-                {/* Arrow icon that fades in */}
-                <div className="w-8 h-8 rounded-full flex items-center justify-end text-teal-600/0 group-hover:text-teal-600 transition-all duration-300 transform -translate-x-2 group-hover:translate-x-0">
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                  </svg>
-                </div>
-              </div>
-
-              <h3 className="text-gray-900 font-bold text-lg mb-1.5 transition-colors group-hover:text-teal-700">
-                {action.label}
-              </h3>
-              <p className="text-gray-500 text-sm font-medium leading-relaxed">
-                {action.desc}
-              </p>
-            </Link>
-          ))}
+        {/* ─── macOS Dock — Quick Action Dock ─── */}
+        <div className="flex justify-center animate-in fade-in slide-in-from-bottom-10 duration-700 delay-500 relative z-20">
+          <div
+            className="inline-flex items-end gap-1 sm:gap-2 px-3 sm:px-5 py-3 rounded-2xl"
+            style={{
+              background: 'rgba(255,255,255,0.10)',
+              backdropFilter: 'blur(20px)',
+              WebkitBackdropFilter: 'blur(20px)',
+              border: '1px solid rgba(255,255,255,0.18)',
+              boxShadow: '0 24px 64px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.15)',
+            }}
+            onMouseLeave={() => setHoveredDockIndex(null)}
+          >
+            {QUICK_ACTIONS.map((action, i) => {
+              const scale = getDockScale(hoveredDockIndex, i);
+              const isHovered = hoveredDockIndex === i;
+              return (
+                <Link
+                  key={action.label}
+                  to={action.to}
+                  title={action.desc}
+                  onMouseEnter={() => setHoveredDockIndex(i)}
+                  className="flex flex-col items-center gap-1.5 select-none"
+                  style={{
+                    transform: `scale(${scale}) translateY(${isHovered ? '-8px' : hoveredDockIndex !== null && Math.abs(hoveredDockIndex - i) === 1 ? '-3px' : '0px'})`,
+                    transition: 'transform 0.2s cubic-bezier(0.34,1.56,0.64,1)',
+                    transformOrigin: 'bottom center',
+                  }}
+                >
+                  {/* Icon container */}
+                  <div
+                    className={`relative w-12 h-12 sm:w-14 sm:h-14 rounded-2xl flex items-center justify-center bg-gradient-to-br ${action.color} shadow-lg`}
+                    style={{
+                      boxShadow: isHovered
+                        ? `0 0 0 2px rgba(255,255,255,0.3), 0 8px 24px ${action.glow}`
+                        : '0 4px 12px rgba(0,0,0,0.3)',
+                      transition: 'box-shadow 0.2s ease',
+                    }}
+                  >
+                    <Icon name={action.iconName} className="w-7 h-7 sm:w-8 sm:h-8 text-white drop-shadow" />
+                    {/* Glossy top shine */}
+                    <div className="absolute inset-x-1 top-1 h-1/3 rounded-t-xl bg-white/20 blur-sm pointer-events-none" />
+                  </div>
+                  {/* Label */}
+                  <span
+                    className="text-white/80 font-medium leading-tight text-center"
+                    style={{ fontSize: '10px', maxWidth: '56px' }}
+                  >
+                    {action.label}
+                  </span>
+                </Link>
+              );
+            })}
+          </div>
         </div>
       </div>
     </section>

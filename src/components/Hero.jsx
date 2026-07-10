@@ -4,6 +4,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useGetAllEntityDataMutation } from '../store/services/bookingApi';
 import { useGetActiveServiceLocationsQuery } from '../store/services/masterDataApi';
 import { Link, useNavigate } from 'react-router-dom';
+import { HashLink } from 'react-router-hash-link';
 import Icon from './Icon/Icon';
 import WorkspaceHeroSlider from './WorkspaceHeroSlider';
 import toastService from '../utils/toastService';
@@ -26,27 +27,49 @@ const QUICK_ACTIONS = [
     to: '/workspace',
     iconName: 'Coffee',
     label: 'Book a Cafe',
-    desc: 'Quiet corners with premium coffee',
+    desc: 'Find quiet corners with premium coffee & fast Wi-Fi',
+    color: 'from-[#0d9488] to-[#0b7e74]',
+    glow: 'rgba(13,148,136,0.5)',
   },
   {
-    to: '/events/create',
+    to: '/events',
     iconName: 'LiveMusic',
     label: 'Host an Event',
-    desc: 'Perfect venues for meetups',
+    desc: 'Curated venues for meetups, workshops & networking',
+    color: 'from-[#107a70] to-[#0a6b62]',
+    glow: 'rgba(16,122,112,0.5)',
   },
   {
     to: '/working-professional/subscription-plans',
     iconName: '247Access',
     label: 'Memberships',
-    desc: 'Day passes & rolling plans',
+    desc: 'Flexible day passes & rolling subscription plans',
+    color: 'from-[#14a898] to-[#0d9488]',
+    glow: 'rgba(20,168,152,0.5)',
   },
   {
-    to: '/organisation',
+    to: '#organisation-teaser',
     iconName: 'MeetingRoom',
     label: 'Corporate Plans',
-    desc: 'WorkLeisure for your team',
+    desc: 'Workspace solutions designed for your entire team',
+    color: 'from-[#0e8880] to-[#0a6b62]',
+    glow: 'rgba(14,136,128,0.5)',
+    comingSoon: true,
   },
 ];
+
+/**
+ * Calculates the scale multiplier for a dock item based on its distance
+ * from the currently hovered item index. Mimics macOS Dock magnification.
+ */
+function getDockScale(hoveredIndex, itemIndex) {
+  if (hoveredIndex === null) return 1;
+  const dist = Math.abs(hoveredIndex - itemIndex);
+  if (dist === 0) return 1.6;
+  if (dist === 1) return 1.25;
+  if (dist === 2) return 1.1;
+  return 1;
+}
 
 export default function Hero({ title, description }) {
   const [searchTerm, setSearchTerm] = useState('');
@@ -54,6 +77,7 @@ export default function Hero({ title, description }) {
   const [userLocation, setUserLocation] = useState(null);
   const [cityDropdownOpen, setCityDropdownOpen] = useState(false);
   const [typeDropdownOpen, setTypeDropdownOpen] = useState(false);
+  const [hoveredDockIndex, setHoveredDockIndex] = useState(null);
 
   const cityDropdownRef = useRef(null);
   const typeDropdownRef = useRef(null);
@@ -376,8 +400,28 @@ export default function Hero({ title, description }) {
           </div>
         </div>
 
+        {/* ─── How It Works Strip ─── */}
+        <div className="flex justify-center mb-10 animate-in fade-in duration-700 delay-250">
+          <div className="inline-flex items-center gap-3 sm:gap-5 text-teal-200/70 text-xs sm:text-sm font-medium">
+            <span className="flex items-center gap-2">
+              <span className="w-6 h-6 rounded-full bg-teal-500/20 border border-teal-400/30 text-teal-300 text-xs font-bold flex items-center justify-center">1</span>
+              Choose a city
+            </span>
+            <svg className="w-4 h-4 text-teal-400/40 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg>
+            <span className="flex items-center gap-2">
+              <span className="w-6 h-6 rounded-full bg-teal-500/20 border border-teal-400/30 text-teal-300 text-xs font-bold flex items-center justify-center">2</span>
+              Pick a workspace
+            </span>
+            <svg className="w-4 h-4 text-teal-400/40 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg>
+            <span className="flex items-center gap-2">
+              <span className="w-6 h-6 rounded-full bg-teal-500/20 border border-teal-400/30 text-teal-300 text-xs font-bold flex items-center justify-center">3</span>
+              Book & work
+            </span>
+          </div>
+        </div>
+
         {/* ─── Stats Row ─── */}
-        <div className="flex justify-center mb-14 animate-in fade-in duration-700 delay-300">
+        <div className="flex justify-center mb-20 animate-in fade-in duration-700 delay-300">
           <div className="flex flex-wrap justify-center gap-x-8 gap-y-4">
             {STATS.map((stat, i) => (
               <div key={i} className="flex items-center gap-2.5 text-center">
@@ -416,35 +460,70 @@ export default function Hero({ title, description }) {
           />
         </div>
 
-        {/* ─── Quick Action Dock ─── */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5 animate-in fade-in slide-in-from-bottom-10 duration-700 delay-500 relative z-20">
-          {QUICK_ACTIONS.map((action) => (
-            <Link
-              key={action.label}
-              to={action.to}
-              className="group relative flex flex-col items-start bg-white hover:bg-gray-50 rounded-2xl p-6 border border-gray-100 shadow-[0_8px_30px_rgba(0,0,0,0.12)] hover:shadow-[0_20px_40px_rgba(0,0,0,0.2)] hover:border-teal-500/30 transition-all duration-500 hover:-translate-y-2 overflow-hidden"
-            >
-              
-              <div className="flex items-start justify-between w-full mb-6">
-                <div className="w-14 h-14 rounded-2xl flex items-center justify-center bg-teal-50 border border-teal-100 group-hover:bg-teal-600 transition-colors duration-500 shadow-sm">
-                  <Icon name={action.iconName} className="w-7 h-7 text-teal-600 group-hover:text-white transition-colors" />
-                </div>
-                {/* Arrow icon that fades in */}
-                <div className="w-8 h-8 rounded-full flex items-center justify-end text-teal-600/0 group-hover:text-teal-600 transition-all duration-300 transform -translate-x-2 group-hover:translate-x-0">
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                  </svg>
-                </div>
-              </div>
-
-              <h3 className="text-gray-900 font-bold text-lg mb-1.5 transition-colors group-hover:text-teal-700">
-                {action.label}
-              </h3>
-              <p className="text-gray-500 text-sm font-medium leading-relaxed">
-                {action.desc}
-              </p>
-            </Link>
-          ))}
+        {/* ─── macOS Dock — Quick Action Dock ─── */}
+        {/* ─── Explore More Label ─── */}
+        <div className="text-center mb-4 animate-in fade-in duration-700 delay-450">
+          <p className="text-teal-300/50 text-xs font-medium uppercase tracking-[0.2em]">Quick Actions</p>
+        </div>
+        <div className="flex justify-center animate-in fade-in slide-in-from-bottom-10 duration-700 delay-500 relative z-20">
+          <div
+            className="inline-flex items-end gap-5 sm:gap-8 px-6 sm:px-10 py-5 rounded-[2rem]"
+            style={{
+              background: 'rgba(255,255,255,0.10)',
+              backdropFilter: 'blur(20px)',
+              WebkitBackdropFilter: 'blur(20px)',
+              border: '1px solid rgba(255,255,255,0.18)',
+              boxShadow: '0 24px 64px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.15)',
+            }}
+            onMouseLeave={() => setHoveredDockIndex(null)}
+          >
+            {QUICK_ACTIONS.map((action, i) => {
+              const scale = getDockScale(hoveredDockIndex, i);
+              const isHovered = hoveredDockIndex === i;
+              return (
+                <HashLink
+                  smooth
+                  key={action.label}
+                  to={action.to}
+                  title={action.desc}
+                  onMouseEnter={() => setHoveredDockIndex(i)}
+                  className="flex flex-col items-center gap-1.5 select-none"
+                  style={{
+                    transform: `scale(${scale}) translateY(${isHovered ? '-8px' : hoveredDockIndex !== null && Math.abs(hoveredDockIndex - i) === 1 ? '-3px' : '0px'})`,
+                    transition: 'transform 0.2s cubic-bezier(0.34,1.56,0.64,1)',
+                    transformOrigin: 'bottom center',
+                  }}
+                >
+                  {/* Icon container */}
+                  <div
+                    className={`relative w-32 h-32 sm:w-40 sm:h-40 rounded-3xl flex items-center justify-center bg-gradient-to-br ${action.color} shadow-lg`}
+                    style={{
+                      boxShadow: isHovered
+                        ? `0 0 0 2px rgba(255,255,255,0.3), 0 8px 24px ${action.glow}`
+                        : '0 4px 12px rgba(0,0,0,0.3)',
+                      transition: 'box-shadow 0.2s ease',
+                    }}
+                  >
+                    <Icon name={action.iconName} className="w-16 h-16 sm:w-20 sm:h-20 text-white drop-shadow" />
+                    {action.comingSoon && (
+                      <div className="absolute top-2 right-2 sm:top-3 sm:right-3 px-2 py-0.5 rounded-full bg-white/20 backdrop-blur-md border border-white/30 text-white text-[9px] sm:text-[10px] font-bold uppercase tracking-wider shadow-sm z-10 whitespace-nowrap">
+                        Coming Soon
+                      </div>
+                    )}
+                    {/* Glossy top shine */}
+                    <div className="absolute inset-x-1 top-1 h-1/3 rounded-t-xl bg-white/20 blur-sm pointer-events-none" />
+                  </div>
+                  {/* Label */}
+                  <span
+                    className="text-white/80 font-medium leading-tight text-center whitespace-pre-wrap mt-2"
+                    style={{ fontSize: '14px', maxWidth: '120px' }}
+                  >
+                    {action.label}
+                  </span>
+                </HashLink>
+              );
+            })}
+          </div>
         </div>
       </div>
     </section>

@@ -7,6 +7,7 @@ import Button from './common/Button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../features/BookingOverview/ui/select';
 import { useGetActiveServiceLocationsQuery } from '../store/services/masterDataApi';
 import Logo from '../../public/latestLogo.webp';
+import SmallLogo from '../../public/WL_Logo.webp';
 import Icon from './Icon/Icon';
 export default function Navbar() {
   const [open, setOpen] = useState(false);
@@ -90,14 +91,14 @@ export default function Navbar() {
             <Link
               to="/"
               onClick={() => window.scrollTo(0, 0)}
-              className="flex items-center gap-2 relative right-10 md:right-4 lg:right-6"
+              className="flex items-center gap-2 ml-4 md:ml-6"
               aria-label="WorkLeisure Home"
             >
               <img
-                src={Logo}
+                src={SmallLogo}
                 name="WL"
                 alt="WorkLeisure"
-                className="h-[300px] w-[270px] md:w-[310px] md:h-[310px] lg:w-[310px] lg:h-[310px] object-contain"
+                className="h-12 w-12 md:h-14 md:w-14 object-contain rounded-full"
               />
             </Link>
 
@@ -326,7 +327,7 @@ export default function Navbar() {
                         <SelectValue placeholder="City" />
                       </SelectTrigger>
                       <SelectContent className="z-[999999]">
-                        {['Jaipur', 'Ahmedabad', 'Kota'].map(city => (
+                        {dynamicCities.map(city => (
                           <SelectItem key={city} value={city}>{city}</SelectItem>
                         ))}
                       </SelectContent>

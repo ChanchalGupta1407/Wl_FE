@@ -11,15 +11,16 @@ const BENTO_CARDS = [
     imageKey: 'CafeWorkspace.webp',
     imageAlt: 'Work Anywhere',
     iconName: 'Coffee',
-    iconBg: 'bg-teal-500/15',
-    iconBorder: 'border-teal-500/25',
-    iconColor: 'text-teal-600',
+    iconBg: 'bg-teal-500/10',
+    iconBorder: 'border-teal-500/20',
+    iconColor: 'text-teal-700',
     hoverBorder: 'hover:border-teal-500/40',
     hoverGlow: 'hover:shadow-[0_20px_60px_rgba(13,148,136,0.12)]',
     hoverGradient: 'from-teal-500/8',
-    ctaColor: 'text-teal-600 hover:text-teal-500',
+    ctaColor: 'text-teal-700 hover:text-teal-600',
     title: 'Work Anywhere',
     desc: 'Book premium cafes, lounges, and hotels tailored for deep work. Say goodbye to noisy, crowded spaces and hello to elite productivity.',
+    stat: '200+ venues listed',
     ctaText: 'Find Workspaces',
     ctaLink: '/workspace',
     imageDirection: 'md:bg-gradient-to-l',
@@ -29,15 +30,16 @@ const BENTO_CARDS = [
     span: '',
     imageKey: null,
     iconName: '247Access',
-    iconBg: 'bg-amber-500/15',
-    iconBorder: 'border-amber-500/25',
-    iconColor: 'text-amber-600',
-    hoverBorder: 'hover:border-amber-500/40',
-    hoverGlow: 'hover:shadow-[0_20px_60px_rgba(245,158,11,0.10)]',
-    hoverGradient: 'from-amber-500/8',
-    ctaColor: 'text-amber-600 hover:text-amber-500',
+    iconBg: 'bg-teal-600/10',
+    iconBorder: 'border-teal-600/20',
+    iconColor: 'text-teal-700',
+    hoverBorder: 'hover:border-teal-600/35',
+    hoverGlow: 'hover:shadow-[0_20px_60px_rgba(13,148,136,0.10)]',
+    hoverGradient: 'from-teal-600/8',
+    ctaColor: 'text-teal-700 hover:text-teal-600',
     title: 'Ultimate Flexibility',
     desc: 'Day passes and rolling subscriptions designed specifically for remote workers. Pay only for what you actually use.',
+    stat: 'From ₹150/hr',
     ctaText: 'View Memberships',
     ctaLink: '/working-professional/subscription-plans',
   },
@@ -45,15 +47,16 @@ const BENTO_CARDS = [
     span: '',
     imageKey: null,
     iconName: 'LiveMusic',
-    iconBg: 'bg-purple-500/15',
-    iconBorder: 'border-purple-500/25',
-    iconColor: 'text-purple-600',
-    hoverBorder: 'hover:border-purple-500/40',
-    hoverGlow: 'hover:shadow-[0_20px_60px_rgba(168,85,247,0.10)]',
-    hoverGradient: 'from-purple-500/8',
-    ctaColor: 'text-purple-600 hover:text-purple-500',
+    iconBg: 'bg-teal-500/12',
+    iconBorder: 'border-teal-500/20',
+    iconColor: 'text-teal-600',
+    hoverBorder: 'hover:border-teal-500/35',
+    hoverGlow: 'hover:shadow-[0_20px_60px_rgba(13,148,136,0.10)]',
+    hoverGradient: 'from-teal-500/8',
+    ctaColor: 'text-teal-600 hover:text-teal-500',
     title: 'Host & Join Events',
     desc: 'Discover local professional gatherings or host your own workshops. Our venues are fully equipped for modern meetups.',
+    stat: '30+ events monthly',
     ctaText: 'Explore Events',
     ctaLink: '/events',
   },
@@ -62,15 +65,16 @@ const BENTO_CARDS = [
     imageKey: 'MeetingRoom.webp',
     imageAlt: 'Network and Connect',
     iconName: 'MeetingRoom',
-    iconBg: 'bg-blue-500/15',
-    iconBorder: 'border-blue-500/25',
-    iconColor: 'text-blue-600',
-    hoverBorder: 'hover:border-blue-500/40',
-    hoverGlow: 'hover:shadow-[0_20px_60px_rgba(59,130,246,0.10)]',
-    hoverGradient: 'from-blue-500/8',
-    ctaColor: 'text-blue-600 hover:text-blue-500',
+    iconBg: 'bg-teal-600/12',
+    iconBorder: 'border-teal-600/20',
+    iconColor: 'text-teal-700',
+    hoverBorder: 'hover:border-teal-600/35',
+    hoverGlow: 'hover:shadow-[0_20px_60px_rgba(13,148,136,0.10)]',
+    hoverGradient: 'from-teal-600/8',
+    ctaColor: 'text-teal-700 hover:text-teal-600',
     title: 'Network & Connect',
     desc: 'Build your professional circle within the WorkLeisure community. Connect with freelancers, founders, and creators directly in your city.',
+    stat: '3 cities & growing',
     ctaText: 'Join the Community',
     ctaLink: '/events',
     imageDirection: 'md:bg-gradient-to-r',
@@ -80,29 +84,32 @@ const BENTO_CARDS = [
 
 export default function ProfessionalToolkit() {
   return (
-    <section className="py-24 px-4 bg-white overflow-hidden relative">
+    <section className="py-32 px-4 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-teal-50/80 via-white to-slate-50 overflow-hidden relative">
       {/* Background glow effects */}
       <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
-        <div className="absolute top-1/4 -left-1/4 w-[500px] h-[500px] bg-teal-500/8 rounded-full blur-[120px]" />
-        <div className="absolute bottom-1/4 -right-1/4 w-[500px] h-[500px] bg-purple-500/8 rounded-full blur-[120px]" />
+        <div className="absolute top-1/4 -left-1/4 w-[600px] h-[600px] bg-teal-400/20 rounded-full blur-[120px]" />
+        <div className="absolute bottom-1/4 -right-1/4 w-[600px] h-[600px] bg-emerald-400/15 rounded-full blur-[120px]" />
       </div>
 
       <div className="container mx-auto max-w-6xl relative z-10">
         {/* Section Header */}
-        <div className="text-center mb-20" data-aos="fade-up">
+        <div className="text-center mb-24" data-aos="fade-up">
           <p className="text-xs font-bold tracking-[0.25em] uppercase text-teal-600 mb-4">
             The Professional Toolkit
           </p>
-          <h2 className="text-4xl md:text-5xl lg:text-6xl font-extrabold text-slate-900 leading-tight max-w-3xl mx-auto">
+          <h2 className="text-4xl md:text-5xl lg:text-6xl font-extrabold text-slate-900 leading-tight max-w-3xl mx-auto mb-5">
             Everything you need to{' '}
             <span className="text-transparent bg-clip-text bg-[linear-gradient(to_right,#20b08e,#0d9488)]">
               work, connect, and thrive.
             </span>
           </h2>
+          <p className="text-slate-500 text-lg max-w-xl mx-auto leading-relaxed">
+            From finding your perfect workspace to building your professional network — we’ve got every angle covered.
+          </p>
         </div>
 
         {/* Bento Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 lg:gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
 
           {/* Card 1: Work Anywhere — Large with Image */}
           <div
@@ -111,12 +118,13 @@ export default function ProfessionalToolkit() {
           >
             <div className={`absolute inset-0 bg-gradient-to-br ${BENTO_CARDS[0].hoverGradient} to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500`} />
             <div className="flex flex-col md:flex-row h-full">
-              <div className="p-10 lg:p-12 flex-1 flex flex-col justify-center relative z-10">
-                <div className={`w-14 h-14 ${BENTO_CARDS[0].iconBg} rounded-2xl flex items-center justify-center mb-8 border ${BENTO_CARDS[0].iconBorder}`}>
-                  <Icon name={BENTO_CARDS[0].iconName} className={`w-7 h-7 ${BENTO_CARDS[0].iconColor}`} />
+              <div className="p-12 lg:p-14 flex-1 flex flex-col justify-center relative z-10">
+                <div className={`w-16 h-16 md:w-20 md:h-20 ${BENTO_CARDS[0].iconBg} rounded-2xl flex items-center justify-center mb-8 border ${BENTO_CARDS[0].iconBorder} shadow-sm`}>
+                  <Icon name={BENTO_CARDS[0].iconName} className={`w-8 h-8 md:w-10 md:h-10 ${BENTO_CARDS[0].iconColor}`} />
                 </div>
                 <h3 className="text-3xl font-extrabold text-slate-900 mb-4">{BENTO_CARDS[0].title}</h3>
-                <p className="text-slate-500 text-lg mb-8 leading-relaxed">{BENTO_CARDS[0].desc}</p>
+                <p className="text-slate-500 text-lg mb-3 leading-relaxed">{BENTO_CARDS[0].desc}</p>
+                <p className="text-teal-600 text-sm font-semibold mb-8">{BENTO_CARDS[0].stat}</p>
                 <Link
                   to={BENTO_CARDS[0].ctaLink}
                   className={`inline-flex items-center gap-2 ${BENTO_CARDS[0].ctaColor} font-semibold transition-colors mt-auto group/link`}
@@ -139,16 +147,17 @@ export default function ProfessionalToolkit() {
 
           {/* Card 2: Ultimate Flexibility */}
           <div
-            className={`group relative bg-white/60 backdrop-blur-2xl rounded-3xl p-10 lg:p-12 border border-white/40 shadow-2xl shadow-slate-200/50 ${BENTO_CARDS[1].hoverBorder} ${BENTO_CARDS[1].hoverGlow} hover:-translate-y-1.5 transition-all duration-500 flex flex-col`}
+            className={`group relative bg-white/60 backdrop-blur-2xl rounded-3xl p-12 lg:p-14 border border-white/40 shadow-2xl shadow-slate-200/50 ${BENTO_CARDS[1].hoverBorder} ${BENTO_CARDS[1].hoverGlow} hover:-translate-y-1.5 transition-all duration-500 flex flex-col`}
             data-aos="fade-up"
             data-aos-delay="100"
           >
             <div className={`absolute inset-0 bg-gradient-to-br ${BENTO_CARDS[1].hoverGradient} to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-3xl`} />
-            <div className={`w-14 h-14 ${BENTO_CARDS[1].iconBg} rounded-2xl flex items-center justify-center mb-8 border ${BENTO_CARDS[1].iconBorder} relative z-10`}>
-              <Icon name={BENTO_CARDS[1].iconName} className={`w-7 h-7 ${BENTO_CARDS[1].iconColor}`} />
+            <div className={`w-16 h-16 md:w-20 md:h-20 ${BENTO_CARDS[1].iconBg} rounded-2xl flex items-center justify-center mb-8 border ${BENTO_CARDS[1].iconBorder} shadow-sm relative z-10`}>
+              <Icon name={BENTO_CARDS[1].iconName} className={`w-8 h-8 md:w-10 md:h-10 ${BENTO_CARDS[1].iconColor}`} />
             </div>
             <h3 className="text-2xl font-extrabold text-slate-900 mb-4 relative z-10">{BENTO_CARDS[1].title}</h3>
-            <p className="text-slate-500 mb-8 flex-grow leading-relaxed relative z-10">{BENTO_CARDS[1].desc}</p>
+            <p className="text-slate-500 mb-3 flex-grow leading-relaxed relative z-10">{BENTO_CARDS[1].desc}</p>
+            <p className="text-teal-600 text-sm font-semibold mb-8 relative z-10">{BENTO_CARDS[1].stat}</p>
             <Link
               to={BENTO_CARDS[1].ctaLink}
               className={`inline-flex items-center gap-2 ${BENTO_CARDS[1].ctaColor} font-semibold transition-colors relative z-10 group/link`}
@@ -160,16 +169,17 @@ export default function ProfessionalToolkit() {
 
           {/* Card 3: Host & Join Events */}
           <div
-            className={`group relative bg-white/60 backdrop-blur-2xl rounded-3xl p-10 lg:p-12 border border-white/40 shadow-2xl shadow-slate-200/50 ${BENTO_CARDS[2].hoverBorder} ${BENTO_CARDS[2].hoverGlow} hover:-translate-y-1.5 transition-all duration-500 flex flex-col`}
+            className={`group relative bg-white/60 backdrop-blur-2xl rounded-3xl p-12 lg:p-14 border border-white/40 shadow-2xl shadow-slate-200/50 ${BENTO_CARDS[2].hoverBorder} ${BENTO_CARDS[2].hoverGlow} hover:-translate-y-1.5 transition-all duration-500 flex flex-col`}
             data-aos="fade-up"
             data-aos-delay="50"
           >
             <div className={`absolute inset-0 bg-gradient-to-br ${BENTO_CARDS[2].hoverGradient} to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-3xl`} />
-            <div className={`w-14 h-14 ${BENTO_CARDS[2].iconBg} rounded-2xl flex items-center justify-center mb-8 border ${BENTO_CARDS[2].iconBorder} relative z-10`}>
-              <Icon name={BENTO_CARDS[2].iconName} className={`w-7 h-7 ${BENTO_CARDS[2].iconColor}`} />
+            <div className={`w-16 h-16 md:w-20 md:h-20 ${BENTO_CARDS[2].iconBg} rounded-2xl flex items-center justify-center mb-8 border ${BENTO_CARDS[2].iconBorder} shadow-sm relative z-10`}>
+              <Icon name={BENTO_CARDS[2].iconName} className={`w-8 h-8 md:w-10 md:h-10 ${BENTO_CARDS[2].iconColor}`} />
             </div>
             <h3 className="text-2xl font-extrabold text-slate-900 mb-4 relative z-10">{BENTO_CARDS[2].title}</h3>
-            <p className="text-slate-500 mb-8 flex-grow leading-relaxed relative z-10">{BENTO_CARDS[2].desc}</p>
+            <p className="text-slate-500 mb-3 flex-grow leading-relaxed relative z-10">{BENTO_CARDS[2].desc}</p>
+            <p className="text-teal-600 text-sm font-semibold mb-8 relative z-10">{BENTO_CARDS[2].stat}</p>
             <Link
               to={BENTO_CARDS[2].ctaLink}
               className={`inline-flex items-center gap-2 ${BENTO_CARDS[2].ctaColor} font-semibold transition-colors relative z-10 group/link`}
@@ -187,12 +197,13 @@ export default function ProfessionalToolkit() {
           >
             <div className={`absolute inset-0 bg-gradient-to-br ${BENTO_CARDS[3].hoverGradient} to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500`} />
             <div className="flex flex-col md:flex-row-reverse h-full">
-              <div className="p-10 lg:p-12 flex-1 flex flex-col justify-center relative z-10">
-                <div className={`w-14 h-14 ${BENTO_CARDS[3].iconBg} rounded-2xl flex items-center justify-center mb-8 border ${BENTO_CARDS[3].iconBorder}`}>
-                  <Icon name={BENTO_CARDS[3].iconName} className={`w-7 h-7 ${BENTO_CARDS[3].iconColor}`} />
+              <div className="p-12 lg:p-14 flex-1 flex flex-col justify-center relative z-10">
+                <div className={`w-16 h-16 md:w-20 md:h-20 ${BENTO_CARDS[3].iconBg} rounded-2xl flex items-center justify-center mb-8 border ${BENTO_CARDS[3].iconBorder} shadow-sm`}>
+                  <Icon name={BENTO_CARDS[3].iconName} className={`w-8 h-8 md:w-10 md:h-10 ${BENTO_CARDS[3].iconColor}`} />
                 </div>
                 <h3 className="text-3xl font-extrabold text-slate-900 mb-4">{BENTO_CARDS[3].title}</h3>
-                <p className="text-slate-500 text-lg mb-8 leading-relaxed">{BENTO_CARDS[3].desc}</p>
+                <p className="text-slate-500 text-lg mb-3 leading-relaxed">{BENTO_CARDS[3].desc}</p>
+                <p className="text-teal-600 text-sm font-semibold mb-8">{BENTO_CARDS[3].stat}</p>
                 <Link
                   to={BENTO_CARDS[3].ctaLink}
                   className={`inline-flex items-center gap-2 ${BENTO_CARDS[3].ctaColor} font-semibold transition-colors mt-auto group/link`}
@@ -213,6 +224,16 @@ export default function ProfessionalToolkit() {
             </div>
           </div>
 
+        </div>
+
+        {/* Bottom CTA */}
+        <div className="text-center mt-14" data-aos="fade-up" data-aos-delay="200">
+          <p className="text-slate-400 text-sm">
+            Not sure where to start?{' '}
+            <Link to="/workspace" className="text-teal-600 font-semibold hover:text-teal-500 transition-colors underline underline-offset-2">
+              Browse all workspaces
+            </Link>
+          </p>
         </div>
       </div>
     </section>

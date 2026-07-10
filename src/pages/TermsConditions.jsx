@@ -27,7 +27,7 @@ const TermsConditions = () => {
         <section className="mb-6">
           <div className="flex items-center justify-between mb-4">
             <h1 className="text-2xl font-semibold text-teal-500">Introduction</h1>
-            <p className="text-black font-bold">Last Updated: 4 June, 2025</p>
+            <p className="text-black font-bold">Last Updated: 4 June, 2026</p>
           </div>
           <p className="text-gray-700 mt-4">
             Welcome to WorkLeisure! These Terms and Conditions govern your use of our mobile

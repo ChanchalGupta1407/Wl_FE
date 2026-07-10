@@ -16,17 +16,17 @@ const FEATURES = [
   },
   {
     icon: LuChartBar,
-    iconBg: 'bg-blue-500/15',
-    iconBorder: 'border-blue-500/25',
-    iconColor: 'text-blue-600',
+    iconBg: 'bg-teal-400/15',
+    iconBorder: 'border-teal-400/25',
+    iconColor: 'text-teal-500',
     title: 'Team Analytics',
     desc: 'Track where and how your team works best with comprehensive insights.',
   },
   {
     icon: LuGlobe,
-    iconBg: 'bg-purple-500/15',
-    iconBorder: 'border-purple-500/25',
-    iconColor: 'text-purple-600',
+    iconBg: 'bg-slate-500/15',
+    iconBorder: 'border-slate-500/25',
+    iconColor: 'text-slate-600',
     title: 'Multi-City Coverage',
     desc: 'Your team travels? We\'re live in 3 cities — and expanding fast.',
   },
@@ -57,7 +57,7 @@ export default function OrgPortalTeaser() {
   };
 
   return (
-    <section className="relative py-28 bg-gray-50 overflow-hidden border-t border-gray-100">
+    <section id="organisation-teaser" className="relative py-32 bg-gray-50 overflow-hidden border-t border-gray-100">
       {/* Background glows */}
       <div className="absolute inset-0 pointer-events-none">
         <div className="absolute top-1/3 left-1/4 -translate-y-1/2 w-[700px] h-[700px] bg-teal-500/6 rounded-full blur-[150px]" />
@@ -66,12 +66,12 @@ export default function OrgPortalTeaser() {
       </div>
 
       <div className="relative container mx-auto px-4 lg:px-8 max-w-7xl">
-        <div className="grid lg:grid-cols-2 gap-16 lg:gap-24 items-start">
+        <div className="grid lg:grid-cols-2 gap-16 lg:gap-24 items-stretch">
 
           {/* ─── Left: Content ─── */}
-          <div className="space-y-10" data-aos="fade-right">
+          <div className="flex flex-col h-full gap-10" data-aos="fade-right">
             {/* Badge */}
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-teal-500/30 bg-teal-500/8 text-teal-600 text-sm font-bold tracking-[0.1em] uppercase">
+            <div className="self-start inline-flex items-center gap-2 px-4 py-2 rounded-full border border-teal-500/30 bg-teal-500/8 text-teal-600 text-sm font-bold tracking-[0.1em] uppercase">
               <span className="relative flex h-2.5 w-2.5">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-teal-500 opacity-60" />
                 <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-teal-500" />
@@ -93,7 +93,7 @@ export default function OrgPortalTeaser() {
             </div>
 
             {/* Feature cards */}
-            <div className="space-y-4">
+            <div className="space-y-5">
               {FEATURES.map((feat, i) => {
                 const Icon = feat.icon;
                 return (
@@ -116,20 +116,20 @@ export default function OrgPortalTeaser() {
             </div>
 
             {/* Coming Soon tag */}
-            <div className="inline-flex items-center gap-2 text-slate-400 text-sm font-medium">
+            <div className="mt-auto self-start inline-flex items-center gap-2 text-slate-400 text-sm font-medium">
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
-              Organisation Portal — Launching Q3 2025
+              Organisation Portal — Launching Q3 2026
             </div>
           </div>
 
           {/* ─── Right: Enquiry Form ─── */}
-          <div className="relative" data-aos="fade-left">
+          <div className="relative h-full" data-aos="fade-left">
             {/* Glow halo behind card */}
             <div className="absolute inset-0 bg-gradient-to-tr from-teal-500/15 to-blue-500/15 rounded-[2.5rem] blur-2xl transform -rotate-2 scale-105 opacity-60" />
 
-            <div className="relative bg-white/60 backdrop-blur-2xl border border-white/40 rounded-3xl p-8 md:p-12 shadow-2xl shadow-slate-200/50">
+            <div className="relative h-full flex flex-col bg-white/60 backdrop-blur-2xl border border-white/40 rounded-3xl p-8 md:p-12 shadow-2xl shadow-slate-200/50">
               {/* Form header */}
               <div className="mb-8">
                 <p className="text-xs font-bold tracking-[0.2em] uppercase text-teal-600 mb-3">Early Access</p>
@@ -139,7 +139,7 @@ export default function OrgPortalTeaser() {
                 </p>
               </div>
 
-              <form onSubmit={handleSubmit} className="space-y-4">
+              <form onSubmit={handleSubmit} className="flex-grow flex flex-col gap-4">
                 <div>
                   <Input
                     id="org-enquiry-name"
@@ -159,14 +159,13 @@ export default function OrgPortalTeaser() {
                     className="h-14 bg-white/80 border-slate-200 text-slate-900 placeholder:text-slate-400 focus-visible:border-teal-500 focus-visible:ring-1 focus-visible:ring-teal-500 rounded-2xl text-base px-5"
                   />
                 </div>
-                <div>
+                <div className="flex-grow">
                   <textarea
                     id="org-enquiry-message"
                     placeholder="What specific features would make this perfect for your team?"
-                    rows={4}
                     value={formData.message}
                     onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                    className="w-full rounded-2xl px-5 py-4 text-base bg-white/80 border border-slate-200 text-slate-900 placeholder:text-slate-400 focus-visible:border-teal-500 focus-visible:ring-1 focus-visible:ring-teal-500 focus-visible:outline-none resize-none transition-colors"
+                    className="w-full h-full min-h-[120px] rounded-2xl px-5 py-4 text-base bg-white/80 border border-slate-200 text-slate-900 placeholder:text-slate-400 focus-visible:border-teal-500 focus-visible:ring-1 focus-visible:ring-teal-500 focus-visible:outline-none resize-none transition-colors"
                   />
                 </div>
 
@@ -174,7 +173,7 @@ export default function OrgPortalTeaser() {
                   id="org-enquiry-submit"
                   type="submit"
                   disabled={isLoading}
-                  className="w-full bg-[linear-gradient(135deg,#20b08e,#0d9488)] hover:bg-[linear-gradient(135deg,#24c9a0,#13c2b3)] disabled:opacity-60 text-white py-4 text-base font-bold rounded-2xl transition-all duration-300 shadow-[0_4px_20px_rgba(13,148,136,0.35)] hover:shadow-[0_6px_32px_rgba(13,148,136,0.55)] hover:-translate-y-0.5 flex items-center justify-center gap-2"
+                  className="w-full shrink-0 bg-[linear-gradient(135deg,#20b08e,#0d9488)] hover:bg-[linear-gradient(135deg,#24c9a0,#13c2b3)] disabled:opacity-60 text-white py-4 text-base font-bold rounded-2xl transition-all duration-300 shadow-[0_4px_20px_rgba(13,148,136,0.35)] hover:shadow-[0_6px_32px_rgba(13,148,136,0.55)] hover:-translate-y-0.5 flex items-center justify-center gap-2"
                 >
                   {isLoading ? (
                     <>
@@ -191,7 +190,7 @@ export default function OrgPortalTeaser() {
               </form>
 
               {/* Trust badges */}
-              <div className="flex items-center gap-3 mt-6 pt-6 border-t border-slate-100">
+              <div className="flex items-center gap-3 mt-6 pt-6 border-t border-slate-100 shrink-0">
                 <LuCheck className="w-4 h-4 text-teal-500 shrink-0" />
                 <p className="text-slate-400 text-xs">No commitment required. We'll be in touch within 24 hours.</p>
               </div>

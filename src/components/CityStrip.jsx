@@ -65,13 +65,13 @@ export default function CityStrip() {
   };
 
   return (
-    <section className="py-20 px-4 bg-white overflow-hidden relative">
+    <section className="pt-16 pb-24 px-4 bg-white overflow-hidden relative z-20 -mt-8 md:-mt-12 rounded-t-[2.5rem] md:rounded-t-[4rem] shadow-[0_-8px_30px_rgba(0,0,0,0.12)]">
       {/* Subtle background teal glow */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[300px] bg-teal-500/5 rounded-full blur-[100px] pointer-events-none" />
 
       <div className="relative container mx-auto max-w-6xl">
         {/* Section Header */}
-        <div className="text-center mb-14" data-aos="fade-up">
+        <div className="text-center mb-16" data-aos="fade-up">
           <p className="text-xs font-bold tracking-[0.25em] uppercase text-teal-600 mb-4">
             Multi-City Coverage
           </p>
@@ -81,13 +81,16 @@ export default function CityStrip() {
               {dynamicCities.length} Cities
             </span>
           </h2>
-          <p className="text-slate-500 text-lg max-w-xl mx-auto">
+          <p className="text-slate-500 text-lg max-w-xl mx-auto mb-2">
             Select your city and instantly discover workspaces tailored for you.
+          </p>
+          <p className="text-slate-400 text-sm max-w-md mx-auto">
+            Each city offers a curated network of cafes, lounges, and hotels ready for productive work.
           </p>
         </div>
 
         {/* City Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 lg:gap-6" data-aos="fade-up" data-aos-delay="100">
+        <div className="flex flex-col md:flex-row flex-wrap justify-center gap-5 lg:gap-6" data-aos="fade-up" data-aos-delay="100">
           {dynamicCitiesData.map((city, i) => (
             <button
               key={city.name}
@@ -95,7 +98,7 @@ export default function CityStrip() {
               onClick={() => handleCitySelect(city.name)}
               data-aos="fade-up"
               data-aos-delay={100 + i * 80}
-              className={`group relative h-72 md:h-80 rounded-3xl overflow-hidden shadow-2xl shadow-slate-200/50 text-left transition-all duration-500 hover:-translate-y-1.5 hover:shadow-[0_24px_60px_rgba(13,148,136,0.25)] focus:outline-none focus:ring-4 focus:ring-teal-500/40 ${
+              className={`w-full md:w-[calc(50%-10px)] lg:w-[calc(33.333%-16px)] max-w-md mx-auto group relative h-72 md:h-80 rounded-3xl overflow-hidden shadow-2xl shadow-slate-200/50 text-left transition-all duration-500 hover:-translate-y-1.5 hover:shadow-[0_24px_60px_rgba(13,148,136,0.25)] focus:outline-none focus:ring-4 focus:ring-teal-500/40 ${
                 selectedCity === city.name ? 'ring-2 ring-teal-500 ring-offset-2' : ''
               }`}
             >
@@ -156,13 +159,17 @@ export default function CityStrip() {
         </div>
 
         {/* Bottom CTA */}
-        <div className="text-center mt-10" data-aos="fade-up" data-aos-delay="300">
-          <p className="text-slate-400 text-sm">
-            More cities coming soon —{' '}
-            <a href="/contact-us" className="text-teal-600 font-semibold hover:text-teal-500 transition-colors underline underline-offset-2">
+        <div className="flex justify-center mt-12" data-aos="fade-up" data-aos-delay="300">
+          <div className="inline-flex items-center gap-3 px-6 py-3 rounded-full bg-slate-50 border border-slate-200 shadow-sm text-sm">
+            <span className="text-slate-500">More cities coming soon</span>
+            <span className="w-1 h-1 rounded-full bg-slate-300" />
+            <a href="/contact-us" className="text-teal-600 font-bold hover:text-teal-500 transition-colors flex items-center gap-1 group">
               Request your city
+              <svg className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />
+              </svg>
             </a>
-          </p>
+          </div>
         </div>
       </div>
     </section>

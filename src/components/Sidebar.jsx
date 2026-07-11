@@ -244,6 +244,7 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
         { title: 'Entities', path: '/admin/entities' },
         { title: 'Organisations', path: '/admin/organisations' },
         { title: 'Users', path: '/admin/users-management' },
+        { title: 'Service Locations', path: '/admin/service-locations' },
       ]
     },
     { title: 'Event Management', icon: <Icon name="UsersWhite" className={iconClass} />, subMenus: [{ title: 'Event Approvals', path: '/admin/event-approvals' }, { title: 'All Events', path: '/admin/all-events' }, { title: 'Change Requests', path: '/admin/change-requests' }] },

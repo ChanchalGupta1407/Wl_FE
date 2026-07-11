@@ -1,4 +1,4 @@
-﻿import useCanGoBack from '../../hooks/useCanGoBack';
+import useCanGoBack from '../../hooks/useCanGoBack';
 import React, { useState, useCallback } from 'react';
 import { Input } from '../../features/BookingOverview/ui/input';
 import Button from '../../components/common/Button';
@@ -31,6 +31,7 @@ import Icon from '../../components/Icon/Icon';
 import { Label } from './ui/label';
 import CommonDatePicker from '../../components/CommonDatePicker';
 import CommonTimePicker from '../../components/CommonTimePicker';
+import CitySelection from '../../pages/CitySelection';
 
 const WorkspaceFilter = ({
   searchTerm,
@@ -53,6 +54,7 @@ const WorkspaceFilter = ({
   const [localSelectedFrom, setLocalSelectedFrom] = useState(filters.selectedFrom);
   const [localSelectedTo, setLocalSelectedTo] = useState(filters.selectedTo);
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [isCityModalOpen, setIsCityModalOpen] = useState(false);
 
   // Sync local state FROM Redux when the Sheet opens
   const handleSheetOpen = useCallback(() => {
@@ -111,13 +113,13 @@ const WorkspaceFilter = ({
             filters.selectedDate ||
             filters.selectedFrom ||
             filters.selectedTo) && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-teal-600 text-white text-xs font-semibold px-2.5 py-0.5">
-                {filters.amenities.length +
-                  (filters.spaceType ? 1 : 0) +
-                  (filters.selectedDate ? 1 : 0)}{' '}
-                filters active
-              </span>
-            )}
+            <span className="inline-flex items-center gap-1 rounded-full bg-teal-600 text-white text-xs font-semibold px-2.5 py-0.5">
+              {filters.amenities.length +
+                (filters.spaceType ? 1 : 0) +
+                (filters.selectedDate ? 1 : 0)}{' '}
+              filters active
+            </span>
+          )}
         </div>
         <div className="relative -right-7 md:-right-5 xl:right-6">
           <Button
@@ -135,9 +137,7 @@ const WorkspaceFilter = ({
   return (
     <div className="w-full border-b shadow-sm relative">
       {/* Toggle Button for Expanded View */}
-      <div className="absolute top-3.5 md:top-7 right-2 xl:right-12 z-10">
-
-      </div>
+      <div className="absolute top-3.5 md:top-7 right-2 xl:right-12 z-10"></div>
 
       <div className="px-4 md:px-4 xl:px-16 py-4 sm:py-6">
         <div className="relative flex items-center justify-center mb-8">
@@ -160,6 +160,39 @@ const WorkspaceFilter = ({
         </div>
 
         <div className="flex flex-col md:flex-row lg:items-center gap-3 lg:gap-4 w-full">
+          {/* City Selector */}
+          <div className="w-full md:w-auto shrink-0">
+            <Button
+              variant="outline"
+              className="flex items-center justify-center gap-2 px-4 py-2.5 border-[#0f766e] rounded-lg shadow-sm bg-white hover:bg-teal-50 transition w-full md:w-auto text-[#0d9488] font-medium h-[42px] border"
+              onClick={() => setIsCityModalOpen(true)}
+              title="Change City"
+            >
+              <svg
+                className="w-5 h-5 shrink-0"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
+                />
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
+                />
+              </svg>
+              <span className="truncate max-w-[150px]">
+                {filters.selectedCity || 'Select City'}
+              </span>
+            </Button>
+          </div>
+
           {/* Search Bar */}
           <div className="relative w-full lg:flex-1">
             <Icon
@@ -237,12 +270,12 @@ const WorkspaceFilter = ({
                     filters.selectedDate ||
                     filters.selectedFrom ||
                     filters.selectedTo) && (
-                      <span className="inline-flex items-center justify-center ml-1 rounded-full bg-teal-600 text-white text-xs font-bold w-5 h-5">
-                        {filters.amenities.length +
-                          (filters.spaceType ? 1 : 0) +
-                          (filters.selectedDate ? 1 : 0)}
-                      </span>
-                    )}
+                    <span className="inline-flex items-center justify-center ml-1 rounded-full bg-teal-600 text-white text-xs font-bold w-5 h-5">
+                      {filters.amenities.length +
+                        (filters.spaceType ? 1 : 0) +
+                        (filters.selectedDate ? 1 : 0)}
+                    </span>
+                  )}
                 </Button>
               </SheetTrigger>
 
@@ -400,6 +433,9 @@ const WorkspaceFilter = ({
           </div>
         )}
       </div>
+
+      {/* City Selection Modal */}
+      {isCityModalOpen && <CitySelection onClose={() => setIsCityModalOpen(false)} />}
     </div>
   );
 };

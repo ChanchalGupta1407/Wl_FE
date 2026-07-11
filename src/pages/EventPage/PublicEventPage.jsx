@@ -15,6 +15,8 @@ import {
 } from '../../features/BookingOverview/ui/select';
 import { useGetEventsQuery } from '../../store/services/eventApi';
 import { useGetCurrentUserDetailsQuery } from '../../store/services/userApi';
+import { useGetActiveServiceLocationsQuery } from '../../store/services/masterDataApi';
+import ComingSoon from '../ComingSoon';
 import {
   formatDate,
   formatPrice,
@@ -24,7 +26,7 @@ import {
   getEventSortTime,
   getTimeBucket,
 } from './eventPageUtils';
-import { EVENT_TIME_OPTIONS } from './eventConstants';
+import { EVENT_TIME_OPTIONS, EVENT_CATEGORY_IMAGES, EVENT_DEFAULT_IMAGE } from './eventConstants';
 
 const PublicEventsPage = () => {
   const navigate = useNavigate();
@@ -32,6 +34,7 @@ const PublicEventsPage = () => {
   const isAuthenticated = useSelector((state) => state?.auth?.isAuthenticated);
   const currentUser = useSelector((state) => state?.auth?.user);
   const currentUserRole = String(currentUser?.role || '').toLowerCase().trim();
+  const globalSelectedCity = useSelector((state) => state?.workspaceFilter?.selectedCity || 'Jaipur');
 
   const { data: userDetailsResponse } = useGetCurrentUserDetailsQuery(undefined, {
     skip: !isAuthenticated || currentUserRole !== 'professional',
@@ -79,7 +82,15 @@ const PublicEventsPage = () => {
     data: eventsResponse,
     isLoading: isEventsLoading,
     isError: isEventsError,
-  } = useGetEventsQuery({ limit: 1000 });
+  } = useGetEventsQuery({ limit: 1000, city: globalSelectedCity });
+
+  const { data: activeLocationsData } = useGetActiveServiceLocationsQuery();
+  const isCityActive = useMemo(() => {
+    if (!globalSelectedCity || !activeLocationsData?.data) return true; // Default to true if no data
+    return activeLocationsData.data.some(
+      (loc) => loc.city.toLowerCase() === globalSelectedCity.toLowerCase()
+    );
+  }, [globalSelectedCity, activeLocationsData]);
 
   const publicEvents = useMemo(() => eventsResponse?.data || [], [eventsResponse]);
   const upcomingPublicEvents = useMemo(
@@ -372,8 +383,14 @@ const PublicEventsPage = () => {
         </button>
       </div>
 
-      <section className="relative overflow-hidden rounded-xl bg-[#0d9488]">
-        <div className="absolute inset-0">
+      {!isCityActive ? (
+        <div className="flex-1 w-full flex items-center justify-center -mt-10 mb-20">
+          <ComingSoon />
+        </div>
+      ) : (
+        <>
+          <section className="relative overflow-hidden rounded-xl bg-[#0d9488]">
+            <div className="absolute inset-0">
           <img
             src="https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?auto=format&fit=crop&w=1600&q=80"
             alt="Events"
@@ -628,15 +645,14 @@ const PublicEventsPage = () => {
                     key={category}
                     type="button"
                     onClick={() => setSelectedCategory(category)}
-                    className="group relative overflow-hidden rounded-2xl"
+                    className="group relative flex h-40 flex-col items-center justify-center overflow-hidden rounded-2xl bg-[#0f291e] transition-colors hover:bg-[#133628]"
                   >
                     <img
-                      src={event?.image}
+                      src={EVENT_CATEGORY_IMAGES[category] || EVENT_DEFAULT_IMAGE}
                       alt={category}
-                      className="h-40 w-full object-cover transition duration-500 group-hover:scale-105"
+                      className="mb-4 h-20 w-20 rounded-full object-cover shadow-lg transition duration-500 group-hover:scale-110"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 to-transparent" />
-                    <div className="absolute inset-x-0 bottom-0 p-4 text-left text-white">
+                    <div className="absolute inset-x-0 bottom-0 p-3 text-center text-white">
                       <p className="text-lg font-bold">{category}</p>
                     </div>
                   </button>
@@ -699,7 +715,7 @@ const PublicEventsPage = () => {
                   >
                     <div className="relative">
                       <img
-                        src={event.image}
+                        src={event.image || EVENT_CATEGORY_IMAGES[Array.isArray(event.category) ? event.category[0] : event.category] || EVENT_DEFAULT_IMAGE}
                         alt={event.title}
                         className="h-56 w-full object-cover"
                       />
@@ -872,7 +888,10 @@ const PublicEventsPage = () => {
           </div>
         </section>
       </div>
+      </>
+      )}
 
+      {/* Auth Modal */}
       <EventAuthModal
         open={authModal.open}
         action={authModal.action}

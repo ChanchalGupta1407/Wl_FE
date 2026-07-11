@@ -28,7 +28,7 @@ const PrivacyPolicy = ({ onClose }) => {
         <section className="mb-6">
           <div className="flex items-center justify-between mb-2">
             <h2 className="text-xl font-semibold text-teal-500">Introduction</h2>
-            <p className="text-black font-bold text-sm">Last Updated: 4 June, 2025</p>
+            <p className="text-black font-bold text-sm">Last Updated: 4 June, 2026</p>
           </div>
           <p className="text-gray-700">
             Welcome to WorkLeisure. Your privacy is critically important to us, and we are committed

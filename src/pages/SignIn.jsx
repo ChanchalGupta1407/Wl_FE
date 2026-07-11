@@ -18,7 +18,6 @@ import {
   GoogleAuthProvider,
   getRedirectResult,
   signInWithPopup,
-  signInWithRedirect,
 } from 'firebase/auth';
 import executeRecaptcha, { loadRecaptcha } from '../utils/recaptcha';
 import { auth } from '../firebase';
@@ -497,11 +496,6 @@ const SignIn = () => {
     try {
       const provider = new GoogleAuthProvider();
       provider.setCustomParameters({ prompt: 'select_account' });
-
-      if (window.innerWidth < 768) {
-        await signInWithRedirect(auth, provider);
-        return;
-      }
 
       const result = await signInWithPopup(auth, provider);
       const user = result.user;

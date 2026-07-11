@@ -45,6 +45,7 @@ const NOTIFICATION_TYPES = {
 };
 
 const Home = lazy(() => import('./pages/Home'));
+const CitySelection = lazy(() => import('./pages/CitySelection'));
 const Register = lazy(() => import('./pages/Register'));
 const OtpLogin = lazy(() => import('./pages/OtpLogin.jsx'));
 const SignIn = lazy(() => import('./pages/SignIn'));
@@ -178,6 +179,9 @@ const EntityOnboardingStepper = lazy(() => import('./components/EntityOnboarding
 const Unauthorized = lazy(() => import('./pages/Unauthorized.jsx'));
 const PlanManagementPage = lazy(
   () => import('./features/AdminPortal/PlanManagement/PlanManagementPage'),
+);
+const ServiceLocationsManager = lazy(
+  () => import('./features/AdminPortal/ServiceLocations/ServiceLocationsManager'),
 );
 const OrganisationManagement = lazy(
   () => import('./features/AdminPortal/Organisations/OrganisationManagement'),
@@ -554,6 +558,7 @@ const router = createBrowserRouter([
                   { path: 'agenda-management', element: <AgendaManagement /> },
                   { path: 'menu-management', element: <AdminMenuManagement /> },
                   { path: 'food-orders', element: <AdminFoodOrders /> },
+                  { path: 'service-locations', element: <ServiceLocationsManager /> },
                 ],
               },
             ],

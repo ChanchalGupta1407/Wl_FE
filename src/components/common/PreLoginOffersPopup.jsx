@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import Slider from 'react-slick';
@@ -48,6 +48,7 @@ function formatExpiry(voucher) {
 
 function isVoucherVisible(voucher) {
   if (!voucher?.is_active) return false;
+  if (voucher?.apply_to_events || voucher?.event_id) return false;
   if (!voucher?.valid_until && !voucher?.validUntil) return true;
 
   const expiryDate = new Date(voucher.valid_until || voucher.validUntil);

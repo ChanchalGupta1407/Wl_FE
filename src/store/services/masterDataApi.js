@@ -8,6 +8,49 @@ export const masterDataApi = api.injectEndpoints({
       providesTags: ['Amenity'],
     }),
 
+    // Active Service Locations
+    getActiveServiceLocations: builder.query({
+      query: () => '/service-locations/active',
+      providesTags: ['ServiceLocations'],
+    }),
+
+    // Admin Service Locations
+    getAllServiceLocations: builder.query({
+      query: () => '/service-locations/all',
+      providesTags: ['ServiceLocations'],
+    }),
+    addServiceLocation: builder.mutation({
+      query: (body) => ({
+        url: '/service-locations',
+        method: 'POST',
+        body,
+      }),
+      invalidatesTags: ['ServiceLocations'],
+    }),
+    updateServiceLocationStatus: builder.mutation({
+      query: ({ id, isActive }) => ({
+        url: `/service-locations/${id}`,
+        method: 'PUT',
+        body: { isActive },
+      }),
+      invalidatesTags: ['ServiceLocations'],
+    }),
+    updateServiceLocationOnboardingCharge: builder.mutation({
+      query: ({ id, onboardingCharge }) => ({
+        url: `/service-locations/${id}/onboarding-charge`,
+        method: 'PUT',
+        body: { onboardingCharge },
+      }),
+      invalidatesTags: ['ServiceLocations'],
+    }),
+    deleteServiceLocation: builder.mutation({
+      query: (id) => ({
+        url: `/service-locations/${id}`,
+        method: 'DELETE',
+      }),
+      invalidatesTags: ['ServiceLocations'],
+    }),
+
     // Space Types
     getSpaceTypes: builder.query({
       query: () => '/masterdata?type=SpaceType',
@@ -41,6 +84,12 @@ export const masterDataApi = api.injectEndpoints({
 
 export const {
   useGetAmenitiesQuery,
+  useGetActiveServiceLocationsQuery,
+  useGetAllServiceLocationsQuery,
+  useAddServiceLocationMutation,
+  useUpdateServiceLocationStatusMutation,
+  useUpdateServiceLocationOnboardingChargeMutation,
+  useDeleteServiceLocationMutation,
   useGetSpaceTypesQuery,
   useGetKeyHighlightsQuery,
   useGetGstDetailsQuery,

@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import { FaInstagram, FaLinkedin, FaWhatsapp, FaYoutube } from 'react-icons/fa';
 import { FiMail, FiMapPin, FiPhone } from 'react-icons/fi';
 import { useNavigate } from 'react-router-dom';
@@ -115,7 +115,7 @@ const Footer = () => {
                 <li>
                   <a
                     className="text-sm font-normal  transition-all duration-300 ease-in-out hover:font-semibold "
-                    href="/organisation"
+                    href="#organisation-teaser"
                   >
                     Organisation
                   </a>
@@ -185,7 +185,7 @@ const Footer = () => {
                 Terms & Conditions
               </Button>
             </div>
-            <p>© 2025 - Deotech Solutions Pvt. Ltd. All Rights Reserved</p>
+            <p>© 2026 - Deotech Solutions Pvt. Ltd. All Rights Reserved</p>
           </div>
         </div>
       </footer>

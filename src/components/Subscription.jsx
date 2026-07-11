@@ -327,8 +327,22 @@ export default function Subscription({ userType }) {
           ...(isOneTime ? {} : { subscription_id: razorpaySubscription.id }),
           ...(isOneTime ? { order_id: razorpayOrder.id } : {}),
 
-          callback_url: `${import.meta.env.VITE_API_BASE_URL}/payment/razorpay-callback?redirect_url=${encodeURIComponent(window.location.href)}`,
-          redirect: true,
+          handler: async function (response) {
+            try {
+              const verifyResponse = await verifySubscriptionPayment({
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_subscription_id: response.razorpay_subscription_id,
+                razorpay_order_id: response.razorpay_order_id,
+                razorpay_signature: response.razorpay_signature,
+                subscriptionId: subscription._id,
+              }).unwrap();
+              toastService.success('Subscription activated successfully!');
+              resetModal();
+            } catch (err) {
+              console.error('Failed to verify payment:', err);
+              toastService.error(err?.data?.message || 'Failed to verify payment.');
+            }
+          },
           prefill: {
             name: currentUser?.name,
             email: currentUser?.email,

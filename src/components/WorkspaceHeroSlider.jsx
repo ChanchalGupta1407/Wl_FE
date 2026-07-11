@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
+import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import WorkspaceCard from './WorkspaceCard';
 import Button from './common/Button';
 import { useNavigate } from 'react-router-dom';
@@ -173,11 +173,14 @@ const WorkspaceHeroSlider = ({
 
   if (!totalOriginal) {
     return (
-      <p className="text-white text-center mt-6">
-        {filters?.nearby
-          ? `No workspaces found within ${NEARBY_CONFIG.DEFAULT_RADIUS_KM}km of your location.`
-          : 'No workspaces found'}
-      </p>
+      <div className="text-white text-center mt-8 p-6 bg-white/5 backdrop-blur-md rounded-2xl border border-white/10 mx-auto max-w-lg">
+        <h3 className="text-xl font-bold mb-2">Coming Soon...</h3>
+        <p className="text-teal-100/80 text-sm leading-relaxed">
+          {filters?.nearby
+            ? `We're rapidly expanding our network. Currently, no workspaces are available within ${NEARBY_CONFIG.DEFAULT_RADIUS_KM}km of your location.`
+            : 'We\'re working hard to bring premium workspaces to this area. Check back soon!'}
+        </p>
+      </div>
     );
   }
 

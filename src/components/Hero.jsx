@@ -1,59 +1,97 @@
 import React, { useCallback, useEffect, useState, useRef } from 'react';
-import { clearAllFilters } from '../store/slices/workspaceFilterSlice';
-import { useGetAmenitiesQuery, useGetSpaceTypesQuery } from '../store/services/masterDataApi';
+import { clearAllFilters, setSelectedCity } from '../store/slices/workspaceFilterSlice';
 import { useDispatch, useSelector } from 'react-redux';
 import { useGetAllEntityDataMutation } from '../store/services/bookingApi';
+import { useGetActiveServiceLocationsQuery } from '../store/services/masterDataApi';
+import { Link, useNavigate } from 'react-router-dom';
+import { HashLink } from 'react-router-hash-link';
+import Icon from './Icon/Icon';
 import WorkspaceHeroSlider from './WorkspaceHeroSlider';
-import HeroWorkspaceFilter from './HeroWorkspaceFilter';
 import toastService from '../utils/toastService';
 import { debounce } from '../utils/helperFunctions';
 import NEARBY_CONFIG from '../config/nearbyConfig';
+
 const S3_BASE = import.meta.env.VITE_S3_ASSETS_URL || '';
 
-const slides = [
+const SPACE_TYPES = ['All Spaces', 'Cafe', 'Meeting Room', 'Coworking', 'Hotel', 'Bar'];
+
+const STATS = [
+  { value: '500+', label: 'Premium Venues' },
+  { value: '3', label: 'Cities' },
+  { value: '10K+', label: 'Bookings' },
+  { value: '4.8★', label: 'Avg Rating' },
+];
+
+const QUICK_ACTIONS = [
   {
-    bg: `${S3_BASE}/Slider1.webp`,
-    line1: 'You own,',
-    line2: 'Your own workspace',
+    to: '/workspace',
+    iconName: 'Coffee',
+    label: 'Book a Cafe',
+    desc: 'Find quiet corners with premium coffee & fast Wi-Fi',
+    color: 'from-[#0d9488] to-[#0b7e74]',
+    glow: 'rgba(13,148,136,0.5)',
   },
   {
-    bg: `${S3_BASE}/Slider2.webp`,
-    line1: 'Flexible workspaces,',
-    line2: 'Without an extra overhead',
+    to: '/events',
+    iconName: 'LiveMusic',
+    label: 'Host an Event',
+    desc: 'Curated venues for meetups, workshops & networking',
+    color: 'from-[#107a70] to-[#0a6b62]',
+    glow: 'rgba(16,122,112,0.5)',
   },
   {
-    bg: `${S3_BASE}/Slider3.webp`,
-    line1: 'Turn idle hours into ',
-    line2: 'income',
+    to: '/working-professional/subscription-plans',
+    iconName: '247Access',
+    label: 'Memberships',
+    desc: 'Flexible day passes & rolling subscription plans',
+    color: 'from-[#14a898] to-[#0d9488]',
+    glow: 'rgba(20,168,152,0.5)',
+  },
+  {
+    to: '#organisation-teaser',
+    iconName: 'MeetingRoom',
+    label: 'Corporate Plans',
+    desc: 'Workspace solutions designed for your entire team',
+    color: 'from-[#0e8880] to-[#0a6b62]',
+    glow: 'rgba(14,136,128,0.5)',
+    comingSoon: true,
   },
 ];
 
-export const useSmoothScroll = (targetId) => {
-  return useCallback(
-    (e) => {
-      e?.preventDefault();
-      const element = document.getElementById(targetId);
-      if (element) {
-        element.scrollIntoView({ behavior: 'smooth' });
-      }
-    },
-    [targetId],
-  );
-};
+/**
+ * Calculates the scale multiplier for a dock item based on its distance
+ * from the currently hovered item index. Mimics macOS Dock magnification.
+ */
+function getDockScale(hoveredIndex, itemIndex) {
+  if (hoveredIndex === null) return 1;
+  const dist = Math.abs(hoveredIndex - itemIndex);
+  if (dist === 0) return 1.6;
+  if (dist === 1) return 1.25;
+  if (dist === 2) return 1.1;
+  return 1;
+}
 
-export default function Hero() {
-  const [index, setIndex] = useState(0);
+export default function Hero({ title, description }) {
   const [searchTerm, setSearchTerm] = useState('');
+  const [spaceType, setSpaceType] = useState('All Spaces');
   const [userLocation, setUserLocation] = useState(null);
+  const [cityDropdownOpen, setCityDropdownOpen] = useState(false);
+  const [typeDropdownOpen, setTypeDropdownOpen] = useState(false);
+  const [hoveredDockIndex, setHoveredDockIndex] = useState(null);
+
+  const cityDropdownRef = useRef(null);
+  const typeDropdownRef = useRef(null);
+  const navigate = useNavigate();
 
   const dispatch = useDispatch();
   const filters = useSelector((state) => state.workspaceFilter);
+  const selectedCity = useSelector((store) => store?.workspaceFilter?.selectedCity || 'Jaipur');
 
-  const { data: amenitiesData } = useGetAmenitiesQuery();
-  const { data: spaceTypesData } = useGetSpaceTypesQuery();
-  const [getAllEntities, { data: heroEntitiesData, isLoading, isFetching }] =
-    useGetAllEntityDataMutation();
+  const [getAllEntities, { data: heroEntitiesData }] = useGetAllEntityDataMutation();
   const [heroWorkspacesBuffer, setHeroWorkspacesBuffer] = useState(undefined);
+
+  const { data: locationsData } = useGetActiveServiceLocationsQuery();
+  const dynamicCities = locationsData?.locations?.filter(loc => loc.isActive)?.map(loc => loc.city) || ['Jaipur', 'Ahmedabad', 'Kota'];
 
   useEffect(() => {
     if (heroEntitiesData) {
@@ -61,18 +99,18 @@ export default function Hero() {
     }
   }, [heroEntitiesData]);
 
-  const allAmenities = amenitiesData?.masterData?.map((amenity) => amenity.value) || [];
-  const allSpaceTypes = spaceTypesData?.masterData?.map((spaceType) => spaceType.value) || [];
-
-  const clearFilters = () => {
-    dispatch(clearAllFilters());
-  };
-
+  // Close dropdowns on outside click
   useEffect(() => {
-    const id = setInterval(() => {
-      setIndex((i) => (i + 1) % slides.length);
-    }, 9000);
-    return () => clearInterval(id);
+    const handler = (e) => {
+      if (cityDropdownRef.current && !cityDropdownRef.current.contains(e.target)) {
+        setCityDropdownOpen(false);
+      }
+      if (typeDropdownRef.current && !typeDropdownRef.current.contains(e.target)) {
+        setTypeDropdownOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handler);
+    return () => document.removeEventListener('mousedown', handler);
   }, []);
 
   useEffect(() => {
@@ -80,20 +118,14 @@ export default function Hero() {
       setUserLocation(null);
       return;
     }
-
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
         (position) => {
-          setUserLocation({
-            lat: position.coords.latitude,
-            lng: position.coords.longitude,
-          });
+          setUserLocation({ lat: position.coords.latitude, lng: position.coords.longitude });
         },
-        (error) => {
-          // eslint-disable-next-line no-console
-          toastService.error('Error getting location:', error);
+        () => {
           toastService.error('Unable to get your location. Please enable location services.');
-        },
+        }
       );
     } else {
       toastService.error('Geolocation is not supported by this browser.');
@@ -116,30 +148,23 @@ export default function Hero() {
           search: query,
           spaceType: currentFilters.spaceType,
           openNow: currentFilters.openNow,
-          amenities: currentFilters.amenities.join(','),
+          amenities: currentFilters.amenities?.join(',') || '',
           priceRange: currentFilters.priceRange,
           nearby: currentFilters.nearby,
+          city: currentFilters.selectedCity,
         };
-
         if (currentFilters.nearby && currentUserLocation) {
           requestBody.lat = currentUserLocation.lat;
           requestBody.lng = currentUserLocation.lng;
         }
-
         if (currentFilters.nearby) {
           requestBody.maxDistance = NEARBY_CONFIG.DEFAULT_RADIUS_KM;
         }
-
-        if (
-          currentFilters.selectedDate &&
-          currentFilters.selectedFrom &&
-          currentFilters.selectedTo
-        ) {
+        if (currentFilters.selectedDate && currentFilters.selectedFrom && currentFilters.selectedTo) {
           requestBody.selectedDate = currentFilters.selectedDate;
           requestBody.selectedFrom = currentFilters.selectedFrom;
           requestBody.selectedTo = currentFilters.selectedTo;
         }
-
         await getAllEntities(requestBody).unwrap();
       } catch (err) {
         toastService.error('Error fetching hero workspaces:', err);
@@ -148,17 +173,17 @@ export default function Hero() {
     [getAllEntities]
   );
 
-  const debouncedFetch = React.useMemo(() => {
-    return debounce((query, currentFilters, currentUserLocation) => {
-      fetchHeroWorkspaces(query, currentFilters, currentUserLocation);
-    }, 800);
-  }, [fetchHeroWorkspaces]);
+  const debouncedFetch = React.useMemo(
+    () =>
+      debounce((query, currentFilters, currentUserLocation) => {
+        fetchHeroWorkspaces(query, currentFilters, currentUserLocation);
+      }, 800),
+    [fetchHeroWorkspaces]
+  );
 
   useEffect(() => {
     if (isPartialTime) return;
-
     if (filters.nearby && !userLocation) return;
-
     if (isInitialLoad.current) {
       isInitialLoad.current = false;
       fetchHeroWorkspaces(searchTerm, filters, userLocation);
@@ -171,63 +196,260 @@ export default function Hero() {
     dispatch(clearAllFilters());
   }, [dispatch]);
 
-  return (
-    <section className="relative overflow-hidden pt-[86px] md:pt-16 pb-6">
-      <img
-        src={slides[0].bg}
-        alt="WorkLeisure Hero Background"
-        className="absolute inset-0 w-full h-full object-cover brightness-50"
-        loading="eager"
-        // eslint-disable-next-line react/no-unknown-property
-        fetchpriority="high"
-        decoding="async"
-      />
+  const handleCitySelect = (cityName) => {
+    dispatch(setSelectedCity(cityName));
+    setCityDropdownOpen(false);
+  };
 
-      <div className="absolute inset-0">
-        {slides.map((s, i) =>
-          i === 0 ? null : (
-            <div
-              key={s.bg}
-              className={`absolute inset-0 bg-cover bg-center transition-opacity duration-700 brightness-50 ${
-                i === index ? 'opacity-100' : 'opacity-0'
-              }`}
-              style={{ backgroundImage: `url(${s.bg})` }}
-              aria-hidden
-            />
-          ),
-        )}
+  const handleFindWorkspaces = () => {
+    navigate('/workspace');
+  };
+
+  return (
+    <section className="relative min-h-screen flex flex-col justify-center pt-[86px] md:pt-20">
+      {/* === BACKGROUND === */}
+      {/* Background layers — wrapped in overflow-hidden so glow orbs don't cause scrollbar */}
+      <div className="absolute inset-0 overflow-hidden">
+        <div className="absolute inset-0 bg-[linear-gradient(135deg,#0f2a24_0%,#134e4a_40%,#1f3f2d_100%)]" />
+        {/* Mesh overlay pattern */}
+        <div
+          className="absolute inset-0 opacity-[0.04]"
+          style={{
+            backgroundImage: `radial-gradient(circle at 1px 1px, white 1px, transparent 0)`,
+            backgroundSize: '40px 40px',
+          }}
+        />
+        {/* Workspace photo overlay — higher opacity so texture is visible */}
+        <img
+          src={`${S3_BASE}/Slider1.webp`}
+          alt="WorkLeisure Premium Workspace"
+          className="absolute inset-0 w-full h-full object-cover opacity-25"
+          loading="eager"
+          fetchpriority="high"
+          decoding="sync"
+        />
+        {/* Glow orbs */}
+        <div className="absolute top-1/3 -left-32 w-[600px] h-[600px] rounded-full bg-teal-500/20 blur-[120px] pointer-events-none" />
+        <div className="absolute bottom-0 right-0 w-[500px] h-[500px] rounded-full bg-teal-400/10 blur-[100px] pointer-events-none" />
       </div>
 
-      <div className="absolute inset-0 bg-black/60" />
-      <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/30 to-black/70" />
+      {/* === CONTENT === */}
+      <div className="relative z-10 mx-auto max-w-7xl px-4 md:px-8 lg:px-12 w-full py-12 md:py-20">
 
-      <div className="relative mx-auto max-w-7xl px-6 md:px-9 lg:px-12 xl:px-11">
-        <div className="pt-6 md:pt-8">
-          <h1 className="text-white font-bold leading-tight text-[26px] md:text-[34px] lg:text-[40px] max-w-6xl px-3">
-            {slides[index].line1}
-            <br />
-            <span className="font-bold">{slides[index].line2}</span>
-          </h1>
-        </div>
-
-        <div className="mt-6 flex justify-center">
-          <div className="w-full max-w-7xl relative">
-            <div className="absolute -inset-3 rounded-[34px] bg-emerald-400/10 blur-2xl" />
-
-            <div className="relative">
-              <HeroWorkspaceFilter
-                searchTerm={searchTerm}
-                setSearchTerm={setSearchTerm}
-                filters={filters}
-                allAmenities={allAmenities}
-                allSpaceTypes={allSpaceTypes}
-                clearFilters={clearFilters}
-              />
-            </div>
+        {/* ─── Badge ─── */}
+        <div className="flex justify-center mb-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
+          <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full border border-teal-400/30 bg-teal-400/10 backdrop-blur-sm text-teal-300 text-sm font-semibold tracking-wide">
+            <span className="relative flex h-2 w-2">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-teal-400 opacity-75" />
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-teal-400" />
+            </span>
+            NOW LIVE IN {dynamicCities.length} CITIES&nbsp;·&nbsp;{dynamicCities.join('\u00A0·\u00A0')}
           </div>
         </div>
 
-        <div className="mt-10">
+        {/* ─── Headline ─── */}
+        <div className="text-center mb-10 animate-in fade-in slide-in-from-bottom-6 duration-700 delay-100">
+          <h1 className="text-white font-extrabold leading-[1.05] text-4xl md:text-6xl lg:text-7xl tracking-tight mb-5">
+            {title ? (
+              title
+            ) : (
+              <>
+                Flexible Workspaces,
+                <br />
+                <span className="text-transparent bg-clip-text bg-[linear-gradient(to_right,#4ade80,#2dd4bf,#38bdf8)]">
+                  Wherever You Are.
+                </span>
+              </>
+            )}
+          </h1>
+          <p className="text-teal-100/80 text-lg md:text-xl max-w-2xl mx-auto leading-relaxed">
+            {description
+              ? description
+              : 'Discover premium cafes, lounges & hotels turned into productive workspaces — book by the hour, day, week, or month.'}
+          </p>
+        </div>
+
+        {/* ─── City Search Pill ─── */}
+        <div className="flex justify-center mb-12 animate-in fade-in slide-in-from-bottom-8 duration-700 delay-200 relative z-50">
+          <div className="w-full max-w-3xl bg-white/10 backdrop-blur-2xl border border-white/20 rounded-2xl p-2 shadow-[0_24px_80px_rgba(0,0,0,0.4)] flex flex-col sm:flex-row gap-2">
+
+            {/* City Selector */}
+            <div className="relative flex-1 min-w-0" ref={cityDropdownRef}>
+              <button
+                id="hero-city-selector"
+                onClick={() => { setCityDropdownOpen(!cityDropdownOpen); setTypeDropdownOpen(false); }}
+                className="w-full h-14 px-4 flex items-center gap-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 transition-all duration-200 text-left group"
+              >
+                <svg className="w-4 h-4 text-teal-300 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+                <div className="flex-1 min-w-0">
+                  <div className="text-[10px] font-semibold uppercase tracking-[0.15em] text-teal-300/70">City</div>
+                  <div className="text-white font-semibold text-sm truncate">{selectedCity}</div>
+                </div>
+                <svg className={`w-4 h-4 text-teal-300/60 shrink-0 transition-transform duration-200 ${cityDropdownOpen ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                </svg>
+              </button>
+              {cityDropdownOpen && (
+                <div className="absolute top-full left-0 mt-2 w-full bg-[#0f2a24]/95 backdrop-blur-xl border border-white/15 rounded-2xl shadow-[0_24px_80px_rgba(0,0,0,0.6)] z-50 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
+                  <div className="py-2">
+                    {dynamicCities.map((city) => (
+                      <button
+                        key={city}
+                        onClick={() => handleCitySelect(city)}
+                        className={`w-full px-4 py-3 flex items-center gap-3 hover:bg-white/10 transition-colors text-left group ${selectedCity === city ? 'bg-white/5 text-teal-300' : 'text-white'}`}
+                      >
+                        <div className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors ${selectedCity === city ? 'bg-teal-500/20 text-teal-300' : 'bg-white/5 text-white/50 group-hover:bg-white/10 group-hover:text-white/80'}`}>
+                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                          </svg>
+                        </div>
+                        <span className="font-medium">{city}</span>
+                        {selectedCity === city && (
+                          <svg className="w-4 h-4 text-teal-400 ml-auto" fill="currentColor" viewBox="0 0 20 20">
+                            <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                          </svg>
+                        )}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Divider */}
+            <div className="hidden sm:block w-px bg-white/15 self-stretch my-2" />
+
+            {/* Space Type Selector */}
+            <div className="relative flex-1 min-w-0" ref={typeDropdownRef}>
+              <button
+                id="hero-space-type-selector"
+                onClick={() => { setTypeDropdownOpen(!typeDropdownOpen); setCityDropdownOpen(false); }}
+                className="w-full h-14 px-4 flex items-center gap-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 transition-all duration-200 text-left"
+              >
+                <svg className="w-4 h-4 text-teal-300 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-2 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                </svg>
+                <div className="flex-1 min-w-0">
+                  <div className="text-[10px] font-semibold uppercase tracking-[0.15em] text-teal-300/70">Space Type</div>
+                  <div className="text-white font-semibold text-sm truncate">{spaceType}</div>
+                </div>
+                <svg className={`w-4 h-4 text-teal-300/60 shrink-0 transition-transform duration-200 ${typeDropdownOpen ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                </svg>
+              </button>
+              {typeDropdownOpen && (
+                <div className="absolute top-full left-0 mt-2 w-full bg-[#0f2a24]/95 backdrop-blur-xl border border-white/15 rounded-2xl shadow-[0_24px_80px_rgba(0,0,0,0.6)] z-50 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
+                  <div className="py-2">
+                    {SPACE_TYPES.map((type) => (
+                      <button
+                        key={type}
+                        onClick={() => { setSpaceType(type); setTypeDropdownOpen(false); }}
+                        className={`w-full px-4 py-3 flex items-center gap-3 hover:bg-white/10 transition-colors text-left ${spaceType === type ? 'bg-white/5 text-teal-300' : 'text-white'}`}
+                      >
+                        <span className="font-medium">{type}</span>
+                        {spaceType === type && (
+                          <svg className="w-4 h-4 text-teal-400 ml-auto" fill="currentColor" viewBox="0 0 20 20">
+                            <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                          </svg>
+                        )}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Divider */}
+            <div className="hidden sm:block w-px bg-white/15 self-stretch my-2" />
+
+            {/* Search Input */}
+            <div className="relative flex-1 min-w-0">
+              <div className="h-14 px-4 flex items-center gap-3 rounded-xl bg-white/10 border border-white/10">
+                <svg className="w-4 h-4 text-teal-300 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+                <div className="flex-1 min-w-0">
+                  <div className="text-[10px] font-semibold uppercase tracking-[0.15em] text-teal-300/70">Search</div>
+                  <input
+                    id="hero-search-input"
+                    type="text"
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    placeholder="Cafe, coworking..."
+                    className="w-full bg-transparent text-white font-semibold text-sm placeholder:text-white/30 focus:outline-none"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* CTA Button */}
+            <button
+              id="hero-find-workspaces-btn"
+              onClick={handleFindWorkspaces}
+              className="h-14 px-7 rounded-xl bg-[linear-gradient(135deg,#20b08e,#0d9488)] hover:bg-[linear-gradient(135deg,#24c9a0,#13c2b3)] text-white font-bold text-sm whitespace-nowrap shadow-[0_4px_24px_rgba(13,148,136,0.5)] hover:shadow-[0_6px_32px_rgba(13,148,136,0.7)] transition-all duration-300 hover:-translate-y-0.5 flex items-center gap-2"
+            >
+              Find Workspaces
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        {/* ─── How It Works Strip ─── */}
+        <div className="flex justify-center mb-10 animate-in fade-in duration-700 delay-250">
+          <div className="inline-flex items-center gap-3 sm:gap-5 text-teal-200/70 text-xs sm:text-sm font-medium">
+            <span className="flex items-center gap-2">
+              <span className="w-6 h-6 rounded-full bg-teal-500/20 border border-teal-400/30 text-teal-300 text-xs font-bold flex items-center justify-center">1</span>
+              Choose a city
+            </span>
+            <svg className="w-4 h-4 text-teal-400/40 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg>
+            <span className="flex items-center gap-2">
+              <span className="w-6 h-6 rounded-full bg-teal-500/20 border border-teal-400/30 text-teal-300 text-xs font-bold flex items-center justify-center">2</span>
+              Pick a workspace
+            </span>
+            <svg className="w-4 h-4 text-teal-400/40 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg>
+            <span className="flex items-center gap-2">
+              <span className="w-6 h-6 rounded-full bg-teal-500/20 border border-teal-400/30 text-teal-300 text-xs font-bold flex items-center justify-center">3</span>
+              Book & work
+            </span>
+          </div>
+        </div>
+
+        {/* ─── Stats Row ─── */}
+        <div className="flex justify-center mb-20 animate-in fade-in duration-700 delay-300">
+          <div className="flex flex-wrap justify-center gap-x-8 gap-y-4">
+            {STATS.map((stat, i) => (
+              <div key={i} className="flex items-center gap-2.5 text-center">
+                <span className="text-2xl font-extrabold text-white">{stat.value}</span>
+                <span className="text-teal-300/70 text-sm font-medium">{stat.label}</span>
+                {i < STATS.length - 1 && <div className="hidden sm:block w-px h-5 bg-white/15 ml-3" />}
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* ─── Popular Near You Slider ─── */}
+        <div className="animate-in fade-in duration-1000 delay-400 mb-16">
+          <div className="flex items-center justify-between mb-5">
+            <h2 className="text-xl font-bold text-white">
+              Popular in{' '}
+              <span className="text-transparent bg-clip-text bg-[linear-gradient(to_right,#4ade80,#2dd4bf)]">
+                {selectedCity}
+              </span>
+            </h2>
+            <Link
+              to="/workspace"
+              className="text-teal-300 hover:text-teal-200 font-medium text-sm flex items-center gap-1 group transition-colors"
+            >
+              View all{' '}
+              <span className="group-hover:translate-x-1 transition-transform inline-block">→</span>
+            </Link>
+          </div>
           <WorkspaceHeroSlider
             workspaces={sliderWorkspaces}
             selectedDate={filters.selectedDate}
@@ -236,6 +458,72 @@ export default function Hero() {
             filters={filters}
             loading={heroWorkspacesBuffer === undefined}
           />
+        </div>
+
+        {/* ─── macOS Dock — Quick Action Dock ─── */}
+        {/* ─── Explore More Label ─── */}
+        <div className="text-center mb-4 animate-in fade-in duration-700 delay-450">
+          <p className="text-teal-300/50 text-xs font-medium uppercase tracking-[0.2em]">Quick Actions</p>
+        </div>
+        <div className="flex justify-center animate-in fade-in slide-in-from-bottom-10 duration-700 delay-500 relative z-20">
+          <div
+            className="inline-flex items-end gap-5 sm:gap-8 px-6 sm:px-10 py-5 rounded-[2rem]"
+            style={{
+              background: 'rgba(255,255,255,0.10)',
+              backdropFilter: 'blur(20px)',
+              WebkitBackdropFilter: 'blur(20px)',
+              border: '1px solid rgba(255,255,255,0.18)',
+              boxShadow: '0 24px 64px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.15)',
+            }}
+            onMouseLeave={() => setHoveredDockIndex(null)}
+          >
+            {QUICK_ACTIONS.map((action, i) => {
+              const scale = getDockScale(hoveredDockIndex, i);
+              const isHovered = hoveredDockIndex === i;
+              return (
+                <HashLink
+                  smooth
+                  key={action.label}
+                  to={action.to}
+                  title={action.desc}
+                  onMouseEnter={() => setHoveredDockIndex(i)}
+                  className="flex flex-col items-center gap-1.5 select-none"
+                  style={{
+                    transform: `scale(${scale}) translateY(${isHovered ? '-8px' : hoveredDockIndex !== null && Math.abs(hoveredDockIndex - i) === 1 ? '-3px' : '0px'})`,
+                    transition: 'transform 0.2s cubic-bezier(0.34,1.56,0.64,1)',
+                    transformOrigin: 'bottom center',
+                  }}
+                >
+                  {/* Icon container */}
+                  <div
+                    className={`relative w-32 h-32 sm:w-40 sm:h-40 rounded-3xl flex items-center justify-center bg-gradient-to-br ${action.color} shadow-lg`}
+                    style={{
+                      boxShadow: isHovered
+                        ? `0 0 0 2px rgba(255,255,255,0.3), 0 8px 24px ${action.glow}`
+                        : '0 4px 12px rgba(0,0,0,0.3)',
+                      transition: 'box-shadow 0.2s ease',
+                    }}
+                  >
+                    <Icon name={action.iconName} className="w-16 h-16 sm:w-20 sm:h-20 text-white drop-shadow" />
+                    {action.comingSoon && (
+                      <div className="absolute top-2 right-2 sm:top-3 sm:right-3 px-2 py-0.5 rounded-full bg-white/20 backdrop-blur-md border border-white/30 text-white text-[9px] sm:text-[10px] font-bold uppercase tracking-wider shadow-sm z-10 whitespace-nowrap">
+                        Coming Soon
+                      </div>
+                    )}
+                    {/* Glossy top shine */}
+                    <div className="absolute inset-x-1 top-1 h-1/3 rounded-t-xl bg-white/20 blur-sm pointer-events-none" />
+                  </div>
+                  {/* Label */}
+                  <span
+                    className="text-white/80 font-medium leading-tight text-center whitespace-pre-wrap mt-2"
+                    style={{ fontSize: '14px', maxWidth: '120px' }}
+                  >
+                    {action.label}
+                  </span>
+                </HashLink>
+              );
+            })}
+          </div>
         </div>
       </div>
     </section>

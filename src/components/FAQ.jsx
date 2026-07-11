@@ -1,4 +1,4 @@
-﻿import React, { useState } from 'react';
+import React, { useState } from 'react';
 import { LuMinus, LuPlus } from 'react-icons/lu';
 import Button from './common/Button';
 
@@ -43,7 +43,7 @@ const FAQ = () => {
   ];
 
   return (
-    <section className="py-0 md:py-0 lg:py-0 px-4 bg-gradient-to-b from-white to-[#f0fdfa]">
+    <section className="py-16 px-4 bg-gray-50 border-t border-gray-200">
       <div className="container mx-auto max-w-4xl">
         <div className="text-center mb-16 fade-in">
           <h2 className="text-lg md:text-xl lg:text-2xl xl:text-3xl font-bold mb-4 text-[#0d9488]">
@@ -61,12 +61,12 @@ const FAQ = () => {
 
             return (
               <div key={index} className="fade-in" style={{ transitionDelay: `${index * 100}ms` }}>
-                <div className="border border-gray-100 rounded-lg overflow-hidden bg-white shadow-md hover:shadow-lg transition-all">
+                <div className="border border-gray-200 rounded-2xl overflow-hidden bg-white shadow-sm hover:shadow-md hover:border-teal-500/30 transition-all">
                   <Button
                     className="flex items-center justify-between w-full p-6 text-left focus:outline-none"
                     onClick={() => toggleFAQ(index)}
                   >
-                    <span className="text-base lg:text-lg font-semibold text-[#0d9488] transition-colors duration-200 hover:text-[#13c2b3]">
+                    <span className="text-base lg:text-lg font-semibold text-gray-900 transition-colors duration-200 hover:text-teal-600">
                       {faq.question}
                     </span>
                     <div className="transition-all">
@@ -77,11 +77,17 @@ const FAQ = () => {
                       )}
                     </div>
                   </Button>
-                  {isOpen && (
-                    <div className="px-6 pb-6 pt-0 text-gray-600 animate-accordion-down">
-                      <p>{faq.answer}</p>
+                  <div
+                    className={`grid transition-all duration-300 ease-in-out ${
+                      isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+                    }`}
+                  >
+                    <div className="overflow-hidden">
+                      <div className="px-6 pb-6 pt-0 text-gray-600">
+                        <p>{faq.answer}</p>
+                      </div>
                     </div>
-                  )}
+                  </div>
                 </div>
               </div>
             );
@@ -92,7 +98,7 @@ const FAQ = () => {
           <p className="text-gray-600 mb-4">Still have questions?</p>
           <a
             href="/contact-us"
-            className="inline-flex items-center justify-center bg-[#0d9488] text-white hover:bg-[#0d9488]/90 py-1.5 px-4 lg:py-3 lg:px-6 rounded-lg font-medium transition-colors"
+            className="inline-flex items-center justify-center bg-teal-600 text-white hover:bg-teal-700 py-1.5 px-4 lg:py-3 lg:px-6 rounded-lg font-medium transition-colors"
           >
             Contact Us
           </a>

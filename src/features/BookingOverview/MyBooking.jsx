@@ -201,13 +201,37 @@ const MyBooking = () => {
 
   // Filter bookings by selected tab and filter type
   const filteredBookings = useMemo(
-    () =>
-      bookings
+    () => {
+      const getStatusPriority = (type) => {
+        switch (type) {
+          case 'active': return 1;
+          case 'upcoming': return 2;
+          case 'confirmed': return 3;
+          case 'pending': return 4;
+          case 'completed': return 5;
+          case 'cancelled': return 6;
+          default: return 7;
+        }
+      };
+
+      return [...bookings]
         .filter((b) => tab === 'all' || getBookingTabStatus(b) === tab)
         .filter(
           (b) => filter === 'all' || b.booking_name?.toLowerCase().includes(filter.toLowerCase()),
-        ),
-    [bookings, filter, tab],
+        )
+        .sort((a, b) => {
+          if (tab === 'all') {
+            const priorityA = getStatusPriority(getBookingType(a));
+            const priorityB = getStatusPriority(getBookingType(b));
+            if (priorityA !== priorityB) {
+              return priorityA - priorityB;
+            }
+          }
+          // Maintain original backend sort order for identical priorities
+          return 0;
+        });
+    },
+    [bookings, filter, tab, getBookingType],
   );
 
   // Feedback

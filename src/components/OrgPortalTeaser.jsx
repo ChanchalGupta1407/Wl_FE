@@ -33,24 +33,31 @@ const FEATURES = [
 ];
 
 export default function OrgPortalTeaser() {
-  const [formData, setFormData] = useState({ name: '', email: '', message: '' });
+  const [formData, setFormData] = useState({ firstName: '', email: '', phoneNumber: '', message: '' });
   const [sendEnquiry, { isLoading }] = useSendEnquiryMutation();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!formData.name || !formData.email || !formData.message) {
+    if (!formData.firstName || !formData.email || !formData.phoneNumber || !formData.message) {
       toastService.error('Please fill out all fields.');
+      return;
+    }
+
+    const phoneRegex = /^[0-9+\-\s]{10,15}$/;
+    if (!phoneRegex.test(formData.phoneNumber.trim())) {
+      toastService.error('Please enter a valid phone number.');
       return;
     }
     try {
       await sendEnquiry({
-        name: formData.name,
+        firstName: formData.firstName,
         email: formData.email,
+        phoneNumber: formData.phoneNumber,
         message: `[ORG PORTAL ENQUIRY]: ${formData.message}`,
         type: 'org_portal_interest',
       }).unwrap();
       toastService.success('Thank you! Your feedback has been received.');
-      setFormData({ name: '', email: '', message: '' });
+      setFormData({ firstName: '', email: '', phoneNumber: '', message: '' });
     } catch (err) {
       toastService.error('Failed to send enquiry. Please try again later.');
     }
@@ -142,10 +149,20 @@ export default function OrgPortalTeaser() {
               <form onSubmit={handleSubmit} className="flex-grow flex flex-col gap-4">
                 <div>
                   <Input
-                    id="org-enquiry-name"
-                    placeholder="Your Name"
-                    value={formData.name}
-                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                    id="org-enquiry-firstname"
+                    placeholder="First Name"
+                    value={formData.firstName}
+                    onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
+                    className="h-14 bg-white/80 border-slate-200 text-slate-900 placeholder:text-slate-400 focus-visible:border-teal-500 focus-visible:ring-1 focus-visible:ring-teal-500 rounded-2xl text-base px-5"
+                  />
+                </div>
+                <div>
+                  <Input
+                    id="org-enquiry-phone"
+                    type="tel"
+                    placeholder="Phone Number"
+                    value={formData.phoneNumber}
+                    onChange={(e) => setFormData({ ...formData, phoneNumber: e.target.value })}
                     className="h-14 bg-white/80 border-slate-200 text-slate-900 placeholder:text-slate-400 focus-visible:border-teal-500 focus-visible:ring-1 focus-visible:ring-teal-500 rounded-2xl text-base px-5"
                   />
                 </div>

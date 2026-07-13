@@ -528,7 +528,7 @@ const WorkspaceDetailPage = () => {
               <div className="absolute left-0 right-4 sm:left-0 sm:right-auto w-full sm:w-auto max-w-[calc(100%-2rem)] sm:max-w-[24rem] px-4 md:px-8 py-2 rounded-tr-xl rounded-bl-2xl rounded-br-sm bottom-0 sm:bottom-0 shadow-2xl backdrop-blur-sm bg-white/70 border border-[#0d9488] ">
                 <h1 className="text-xl sm:text-2xl font-bold text-black mb-1">{workspace.name}</h1>
                 <div className="flex items-center gap-2 mb-2">
-                  {/* <span
+                  <span
                     className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
                       workspace.isOpenNow ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
                     }`}
@@ -539,7 +539,7 @@ const WorkspaceDetailPage = () => {
                     <span className="text-[10px] text-gray-600 font-medium bg-gray-100 px-2 py-0.5 rounded-full">
                       Opens {workspace.nextOpeningTime}
                     </span>
-                  )} */}
+                  )}
                 </div>
                 <div className="flex items-center gap-1 ">
                   <StarRating rating={averageRating} size={16} />

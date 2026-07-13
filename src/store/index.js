@@ -1,6 +1,25 @@
 import { configureStore, combineReducers } from '@reduxjs/toolkit';
 import { persistStore, persistReducer } from 'redux-persist';
-import storage from 'redux-persist/lib/storage';
+import createWebStorage from 'redux-persist/lib/storage/createWebStorage';
+
+const createNoopStorage = () => ({
+  getItem: () => Promise.resolve(null),
+  setItem: () => Promise.resolve(),
+  removeItem: () => Promise.resolve(),
+});
+
+const storage = (() => {
+  try {
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('__persist_test__', '1');
+      localStorage.removeItem('__persist_test__');
+      return createWebStorage('local');
+    }
+  } catch (e) {
+    // localStorage not available (private browsing, quota exceeded)
+  }
+  return createNoopStorage();
+})();
 import entitysReducer from './slices/entityAdminSlice';
 import currentUserReducer from './slices/currentUserSlice';
 import authReducer, { logout } from './slices/authSlice';

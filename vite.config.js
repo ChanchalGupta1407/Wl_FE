@@ -34,6 +34,7 @@ export default defineConfig({
     include: ['framer-motion', 'react', 'react-dom'],
   },
   build: {
+    target: ['es2020', 'safari14'],
     sourcemap: false,
     // Using esbuild for minification (Vite default)
     // Drop console/debugger in production for smaller bundles

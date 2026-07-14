@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Country, State, City } from 'country-state-city';
+import locationData from '../../data/locationData.json';
 
 const LocationSelector = ({
   selectedCountry,
@@ -18,16 +18,14 @@ const LocationSelector = ({
   const [cities, setCities] = useState([]);
 
   useEffect(() => {
-    // We can default to India if nothing is selected, but usually it's handled by parent.
-    // We fetch all countries.
-    setCountries(Country.getAllCountries());
+    setCountries(locationData.countries);
   }, []);
 
   useEffect(() => {
     if (selectedCountry) {
       const countryCode = countries.find((c) => c.name === selectedCountry)?.isoCode;
       if (countryCode) {
-        setStates(State.getStatesOfCountry(countryCode));
+        setStates(locationData.states.filter(s => s.countryCode === countryCode));
       } else {
         setStates([]);
       }
@@ -42,7 +40,7 @@ const LocationSelector = ({
       const countryCode = countries.find((c) => c.name === selectedCountry)?.isoCode;
       const stateCode = states.find((s) => s.name === selectedState)?.isoCode;
       if (countryCode && stateCode) {
-        setCities(City.getCitiesOfState(countryCode, stateCode));
+        setCities(locationData.cities.filter(c => c.countryCode === countryCode && c.stateCode === stateCode));
       } else {
         setCities([]);
       }

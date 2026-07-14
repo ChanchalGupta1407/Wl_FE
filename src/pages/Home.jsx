@@ -396,7 +396,7 @@ premium hospitality space for work India,"
         </div>
 
         {/* Additional Benefits Section */}
-        <section className="py-24 px-4 content-visibility-auto relative overflow-hidden bg-gradient-to-b from-[#0d9488] to-[#0b7e74]">
+        <section className="py-24 px-4  relative overflow-hidden bg-gradient-to-b from-[#0d9488] to-[#0b7e74]">
           {/* Subtle texture orbs */}
           <div className="absolute inset-0 pointer-events-none">
             <div className="absolute -top-20 -left-20 w-80 h-80 bg-white/5 rounded-full blur-[80px]" />
@@ -440,7 +440,7 @@ premium hospitality space for work India,"
 
         {/* Workspace Offering Carousel */}
         {/* <section
-          className="py-16 px-4 bg-gray-50 content-visibility-auto border-t border-gray-200"
+          className="py-16 px-4 bg-gray-50  border-t border-gray-200"
           data-aos="fade-up"
           data-aos-duration="1000"
           data-aos-easing="ease-in-out"
@@ -485,7 +485,7 @@ premium hospitality space for work India,"
 
         {/* Featured Workspace */}
         <section
-          className="py-20 px-4 content-visibility-auto bg-white"
+          className="py-20 px-4  bg-white"
           data-aos="fade-up"
           data-aos-duration="1000"
           data-aos-easing="ease-in-out"
@@ -550,7 +550,7 @@ premium hospitality space for work India,"
         </section>
 
         {/* Organization Portal Teaser */}
-        <section className="content-visibility-auto">
+        <section className="">
           <OrgPortalTeaser />
         </section>
 
@@ -559,7 +559,7 @@ premium hospitality space for work India,"
         </div>
 
         {/* Call To Action */}
-        <section className="content-visibility-auto">
+        <section className="">
           <CTA />
         </section>
         <div id="footer">

@@ -34,6 +34,7 @@ export default defineConfig({
     include: ['framer-motion', 'react', 'react-dom'],
   },
   build: {
+    target: ['es2020', 'safari14'],
     sourcemap: false,
     // Using esbuild for minification (Vite default)
     // Drop console/debugger in production for smaller bundles
@@ -53,6 +54,7 @@ export default defineConfig({
             if (id.includes('/html5-qrcode/')) return 'vendor-qr';
             if (id.includes('/firebase/')) return 'vendor-firebase';
             
+
             // Group all icons into a single chunk to reduce request fragmentation
             // (e.g. from 30+ tiny requests to 1). Using a separate vendor-icons chunk
             // as these are simple leaf modules without React context/circularity risk.

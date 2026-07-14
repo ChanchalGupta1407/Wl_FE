@@ -24,6 +24,7 @@ export const bookingApi = api.injectEndpoints({
         method: 'GET',
       }),
       provideTags: ['allEntitiesbyId'],
+      pollingInterval: 60000, // Poll every 60s to keep isOpenNow boolean fresh
     }),
     createBooking: builder.mutation({
       query: (bookingData) => ({

@@ -9,6 +9,7 @@ import { ErrorBoundary } from 'react-error-boundary';
 import ErrorPage from './pages/Error';
 import { HelmetProvider } from 'react-helmet-async';
 import { initWebVitalsLogger } from './utils/webVitalsLogger';
+import Loading from './components/Loading';
 
 function ErrorFallback(props) {
   return <ErrorPage {...props} onReset={() => (window.location.href = '/')} />;
@@ -23,7 +24,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <ErrorBoundary FallbackComponent={ErrorFallback}>
       <Provider store={store}>
-        <PersistGate loading={null} persistor={persistor}>
+        <PersistGate loading={<Loading />} persistor={persistor}>
           <HelmetProvider>
             <App />
           </HelmetProvider>

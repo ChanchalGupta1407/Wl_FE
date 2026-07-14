@@ -465,9 +465,9 @@ export default function Hero({ title, description }) {
         <div className="text-center mb-4 animate-in fade-in duration-700 delay-450">
           <p className="text-teal-300/50 text-xs font-medium uppercase tracking-[0.2em]">Quick Actions</p>
         </div>
-        <div className="flex justify-center animate-in fade-in slide-in-from-bottom-10 duration-700 delay-500 relative z-20">
+        <div className="w-full overflow-x-auto hide-scrollbar pb-10 -mb-10 pt-4 z-20 relative px-4 flex sm:justify-center animate-in fade-in slide-in-from-bottom-10 duration-700 delay-500">
           <div
-            className="inline-flex items-end gap-5 sm:gap-8 px-6 sm:px-10 py-5 rounded-[2rem]"
+            className="inline-flex items-end gap-4 sm:gap-6 lg:gap-8 px-5 sm:px-10 py-4 sm:py-5 rounded-[2rem] mx-auto min-w-max sm:min-w-0"
             style={{
               background: 'rgba(255,255,255,0.10)',
               backdropFilter: 'blur(20px)',
@@ -496,7 +496,7 @@ export default function Hero({ title, description }) {
                 >
                   {/* Icon container */}
                   <div
-                    className={`relative w-32 h-32 sm:w-40 sm:h-40 rounded-3xl flex items-center justify-center bg-gradient-to-br ${action.color} shadow-lg`}
+                    className={`relative w-24 h-24 sm:w-32 sm:h-32 lg:w-40 lg:h-40 rounded-3xl flex items-center justify-center bg-gradient-to-br ${action.color} shadow-lg`}
                     style={{
                       boxShadow: isHovered
                         ? `0 0 0 2px rgba(255,255,255,0.3), 0 8px 24px ${action.glow}`
@@ -504,7 +504,7 @@ export default function Hero({ title, description }) {
                       transition: 'box-shadow 0.2s ease',
                     }}
                   >
-                    <Icon name={action.iconName} className="w-16 h-16 sm:w-20 sm:h-20 text-white drop-shadow" />
+                    <Icon name={action.iconName} className="w-12 h-12 sm:w-16 sm:h-16 lg:w-20 lg:h-20 text-white drop-shadow" />
                     {action.comingSoon && (
                       <div className="absolute top-2 right-2 sm:top-3 sm:right-3 px-2 py-0.5 rounded-full bg-white/20 backdrop-blur-md border border-white/30 text-white text-[9px] sm:text-[10px] font-bold uppercase tracking-wider shadow-sm z-10 whitespace-nowrap">
                         Coming Soon

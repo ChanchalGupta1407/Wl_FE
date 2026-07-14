@@ -12,7 +12,7 @@ import NEARBY_CONFIG from '../../config/nearbyConfig';
 // Separate component for promo codes to allow each workspace to fetch its own (now uses bulk data)
 const WorkspacePromoCodes = ({ workspaceId, entityId, allPromoCodes = [] }) => {
   const promosFor = allPromoCodes.filter(
-    (p) => p.entity_id?._id === workspaceId || p.entity_id === workspaceId || 
+    (p) => p.is_global || p.entity_id?._id === workspaceId || p.entity_id === workspaceId || 
            p.entity_id?._id === entityId || p.entity_id === entityId
   );
 

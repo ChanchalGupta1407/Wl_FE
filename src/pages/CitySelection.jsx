@@ -2,7 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { useDispatch } from 'react-redux';
 import { setSelectedCity } from '../store/slices/workspaceFilterSlice';
 import { useGetActiveServiceLocationsQuery } from '../store/services/masterDataApi';
-import { City } from 'country-state-city';
+import indianCities from '../data/indianCities.json';
 import { FiSearch, FiMapPin } from 'react-icons/fi';
 import { BiTargetLock } from 'react-icons/bi';
 import toastService from '../utils/toastService';
@@ -151,7 +151,7 @@ export default function CitySelection({ onClose }) {
     return [...new Set(cities)];
   }, [activeLocationsData]);
 
-  const allIndianCities = useMemo(() => City.getCitiesOfCountry('IN'), []);
+  const allIndianCities = useMemo(() => indianCities, []);
 
   const searchResults = useMemo(() => {
     if (!searchQuery.trim()) return [];

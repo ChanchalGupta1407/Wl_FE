@@ -1,27 +1,29 @@
 import { useNavigate } from 'react-router-dom';
 import Button from '../components/common/Button';
 
-const TermsConditions = () => {
+const TermsConditions = ({ hideHeader = false }) => {
   const navigate = useNavigate();
   return (
     <div className="font-sans">
       {/* Header Section */}
-      <header className="relative w-full h-fit bg-cover bg-center py-4">
-        {/* Content inside Header */}
-        <div className="relative flex items-center justify-between h-full px-8 rounded-lg">
-          {/* Back Button */}
-          <Button
-            className="bg-[#0d9488] text-white px-4 py-1 rounded-lg text-sm xl:text-lg"
-            onClick={() => navigate('/')}
-            title="Back"
-          >
-            ← Back
-          </Button>
+      {!hideHeader && (
+        <header className="relative w-full h-fit bg-cover bg-center py-4">
+          {/* Content inside Header */}
+          <div className="relative flex items-center justify-between h-full px-8 rounded-lg">
+            {/* Back Button */}
+            <Button
+              className="bg-[#0d9488] text-white px-4 py-1 rounded-lg text-sm xl:text-lg"
+              onClick={() => navigate('/')}
+              title="Back"
+            >
+              ← Back
+            </Button>
 
-          {/* Title */}
-          <h1 className="text-white text-2xl lg:text-6xl font-bold">Terms &amp; Conditions</h1>
-        </div>
-      </header>
+            {/* Title */}
+            <h1 className="text-white text-2xl lg:text-6xl font-bold">Terms &amp; Conditions</h1>
+          </div>
+        </header>
+      )}
 
       <div className="p-8 bg-white">
         <section className="mb-6">

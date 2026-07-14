@@ -214,7 +214,12 @@ const NetworkingDashboard = () => {
                       </div>
                       <h3 className="md:text-xl text-lg font-semibold text-slate-800">Start Building Your Network</h3>
                       <p className="text-slate-400 mt-2 max-w-xs mx-auto">Visit venues and check-in to discover other professionals working there.</p>
-                      <Button className="mt-6 bg-[#0d9488] pb-2 text-white px-6 rounded-lg font-semibold transition-all">Explore Venues</Button>
+                      <Button 
+                        onClick={() => navigate('/workspace')}
+                        className="mt-6 bg-[#0d9488] pb-2 text-white px-6 rounded-lg font-semibold transition-all"
+                      >
+                        Explore Venues
+                      </Button>
                     </div>
                   )}
                 </div>

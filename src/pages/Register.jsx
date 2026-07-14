@@ -27,6 +27,7 @@ import { RiArrowRightDoubleFill } from 'react-icons/ri';
 import Modal from '../components/Modal';
 import Button from '../components/common/Button';
 import { useShadowDev } from '../dev-tools/useShadowDev';
+import TermsConditions from './TermsConditions';
 
 const Register = () => {
   const roleFromAuth = useSelector((store) => store?.auth?.user?.role);
@@ -689,14 +690,6 @@ const Register = () => {
   }, [formData.email, isDeveloper, identifyAsDev, AutofillPanel]);
 
   const role = formData.role;
-  const termsPdfMap = {
-    entity_manager: '/WorkLeisure – Terms & Conditions for Partner Entities.pdf',
-    professional: '/WorkLeisure - Terms and Conditions for Working Professionals (1).pdf',
-    organisation: '/WorkLeisure Corporate_Organization Registration Terms.pdf',
-  };
-
-  const termsPdf =
-    termsPdfMap[role] || '/WorkLeisure – Terms & Conditions for Partner Entities.pdf'; // Default to entity terms
 
   const AuthCards = ({ isMobile = false }) => {
     // Determine which card to show based on current role (defaulting to 'professional' if null)
@@ -1256,12 +1249,8 @@ const Register = () => {
             <div className="flex justify-between items-center mb-4">
               <h2 className="text-xl font-bold">Terms and Conditions</h2>
             </div>
-            <div className="flex-1 w-full bg-gray-100 rounded border overflow-hidden">
-              <iframe
-                src={termsPdf}
-                className="w-full h-full border-none"
-                title="Terms and Conditions"
-              />
+            <div className="flex-1 w-full bg-gray-100 rounded border overflow-y-auto">
+              <TermsConditions hideHeader={true} />
             </div>
             <div className="mt-4 flex justify-end">
               <Button onClick={() => setShowTermsModal(false)}>Close</Button>

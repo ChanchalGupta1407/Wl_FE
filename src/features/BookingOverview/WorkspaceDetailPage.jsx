@@ -12,7 +12,7 @@ import Footer from '../../components/Footer';
 import Icon from '../../components/Icon/Icon';
 import Button from '../../components/common/Button';
 import StarRating from '../EntityManager/Feedback/StarRating';
-import { formatTo12Hour } from '../../utils/timeUtils';
+import { formatTo12Hour, checkIsOpenNow } from '../../utils/timeUtils';
 import { getEventDateStatus } from '../../pages/EventPage/eventPageUtils';
 import { useGetEntityMenuQuery } from '@/store/services/foodOrderApi';
 import { openFoodModal } from '@/store/slices/foodOrderSlice';
@@ -263,6 +263,11 @@ const WorkspaceDetailPage = () => {
 
   const { data: response, isLoading, isError, error } = useGetEntityDataByIdQuery(id);
   const workspace = response?.data;
+  
+  const isCurrentlyOpen = useMemo(() => {
+    return checkIsOpenNow(workspace);
+  }, [workspace]);
+
   const { data: venueEventsResponse } = useGetEventsQuery({ venueId: id, limit: 1000 }, { skip: !id });
 
   const approvedEvents = useMemo(() => {
@@ -529,13 +534,13 @@ const WorkspaceDetailPage = () => {
                 <h1 className="text-xl sm:text-2xl font-bold text-black mb-1">{workspace.name}</h1>
                 <div className="flex items-center gap-2 mb-2">
                   <span
-                    className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
-                      workspace.isOpenNow ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
+                    className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-semibold ${
+                      isCurrentlyOpen ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
                     }`}
                   >
-                    {workspace.isOpenNow ? 'Open Now' : 'Closed Now'}
+                    {isCurrentlyOpen ? 'Open Now' : 'Closed Now'}
                   </span>
-                  {!workspace.isOpenNow && workspace.nextOpeningTime && (
+                  {!isCurrentlyOpen && workspace.nextOpeningTime && (
                     <span className="text-[10px] text-gray-600 font-medium bg-gray-100 px-2 py-0.5 rounded-full">
                       Opens {workspace.nextOpeningTime}
                     </span>

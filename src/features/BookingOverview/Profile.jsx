@@ -33,8 +33,18 @@ const ProfessionalProfile = () => {
   const { data: fetchedUserData, isLoading, refetch } = useGetCurrentUserDetailsQuery();
   const [updateUserDetails, { isLoading: isUpdating }] = useUpdateUserDetailsMutation();
   const { data: notificationPrefs = {} } = useGetNotificationPreferencesQuery();
-  const [updateNotificationPrefs] = useUpdateNotificationPreferencesMutation();
+  const [updateNotificationPrefs, { isLoading: isUpdatingNotificationPrefs }] = useUpdateNotificationPreferencesMutation();
   const [isEditing, setIsEditing] = useState(false);
+
+  const handleUpdateNotificationPrefs = async (newPrefs) => {
+    const toastId = toastService.loading('Updating preferences...');
+    try {
+      await updateNotificationPrefs(newPrefs).unwrap();
+      toastService.update(toastId, { render: 'Preferences updated successfully!', type: 'success', isLoading: false, autoClose: 3000 });
+    } catch (error) {
+      toastService.update(toastId, { render: 'Failed to update preferences.', type: 'error', isLoading: false, autoClose: 5000 });
+    }
+  };
   const wasProfileIncomplete = useRef(false);
   const redirectAfterCompletionRef = useRef(
     typeof location.state?.from === 'string' ? location.state.from : '',
@@ -542,8 +552,9 @@ const ProfessionalProfile = () => {
                     <span className="text-sm text-gray-700">Push Notifications</span>
                     <button
                       type="button"
-                      onClick={() => updateNotificationPrefs({ receivePushNotifications: !(notificationPrefs.receivePushNotifications ?? true) })}
-                      className={`relative inline-flex h-6 w-11 flex-shrink-0 rounded-full border-2 border-transparent focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-300 ease-in-out cursor-pointer ${(notificationPrefs.receivePushNotifications ?? true) ? 'bg-indigo-600' : 'bg-gray-300'}`}
+                      disabled={isUpdatingNotificationPrefs}
+                      onClick={() => handleUpdateNotificationPrefs({ receivePushNotifications: !(notificationPrefs.receivePushNotifications ?? true) })}
+                      className={`relative inline-flex h-6 w-11 flex-shrink-0 rounded-full border-2 border-transparent focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-300 ease-in-out ${isUpdatingNotificationPrefs ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'} ${(notificationPrefs.receivePushNotifications ?? true) ? 'bg-indigo-600' : 'bg-gray-300'}`}
                     >
                       <span className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-md ring-0 transition-transform duration-300 ease-in-out ${(notificationPrefs.receivePushNotifications ?? true) ? 'translate-x-6' : 'translate-x-0.5'}`} />
                     </button>
@@ -552,8 +563,9 @@ const ProfessionalProfile = () => {
                     <span className="text-sm text-gray-700">Email Notifications</span>
                     <button
                       type="button"
-                      onClick={() => updateNotificationPrefs({ receiveEmailNotifications: !(notificationPrefs.receiveEmailNotifications ?? true) })}
-                      className={`relative inline-flex h-6 w-11 flex-shrink-0 rounded-full border-2 border-transparent focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-300 ease-in-out cursor-pointer ${(notificationPrefs.receiveEmailNotifications ?? true) ? 'bg-indigo-600' : 'bg-gray-300'}`}
+                      disabled={isUpdatingNotificationPrefs}
+                      onClick={() => handleUpdateNotificationPrefs({ receiveEmailNotifications: !(notificationPrefs.receiveEmailNotifications ?? true) })}
+                      className={`relative inline-flex h-6 w-11 flex-shrink-0 rounded-full border-2 border-transparent focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-300 ease-in-out ${isUpdatingNotificationPrefs ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'} ${(notificationPrefs.receiveEmailNotifications ?? true) ? 'bg-indigo-600' : 'bg-gray-300'}`}
                     >
                       <span className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-md ring-0 transition-transform duration-300 ease-in-out ${(notificationPrefs.receiveEmailNotifications ?? true) ? 'translate-x-6' : 'translate-x-0.5'}`} />
                     </button>
@@ -562,8 +574,9 @@ const ProfessionalProfile = () => {
                     <span className="text-sm text-gray-700">SMS Notifications</span>
                     <button
                       type="button"
-                      onClick={() => updateNotificationPrefs({ receiveSmsNotifications: !(notificationPrefs.receiveSmsNotifications ?? false) })}
-                      className={`relative inline-flex h-6 w-11 flex-shrink-0 rounded-full border-2 border-transparent focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-300 ease-in-out cursor-pointer ${(notificationPrefs.receiveSmsNotifications ?? false) ? 'bg-indigo-600' : 'bg-gray-300'}`}
+                      disabled={isUpdatingNotificationPrefs}
+                      onClick={() => handleUpdateNotificationPrefs({ receiveSmsNotifications: !(notificationPrefs.receiveSmsNotifications ?? false) })}
+                      className={`relative inline-flex h-6 w-11 flex-shrink-0 rounded-full border-2 border-transparent focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-300 ease-in-out ${isUpdatingNotificationPrefs ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'} ${(notificationPrefs.receiveSmsNotifications ?? false) ? 'bg-indigo-600' : 'bg-gray-300'}`}
                     >
                       <span className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-md ring-0 transition-transform duration-300 ease-in-out ${(notificationPrefs.receiveSmsNotifications ?? false) ? 'translate-x-6' : 'translate-x-0.5'}`} />
                     </button>
@@ -572,8 +585,9 @@ const ProfessionalProfile = () => {
                     <span className="text-sm text-gray-700">WhatsApp Notifications</span>
                     <button
                       type="button"
-                      onClick={() => updateNotificationPrefs({ receiveWhatsappNotifications: !(notificationPrefs.receiveWhatsappNotifications ?? false) })}
-                      className={`relative inline-flex h-6 w-11 flex-shrink-0 rounded-full border-2 border-transparent focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-300 ease-in-out cursor-pointer ${(notificationPrefs.receiveWhatsappNotifications ?? false) ? 'bg-indigo-600' : 'bg-gray-300'}`}
+                      disabled={isUpdatingNotificationPrefs}
+                      onClick={() => handleUpdateNotificationPrefs({ receiveWhatsappNotifications: !(notificationPrefs.receiveWhatsappNotifications ?? false) })}
+                      className={`relative inline-flex h-6 w-11 flex-shrink-0 rounded-full border-2 border-transparent focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-300 ease-in-out ${isUpdatingNotificationPrefs ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'} ${(notificationPrefs.receiveWhatsappNotifications ?? false) ? 'bg-indigo-600' : 'bg-gray-300'}`}
                     >
                       <span className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-md ring-0 transition-transform duration-300 ease-in-out ${(notificationPrefs.receiveWhatsappNotifications ?? false) ? 'translate-x-6' : 'translate-x-0.5'}`} />
                     </button>
@@ -588,8 +602,9 @@ const ProfessionalProfile = () => {
                     <span className="text-sm text-gray-700">Booking Updates</span>
                     <button
                       type="button"
-                      onClick={() => updateNotificationPrefs({ notificationTypes: { ...notificationPrefs.notificationTypes, booking: !(notificationPrefs.notificationTypes?.booking ?? true) }})}
-                      className={`relative inline-flex h-6 w-11 flex-shrink-0 rounded-full border-2 border-transparent focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-300 ease-in-out cursor-pointer ${(notificationPrefs.notificationTypes?.booking ?? true) ? 'bg-indigo-600' : 'bg-gray-300'}`}
+                      disabled={isUpdatingNotificationPrefs}
+                      onClick={() => handleUpdateNotificationPrefs({ notificationTypes: { ...notificationPrefs.notificationTypes, booking: !(notificationPrefs.notificationTypes?.booking ?? true) }})}
+                      className={`relative inline-flex h-6 w-11 flex-shrink-0 rounded-full border-2 border-transparent focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-300 ease-in-out ${isUpdatingNotificationPrefs ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'} ${(notificationPrefs.notificationTypes?.booking ?? true) ? 'bg-indigo-600' : 'bg-gray-300'}`}
                     >
                       <span className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-md ring-0 transition-transform duration-300 ease-in-out ${(notificationPrefs.notificationTypes?.booking ?? true) ? 'translate-x-6' : 'translate-x-0.5'}`} />
                     </button>
@@ -598,8 +613,9 @@ const ProfessionalProfile = () => {
                     <span className="text-sm text-gray-700">Event Broadcasts</span>
                     <button
                       type="button"
-                      onClick={() => updateNotificationPrefs({ notificationTypes: { ...notificationPrefs.notificationTypes, eventBroadcasts: !(notificationPrefs.notificationTypes?.eventBroadcasts ?? true) }})}
-                      className={`relative inline-flex h-6 w-11 flex-shrink-0 rounded-full border-2 border-transparent focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-300 ease-in-out cursor-pointer ${(notificationPrefs.notificationTypes?.eventBroadcasts ?? true) ? 'bg-indigo-600' : 'bg-gray-300'}`}
+                      disabled={isUpdatingNotificationPrefs}
+                      onClick={() => handleUpdateNotificationPrefs({ notificationTypes: { ...notificationPrefs.notificationTypes, eventBroadcasts: !(notificationPrefs.notificationTypes?.eventBroadcasts ?? true) }})}
+                      className={`relative inline-flex h-6 w-11 flex-shrink-0 rounded-full border-2 border-transparent focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-300 ease-in-out ${isUpdatingNotificationPrefs ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'} ${(notificationPrefs.notificationTypes?.eventBroadcasts ?? true) ? 'bg-indigo-600' : 'bg-gray-300'}`}
                     >
                       <span className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-md ring-0 transition-transform duration-300 ease-in-out ${(notificationPrefs.notificationTypes?.eventBroadcasts ?? true) ? 'translate-x-6' : 'translate-x-0.5'}`} />
                     </button>
@@ -608,8 +624,9 @@ const ProfessionalProfile = () => {
                     <span className="text-sm text-gray-700">Promotions & Offers</span>
                     <button
                       type="button"
-                      onClick={() => updateNotificationPrefs({ notificationTypes: { ...notificationPrefs.notificationTypes, promotional: !(notificationPrefs.notificationTypes?.promotional ?? true) }})}
-                      className={`relative inline-flex h-6 w-11 flex-shrink-0 rounded-full border-2 border-transparent focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-300 ease-in-out cursor-pointer ${(notificationPrefs.notificationTypes?.promotional ?? true) ? 'bg-indigo-600' : 'bg-gray-300'}`}
+                      disabled={isUpdatingNotificationPrefs}
+                      onClick={() => handleUpdateNotificationPrefs({ notificationTypes: { ...notificationPrefs.notificationTypes, promotional: !(notificationPrefs.notificationTypes?.promotional ?? true) }})}
+                      className={`relative inline-flex h-6 w-11 flex-shrink-0 rounded-full border-2 border-transparent focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-300 ease-in-out ${isUpdatingNotificationPrefs ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'} ${(notificationPrefs.notificationTypes?.promotional ?? true) ? 'bg-indigo-600' : 'bg-gray-300'}`}
                     >
                       <span className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-md ring-0 transition-transform duration-300 ease-in-out ${(notificationPrefs.notificationTypes?.promotional ?? true) ? 'translate-x-6' : 'translate-x-0.5'}`} />
                     </button>

@@ -154,6 +154,33 @@ const NetworkingTab = ({ venueId, venueName }) => {
   if (isLoading || isLoadingBookings || isLoadingSubscription) return <Loading />;
 
   if (isGated) {
+    const upcomingBooking = confirmedBookingsData?.bookings?.find(b => b.isUpcoming);
+    
+    if (upcomingBooking) {
+      const startTime = new Date(upcomingBooking.starts_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      return (
+        <div className="flex flex-col items-center justify-center py-20 px-6 text-center animate-fadeIn">
+          <div className="w-24 h-24 bg-emerald-50 text-[#0d9488] rounded-3xl flex items-center justify-center mb-8 shadow-inner border border-emerald-100">
+            <Icon name="TimeClock" className="w-12 h-12" fallback={<span className="text-3xl">⏳</span>} />
+          </div>
+          <h3 className="text-3xl font-extrabold text-slate-900 mb-4 tracking-tight">
+            Access Pending
+          </h3>
+          <p className="text-slate-500 max-w-md mb-10 font-medium leading-relaxed">
+            You're all set! Your networking access will unlock automatically 30 minutes before your booking starts at <span className="text-[#0d9488] font-bold">{startTime}</span>.
+          </p>
+          <div className="flex flex-col sm:flex-row gap-4 w-full max-w-sm mx-auto">
+            <Button 
+              onClick={() => refetch()}
+              className="flex-1 bg-[#0d9488] text-white py-4 rounded-xl font-bold shadow-xl shadow-teal-500/20 hover:shadow-2xl hover:-translate-y-0.5 transition-all"
+            >
+              Refresh Status
+            </Button>
+          </div>
+        </div>
+      );
+    }
+
     const neededTier = peopleError?.data?.neededTier || 'Premium';
     return (
       <div className="flex flex-col items-center justify-center py-20 px-6 text-center animate-fadeIn">

@@ -274,7 +274,7 @@ const NotificationMenu = () => {
                   {notifications.map((notification) => (
                     <li
                       key={notification._id || notification.id || notification.notificationId}
-                      onClick={() = className="cursor-pointer"> handleNotificationClick(notification)}
+                      onClick={() => handleNotificationClick(notification)}
                       className={`relative group flex gap-4 px-4 py-4 hover:bg-[var(--bg-hover)] transition-colors cursor-pointer ${
                         !notification.read ? 'bg-teal-50' : 'bg-white'
                       }`}

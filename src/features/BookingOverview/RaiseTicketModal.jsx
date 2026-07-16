@@ -271,7 +271,7 @@ const RaiseTicketModal = ({ onClose, preselectedBookingId = null }) => {
             <p className="text-xs text-gray-500 mb-2">Upload up to 5 images (max 5MB each)</p>
             {/* Upload Area */}
             <div
-              onClick={() = className="cursor-pointer"> fileInputRef.current?.click()}
+              onClick={() => fileInputRef.current?.click()}
               className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center cursor-pointer hover:border-teal-500 transition-colors"
             >
               <Icon name="Upload" className="w-8 h-8 mx-auto text-gray-400" />

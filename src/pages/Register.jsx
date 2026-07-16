@@ -703,7 +703,7 @@ const Register = () => {
       <div className={`grid grid-cols-1 gap-3 sm:gap-4 ${isMobile ? 'mt-6 sm:mt-8 lg:hidden' : 'mt-4 sm:mt-6'}`}>
         {/* Show Professional card ONLY if we are currently an Entity Manager */}
         {!isProfessional && (
-          <div onClick={() = className="cursor-pointer"> dispatch(addRole('professional'))} className="cursor-pointer">
+          <div onClick={() => dispatch(addRole('professional'))} className="cursor-pointer">
             <div
               className={`${
                 isMobile
@@ -736,7 +736,7 @@ const Register = () => {
 
         {/* Show Entity card ONLY if we are currently a Professional */}
         {isProfessional && (
-          <div onClick={() = className="cursor-pointer"> dispatch(addRole('entity_manager'))} className="cursor-pointer">
+          <div onClick={() => dispatch(addRole('entity_manager'))} className="cursor-pointer">
             <div
               className={`${
                 isMobile

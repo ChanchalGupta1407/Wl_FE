@@ -79,7 +79,7 @@ export default function IconSelector({ selectedIcon, setSelectedIcon }) {
 
     return (
       <li
-        onClick={() = className="cursor-pointer"> onClick(value)}
+        onClick={() => onClick(value)}
         className="flex items-center px-3 py-2 hover:bg-gray-200 cursor-pointer text-sm"
       >
         <div className="mr-2 w-5 h-5 flex items-center justify-center">

@@ -901,7 +901,7 @@ const SignIn = () => {
       className={`grid grid-cols-1 gap-3 sm:gap-4 ${isMobile ? 'mt-6 sm:mt-8 lg:hidden' : 'mt-4 sm:mt-6'}`}
     >
       <div
-        onClick={() = className="cursor-pointer"> handleRoleSelection('professional')}
+        onClick={() => handleRoleSelection('professional')}
         onKeyDown={(e) => {
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
@@ -945,7 +945,7 @@ const SignIn = () => {
       </div>
 
       <div
-        onClick={() = className="cursor-pointer"> handleRoleSelection('entity_manager')}
+        onClick={() => handleRoleSelection('entity_manager')}
         onKeyDown={(e) => {
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();

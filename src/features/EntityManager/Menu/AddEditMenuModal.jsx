@@ -469,7 +469,7 @@ const AddEditMenuModal = ({ isOpen, onClose, item = null, entityId: propEntityId
             </div>
             <div className="space-y-1 flex flex-col justify-end">
               <div
-                onClick={() = className="cursor-pointer"> setForm((p) => ({ ...p, isRecommended: !p.isRecommended }))}
+                onClick={() => setForm((p) => ({ ...p, isRecommended: !p.isRecommended }))}
                 className={`py-2 px-3 rounded-xl border cursor-pointer transition-all duration-200 flex items-center justify-center gap-1.5 shadow-sm text-sm font-medium ${
                   form.isRecommended
                     ? 'bg-amber-50 border-amber-200 text-amber-700'

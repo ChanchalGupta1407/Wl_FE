@@ -353,7 +353,7 @@ const ChatWidget = () => {
                   .map((conv) => (
                   <li
                     key={conv._id}
-                    onClick={() => handleSelectConversation(conv._id)}
+                    onClick={() = className="cursor-pointer"> handleSelectConversation(conv._id)}
                     className="flex items-center p-3 border-b border-gray-50 cursor-pointer hover:bg-gray-50 transition-colors"
                   >
                     <div className="mr-3">

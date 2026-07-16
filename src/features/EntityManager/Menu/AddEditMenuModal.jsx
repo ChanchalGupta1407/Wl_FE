@@ -271,12 +271,12 @@ const AddEditMenuModal = ({ isOpen, onClose, item = null, entityId: propEntityId
   if (!isOpen) return null;
 
   return (
-    <div
-      className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/40 backdrop-blur-sm animate-fadeIn"
+    <div 
+      className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/40 backdrop-blur-sm animate-fadeIn cursor-pointer"
       onClick={onClose}
     >
-      <div
-        className="bg-white rounded-[24px] shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col"
+      <div 
+        className="bg-white rounded-[24px] shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col cursor-pointer"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -469,7 +469,7 @@ const AddEditMenuModal = ({ isOpen, onClose, item = null, entityId: propEntityId
             </div>
             <div className="space-y-1 flex flex-col justify-end">
               <div
-                onClick={() => setForm((p) => ({ ...p, isRecommended: !p.isRecommended }))}
+                onClick={() = className="cursor-pointer"> setForm((p) => ({ ...p, isRecommended: !p.isRecommended }))}
                 className={`py-2 px-3 rounded-xl border cursor-pointer transition-all duration-200 flex items-center justify-center gap-1.5 shadow-sm text-sm font-medium ${
                   form.isRecommended
                     ? 'bg-amber-50 border-amber-200 text-amber-700'

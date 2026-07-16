@@ -463,12 +463,12 @@ const FoodOrdersDashboard = () => {
 
         {/* Order Detail Modal */}
         {selectedOrder && (
-          <div
-            className="fixed inset-0 z-[999] flex items-center justify-center bg-slate-900/60 backdrop-blur-sm animate-fadeIn p-4"
+          <div 
+            className="fixed inset-0 z-[999] flex items-center justify-center bg-slate-900/60 backdrop-blur-sm animate-fadeIn p-4 cursor-pointer"
             onClick={() => setSelectedOrder(null)}
           >
-            <div
-              className="bg-white rounded-[24px] shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto transform animate-scaleIn flex flex-col border border-slate-100"
+            <div 
+              className="bg-white rounded-[24px] shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto transform animate-scaleIn flex flex-col border border-slate-100 cursor-pointer"
               onClick={(e) => e.stopPropagation()}
             >
               {/* Modal Header */}

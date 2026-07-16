@@ -114,7 +114,7 @@ const NotificationDropdown = ({ isOpen, onClose }) => {
   return (
     <>
       {/* Backdrop */}
-      <div className="fixed inset-0 z-40 bg-black/50 bg-opacity-20" onClick={onClose} />
+      <div  className="fixed inset-0 z-40 bg-black/50 bg-opacity-20 cursor-pointer" onClick={onClose} />
 
       {/* Dropdown */}
       <div className="absolute right-0 top-full mt-2 w-80 md:w-96 bg-white border border-gray-100 rounded-lg shadow-xl z-50 overflow-hidden">

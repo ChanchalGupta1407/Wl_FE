@@ -274,7 +274,7 @@ const NotificationMenu = () => {
                   {notifications.map((notification) => (
                     <li
                       key={notification._id || notification.id || notification.notificationId}
-                      onClick={() => handleNotificationClick(notification)}
+                      onClick={() = className="cursor-pointer"> handleNotificationClick(notification)}
                       className={`relative group flex gap-4 px-4 py-4 hover:bg-[var(--bg-hover)] transition-colors cursor-pointer ${
                         !notification.read ? 'bg-teal-50' : 'bg-white'
                       }`}
@@ -396,8 +396,8 @@ const NotificationMenu = () => {
       {showConfirmPopup && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
           {/* Backdrop */}
-          <div
-            className="absolute inset-0 bg-black/20 backdrop-blur-sm transition-opacity"
+          <div 
+            className="absolute inset-0 bg-black/20 backdrop-blur-sm transition-opacity cursor-pointer"
             onClick={() => setShowConfirmPopup(false)}
           />
 

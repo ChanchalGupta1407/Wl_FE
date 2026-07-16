@@ -44,7 +44,7 @@ const EntityManagerAmenityCard = ({
               </div>
             </div>
 
-            <div onClick={(e) => e.stopPropagation()} className="flex items-center gap-2 min-w-0">
+            <div onClick={(e) = className="cursor-pointer"> e.stopPropagation()} className="flex items-center gap-2 min-w-0">
               {children} {/* Render children here (file input, uploading text) */}
             </div>
           </div>

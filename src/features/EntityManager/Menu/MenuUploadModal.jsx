@@ -211,12 +211,12 @@ const MenuUploadModal = ({ isOpen, onClose, entityId }) => {
   if (!isOpen) return null;
 
   return (
-    <div
-      className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/40 backdrop-blur-md animate-fadeIn"
+    <div 
+      className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/40 backdrop-blur-md animate-fadeIn cursor-pointer"
       onClick={handleClose}
     >
-      <div
-        className="bg-white/90 backdrop-blur-3xl border border-white/60 rounded-[32px] shadow-2xl w-full max-w-6xl max-h-[90vh] overflow-hidden flex flex-col"
+      <div 
+        className="bg-white/90 backdrop-blur-3xl border border-white/60 rounded-[32px] shadow-2xl w-full max-w-6xl max-h-[90vh] overflow-hidden flex flex-col cursor-pointer"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}

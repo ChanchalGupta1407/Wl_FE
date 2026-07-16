@@ -1042,11 +1042,11 @@ const WorkspaceDetailPage = () => {
         />
       )}
       {previewImage && (
-        <div
-          className="fixed inset-0 z-[999999] bg-black/60 backdrop-blur-md flex items-center justify-center"
+        <div 
+          className="fixed inset-0 z-[999999] bg-black/60 backdrop-blur-md flex items-center justify-center cursor-pointer"
           onClick={() => setPreviewImage(null)}
         >
-          <div className="relative max-w-[90vw] max-h-[90vh]" onClick={(e) => e.stopPropagation()}>
+          <div  className="relative max-w-[90vw] max-h-[90vh] cursor-pointer" onClick={(e) => e.stopPropagation()}>
             {/* IMAGE – NO BORDER / NO CARD */}
             <img
               src={previewImage}

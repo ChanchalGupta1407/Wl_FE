@@ -37,7 +37,7 @@ const EntityManagerSpaceCard = ({
               </div>
             </div>
 
-            <div onClick={(e) => e.stopPropagation()} className="flex items-center gap-2">
+            <div onClick={(e) = className="cursor-pointer"> e.stopPropagation()} className="flex items-center gap-2">
               {children} {/* Render children here (file input, uploading text) */}
             </div>
           </div>

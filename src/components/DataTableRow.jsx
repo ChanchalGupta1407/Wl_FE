@@ -48,12 +48,12 @@ const DataTableRow = ({
   };
 
   return (
-    <tr
+    <tr 
       ref={rowRef}
       key={rowId}
       className={`hover:bg-[var(--bg-hover)] transition duration-300 ${
         rowIndex % 2 === 0 ? 'bg-gray-50' : 'bg-white'
-      } ${openRowId === rowId ? 'z-30' : ''}`}
+      } ${openRowId === rowId ? 'z-30' : ''} cursor-pointer`}
       onClick={
         actions && actions.length > 0 ? undefined : () => onRowClick && onRowClick(row[keyField])
       }
@@ -81,10 +81,10 @@ const DataTableRow = ({
               </button>
 
               {openRowId === rowId && (
-                <div
+                <div 
                   className={`absolute left-4 top-4 w-28 rounded-md bg-white shadow-lg border z-20 ${
                     openUpwards ? 'bottom-full mb-2' : 'top-full mt-2'
-                  }`}
+                  } cursor-pointer`}
                   onClick={(e) => e.stopPropagation()}
                 >
                   {actions.map((action, idx) => (

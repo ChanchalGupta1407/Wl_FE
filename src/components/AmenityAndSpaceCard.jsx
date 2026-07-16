@@ -62,7 +62,7 @@ const AmenityAndSpaceCard = ({
           </div>
 
           <div
-            onClick={(e) => e.stopPropagation()}
+            onClick={(e) = className="cursor-pointer"> e.stopPropagation()}
             className="flex items-center gap-2 justify-end mt-4"
           >
             <Switch

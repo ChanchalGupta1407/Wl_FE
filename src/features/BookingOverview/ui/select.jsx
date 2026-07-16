@@ -252,7 +252,7 @@ const SelectItem = ({ children, value, className = '' }) => {
       tabIndex={0}
       aria-selected={isSelected}
       onClick={handleSelect}
-      onKeyDown={(e) => {
+      onKeyDown={(e) = className="cursor-pointer"> {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
           handleSelect();

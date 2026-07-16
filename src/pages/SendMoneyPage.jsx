@@ -23,7 +23,7 @@ const loadRazorpayScript = (src) => {
     script.onerror = () => {
       resolve(false);
     };
-    document.body.appendChild(script);
+    try { document.body.appendChild(script); } catch (e) { console.warn('Script injection blocked by privacy settings', e); }
   });
 };
 
@@ -171,7 +171,7 @@ const SendMoneyPage = () => {
       // Load Razorpay
       const scriptLoaded = await loadRazorpayScript('https://checkout.razorpay.com/v1/checkout.js');
       if (!scriptLoaded) {
-        return toastService.error('Razorpay SDK failed to load. Are you online?');
+        return toastService.error('Payment gateway blocked by browser privacy settings. Please disable Advanced Tracking Protection or your ad-blocker temporarily to pay.');
       }
 
       const options = {

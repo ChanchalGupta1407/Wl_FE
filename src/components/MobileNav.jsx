@@ -190,8 +190,8 @@ const MobileNav = () => {
       {showMoreMenu && (
         <div className="fixed inset-0 z-[60] lg:hidden">
           {/* Backdrop */}
-          <div
-            className="absolute inset-0 bg-black/50 backdrop-blur-sm"
+          <div 
+            className="absolute inset-0 bg-black/50 backdrop-blur-sm cursor-pointer"
             onClick={() => setShowMoreMenu(false)}
           />
           {/* Sheet */}

@@ -586,7 +586,7 @@ const OrganisationEmployee = () => {
         createPortal(
           <>
             {/* Backdrop */}
-            <div className="fixed inset-0 z-40" onClick={() => setSelectedEmployee(null)} />
+            <div  className="fixed inset-0 z-40 cursor-pointer" onClick={() => setSelectedEmployee(null)} />
 
             {/* Dropdown */}
             <div

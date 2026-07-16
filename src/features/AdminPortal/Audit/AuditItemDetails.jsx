@@ -28,8 +28,8 @@ const AuditItemDetails = ({ item, masterData, enlargedImage, setEnlargedImage })
       <div className="grid md:grid-cols-2 gap-6">
         <div>
           {imageUrl && (
-            <div
-              className="relative mb-4 overflow-hidden rounded-lg cursor-zoom-in"
+            <div 
+              className="relative mb-4 overflow-hidden rounded-lg cursor-zoom-in cursor-pointer"
               onClick={() => setEnlargedImage(imageUrl)}
             >
               <img

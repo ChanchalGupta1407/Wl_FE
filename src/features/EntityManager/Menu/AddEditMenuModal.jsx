@@ -271,12 +271,12 @@ const AddEditMenuModal = ({ isOpen, onClose, item = null, entityId: propEntityId
   if (!isOpen) return null;
 
   return (
-    <div
-      className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/40 backdrop-blur-sm animate-fadeIn"
+    <div 
+      className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/40 backdrop-blur-sm animate-fadeIn cursor-pointer"
       onClick={onClose}
     >
-      <div
-        className="bg-white rounded-[24px] shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col"
+      <div 
+        className="bg-white rounded-[24px] shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col cursor-pointer"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}

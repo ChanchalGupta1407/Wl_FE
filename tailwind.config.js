@@ -1,5 +1,8 @@
 /** @type {import('tailwindcss').Config} */
 export default {
+  future: {
+    hoverOnlyWhenSupported: true,
+  },
   content: [
     './index.html',
     './src/**/*.{js,jsx,ts,tsx}',
@@ -130,8 +133,10 @@ export default {
           borderColor: '#20d2f4',
         },
         '.hover\\:shadow-neon-blue': {
-          '&:hover': {
-            boxShadow: '0 0 2px #20d2f4, 0 0 2px #20d2f4, 0 0 2px #20d2f4, 0 0 2px #20d2f4',
+          '@media (hover: hover) and (pointer: fine)': {
+            '&:hover': {
+              boxShadow: '0 0 2px #20d2f4, 0 0 2px #20d2f4, 0 0 2px #20d2f4, 0 0 2px #20d2f4',
+            },
           },
         },
         'input[type="number"]::-webkit-outer-spin-button, input[type="number"]::-webkit-inner-spin-button':

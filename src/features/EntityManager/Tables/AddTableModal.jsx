@@ -51,8 +51,8 @@ const AddTableModal = ({ isOpen, onClose, onSave, editTable, approvedZones = [],
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-sm px-4">
-      <div
-        className="bg-white/90 backdrop-blur-2xl border border-white/40 rounded-3xl shadow-2xl w-full max-w-md p-0 relative animate-fade-in-up overflow-hidden"
+      <div 
+        className="bg-white/90 backdrop-blur-2xl border border-white/40 rounded-3xl shadow-2xl w-full max-w-md p-0 relative animate-fade-in-up overflow-hidden cursor-pointer"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}

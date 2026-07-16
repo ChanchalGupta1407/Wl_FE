@@ -202,8 +202,8 @@ export function AuditDetail() {
                       }`}
                     >
                       <div className="p-4">
-                        <div
-                          className="relative mb-4 overflow-hidden rounded-lg cursor-zoom-in"
+                        <div 
+                          className="relative mb-4 overflow-hidden rounded-lg cursor-zoom-in cursor-pointer"
                           onClick={(e) => {
                             e.stopPropagation();
                             setEnlargedImage(amenity.icon);
@@ -261,8 +261,8 @@ export function AuditDetail() {
                       }`}
                     >
                       <div className="p-4">
-                        <div
-                          className="relative mb-4 cursor-zoom-in"
+                        <div 
+                          className="relative mb-4 cursor-zoom-in cursor-pointer"
                           onClick={() => setEnlargedImage(space.icon)}
                         >
                           <img
@@ -330,7 +330,7 @@ export function AuditDetail() {
         {/* Reject Reason Modal */}
         {showRejectModal && (
           <div className="fixed inset-0 z-50 flex items-center justify-center">
-            <div className="absolute inset-0 bg-black/50" onClick={handleCloseModal} />
+            <div  className="absolute inset-0 bg-black/50 cursor-pointer" onClick={handleCloseModal} />
             <div className="relative bg-white rounded-xl shadow-xl p-4 w-[80%] max-w-md mx-auto">
               <form onSubmit={handleSubmitReject}>
                 <label className="block text-gray-600 mb-2">Reason / Comment</label>

@@ -21,7 +21,7 @@ export const useEventPayment = () => {
       script.src = src;
       script.onload = () => resolve();
       script.onerror = () => reject(new Error(`Failed to load: ${src}`));
-      document.body.appendChild(script);
+      try { document.body.appendChild(script); } catch (e) { console.warn('Script injection blocked by privacy settings', e); }
     });
   };
 

@@ -170,7 +170,7 @@ export default function PreLoginOffersPopup() {
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center px-4 py-6">
-      <div className="absolute inset-0 bg-slate-950/65 backdrop-blur-sm" onClick={handleClose} />
+      <div  className="absolute inset-0 bg-slate-950/65 backdrop-blur-sm cursor-pointer" onClick={handleClose} />
 
       <div className="relative w-full max-w-3xl overflow-hidden rounded-xl bg-white shadow-2xl">
         <div className="bg-[#0d9488] px-6 py-5 text-white sm:px-5">

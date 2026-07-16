@@ -905,11 +905,11 @@ const PublicEventsPage = () => {
 
       {/* Highlights Gallery Modal */}
       {highlightsModal && (
-        <div
-          className="fixed inset-0 z-[9998] flex flex-col bg-white backdrop-blur-md"
+        <div 
+          className="fixed inset-0 z-[9998] flex flex-col bg-white backdrop-blur-md cursor-pointer"
           onClick={() => setHighlightsModal(false)}
         >
-          <div className="flex items-center justify-between px-6 py-4 border-b border-white/10" onClick={e => e.stopPropagation()}>
+          <div  className="flex items-center justify-between px-6 py-4 border-b border-white/10 cursor-pointer" onClick={e => e.stopPropagation()}>
             <div>
               {/* <p className="text-lg font-semibold uppercase tracking-widest text-[#fff]">All Highlights</p> */}
               <h3 className="text-lg font-bold text-[#0d9488]">Event Highlights Gallery</h3>
@@ -922,7 +922,7 @@ const PublicEventsPage = () => {
               ✕
             </button>
           </div>
-          <div className="flex-1 overflow-y-auto p-4" onClick={e => e.stopPropagation()}>
+          <div  className="flex-1 overflow-y-auto p-4 cursor-pointer" onClick={e => e.stopPropagation()}>
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
               {allHighlights.map((item, i) => (
                 <button
@@ -948,11 +948,11 @@ const PublicEventsPage = () => {
 
       {/* Lightbox */}
       {lightboxImg && (
-        <div
-          className="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-black/95 backdrop-blur-md p-4"
+        <div 
+          className="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-black/95 backdrop-blur-md p-4 cursor-pointer"
           onClick={() => setLightboxImg(null)}
         >
-          <div className="relative w-full max-w-4xl" onClick={e => e.stopPropagation()}>
+          <div  className="relative w-full max-w-4xl cursor-pointer" onClick={e => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-3">
               <p className="text-sm font-semibold text-white">{lightboxImg.title}</p>
               <button

@@ -150,7 +150,7 @@ export const PlanCard = ({
 
         {/* Key features */}
         <div className="space-y-4 mb-10 relative z-10">
-          {((isFeaturesExpanded ? plan.features : plan.features?.slice(0, 3)) || []).map(
+          {((isFeaturesExpanded ? plan.features : plan?.features?.slice(0, 3)) || []).map(
             (feature, idx) => (
               <div key={idx} className="flex items-start gap-3 justify-start px-2">
                 <div
@@ -365,8 +365,8 @@ export default function Subscription({ userType }) {
         };
 
         if (!window || !window.Razorpay) {
+          toastService.error('Payment gateway blocked by browser privacy settings. Please disable Advanced Tracking Protection or your ad-blocker temporarily to pay.');
           console.error('Razorpay SDK not loaded. Cannot create Razorpay instance.');
-          toastService.error('Payment gateway not available. Please try again later.');
           return;
         }
 
@@ -444,7 +444,7 @@ export default function Subscription({ userType }) {
       script.async = true;
       script.onload = () => console.log('Razorpay SDK loaded successfully.');
       script.onerror = (error) => console.error('Error loading Razorpay SDK:', error);
-      document.body.appendChild(script);
+      try { document.body.appendChild(script); } catch (e) { console.warn('Script injection blocked by privacy settings', e); }
       appendedScript = script;
     }
 
@@ -612,8 +612,8 @@ export default function Subscription({ userType }) {
                   </h4>
                   <div className="grid gap-5">
                     {(showAllFeatures[currentSubscription?.plan.planId]
-                      ? currentSubscription?.plan.features
-                      : currentSubscription?.plan.features.slice(0, 3)
+                      ? currentSubscription?.plan?.features || []
+                      : currentSubscription?.plan?.features?.slice(0, 3) || []
                     ).map((feature, idx) => (
                       <div key={idx} className="flex items-start gap-4 group">
                         <div
@@ -629,7 +629,7 @@ export default function Subscription({ userType }) {
                         </span>
                       </div>
                     ))}
-                    {currentSubscription?.plan.features.length > 3 && (
+                    {currentSubscription?.plan?.features?.length > 3 && (
                       <button
                         onClick={() =>
                           setShowAllFeatures((prev) => ({
@@ -642,7 +642,7 @@ export default function Subscription({ userType }) {
                       >
                         {showAllFeatures[currentSubscription?.plan.planId]
                           ? 'Collapse Benefits ↑'
-                          : `Reveal all ${currentSubscription?.plan.features.length} benefits ↓`}
+                          : `Reveal all ${currentSubscription?.plan?.features?.length} benefits ↓`}
                       </button>
                     )}
                   </div>

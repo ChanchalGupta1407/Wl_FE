@@ -18,14 +18,14 @@ function Modal({
   }, [onClose]);
 
   return createPortal(
-    <div
-      className="fixed inset-0 z-50 flex min-h-screen items-center justify-center bg-black/40 backdrop-blur-sm p-4"
+    <div 
+      className="fixed inset-0 z-50 flex min-h-screen items-center justify-center bg-black/40 backdrop-blur-sm p-4 cursor-pointer"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
     >
-      <div
-        className={`relative w-full ${maxWidthClassName} rounded-lg border border-primary bg-white/90 py-6 px-0 max-h-[90vh] overflow-y-auto`}
+      <div 
+        className={`relative w-full ${maxWidthClassName} rounded-lg border border-primary bg-white/90 py-6 px-0 max-h-[90vh] overflow-y-auto cursor-pointer`}
         style={{ boxShadow: '2px 4px 8px 6px rgba(0, 1, 1, 0.1)' }}
         onClick={(e) => e.stopPropagation()}
       >

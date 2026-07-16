@@ -221,11 +221,11 @@ const PastEventsSection = ({ events, compact }) => {
 
       {/* Lightbox */}
       {lightboxSrc && (
-        <div
-          className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/80 backdrop-blur-sm"
+        <div 
+          className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/80 backdrop-blur-sm cursor-pointer"
           onClick={() => setLightboxSrc(null)}
         >
-          <div className="relative max-w-4xl w-full mx-4" onClick={(e) => e.stopPropagation()}>
+          <div  className="relative max-w-4xl w-full mx-4 cursor-pointer" onClick={(e) => e.stopPropagation()}>
             <button
               className="absolute -top-8 right-2 text-[#0d9488] text-lg  p-1  font-medium"
               onClick={() => setLightboxSrc(null)}
@@ -243,12 +243,12 @@ const PastEventsSection = ({ events, compact }) => {
 
       {/* Highlights Gallery Modal */}
       {highlightModal.open && (
-        <div
-          className="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-black/90 backdrop-blur-md p-4"
+        <div 
+          className="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-black/90 backdrop-blur-md p-4 cursor-pointer"
           onClick={() => setHighlightModal({ open: false, highlights: [], index: 0, title: '' })}
         >
-          <div
-            className="relative w-full max-w-4xl flex flex-col gap-4"
+          <div 
+            className="relative w-full max-w-4xl flex flex-col gap-4 cursor-pointer"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Header */}

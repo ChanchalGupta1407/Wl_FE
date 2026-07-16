@@ -84,15 +84,15 @@ const SheetContent = React.forwardRef(
 
     return (
       <div className="fixed inset-0 z-50">
-        <div className="fixed inset-0 bg-black/50" onClick={() => onOpenChange?.(false)} />
+        <div  className="fixed inset-0 bg-black/50 cursor-pointer" onClick={() => onOpenChange?.(false)} />
 
-        <div
+        <div 
           ref={ref}
           className={`
             fixed z-50 gap-4 bg-white p-6 shadow-lg transition ease-in-out
             ${sideClasses[side]}
             ${className}
-          `}
+           cursor-pointer`}
           onClick={(e) => e.stopPropagation()}
           {...props}
         >

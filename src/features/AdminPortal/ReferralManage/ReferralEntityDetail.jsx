@@ -183,7 +183,7 @@ const ReferralEntityDetail = () => {
         {/* Reject Reason Modal */}
         {showRejectModal && (
           <div className="fixed inset-0 z-50 flex items-center justify-center m-0">
-            <div className="absolute inset-0 bg-[#1211126e]" onClick={handleCloseModal} />
+            <div  className="absolute inset-0 bg-[#1211126e] cursor-pointer" onClick={handleCloseModal} />
             <div className="relative bg-white rounded-xl shadow-xl p-4 w-full max-w-md mx-auto">
               <form onSubmit={handleSubmitReject}>
                 <label className="block text-gray-600 mb-2">Reason / Comment</label>

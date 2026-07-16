@@ -396,8 +396,8 @@ const NotificationMenu = () => {
       {showConfirmPopup && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
           {/* Backdrop */}
-          <div
-            className="absolute inset-0 bg-black/20 backdrop-blur-sm transition-opacity"
+          <div 
+            className="absolute inset-0 bg-black/20 backdrop-blur-sm transition-opacity cursor-pointer"
             onClick={() => setShowConfirmPopup(false)}
           />
 

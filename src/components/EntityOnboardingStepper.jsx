@@ -94,7 +94,7 @@ const EntityOnboardingStepper = () => {
       const script = document.createElement('script');
       script.src = 'https://checkout.razorpay.com/v1/checkout.js';
       script.async = true;
-      document.body.appendChild(script);
+      try { document.body.appendChild(script); } catch (e) { console.warn('Script injection blocked by privacy settings', e); }
     }
   }, [authUser?.isNewUser]);
 

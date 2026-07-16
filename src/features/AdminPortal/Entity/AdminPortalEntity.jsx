@@ -349,9 +349,9 @@ function AdminPortalEntity() {
       </div>
 
       {isMenuOpen && (
-        <div className="fixed inset-0 z-40" onClick={closeActionsMenu}>
-          <div
-            className="absolute z-50 w-48 rounded-md bg-white shadow-lg border"
+        <div  className="fixed inset-0 z-40 cursor-pointer" onClick={closeActionsMenu}>
+          <div 
+            className="absolute z-50 w-48 rounded-md bg-white shadow-lg border cursor-pointer"
             style={{
               top: menuAnchorEl?.getBoundingClientRect().bottom + window.scrollY,
               left: menuAnchorEl?.getBoundingClientRect().right - 192 + window.scrollX,

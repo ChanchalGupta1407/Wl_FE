@@ -806,7 +806,7 @@ export default function App() {
         user?.role === 'employee' ||
         user?.role === 'professional') && (
         <Suspense fallback={null}>
-          {/* <ChatWidget /> */}
+          <ChatWidget />
         </Suspense>
       )}
 

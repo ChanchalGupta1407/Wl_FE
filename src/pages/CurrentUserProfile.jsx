@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import SaveAndNextButton from '../components/SaveAndNextButton';
@@ -10,6 +10,7 @@ import { addCurrentUser } from '@/store/slices/currentUserSlice';
 import Loading from '../components/Loading';
 import Icon from '../components/Icon/Icon';
 import CountryPhoneInput from '@/components/common/CountryPhoneInput';
+import { RequiredLabel } from '@/utils/helperFunctions';
 
 const CurrentUserProfile = () => {
   const userStoreData = useSelector((store) => store?.currentUserData?.currentUser);
@@ -150,7 +151,7 @@ const CurrentUserProfile = () => {
             <div className="space-y-3 lg:space-y-2 ">
               <label className="flex items-center gap-2 text-sm font-medium text-gray-700 pt-5 pl-4">
                 <Icon name="Profile" className="w-4 h-4 text-emerald-600" />
-                Name
+                Name <RequiredLabel />
               </label>
               <input
                 type="text"
@@ -165,7 +166,7 @@ const CurrentUserProfile = () => {
               <label className="flex items-center gap-2 text-sm font-medium text-gray-700 pt-0 pl-4">
                 {/* Replace LuMail with Icon Email */}
                 <Icon name="Email" className="w-4 h-4 text-emerald-600" />
-                Email
+                Email <RequiredLabel />
               </label>
               <input
                 type="email"
@@ -190,7 +191,7 @@ const CurrentUserProfile = () => {
               <label className="flex items-center gap-2 text-sm font-medium text-gray-700 pt-0 pl-4">
                 {/* Replace FaPhone with Icon Phone */}
                 <Icon name="Phone" className="w-4 h-4 text-emerald-600" />
-                Contact No.
+                Contact No. <RequiredLabel />
               </label>
               <CountryPhoneInput
                 value={userData?.contact_no}

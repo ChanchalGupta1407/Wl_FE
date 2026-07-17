@@ -272,7 +272,12 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
 
   const availablePromos = useMemo(() => {
     if (!promoCodesData?.data) return [];
-    return promoCodesData.data.filter((promo) => promo.apply_to_bookings && !promo.is_hidden);
+    return promoCodesData.data.filter((promo) => {
+      const isExpired = (promo.valid_until || promo.validUntil) 
+        ? new Date(promo.valid_until || promo.validUntil) < new Date() 
+        : false;
+      return promo.apply_to_bookings && !promo.is_hidden && !isExpired;
+    });
   }, [promoCodesData]);
 
   const displayWorkspace = isReschedule ? entityData?.data || workspace : workspace;

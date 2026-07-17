@@ -284,19 +284,25 @@ const CommonTimePickerV2 = ({
       const scrollTop = window.scrollY || document.documentElement.scrollTop;
       const isRightHalf = rect.left > window.innerWidth / 2;
 
-      if (isRightHalf) {
-        setPopupStyle({
-          top: rect.bottom + scrollTop + 8,
-          right: window.innerWidth - rect.right,
-          position: 'absolute',
-        });
+      const spaceBelow = window.innerHeight - rect.bottom;
+      const renderAbove = spaceBelow < 420 && rect.top > spaceBelow;
+
+      let style = { position: 'absolute' };
+
+      if (renderAbove) {
+        style.top = rect.top + scrollTop - 8;
+        style.transform = 'translateY(-100%)';
       } else {
-        setPopupStyle({
-          top: rect.bottom + scrollTop + 8,
-          left: rect.left,
-          position: 'absolute',
-        });
+        style.top = rect.bottom + scrollTop + 8;
       }
+
+      if (isRightHalf) {
+        style.right = window.innerWidth - rect.right;
+      } else {
+        style.left = rect.left;
+      }
+
+      setPopupStyle(style);
     }
   }, [open]);
 
@@ -459,7 +465,8 @@ const CommonTimePickerV2 = ({
 
       {/* ─── Absolute clock picker ─── */}
       {open && createPortal(
-        <div ref={popupRef} style={popupStyle} className="w-max max-w-[95vw] md:max-w-[420px] rounded-xl border border-gray-200 bg-white shadow-2xl p-4 z-[9999] animate-in fade-in slide-in-from-top-2 duration-200">
+        <div style={popupStyle} className="z-[9999]">
+          <div ref={popupRef} className="w-max max-w-[95vw] md:max-w-[420px] rounded-xl border border-gray-200 bg-white shadow-2xl p-4 animate-in fade-in slide-in-from-top-2 duration-200">
           {/* Availability hint */}
           {availabilityHint && (
             <div className="mb-3 text-center text-xs font-medium text-emerald-600 bg-emerald-50 rounded-lg py-1.5 px-2">
@@ -566,6 +573,7 @@ const CommonTimePickerV2 = ({
           <div className="mt-3 text-center text-xs text-gray-500">
             Selected: <span className="font-semibold text-gray-700">{draftLabel}</span>
           </div>
+        </div>
         </div>,
         document.body
       )}

@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useSelector } from 'react-redux';
 import { getSocket } from '../../utils/socketService';
 import { useGetConversationMessagesQuery } from '../../store/services/api';
@@ -292,7 +292,7 @@ const NetworkingChatOverlay = ({ conversationId, venueName, venueId, onClose, is
               : 'bg-slate-100 text-slate-300 cursor-not-allowed shadow-none'
           }`}
         >
-          <Icon name="Send" className="w-5 h-5 sm:w-6 sm:h-6 translate-x-0.5" />
+          <Icon name={message.trim() && canChat ? "SendWhite" : "Send"} className="w-5 h-5 sm:w-6 sm:h-6 translate-x-0.5" />
         </button>
       </div>
     </div>

@@ -553,7 +553,7 @@ const router = createBrowserRouter([
                   },
                   { path: 'support-tickets', element: <AdminSupportTickets /> },
 
-                  { path: 'cashout-requests', element: <Navigate to="/admin/transactions" replace /> },
+                  { path: 'cashout-requests', element: <Navigate to="/admin/transactions?tab=cashouts" replace /> },
                   { path: 'transactions', element: <AdminTransactions /> },
                   { path: 'agenda-management', element: <AgendaManagement /> },
                   { path: 'menu-management', element: <AdminMenuManagement /> },

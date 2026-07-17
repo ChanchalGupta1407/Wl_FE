@@ -288,7 +288,7 @@ const WorkspaceFilter = ({
                   <Button
                     onClick={handleClearLocal}
                     variant="outline"
-                    className="w-full mb-5 border-[#0f766e] text-[#0d9488] bg-[#0d9488] hover:bg-teal-50 rounded-lg"
+                    className="w-full mb-5 border-[#0f766e] text-[#0d9488] bg-white hover:bg-teal-50 rounded-lg"
                     title="Clear All Filters"
                   >
                     Clear All Filters

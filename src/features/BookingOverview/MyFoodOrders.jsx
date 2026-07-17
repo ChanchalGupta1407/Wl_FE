@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useGetMyFoodOrdersQuery } from '@/store/services/foodOrderApi';
 import { openFoodModal, addToCart } from '@/store/slices/foodOrderSlice';
@@ -21,16 +21,29 @@ const STATUS_CONFIG = {
 
 const MyFoodOrders = () => {
   const dispatch = useDispatch();
-  const { data, isLoading, refetch } = useGetMyFoodOrdersQuery();
-  const orders = data?.orders || [];
+  
+  const [page, setPage] = useState(1);
+  const { data, isLoading, refetch, isFetching } = useGetMyFoodOrdersQuery({ page, limit: 10 });
+  const [allOrders, setAllOrders] = useState([]);
+
+  useEffect(() => {
+    if (data?.orders) {
+      setAllOrders(prev => {
+        if (page === 1) return data.orders;
+        const existingIds = new Set(prev.map(o => o._id));
+        const newOrders = data.orders.filter(o => !existingIds.has(o._id));
+        return [...prev, ...newOrders];
+      });
+    }
+  }, [data, page]);
 
   const activeOrders = useMemo(() => 
-    orders.filter(o => !['DELIVERED', 'CANCELLED', 'REFUNDED'].includes(o.status)), 
-  [orders]);
+    allOrders.filter(o => !['DELIVERED', 'CANCELLED', 'REFUNDED'].includes(o.status)), 
+  [allOrders]);
 
   const pastOrders = useMemo(() => 
-    orders.filter(o => ['DELIVERED', 'CANCELLED', 'REFUNDED'].includes(o.status)), 
-  [orders]);
+    allOrders.filter(o => ['DELIVERED', 'CANCELLED', 'REFUNDED'].includes(o.status)), 
+  [allOrders]);
 
   const handleOrderAgain = (order) => {
     order.items.forEach((item) => {
@@ -74,7 +87,7 @@ const MyFoodOrders = () => {
     return (step / 5) * 100;
   };
 
-  if (isLoading) return <Loading />;
+  if (isLoading && page === 1) return <Loading />;
 
   return (
     <div className="min-h-screen bg-gray-50 pb-20">
@@ -200,6 +213,23 @@ const MyFoodOrders = () => {
                 </CardContent>
               </Card>
             ))}
+            
+            {pastOrders.length === 0 && (
+              <p className="text-slate-500 text-center py-4 text-sm font-medium">No past orders found.</p>
+            )}
+
+            {data?.pagination && data.pagination.page < data.pagination.totalPages && (
+              <div className="flex justify-center mt-6 pt-4">
+                <Button
+                  variant="outline"
+                  onClick={() => setPage(p => p + 1)}
+                  disabled={isFetching}
+                  className="w-full sm:w-auto font-semibold px-8 py-2 border-slate-200 text-slate-700 hover:bg-slate-50"
+                >
+                  {isFetching ? 'Loading...' : 'Load More Orders'}
+                </Button>
+              </div>
+            )}
           </div>
         </section>
       </div>
@@ -208,3 +238,4 @@ const MyFoodOrders = () => {
 };
 
 export default MyFoodOrders;
+

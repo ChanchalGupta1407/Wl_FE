@@ -25,7 +25,7 @@ const ChatWidget = () => {
     (state) => state.chat,
   );
   const { user } = useSelector((state) => state.auth);
-  const user_id = user?.id;
+  const user_id = user?.id || user?._id;
 
   const [messageInput, setMessageInput] = useState('');
   const [isNewChatMode, setIsNewChatMode] = useState(false); // New state for new chat mode
@@ -530,7 +530,7 @@ const ChatWidget = () => {
                       : 'bg-gray-200 text-gray-400 cursor-not-allowed'
                   }`}
                 >
-                  <Icon name="Send" className="w-8 h-8" />
+                  <Icon name={messageInput.trim() ? "SendWhite" : "Send"} className="w-8 h-8" />
                 </button>
               </div>
             </div>

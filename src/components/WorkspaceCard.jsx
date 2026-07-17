@@ -15,9 +15,12 @@ const WorkspacePromoCodes = ({ workspaceId, entityId, enablePromo, overlay }) =>
 
   const promoCodes = promoData?.data || [];
 
-  const promosFor = promoCodes.filter(
-    (p) => p.entity_id === workspaceId || p.entity_id === entityId,
-  );
+  const promosFor = promoCodes.filter((p) => {
+    const isExpired = (p.valid_until || p.validUntil) 
+      ? new Date(p.valid_until || p.validUntil) < new Date() 
+      : false;
+    return (p.entity_id === workspaceId || p.entity_id === entityId) && !isExpired;
+  });
 
   if (!promosFor.length) return null;
 

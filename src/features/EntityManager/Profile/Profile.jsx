@@ -358,8 +358,7 @@ const Profile = () => {
               <div className="grid md:grid-cols-2 grid-cols-1 gap-8 my-10">
                 <div className="space-y-5">
                   <div>
-                    <label className="text-xs md:text-sm font-medium text-gray-600">Entity Name</label>
-                    <RequiredLabel />
+                    <label className="text-xs md:text-sm font-medium text-gray-600 flex items-center gap-1">Entity Name <RequiredLabel /></label>
                     <input
                       type="text"
                       name="entity_name"
@@ -370,8 +369,7 @@ const Profile = () => {
                     />
                   </div>
                   <div>
-                    <label className="text-xs md:text-sm font-medium text-gray-600">Email</label>
-                    <RequiredLabel />
+                    <label className="text-xs md:text-sm font-medium text-gray-600 flex items-center gap-1">Email <RequiredLabel /></label>
                     <input
                       type="text"
                       name="email"
@@ -393,8 +391,7 @@ const Profile = () => {
                 </div>
                 <div className="space-y-5">
                   <div>
-                    <label className="text-xs md:text-sm font-medium text-gray-600">Address</label>
-                    <RequiredLabel />
+                    <label className="text-xs md:text-sm font-medium text-gray-600 flex items-center gap-1 mb-1">Address <RequiredLabel /></label>
                     <div className="flex items-center space-x-2">
                       <input
                         type="text"

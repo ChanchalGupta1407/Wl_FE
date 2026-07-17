@@ -84,7 +84,8 @@ const NetworkingDashboard = () => {
 
   const getOtherUser = (conn) => {
     if (!conn) return null;
-    return conn.fromUser?._id === currentUserId ? conn.toUser : conn.fromUser;
+    const fromId = conn.fromUser?._id || conn.fromUser;
+    return String(fromId) === String(currentUserId) ? conn.toUser : conn.fromUser;
   };
 
   const filterUsers = (list) => {
@@ -92,7 +93,8 @@ const NetworkingDashboard = () => {
     return list.filter(conn => {
       const otherUser = getOtherUser(conn);
       return otherUser?.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        otherUser?.designation?.toLowerCase().includes(searchQuery.toLowerCase());
+        otherUser?.designation?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        otherUser?.company?.toLowerCase().includes(searchQuery.toLowerCase());
     });
   };
 

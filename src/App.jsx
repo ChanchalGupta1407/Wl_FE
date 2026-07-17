@@ -695,39 +695,7 @@ export default function App() {
 
         socket.on('connect', () => {});
 
-        socket.on('receiveMessage', (message) => {
-          const { conversation: messageConversationId } = message;
-          if (message.clientId) {
-            // This is a confirmation for an optimistically sent message
-            dispatch(addMessage(message)); // Update the message in chatSlice
-          } else if (
-            !isWidgetOpen ||
-            (isWidgetOpen && activeConversationId !== messageConversationId)
-          ) {
-            // If chat widget is not open, or message is for a different conversation,
-            // add a notification and show a toast.
-            dispatch(
-              addNotification({
-                type: 'message',
-                message: `New message from ${message.sender.name}: ${message.content}`,
-                conversationId: messageConversationId,
-                senderId: message.sender._id,
-              }),
-            );
-            toastService.info(`New message from ${message.sender.name}`);
-          } else {
-            // If chat widget is open and message is for the active conversation, just add to chat
-            dispatch(addMessage(message));
-          }
-        });
 
-        socket.on('userConversations', (conversations) => {
-          dispatch(setConversations(conversations));
-        });
-
-        socket.on('conversationHistory', (messages) => {
-          dispatch(setMessages(messages));
-        });
 
         socket.on('connect_error', (err) => {
           console.warn('Socket connection error:', err);

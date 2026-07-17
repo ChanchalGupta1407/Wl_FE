@@ -42,6 +42,12 @@ const NetworkingTab = ({ venueId, venueName }) => {
   const [activeConversationId, setActiveConversationId] = useState(null);
   const navigate = useNavigate();
 
+  const unreadCount = useSelector(state => {
+    if (!activeConversationId) return 0;
+    const conv = state.chat?.conversations?.find(c => c._id === activeConversationId);
+    return conv ? (conv.unreadCount || 0) : 0;
+  });
+
   // Auto-fetch conversationId for the entity chat
   useEffect(() => {
     const fetchChatId = async () => {
@@ -281,7 +287,15 @@ const NetworkingTab = ({ venueId, venueName }) => {
             </span>
           </TabsTrigger>
           <TabsTrigger value="feed" className="text-xs px-3">Networking Feed</TabsTrigger>
-          <TabsTrigger value="chat" className="text-xs px-3">Venue Chat</TabsTrigger>
+          <TabsTrigger value="chat" className="text-xs px-3 relative flex items-center gap-2">
+            Venue Chat
+            {unreadCount > 0 && (
+              <span className="flex h-2.5 w-2.5 relative">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-red-500"></span>
+              </span>
+            )}
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="hub" className="animate-in fade-in duration-500">

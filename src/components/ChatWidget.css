@@ -12,6 +12,14 @@
   font-family: 'Inter', sans-serif;
 }
 
+@media (max-width: 1023px) {
+  .chat-widget-container {
+    bottom: 80px;
+    right: 16px;
+  }
+}
+
+
 .chat-window {
   background-color: var(--bg-white);
   border: 1px solid rgba(13, 148, 136, 0.1);

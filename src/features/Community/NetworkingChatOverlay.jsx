@@ -35,9 +35,9 @@ const NetworkingChatOverlay = ({ conversationId, venueName, venueId, onClose, is
   const hasActiveSubscription = subscriptionData?.data?.status === 'active' || subscriptionData?.data?.active;
   const canChat = hasActiveBooking || hasActiveSubscription;
 
-  const { data: history, isLoading } = useGetConversationMessagesQuery(
+  const { data: history, isLoading, refetch } = useGetConversationMessagesQuery(
     { conversationId },
-    { skip: !conversationId }
+    { skip: !conversationId, refetchOnMountOrArgChange: true }
   );
 
   useEffect(() => {

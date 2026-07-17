@@ -143,8 +143,7 @@ const ChatWidget = () => {
         // Emit getUserConversations whenever widget is open
         socket.emit('getUserConversations');
       }
-
-      socket.on('receiveMessage', (message) => {
+      const handleReceiveMessage = (message) => {
         const formattedMessage = {
           ...message,
           timestamp: message.createdAt || new Date().toISOString(),
@@ -163,19 +162,33 @@ const ChatWidget = () => {
         } else {
           // This is either a message from another user, or a message from the current user
           // that was not initially added as pending (e.g., if the app reloaded)
-          dispatch(addMessage(formattedMessage));
+          dispatch(addMessage({ message: formattedMessage, currentUserId: user_id }));
+          
+          if (!isWidgetOpen || activeConversationId !== formattedMessage.conversation) {
+            import('../store/slices/notificationSlice').then(({ addNotification }) => {
+              dispatch(
+                addNotification({
+                  type: 'message',
+                  message: `New message from ${formattedMessage.sender.name}: ${formattedMessage.content}`,
+                  conversationId: formattedMessage.conversation,
+                  senderId: formattedMessage.sender._id,
+                })
+              );
+            });
+            toastService.info(`New message from ${formattedMessage.sender.name}`);
+          }
         }
-      });
+      };
 
-      socket.on('userConversations', (data) => {
+      const handleUserConversations = (data) => {
         dispatch(setConversations(data));
-      });
+      };
 
-      socket.on('conversationHistory', (data) => {
+      const handleConversationHistory = (data) => {
         dispatch(setMessages(data.messages));
-      });
+      };
 
-      socket.on('typing', ({ conversationId, userId, isTyping: typingStatus, userName }) => {
+      const handleTyping = ({ conversationId, userId, isTyping: typingStatus, userName }) => {
         if (conversationId === activeConversationId && userId !== user_id) {
           setTypingUsers((prev) => {
             if (typingStatus) {
@@ -187,17 +200,22 @@ const ChatWidget = () => {
             }
           });
         }
-      });
+      };
+
+      socket.on('receiveMessage', handleReceiveMessage);
+      socket.on('userConversations', handleUserConversations);
+      socket.on('conversationHistory', handleConversationHistory);
+      socket.on('typing', handleTyping);
 
       return () => {
-        socket.off('receiveMessage');
-        socket.off('userConversations');
-        socket.off('conversationHistory');
-        socket.off('typing');
+        socket.off('receiveMessage', handleReceiveMessage);
+        socket.off('userConversations', handleUserConversations);
+        socket.off('conversationHistory', handleConversationHistory);
+        socket.off('typing', handleTyping);
         emitStopTyping.cancel(); // Cancel any pending debounced calls
       };
     }
-  }, [isWidgetOpen, user_id, dispatch, emitStopTyping]);
+  }, [isWidgetOpen, activeConversationId, user_id, dispatch, emitStopTyping]);
 
   useEffect(() => {
     if (activeConversationId && isWidgetOpen) {
@@ -242,7 +260,7 @@ const ChatWidget = () => {
         status: 'pending',
       };
 
-      dispatch(addMessage(pendingMessage));
+      dispatch(addMessage({ message: pendingMessage, currentUserId: user_id }));
 
       getSocket()?.emit('sendMessage', {
         conversationId: activeConversationId,
@@ -258,7 +276,9 @@ const ChatWidget = () => {
 
   const activeConversation = conversations.find((conv) => conv._id === activeConversationId);
 
-  const unreadCountTotal = conversations.reduce((acc, conv) => acc + (conv.unreadCount || 0), 0);
+  const unreadCountTotal = conversations
+    .filter((conv) => !(conv.type === 'group' && conv.name?.startsWith('EntityChat_')))
+    .reduce((acc, conv) => acc + (conv.unreadCount || 0), 0);
 
   const getOtherParticipant = (conversation) => {
     if (!conversation || conversation.type === 'group') return null;

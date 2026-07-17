@@ -258,6 +258,8 @@ const ChatWidget = () => {
 
   const activeConversation = conversations.find((conv) => conv._id === activeConversationId);
 
+  const unreadCountTotal = conversations.reduce((acc, conv) => acc + (conv.unreadCount || 0), 0);
+
   const getOtherParticipant = (conversation) => {
     if (!conversation || conversation.type === 'group') return null;
     return conversation.participants.find((p) => p._id !== user_id);
@@ -275,9 +277,15 @@ const ChatWidget = () => {
   const renderAvatar = (userObj, size = 'w-10 h-10', textClassName = 'text-sm') => {
     if (!userObj) return null;
     return (
-      <div className={`${size} rounded-full overflow-hidden flex-shrink-0 flex items-center justify-center bg-[#0d9488] text-white font-bold shadow-sm border-2 border-white`}>
+      <div
+        className={`${size} rounded-full overflow-hidden flex-shrink-0 flex items-center justify-center bg-[#0d9488] text-white font-bold shadow-sm border-2 border-white`}
+      >
         {userObj.profile_img || userObj.photoURL ? (
-          <img src={userObj.profile_img || userObj.photoURL} alt={userObj.name} className="w-full h-full object-cover" />
+          <img
+            src={userObj.profile_img || userObj.photoURL}
+            alt={userObj.name}
+            className="w-full h-full object-cover"
+          />
         ) : (
           <span className={textClassName}>{userObj.name?.charAt(0) || 'U'}</span>
         )}
@@ -304,10 +312,19 @@ const ChatWidget = () => {
 
   return (
     <div className="chat-widget-container">
-      {/* <button className="chat-toggle-button" onClick={toggleChat}>
-        <FontAwesomeIcon icon={isWidgetOpen ? faTimes : faCommentDots} />
-      </button> */}
-
+      {!isWidgetOpen && (
+        <button
+          className="chat-toggle-button bg-teal-primary text-white p-4 rounded-full shadow-[0_8px_30px_rgb(0,0,0,0.12)] hover:bg-teal-600 transition-all flex items-center justify-center transform hover:scale-105 active:scale-95"
+          onClick={toggleChat}
+        >
+          <Icon name="Comment" className="w-8 h-8 text-white stroke-white fill-white" />
+          {unreadCountTotal > 0 && (
+            <span className="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] font-bold w-6 h-6 flex items-center justify-center rounded-full border-2 border-white shadow-sm">
+              {unreadCountTotal > 9 ? '9+' : unreadCountTotal}
+            </span>
+          )}
+        </button>
+      )}
       {isWidgetOpen && (
         <div className="chat-window">
           {isNewChatMode ? (
@@ -325,7 +342,9 @@ const ChatWidget = () => {
                   <div className="w-10 h-10 rounded-xl bg-white flex items-center border border-[#0d9488] justify-center text-[#0d9488] shadow-lg">
                     <Icon name="Comment" className="w-8 h-8" />
                   </div>
-                  <h3 className="text-sm font-bold text-slate-800 uppercase tracking-widest">Conversations</h3>
+                  <h3 className="text-sm font-bold text-slate-800 uppercase tracking-widest">
+                    Conversations
+                  </h3>
                 </div>
                 <div className="flex items-center gap-2">
                   <button
@@ -347,39 +366,49 @@ const ChatWidget = () => {
               {conversations.length === 0 ? (
                 <p className="p-2 text-gray-500">No conversations yet. Start a new one!</p>
               ) : (
-              <ul className="flex-1 overflow-y-auto">
-                {conversations
-                  .filter((conv) => !(conv.type === 'group' && conv.name?.startsWith('EntityChat_')))
-                  .map((conv) => (
-                  <li
-                    key={conv._id}
-                    onClick={() => handleSelectConversation(conv._id)}
-                    className="flex items-center p-3 border-b border-gray-50 cursor-pointer hover:bg-gray-50 transition-colors"
-                  >
-                    <div className="mr-3">
-                      {renderAvatar(conv.type === 'group' ? { name: conv.name || 'G' } : getOtherParticipant(conv), 'w-11 h-11', 'text-base')}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <h4 className="text-sm font-bold text-gray-800 truncate">{getParticipantName(conv)}</h4>
-                      <p className="text-xs text-gray-500 truncate">
-                        {conv.lastMessage?.content || 'No messages yet.'}
-                      </p>
-                    </div>
-                    <div className="flex flex-col items-end ml-2">
-                       {conv.lastMessage?.createdAt && (
-                         <span className="text-[10px] text-gray-400 mb-1">
-                           {formatTimestamp(conv.lastMessage.createdAt)}
-                         </span>
-                       )}
-                      {conv.unreadCount > 0 && (
-                        <span className="bg-[#0d9488] text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full min-w-[18px] text-center">
-                          {conv.unreadCount}
-                        </span>
-                      )}
-                    </div>
-                  </li>
-                ))}
-              </ul>
+                <ul className="flex-1 overflow-y-auto">
+                  {conversations
+                    .filter(
+                      (conv) => !(conv.type === 'group' && conv.name?.startsWith('EntityChat_')),
+                    )
+                    .map((conv) => (
+                      <li
+                        key={conv._id}
+                        onClick={() => handleSelectConversation(conv._id)}
+                        className="flex items-center p-3 border-b border-gray-50 cursor-pointer hover:bg-gray-50 transition-colors"
+                      >
+                        <div className="mr-3">
+                          {renderAvatar(
+                            conv.type === 'group'
+                              ? { name: conv.name || 'G' }
+                              : getOtherParticipant(conv),
+                            'w-11 h-11',
+                            'text-base',
+                          )}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <h4 className="text-sm font-bold text-gray-800 truncate">
+                            {getParticipantName(conv)}
+                          </h4>
+                          <p className="text-xs text-gray-500 truncate">
+                            {conv.lastMessage?.content || 'No messages yet.'}
+                          </p>
+                        </div>
+                        <div className="flex flex-col items-end ml-2">
+                          {conv.lastMessage?.createdAt && (
+                            <span className="text-[10px] text-gray-400 mb-1">
+                              {formatTimestamp(conv.lastMessage.createdAt)}
+                            </span>
+                          )}
+                          {conv.unreadCount > 0 && (
+                            <span className="bg-[#0d9488] text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full min-w-[18px] text-center">
+                              {conv.unreadCount}
+                            </span>
+                          )}
+                        </div>
+                      </li>
+                    ))}
+                </ul>
               )}
             </div>
           ) : showParticipantManagement ? (
@@ -402,7 +431,13 @@ const ChatWidget = () => {
                   <Icon name="LeftArrow" className="w-6 h-6" />
                 </button>
                 <div className="flex-1 flex items-center gap-3">
-                  {renderAvatar(getOtherParticipant(activeConversation) || { name: activeConversation?.name || 'G' }, 'w-10 h-10', 'text-sm')}
+                  {renderAvatar(
+                    getOtherParticipant(activeConversation) || {
+                      name: activeConversation?.name || 'G',
+                    },
+                    'w-10 h-10',
+                    'text-sm',
+                  )}
                   <div className="flex-1 min-w-0">
                     <h4 className="text-sm font-bold text-slate-800 uppercase tracking-widest truncate">
                       {getParticipantName(activeConversation)}
@@ -410,7 +445,9 @@ const ChatWidget = () => {
                     {!activeConversation?.type === 'group' && (
                       <div className="flex items-center gap-1.5">
                         <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></span>
-                        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-tighter">Online</span>
+                        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-tighter">
+                          Online
+                        </span>
                       </div>
                     )}
                   </div>
@@ -432,7 +469,10 @@ const ChatWidget = () => {
                   >
                     <Icon name="Close" className="w-8 h-8" />
                   </button>
-                  <button className="p-2 rounded-xl hover:bg-slate-50 text-slate-400 transition-colors" title="Settings">
+                  <button
+                    className="p-2 rounded-xl hover:bg-slate-50 text-slate-400 transition-colors"
+                    title="Settings"
+                  >
                     <Icon name="MoreOptions" className="w-8 h-8" />
                   </button>
                 </div>
@@ -457,8 +497,9 @@ const ChatWidget = () => {
                 )}
                 {messages.map((msg, index) => {
                   const isOwn = msg.sender._id === user_id;
-                  const showAvatar = !isOwn && (index === 0 || messages[index - 1].sender._id !== msg.sender._id);
-                  
+                  const showAvatar =
+                    !isOwn && (index === 0 || messages[index - 1].sender._id !== msg.sender._id);
+
                   return (
                     <div
                       key={msg._id}
@@ -469,7 +510,7 @@ const ChatWidget = () => {
                           {showAvatar && renderAvatar(msg.sender, 'w-8 h-8', 'text-[10px]')}
                         </div>
                       )}
-                      
+
                       <div
                         className={`message-bubble relative p-3 rounded-2xl max-w-[75%] shadow-sm ${
                           isOwn ? 'sent rounded-br-none' : 'received rounded-bl-none'
@@ -481,7 +522,9 @@ const ChatWidget = () => {
                           </span>
                         )}
                         <p className="text-sm leading-relaxed">{msg.content}</p>
-                        <div className={`flex items-center justify-end mt-1 gap-1 opacity-70 ${isOwn ? 'text-white' : 'text-gray-400'}`}>
+                        <div
+                          className={`flex items-center justify-end mt-1 gap-1 opacity-70 ${isOwn ? 'text-white' : 'text-gray-400'}`}
+                        >
                           <span className="text-[10px] timestamp">
                             {formatTimestamp(msg.timestamp)}
                           </span>
@@ -525,12 +568,12 @@ const ChatWidget = () => {
                   onClick={handleSendMessage}
                   disabled={!messageInput.trim()}
                   className={`rounded-full w-10 h-10 flex items-center justify-center transition-all shadow-md ${
-                    messageInput.trim() 
-                      ? 'bg-gradient-to-r from-teal-secondary to-teal-primary text-white hover:shadow-lg hover:scale-105 active:scale-95' 
+                    messageInput.trim()
+                      ? 'bg-gradient-to-r from-teal-secondary to-teal-primary text-white hover:shadow-lg hover:scale-105 active:scale-95'
                       : 'bg-gray-200 text-gray-400 cursor-not-allowed'
                   }`}
                 >
-                  <Icon name={messageInput.trim() ? "SendWhite" : "Send"} className="w-8 h-8" />
+                  <Icon name={messageInput.trim() ? 'SendWhite' : 'Send'} className="w-8 h-8" />
                 </button>
               </div>
             </div>

@@ -91,14 +91,14 @@ export default function Navbar() {
             <Link
               to="/"
               onClick={() => window.scrollTo(0, 0)}
-              className="flex items-center gap-2 ml-4 md:ml-6"
+              className="flex items-center gap-2 ml-4 lg:ml-8"
               aria-label="WorkLeisure Home"
             >
               <img
                 src={SmallLogo}
                 name="WL"
                 alt="WorkLeisure"
-                className="h-12 w-12 md:h-14 md:w-14 object-contain rounded-full relative top-[2px]"
+                className="h-12 w-12 md:h-14 md:w-14 object-contain rounded-full"
               />
             </Link>
 

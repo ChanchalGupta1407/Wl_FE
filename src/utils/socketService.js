@@ -21,8 +21,7 @@ export const connectSocket = (token) => {
   socket = io(SOCKET_URL, {
     auth: {
       token: token,
-    },
-    transports: ['websocket'], // Force websocket to avoid polling
+    }
   });
 
   socket.on('connect', () => {

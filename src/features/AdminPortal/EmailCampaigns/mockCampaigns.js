@@ -3,7 +3,7 @@ export const mockUsersData = [
     { id: 'U-2', city: 'San Francisco', userType: 'freelancer', tags: ['design'], lastActivity: '2026-02-15T10:00:00Z', marketingOptIn: true },
     { id: 'U-3', city: 'Chicago', userType: 'corporate', tags: ['finance'], lastActivity: '2026-03-01T10:00:00Z', marketingOptIn: false },
     { id: 'U-4', city: 'London', userType: 'founder', tags: ['remote'], lastActivity: '2026-03-15T10:00:00Z', marketingOptIn: true },
-    { id: 'U-5', city: 'New York', userType: 'freelancer', tags: [], lastActivity: '2025-12-01T10:00:00Z', marketingOptIn: true },
+    { id: 'U-5', city: 'New York', userType: 'freelancer', tags: [], lastActivity: '2026-12-01T10:00:00Z', marketingOptIn: true },
     { id: 'U-6', city: 'Austin', userType: 'corporate', tags: ['enterprise'], lastActivity: '2026-03-18T10:00:00Z', marketingOptIn: true },
     { id: 'U-7', city: 'New York', userType: 'founder', tags: ['tech', 'saas'], lastActivity: '2026-03-12T10:00:00Z', marketingOptIn: true },
     { id: 'U-8', city: 'Seattle', userType: 'freelancer', tags: ['dev'], lastActivity: '2026-01-20T10:00:00Z', marketingOptIn: false },

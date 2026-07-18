@@ -59,6 +59,11 @@ const OrganisationProfile = () => {
   const organisation = organisationData?.body;
 
   useEffect(() => {
+    document.body.classList.add('has-action-bar');
+    return () => document.body.classList.remove('has-action-bar');
+  }, []);
+
+  useEffect(() => {
     if (organisation) {
       setFormData({
         name: organisation.owner?.name || '',
@@ -81,6 +86,22 @@ const OrganisationProfile = () => {
       setProfileImage(organisation.profileImage);
     }
   }, [organisation]);
+  const calculateProgress = () => {
+    let score = 0;
+    if (formData.name?.trim()) score += 10;
+    if (formData.companyName?.trim()) score += 15;
+    if (formData.companyType?.trim()) score += 10;
+    if (formData.email?.trim()) score += 10;
+    if (formData.contact_no?.trim()) score += 10;
+    if (formData.gstNumber?.trim()) score += 10;
+    if (formData.website?.trim()) score += 5;
+    if (formData.address?.city?.trim()) score += 10;
+    if (formData.address?.state?.trim()) score += 10;
+    if (formData.address?.pincode?.trim()) score += 10;
+    return score;
+  };
+  const progress = calculateProgress();
+
   const handleImageUpload = async (event) => {
     const file = event.target.files[0];
     if (file) {
@@ -117,10 +138,12 @@ const OrganisationProfile = () => {
           [addressField]: value,
         },
       }));
+      setErrors((prev) => ({ ...prev, [addressField]: '' }));
       return;
     }
 
     setFormData((prev) => ({ ...prev, [name]: value }));
+    setErrors((prev) => ({ ...prev, [name]: '' }));
 
     if (name === 'website') {
       setErrors((prev) => ({
@@ -145,16 +168,63 @@ const OrganisationProfile = () => {
   };
 
   const handleSave = async () => {
-    const newErrors = {
+    const missingFields = [];
+    const newErrors = {};
+
+    if (!formData.name?.trim()) {
+      missingFields.push("Owner's Name");
+      newErrors.name = 'Required';
+    }
+    if (!formData.companyName?.trim()) {
+      missingFields.push("Company Name");
+      newErrors.companyName = 'Required';
+    }
+    if (!formData.companyType?.trim()) {
+      missingFields.push("Company Type");
+      newErrors.companyType = 'Required';
+    }
+    if (!formData.contact_no?.trim()) {
+      missingFields.push("Mobile Number");
+      newErrors.contact_no = 'Required';
+    }
+    if (!formData.gstNumber?.trim()) {
+      missingFields.push("Company GST Number");
+      newErrors.gstNumber = 'Required';
+    }
+    if (!formData.website?.trim()) {
+      missingFields.push("Website");
+      newErrors.website = 'Required';
+    }
+    if (!formData.address?.city?.trim()) {
+      missingFields.push("City");
+      newErrors.city = 'Required';
+    }
+    if (!formData.address?.state?.trim()) {
+      missingFields.push("State");
+      newErrors.state = 'Required';
+    }
+    if (!formData.address?.pincode?.trim()) {
+      missingFields.push("Pincode");
+      newErrors.pincode = 'Required';
+    }
+
+    if (missingFields.length > 0) {
+      setErrors((prev) => ({ ...prev, ...newErrors }));
+      toastService.error(`Please fill in the required fields`);
+      const firstError = missingFields[0].toLowerCase().replace(/[\s']/g, '');
+      const el = document.getElementById(firstError);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+
+    const urlErrors = {
       website: isValidUrl(formData.website) ? '' : 'Please enter a valid website URL',
-      linkedin: isLinkedInUrl(formData.linkedin) ? '' : 'Please enter a valid LinkedIn profile URL',
-      instagram: isInstagramUrl(formData.instagram)
-        ? ''
-        : 'Please enter a valid Instagram profile URL',
+      linkedin: formData.linkedin?.trim() ? (isLinkedInUrl(formData.linkedin) ? '' : 'Please enter a valid LinkedIn profile URL') : '',
+      instagram: formData.instagram?.trim() ? (isInstagramUrl(formData.instagram) ? '' : 'Please enter a valid Instagram profile URL') : '',
     };
-    setErrors(newErrors);
-    // Stop submission if any URL is invalid
-    if (Object.values(newErrors).some((msg) => msg)) {
+    setErrors((prev) => ({ ...prev, ...urlErrors }));
+
+    if (Object.values(urlErrors).some((msg) => msg)) {
       toastService.error('Please fix the invalid URLs in the form');
       return;
     }
@@ -199,8 +269,12 @@ const OrganisationProfile = () => {
   return (
     <>
       <OrganisationHeader title="Profile" backPath="/org/dashboard" />
-      <div className="pb-8  min-h-screen">
-        <div className=" p-3 md:px-4 md:py-4 rounded-md shadow-md max-w-6xl mx-auto">
+      <div className="min-h-screen relative pb-24">
+        {/* Progress Bar */}
+        <div className="absolute top-0 left-0 right-0 h-1.5 bg-gray-100 overflow-hidden z-10" title={`Profile ${progress}% Complete`}>
+          <div className="h-full bg-[#0d9488] transition-all duration-500 ease-out" style={{ width: `${progress}%` }} />
+        </div>
+        <div className="p-3 md:px-4 md:py-4 rounded-md shadow-md max-w-6xl mx-auto bg-white mt-4 relative">
           <h2 className="text-xl font-semibold mb-4 md:ml-2 text-center md:text-left">
             Organisation Profile
           </h2>
@@ -261,20 +335,24 @@ const OrganisationProfile = () => {
                 Change Password
               </button>
             </div>
-            <div className="md:col-span-2 space-y-4">
-              <div className="flex justify-between items-center">
-                <h3 className="md:text-lg font-medium">Organisation Information</h3>
+            <div className="md:col-span-2 space-y-6">
+              <div className="flex justify-between items-center mb-2">
+                <h3 className="text-xl font-bold text-gray-800">Organisation Details</h3>
                 <button
                   onClick={() => setIsEditMode(!isEditMode)}
-                  className="text-base hover:underline text-[#0d9488] "
+                  className="text-sm font-semibold hover:underline text-[#0d9488] bg-[#0d9488]/10 px-4 py-2 rounded-full transition-colors"
                 >
-                  <span className="flex items-center gap-1">
-                    <Icon name="Edit" className="w-12 h-12" /> Edit
+                  <span className="flex items-center gap-2">
+                    <Icon name="Edit" className="w-4 h-4" /> {isEditMode ? 'Cancel Edit' : 'Edit Profile'}
                   </span>
                 </button>
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
+
+              {/* Company Information Card */}
+              <div className="bg-gray-50 border border-gray-100 rounded-xl p-5 shadow-sm space-y-4">
+                <h3 className="text-lg font-semibold text-gray-800 mb-2 border-b pb-2">Company Information</h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div id="ownersname">
                   <label className="text-sm mb-1 block px-2">
                     Owner's Name <RequiredLabel />
                   </label>
@@ -286,10 +364,11 @@ const OrganisationProfile = () => {
                     disabled={!isEditMode}
                     className={`border text-sm border-gray-100 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-[var(--focus-color)] ${
                       !isEditMode ? 'bg-gray-50 text-gray-600' : ''
-                    }`}
+                    } ${errors.name ? 'border-red-500' : ''}`}
                   />
+                  {errors.name && <p className="text-red-500 text-sm px-2 mt-1">{errors.name}</p>}
                 </div>
-                <div>
+                <div id="companyname">
                   <label className="text-sm  mb-1 block px-2">
                     Company Name <RequiredLabel />
                   </label>
@@ -301,10 +380,11 @@ const OrganisationProfile = () => {
                     disabled={!isEditMode}
                     className={`border text-sm border-gray-100 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-[var(--focus-color)] ${
                       !isEditMode ? 'bg-gray-50 text-gray-600' : ''
-                    }`}
+                    } ${errors.companyName ? 'border-red-500' : ''}`}
                   />
+                  {errors.companyName && <p className="text-red-500 text-sm px-2 mt-1">{errors.companyName}</p>}
                 </div>
-                <div>
+                <div id="companytype">
                   <label className="text-sm  mb-1 block px-2">
                     Company Type <RequiredLabel />
                   </label>
@@ -324,6 +404,7 @@ const OrganisationProfile = () => {
       w-full px-3 py-2 text-sm border border-gray-100 rounded-md
       focus:ring-2 focus:ring-[var(--focus-color)]
       ${!isEditMode ? 'bg-gray-50 text-gray-600 cursor-not-allowed opacity-70' : ''}
+      ${errors.companyType ? 'border-red-500' : ''}
     `}
                     >
                       <SelectValue placeholder="Select Company Type" />
@@ -335,25 +416,33 @@ const OrganisationProfile = () => {
                       <SelectItem value="OPC">OPC</SelectItem>
                     </SelectContent>
                   </Select>
+                  {errors.companyType && <p className="text-red-500 text-sm px-2 mt-1">{errors.companyType}</p>}
                 </div>
                 <div>
                   <label className="text-sm  mb-1 block px-2">
                     Company Email <RequiredLabel />
                   </label>
-                  <input
-                    type="email"
-                    name="email"
-                    value={formData.email}
-                    readOnly
-                    tabIndex={-1}
-                    className="border text-sm border-gray-100 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-[var(--focus-color)] bg-gray-50 text-gray-600 cursor-not-allowed"
-                  />
+                  <div className="relative">
+                    <input
+                      type="email"
+                      name="email"
+                      value={formData.email}
+                      readOnly
+                      tabIndex={-1}
+                      className="border text-sm border-gray-100 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-[var(--focus-color)] bg-gray-50 text-gray-600 cursor-not-allowed pr-24"
+                    />
+                    <div className="absolute inset-y-0 right-0 flex items-center pr-3">
+                      <span className="flex items-center gap-1 bg-green-100 text-green-700 text-[10px] font-bold px-2 py-0.5 rounded-full mr-1">
+                        <Icon name="ShieldCheck" className="w-3 h-3" /> Verified
+                      </span>
+                    </div>
+                  </div>
                 </div>
-                <div>
+                <div id="mobilenumber">
                   <label className="text-sm  mb-1 block px-2">
                     Mobile Number <RequiredLabel />
                   </label>
-                  <div className={!isEditMode ? 'opacity-70 pointer-events-none' : ''}>
+                  <div className={`${!isEditMode ? 'opacity-70 pointer-events-none' : ''} ${errors.contact_no ? 'border border-red-500 rounded-md' : ''}`}>
                     <CountryPhoneInput
                       value={formData.contact_no}
                       onChange={(value) =>
@@ -362,8 +451,9 @@ const OrganisationProfile = () => {
                       disabled={!isEditMode}
                     />
                   </div>
+                  {errors.contact_no && <p className="text-red-500 text-sm px-2 mt-1">{errors.contact_no}</p>}
                 </div>
-                <div>
+                <div id="companygstnumber">
                   <label className="text-sm  mb-1 block px-2">
                     Company GST Number <RequiredLabel />
                   </label>
@@ -375,10 +465,11 @@ const OrganisationProfile = () => {
                     disabled={!isEditMode}
                     className={`border text-sm border-gray-100 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-[var(--focus-color)] ${
                       !isEditMode ? 'bg-gray-50 text-gray-600' : ''
-                    }`}
+                    } ${errors.gstNumber ? 'border-red-500' : ''}`}
                   />
+                  {errors.gstNumber && <p className="text-red-500 text-sm px-2 mt-1">{errors.gstNumber}</p>}
                 </div>
-                <div>
+                <div id="website">
                   <label className="text-sm  mb-1 block px-2">
                     Website <RequiredLabel />
                   </label>
@@ -390,10 +481,11 @@ const OrganisationProfile = () => {
                     disabled={!isEditMode}
                     className={`border text-sm border-gray-100 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-[var(--focus-color)] ${
                       !isEditMode ? 'bg-gray-50 text-gray-600' : ''
-                    }`}
+                    } ${errors.website ? 'border-red-500' : ''}`}
                   />
+                  {errors.website && <p className="text-red-500 text-sm px-2 mt-1">{errors.website}</p>}
                 </div>
-                <div>
+                <div id="linkedin">
                   <label className="text-sm  mb-1 block px-2">LinkedIn Profile URL</label>
                   <input
                     type="text"
@@ -403,10 +495,11 @@ const OrganisationProfile = () => {
                     disabled={!isEditMode}
                     className={`border text-sm border-gray-100 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-[var(--focus-color)] ${
                       !isEditMode ? 'bg-gray-50 text-gray-600' : ''
-                    }`}
+                    } ${errors.linkedin ? 'border-red-500' : ''}`}
                   />
+                  {errors.linkedin && <p className="text-red-500 text-sm px-2 mt-1">{errors.linkedin}</p>}
                 </div>
-                <div>
+                <div id="instagram">
                   <label className="text-sm  mb-1 block px-2">Instagram Profile URL</label>
                   <input
                     type="text"
@@ -416,13 +509,16 @@ const OrganisationProfile = () => {
                     disabled={!isEditMode}
                     className={`border text-sm md:pb-12 border-gray-100 rounded-md px-3 py-2 md:h-[73%] w-full focus:ring-2 focus:ring-[var(--focus-color)] ${
                       !isEditMode ? 'bg-gray-50 text-gray-600' : ''
-                    }`}
+                    } ${errors.instagram ? 'border-red-500' : ''}`}
                   />
+                  {errors.instagram && <p className="text-red-500 text-sm px-2 mt-1">{errors.instagram}</p>}
                 </div>
               </div>
+            </div>
 
-              <div className="mt-4">
-                <h3 className="md:text-lg font-medium">
+            {/* Address Card */}
+              <div className="bg-gray-50 border border-gray-100 rounded-xl p-5 shadow-sm space-y-4">
+                <h3 className="text-lg font-semibold text-gray-800 mb-2 border-b pb-2">
                   Address <RequiredLabel />
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
@@ -439,7 +535,7 @@ const OrganisationProfile = () => {
                       }`}
                     />
                   </div>
-                  <div>
+                  <div id="city">
                     <label className="text-sm mb-1 block px-2">
                       City <RequiredLabel />
                     </label>
@@ -451,10 +547,11 @@ const OrganisationProfile = () => {
                       disabled={!isEditMode}
                       className={`border text-sm border-gray-100 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-[var(--focus-color)] ${
                         !isEditMode ? 'bg-gray-50 text-gray-600' : ''
-                      }`}
+                      } ${errors.city ? 'border-red-500' : ''}`}
                     />
+                    {errors.city && <p className="text-red-500 text-sm px-2 mt-1">{errors.city}</p>}
                   </div>
-                  <div>
+                  <div id="state">
                     <label className="text-sm mb-1 block px-2">
                       State <RequiredLabel />
                     </label>
@@ -466,10 +563,11 @@ const OrganisationProfile = () => {
                       disabled={!isEditMode}
                       className={`border text-sm border-gray-100 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-[var(--focus-color)] ${
                         !isEditMode ? 'bg-gray-50 text-gray-600' : ''
-                      }`}
+                      } ${errors.state ? 'border-red-500' : ''}`}
                     />
+                    {errors.state && <p className="text-red-500 text-sm px-2 mt-1">{errors.state}</p>}
                   </div>
-                  <div>
+                  <div id="pincode">
                     <label className="text-sm mb-1 block px-2">
                       Pincode <RequiredLabel />
                     </label>
@@ -481,24 +579,35 @@ const OrganisationProfile = () => {
                       disabled={!isEditMode}
                       className={`border text-sm border-gray-100 rounded-md px-3 py-2 w-full focus:ring-2 focus:ring-[var(--focus-color)] ${
                         !isEditMode ? 'bg-gray-50 text-gray-600' : ''
-                      }`}
+                      } ${errors.pincode ? 'border-red-500' : ''}`}
                     />
+                    {errors.pincode && <p className="text-red-500 text-sm px-2 mt-1">{errors.pincode}</p>}
                   </div>
                 </div>
               </div>
-
-              <div className="flex justify-end mt-4">
-                <button
-                  onClick={handleSave}
-                  className={`bg-[#0d9488] text-white px-6 py-2 rounded-md  ${
-                    !isEditMode || isUpdating ? 'opacity-50 cursor-not-allowed' : ''
-                  }`}
-                  disabled={!isEditMode || isUpdating}
-                >
-                  {isUpdating ? 'Saving...' : 'Save'}
-                </button>
-              </div>
             </div>
+          </div>
+        </div>
+        
+        {/* Sticky Action Bar */}
+        <div className="fixed bottom-[64px] lg:bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-4 px-4 md:px-6 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] z-40 flex justify-between items-center lg:pl-64">
+          <div className="text-sm text-gray-500 hidden md:flex items-center gap-2">
+            {progress === 100 ? (
+              <span className="text-green-600 font-semibold flex items-center gap-2"><Icon name="CheckCircle" className="w-4 h-4"/> Profile Complete</span>
+            ) : (
+              <span>Complete all required fields to unlock features.</span>
+            )}
+          </div>
+          <div className="w-full md:w-auto flex justify-center md:justify-end">
+            <button
+              onClick={handleSave}
+              className={`bg-[#0d9488] font-bold text-white px-8 py-2.5 rounded-md transition-all shadow-md ${
+                !isEditMode || isUpdating ? 'opacity-50 cursor-not-allowed' : 'hover:bg-teal-700'
+              }`}
+              disabled={!isEditMode || isUpdating}
+            >
+              {isUpdating ? 'Saving...' : 'Save Profile'}
+            </button>
           </div>
         </div>
       </div>

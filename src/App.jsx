@@ -699,7 +699,7 @@ export default function App() {
           const { conversation: messageConversationId } = message;
           if (message.clientId) {
             // This is a confirmation for an optimistically sent message
-            dispatch(addMessage(message)); // Update the message in chatSlice
+            dispatch(addMessage({ message, currentUserId: user_id })); // Update the message in chatSlice
           } else if (
             !isWidgetOpen ||
             (isWidgetOpen && activeConversationId !== messageConversationId)
@@ -717,7 +717,7 @@ export default function App() {
             toastService.info(`New message from ${message.sender.name}`);
           } else {
             // If chat widget is open and message is for the active conversation, just add to chat
-            dispatch(addMessage(message));
+            dispatch(addMessage({ message, currentUserId: user_id }));
           }
         });
 

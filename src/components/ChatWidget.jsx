@@ -163,7 +163,7 @@ const ChatWidget = () => {
         } else {
           // This is either a message from another user, or a message from the current user
           // that was not initially added as pending (e.g., if the app reloaded)
-          dispatch(addMessage(formattedMessage));
+          dispatch(addMessage({ message: formattedMessage, currentUserId: user_id }));
         }
       });
 
@@ -242,7 +242,7 @@ const ChatWidget = () => {
         status: 'pending',
       };
 
-      dispatch(addMessage(pendingMessage));
+      dispatch(addMessage({ message: pendingMessage, currentUserId: user_id }));
 
       getSocket()?.emit('sendMessage', {
         conversationId: activeConversationId,

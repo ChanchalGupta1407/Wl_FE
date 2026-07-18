@@ -11,10 +11,14 @@ import NEARBY_CONFIG from '../../config/nearbyConfig';
 
 // Separate component for promo codes to allow each workspace to fetch its own (now uses bulk data)
 const WorkspacePromoCodes = ({ workspaceId, entityId, allPromoCodes = [] }) => {
-  const promosFor = allPromoCodes.filter(
-    (p) => p.is_global || p.entity_id?._id === workspaceId || p.entity_id === workspaceId || 
-           p.entity_id?._id === entityId || p.entity_id === entityId
-  );
+  const promosFor = allPromoCodes.filter((p) => {
+    const isExpired = (p.valid_until || p.validUntil) 
+      ? new Date(p.valid_until || p.validUntil) < new Date() 
+      : false;
+    const matchesEntity = p.is_global || p.entity_id?._id === workspaceId || p.entity_id === workspaceId || 
+                          p.entity_id?._id === entityId || p.entity_id === entityId;
+    return matchesEntity && !isExpired;
+  });
 
   if (!promosFor.length) return null;
 

@@ -57,9 +57,13 @@ export const RoleProfessionalTab = ({ user, form, setForm, isEditing, onEdit, on
         {isEditing ? (
           <>
             <EditableSelect label="Role" name="role" value={form.role} onChange={handleChange} options={ROLE_OPTIONS} />
-            <EditableInput label="Company" name="company" value={form.company} onChange={handleChange} />
+            {form.role !== 'entity_manager' && (
+              <EditableInput label="Company" name="company" value={form.company} onChange={handleChange} />
+            )}
             <EditableInput label="Designation" name="designation" value={form.designation} onChange={handleChange} />
-            <EditableInput label="Employee ID" name="employeeId" value={form.employeeId} onChange={handleChange} />
+            {form.role !== 'entity_manager' && (
+              <EditableInput label="Employee ID" name="employeeId" value={form.employeeId} onChange={handleChange} />
+            )}
             <EditableInput label="LinkedIn" name="linkedin" value={form.linkedin} onChange={handleChange} placeholder="https://linkedin.com/in/..." />
             <EditableInput label="Instagram" name="instagram" value={form.instagram} onChange={handleChange} placeholder="https://instagram.com/..." />
             <EditableInput label="Website" name="website" value={form.website} onChange={handleChange} placeholder="https://..." />
@@ -69,9 +73,13 @@ export const RoleProfessionalTab = ({ user, form, setForm, isEditing, onEdit, on
             <DetailField label="Role">
               <Badge text={formatRole(user.role)} className="bg-teal-50 text-[#0d9488]" />
             </DetailField>
-            <DetailField label="Company" value={user.company} />
+            {user.role !== 'entity_manager' && (
+              <DetailField label="Company" value={user.company} />
+            )}
             <DetailField label="Designation" value={user.designation} />
-            <DetailField label="Employee ID" value={user.employeeId} />
+            {user.role !== 'entity_manager' && (
+              <DetailField label="Employee ID" value={user.employeeId} />
+            )}
             <DetailField label="LinkedIn" value={user.linkedin} />
             <DetailField label="Instagram" value={user.instagram} />
             <DetailField label="Website" value={user.website} />

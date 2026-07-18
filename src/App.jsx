@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useEffect } from 'react';
+import React, { Suspense, lazy, useEffect, useRef } from 'react';
 import { createBrowserRouter, RouterProvider, Navigate, Outlet } from 'react-router-dom';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
@@ -553,7 +553,7 @@ const router = createBrowserRouter([
                   },
                   { path: 'support-tickets', element: <AdminSupportTickets /> },
 
-                  { path: 'cashout-requests', element: <Navigate to="/admin/transactions" replace /> },
+                  { path: 'cashout-requests', element: <Navigate to="/admin/transactions?tab=cashouts" replace /> },
                   { path: 'transactions', element: <AdminTransactions /> },
                   { path: 'agenda-management', element: <AgendaManagement /> },
                   { path: 'menu-management', element: <AdminMenuManagement /> },
@@ -682,6 +682,14 @@ export default function App() {
     shallowEqual,
   );
 
+  const isWidgetOpenRef = useRef(isWidgetOpen);
+  const activeConversationIdRef = useRef(activeConversationId);
+
+  useEffect(() => {
+    isWidgetOpenRef.current = isWidgetOpen;
+    activeConversationIdRef.current = activeConversationId;
+  }, [isWidgetOpen, activeConversationId]);
+
   useEffect(() => {
     let activeSocket = null;
     let localDisconnect = null;
@@ -697,12 +705,12 @@ export default function App() {
 
         socket.on('receiveMessage', (message) => {
           const { conversation: messageConversationId } = message;
-          if (message.clientId) {
-            // This is a confirmation for an optimistically sent message
-            dispatch(addMessage(message)); // Update the message in chatSlice
+          if (message.sender._id === user_id) {
+            // This is a confirmation for an optimistically sent message, or a message we sent from another tab
+            dispatch(addMessage({ message, currentUserId: user_id })); // Update the message in chatSlice
           } else if (
-            !isWidgetOpen ||
-            (isWidgetOpen && activeConversationId !== messageConversationId)
+            !isWidgetOpenRef.current ||
+            (isWidgetOpenRef.current && activeConversationIdRef.current !== messageConversationId)
           ) {
             // If chat widget is not open, or message is for a different conversation,
             // add a notification and show a toast.
@@ -717,7 +725,7 @@ export default function App() {
             toastService.info(`New message from ${message.sender.name}`);
           } else {
             // If chat widget is open and message is for the active conversation, just add to chat
-            dispatch(addMessage(message));
+            dispatch(addMessage({ message, currentUserId: user_id }));
           }
         });
 

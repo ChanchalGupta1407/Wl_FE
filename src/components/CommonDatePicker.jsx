@@ -199,20 +199,26 @@ const CommonDatePicker = ({
       const rect = wrapperRef.current.getBoundingClientRect();
       const scrollTop = window.scrollY || document.documentElement.scrollTop;
       const isRightHalf = rect.left > window.innerWidth / 2;
+      
+      const spaceBelow = window.innerHeight - rect.bottom;
+      const renderAbove = spaceBelow < 340 && rect.top > spaceBelow;
+
+      let style = { position: 'absolute' };
+
+      if (renderAbove) {
+        style.top = rect.top + scrollTop - 8;
+        style.transform = 'translateY(-100%)';
+      } else {
+        style.top = rect.bottom + scrollTop + 8;
+      }
 
       if (isRightHalf) {
-        setPopupStyle({
-          top: rect.bottom + scrollTop + 8,
-          right: window.innerWidth - rect.right, // Align right edge
-          position: 'absolute',
-        });
+        style.right = window.innerWidth - rect.right;
       } else {
-        setPopupStyle({
-          top: rect.bottom + scrollTop + 8,
-          left: rect.left,
-          position: 'absolute',
-        });
+        style.left = rect.left;
       }
+
+      setPopupStyle(style);
     }
   }, [showCalendar]);
 
@@ -231,23 +237,13 @@ const CommonDatePicker = ({
     return () => window.removeEventListener('mousedown', handler);
   }, [showCalendar]);
 
-  // Close on scroll or resize to prevent detachment
+  // Close on resize to prevent detachment
   useEffect(() => {
-    const handleScroll = (e) => {
-      // Ignore scrolls that happen inside the popup
-      if (popupRef.current && popupRef.current.contains(e.target)) {
-        return;
-      }
-      setShowCalendar(false);
-    };
+    if (!showCalendar) return;
     const closePopup = () => setShowCalendar(false);
-    window.addEventListener('scroll', handleScroll, true); // Capture phase to catch all scrolls
     window.addEventListener('resize', closePopup);
-    return () => {
-      window.removeEventListener('scroll', handleScroll, true);
-      window.removeEventListener('resize', closePopup);
-    };
-  }, []);
+    return () => window.removeEventListener('resize', closePopup);
+  }, [showCalendar]);
 
   const displayValue = popupDate || (selectedDateObj ? formatDisplayDate(selectedDateObj) : '');
 

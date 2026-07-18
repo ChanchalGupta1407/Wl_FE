@@ -57,7 +57,7 @@ export const userApi = api.injectEndpoints({
       invalidatesTags: ['User'],
     }),
     searchUsers: builder.query({
-      query: (searchTerm) => `/users/search?q=${searchTerm}`,
+      query: (searchTerm) => `user/search?q=${searchTerm}`,
     }),
     changePassword: builder.mutation({
       query: (payload) => {

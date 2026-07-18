@@ -66,9 +66,19 @@ function GiftVoucherCard({ voucher, onViewDetails }) {
         <div className="flex justify-between items-center text-xs text-gray-500 border-t border-gray-100 pt-3 gap-2">
           <span className="text-[11px] sm:text-xs truncate">Valid until {validUntil}</span>
           <span
-            className={`px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-medium whitespace-nowrap ${voucher.is_active ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'}`}
+            className={`px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-medium whitespace-nowrap ${
+              (voucher.valid_until || voucher.validUntil) && new Date(voucher.valid_until || voucher.validUntil) < new Date()
+                ? 'bg-red-100 text-red-700'
+                : voucher.is_active
+                  ? 'bg-green-100 text-green-700'
+                  : 'bg-gray-100 text-gray-600'
+            }`}
           >
-            {voucher.is_active ? 'Active' : 'Inactive'}
+            {(voucher.valid_until || voucher.validUntil) && new Date(voucher.valid_until || voucher.validUntil) < new Date()
+              ? 'Expired'
+              : voucher.is_active
+                ? 'Active'
+                : 'Inactive'}
           </span>
         </div>
       </div>

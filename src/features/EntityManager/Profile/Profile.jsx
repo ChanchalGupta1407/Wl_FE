@@ -48,6 +48,7 @@ const Profile = () => {
   const [wifi, setWifi] = useState({ ssid: '', password: '' });
   const [showPassword, setShowPassword] = useState(false);
   const [hasWifiPassword, setHasWifiPassword] = useState(false);
+  const [formErrors, setFormErrors] = useState({});
 
   const resId = authUser?.entity_id;
 
@@ -256,6 +257,38 @@ const Profile = () => {
       toastService.error('Entity data not available');
       return;
     }
+
+    const missingFields = [];
+    const errors = {};
+
+    if (!entityData.name?.trim()) {
+      missingFields.push('Entity Name');
+      errors.name = 'Entity Name is required';
+    }
+    if (!entityData.email?.trim()) {
+      missingFields.push('Email');
+      errors.email = 'Email is required';
+    }
+    if (!entityData.address?.formattedAddress?.trim()) {
+      missingFields.push('Address');
+      errors.address = 'Address is required';
+    }
+    if (!entityData.contact_no?.trim()) {
+      missingFields.push('Contact Number');
+      errors.contactNo = 'Contact Number is required';
+    }
+
+    setFormErrors(errors);
+
+    if (missingFields.length > 0) {
+      toastService.error('Please fill in the required fields');
+      const firstError = missingFields[0].toLowerCase().replace(' ', '');
+      const elementId = firstError === 'entityname' ? 'entity_name' : firstError === 'contactnumber' ? 'contactNo' : firstError;
+      const el = document.getElementById(elementId);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+
     if (!validatePhoneNumber()) {
       toastService.error('Please enter a valid contact number (10 digits or with country code).');
       return;
@@ -319,6 +352,22 @@ const Profile = () => {
 
 
 
+  useEffect(() => {
+    document.body.classList.add('has-action-bar');
+    return () => document.body.classList.remove('has-action-bar');
+  }, []);
+
+  const calculateProgress = () => {
+    let score = 0;
+    if (entityData?.name?.trim()) score += 25;
+    if (entityData?.email?.trim()) score += 25;
+    if (entityData?.address?.formattedAddress?.trim()) score += 25;
+    if (entityData?.contact_no?.trim()) score += 25;
+    return score;
+  };
+
+  const progress = calculateProgress();
+
   const handleGenerateQrCode = () => {
     if (!resId) {
       toastService.error('Entity ID not available.');
@@ -345,8 +394,11 @@ const Profile = () => {
           </div>
         </div>
       )}
-      <div className="flex items-center justify-center min-h-screen p-2 md:px-4 md:py-4">
-        <div className="bg-white shadow-lg rounded-lg overflow-hidden w-full transform transition-transform duration-300">
+      <div className="flex items-center justify-center min-h-screen p-2 md:px-4 md:py-4 pb-24">
+        <div className="bg-white shadow-lg rounded-lg overflow-hidden w-full transform transition-transform duration-300 relative">
+          <div className="absolute top-0 left-0 right-0 h-1.5 bg-gray-100 overflow-hidden" title={`Profile ${progress}% Complete`}>
+            <div className="h-full bg-[#0d9488] transition-all duration-500 ease-out" style={{ width: `${progress}%` }} />
+          </div>
           <div className="p-4 md:p-6 md:mt-0 mt-2">
             {noImages && <ProfileImageBg togglePopup={togglePopup} />}
             {!noImages && (
@@ -354,63 +406,98 @@ const Profile = () => {
                 <ProfileImageSlider images={images} togglePopup={togglePopup} />
               </div>
             )}
-            <form onSubmit={handleNextClick} autoComplete="off">
+            <form onSubmit={handleNextClick} autoComplete="off" noValidate>
               <div className="grid md:grid-cols-2 grid-cols-1 gap-8 my-10">
-                <div className="space-y-5">
+                {/* Basic Details Card */}
+                <div className="bg-gray-50 border border-gray-100 rounded-xl p-5 shadow-sm space-y-5">
+                  <h3 className="text-lg font-semibold text-gray-800 mb-2 border-b pb-2">Basic Details</h3>
                   <div>
-                    <label className="text-xs md:text-sm font-medium text-gray-600">Entity Name</label>
-                    <RequiredLabel />
-                    <input
-                      type="text"
-                      name="entity_name"
-                      value={entityData.name || ''}
-                      onChange={handleNameChange}
-                      required
-                      className="mt-1 block w-full p-2.5 text-sm md:text-base md:p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
-                    />
+                    <label className="text-xs md:text-sm font-medium text-gray-600 flex items-center gap-1">Entity Name <RequiredLabel /></label>
+                    <div className="relative">
+                      <input
+                        type="text"
+                        id="entity_name"
+                        name="entity_name"
+                        value={entityData.name || ''}
+                        onChange={(e) => {
+                          handleNameChange(e);
+                          if (formErrors.name) setFormErrors(prev => ({ ...prev, name: '' }));
+                        }}
+                        required
+                        className={`mt-1 block w-full p-2.5 text-sm md:text-base md:p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)] pr-10 ${formErrors.name ? 'border-red-500 bg-red-50' : entityData?.name?.trim() ? 'border-green-200' : ''}`}
+                      />
+                      {entityData?.name?.trim() && !formErrors.name && (
+                        <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none mt-1">
+                          <Icon name="CheckCircle" className="w-5 h-5 text-green-500" />
+                        </div>
+                      )}
+                    </div>
+                    {formErrors.name && <p className="text-red-500 text-sm font-semibold mt-1">{formErrors.name}</p>}
                   </div>
                   <div>
-                    <label className="text-xs md:text-sm font-medium text-gray-600">Email</label>
-                    <RequiredLabel />
-                    <input
-                      type="text"
-                      name="email"
-                      disabled
-                      value={entityData.email || ''}
-                      onChange={handleEmailChange}
-                      onBlur={validateEmail}
-                      required
-                      className="mt-1 block w-full p-2.5 md:p-3 text-sm md:text-base border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
-                    />
-                    {entityData.emailError && (
+                    <label className="text-xs md:text-sm font-medium text-gray-600 flex items-center gap-1">Email <RequiredLabel /></label>
+                    <div className="relative">
+                      <input
+                        type="text"
+                        id="email"
+                        name="email"
+                        disabled
+                        value={entityData.email || ''}
+                        onChange={(e) => {
+                          handleEmailChange(e);
+                          if (formErrors.email) setFormErrors(prev => ({ ...prev, email: '' }));
+                        }}
+                        onBlur={validateEmail}
+                        required
+                        className={`mt-1 block w-full p-2.5 md:p-3 text-sm md:text-base border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)] pr-10 bg-gray-50 ${formErrors.email ? 'border-red-500 bg-red-50' : ''}`}
+                      />
+                      <div className="absolute inset-y-0 right-0 flex items-center pr-3 mt-1">
+                        <span className="flex items-center gap-1 bg-green-100 text-green-700 text-[10px] font-bold px-2 py-0.5 rounded-full mr-1">
+                          <Icon name="ShieldCheck" className="w-3 h-3" /> Verified
+                        </span>
+                      </div>
+                    </div>
+                    {(entityData.emailError || formErrors.email) && (
                       <p
                         className={`text-red-500 text-sm font-semibold mt-1 ${errorVibrate ? 'animate-vibrate' : ''}`}
                       >
-                        {entityData.emailError}
+                        {entityData.emailError || formErrors.email}
                       </p>
                     )}
                   </div>
                 </div>
-                <div className="space-y-5">
-                  <div>
-                    <label className="text-xs md:text-sm font-medium text-gray-600">Address</label>
-                    <RequiredLabel />
-                    <div className="flex items-center space-x-2">
-                      <input
-                        type="text"
-                        name="formattedAddress"
-                        value={entityData.address.formattedAddress || ''}
-                        readOnly
-                        className="mt-1 block w-full p-2.5 text-sm md:text-base md:p-3 border rounded-md shadow-md bg-gray-50 focus:outline-none"
-                      />
+                {/* Contact & Location Card */}
+                <div className="bg-gray-50 border border-gray-100 rounded-xl p-5 space-y-5 shadow-sm">
+                  <h3 className="text-lg font-semibold text-gray-800 mb-2 border-b pb-2">Contact & Location</h3>
+                  <div id="address">
+                    <label className="text-xs md:text-sm font-medium text-gray-600 flex items-center gap-1 mb-1">Address <RequiredLabel /></label>
+                    <div className="flex items-center space-x-2 relative">
+                      <div className="relative flex-1">
+                        <input
+                          type="text"
+                          name="formattedAddress"
+                          value={entityData.address.formattedAddress || ''}
+                          readOnly
+                          className={`mt-1 block w-full p-2.5 text-sm md:text-base md:p-3 border rounded-md shadow-md bg-gray-50 focus:outline-none pr-10 ${formErrors.address ? 'border-red-500 bg-red-50' : entityData?.address?.formattedAddress?.trim() ? 'border-green-200' : ''}`}
+                        />
+                        {entityData?.address?.formattedAddress?.trim() && !formErrors.address && (
+                          <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none mt-1">
+                            <Icon name="CheckCircle" className="w-5 h-5 text-green-500" />
+                          </div>
+                        )}
+                      </div>
                       <button
                         type="button"
-                        onClick={handleEditAddressClick}
+                        onClick={() => {
+                          handleEditAddressClick();
+                          if (formErrors.address) setFormErrors(prev => ({ ...prev, address: '' }));
+                        }}
                         className="mt-1 px-4 py-2.5 md:py-3 bg-[#0d9488] text-white font-bold rounded-md shadow-md text-xs md:text-sm"
                       >
                         Edit
                       </button>
                     </div>
+                    {formErrors.address && <p className="text-red-500 text-sm font-semibold mt-1">{formErrors.address}</p>}
                   </div>
                   {entityData.pricePerHour != 150 && (
                     <div>
@@ -428,21 +515,31 @@ const Profile = () => {
                       />
                     </div>
                   )}
-                  <div className="w-full">
+                  <div className="w-full relative" id="contactNo">
                     <label className="text-xs md:text-sm font-medium text-gray-600 mb-1 flex items-center gap-1">
                       Contact No. <RequiredLabel />
                     </label>
-                    <CountryPhoneInput
-                      value={entityData.contact_no || ''}
-                      onChange={(value) => handleContactChange({ target: { value } })}
-                      onBlur={validatePhoneNumber}
-                      className="mt-1"
-                    />
-                    {entityData.contactError && (
+                    <div className={`relative ${formErrors.contactNo ? 'border border-red-500 rounded-md bg-red-50' : entityData?.contact_no ? 'ring-1 ring-green-200 rounded-md' : ''}`}>
+                      <CountryPhoneInput
+                        value={entityData.contact_no || ''}
+                        onChange={(value) => {
+                          handleContactChange({ target: { value } });
+                          if (formErrors.contactNo) setFormErrors(prev => ({ ...prev, contactNo: '' }));
+                        }}
+                        onBlur={validatePhoneNumber}
+                        className="mt-1"
+                      />
+                      {entityData?.contact_no && !formErrors.contactNo && !entityData.contactError && (
+                        <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none mt-1">
+                          <Icon name="CheckCircle" className="w-5 h-5 text-green-500 z-10" />
+                        </div>
+                      )}
+                    </div>
+                    {(entityData.contactError || formErrors.contactNo) && (
                       <p
                         className={`text-red-500 text-sm font-semibold mt-1 ${errorVibrate ? 'animate-vibrate' : ''}`}
                       >
-                        {entityData.contactError}
+                        {entityData.contactError || formErrors.contactNo}
                       </p>
                     )}
                   </div>
@@ -692,14 +789,26 @@ const Profile = () => {
                 </Link>
               </div>
 
-              <div className="md:pb-32 pb-5 lg:pb-8 flex justify-center">
-                {authUser?.isNewUser ? (
-                  <SaveAndNextButton label="Save and Next" type="submit" disabled={isUploading} />
-                ) : (
-                  <SaveAndNextButton label="Save" type="submit" disabled={isUploading} />
-                )}
-              </div>
+              {/* We removed the inline Save And Next button below, it's now in the sticky bar */}
             </form>
+          </div>
+          
+          {/* Sticky Action Bar */}
+          <div className="fixed bottom-[64px] lg:bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-4 px-4 md:px-6 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] z-40 flex justify-between items-center lg:pl-64">
+            <div className="text-sm text-gray-500 hidden md:flex items-center gap-2">
+              {progress === 100 ? (
+                <span className="text-green-600 font-semibold flex items-center gap-2"><Icon name="CheckCircle" className="w-4 h-4"/> Profile Complete</span>
+              ) : (
+                <span>Complete all required fields to unlock features.</span>
+              )}
+            </div>
+            <div className="w-full md:w-auto flex justify-center md:justify-end">
+              {authUser?.isNewUser ? (
+                <SaveAndNextButton label="Save and Next" type="submit" onClick={handleNextClick} disabled={isUploading} />
+              ) : (
+                <SaveAndNextButton label="Save" type="submit" onClick={handleNextClick} disabled={isUploading} />
+              )}
+            </div>
           </div>
         </div>
 

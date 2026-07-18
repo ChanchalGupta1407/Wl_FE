@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { NavLink, useLocation, useNavigate, Link } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
 import { LiaChevronCircleLeftSolid, LiaChevronCircleRightSolid } from 'react-icons/lia';
 import { IoHome, IoWalletOutline } from 'react-icons/io5';
@@ -266,7 +266,6 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
         { title: 'Subscriptions', path: '/admin/subscriptions' },
         { title: 'Bookings', path: '/admin/bookings' },
         { title: 'Transactions', path: '/admin/transactions' },
-        { title: 'Cashout Requests', path: '/admin/cashout-requests' },
       ]
     },
     {
@@ -341,11 +340,13 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
         {collapsed ? (
           <div className="w-full flex justify-center items-center">
             {/* Show Logo by default when collapsed */}
-            <img 
-              src={WLLogo} 
-              alt="WL" 
-              className="w-8 h-8 rounded-lg shadow-sm transition-all duration-200 group-hover:opacity-0 group-hover:scale-75" 
-            />
+            <Link to="/">
+              <img 
+                src={WLLogo} 
+                alt="WL" 
+                className="w-8 h-8 rounded-lg shadow-sm transition-all duration-200 group-hover:opacity-0 group-hover:scale-75 cursor-pointer" 
+              />
+            </Link>
             {/* Show Toggle Button on hover when collapsed */}
             <button
               onClick={toggleSidebar}
@@ -357,10 +358,10 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
           </div>
         ) : (
           <>
-            <div className="flex items-center gap-2.5">
+            <Link to="/" className="flex items-center gap-2.5 cursor-pointer">
               <img src={WLLogo} alt="WL" className="w-8 h-8 rounded-lg shadow-sm" />
               <span className="text-lg font-bold whitespace-nowrap tracking-tight">WorkLeisure</span>
-            </div>
+            </Link>
             <button
               onClick={toggleSidebar}
               className="w-8 h-8 rounded-full bg-white/10 border border-white/20 flex items-center justify-center transition-colors hover:bg-white/20 flex-shrink-0 ml-auto"

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
   useGetAdminPaymentTransactionsQuery,
   useGetAdminWalletTransactionsQuery,
@@ -77,8 +78,14 @@ const walletStatusOptions = [
   { value: 'reversed', label: 'Reversed' },
 ];
 
-const StatCard = ({ title, value, icon, amountStr }) => (
-  <div className="bg-white rounded-xl shadow p-4 flex items-center space-x-4 border border-gray-100">
+const StatCard = ({ title, value, icon, amountStr, onClick }) => (
+  <div
+    className={`bg-white rounded-xl shadow p-4 flex items-center space-x-4 border border-gray-100 transition-all${onClick ? ' cursor-pointer hover:shadow-md hover:border-teal-200 active:scale-[0.98]' : ''}`}
+    onClick={onClick}
+    role={onClick ? 'button' : undefined}
+    tabIndex={onClick ? 0 : undefined}
+    onKeyDown={onClick ? (e) => { if (e.key === 'Enter' || e.key === ' ') onClick(); } : undefined}
+  >
     <div className="p-3 bg-teal-50 text-teal-600 rounded-lg">
       <RawIcon src={icon} className="w-8 h-8" />
     </div>
@@ -92,8 +99,14 @@ const StatCard = ({ title, value, icon, amountStr }) => (
   </div>
 );
 
+const VALID_TABS = ['payments', 'wallets', 'cashouts', 'payouts', 'credits'];
+
 const AdminTransactions = () => {
-  const [activeTab, setActiveTab] = useState('payments'); // payments, wallets, cashouts, payouts
+  const [searchParams] = useSearchParams();
+  const initialTab = searchParams.get('tab');
+  const [activeTab, setActiveTab] = useState(
+    VALID_TABS.includes(initialTab) ? initialTab : 'payments'
+  ); // payments, wallets, cashouts, payouts, credits
   
   // Pagination
   const [paymentPage, setPaymentPage] = useState(1);
@@ -192,7 +205,9 @@ const AdminTransactions = () => {
   // Stats formatting
   const formatAmount = (paise) => `₹${((paise || 0) / 100).toFixed(2)}`;
   const completedPayments = statsData?.data?.payments?.completed || { count: 0, totalAmount: 0 };
-  const totalCashouts = statsData?.data?.wallet?.['cashout-complete'] || { count: 0, totalAmount: 0 };
+  const cashoutStatsData = statsData?.data?.cashouts || {};
+  const totalCashouts = cashoutStatsData.completed || { count: 0, totalAmount: 0 };
+  const pendingCashoutsStats = cashoutStatsData.pending || { count: 0, totalAmount: 0 };
 
   // Columns Definitions
   const paymentColumns = [
@@ -598,7 +613,7 @@ const AdminTransactions = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
           <StatCard title="Total Payment Volume" value={`₹${(completedPayments.totalAmount || 0).toFixed(2)}`} amountStr={`${completedPayments.count} txns`} icon={CreditCardIcon} />
           <StatCard title="Total Cashout Volume" value={formatAmount(totalCashouts.totalAmount)} amountStr={`${totalCashouts.count} payouts`} icon={WalletIcon} />
-          <StatCard title="Pending Cashouts" value={pendingCashouts.length} icon={QuestionMarkIcon} />
+          <StatCard title="Pending Cashouts" value={pendingCashoutsStats.count} amountStr={formatAmount(pendingCashoutsStats.totalAmount)} icon={QuestionMarkIcon} onClick={() => setActiveTab('cashouts')} />
           <StatCard title="Refunded Payments" value={`₹${(statsData?.data?.payments?.refunded?.totalAmount || 0).toFixed(2)}`} amountStr={`${statsData?.data?.payments?.refunded?.count || 0} txns`} icon={CloseIcon} />
         </div>
 

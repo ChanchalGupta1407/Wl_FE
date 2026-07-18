@@ -437,18 +437,21 @@ const AdminMenuManagement = () => {
                       
                       {/* Overlay selection */}
                       <div 
-                        className={`absolute top-4 left-4 z-10 w-8 h-8 rounded-xl flex items-center justify-center cursor-pointer transition-all ${
-                          isSelected ? 'bg-[#20B08E] text-white shadow-lg rotate-12' : 'bg-white/90 backdrop-blur-sm text-slate-300 hover:scale-110'
+                        className={`absolute top-4 left-4 z-20 w-10 h-10 rounded-xl flex items-center justify-center cursor-pointer transition-all duration-300 ${
+                          isSelected ? 'bg-[#20B08E] text-white shadow-xl ring-4 ring-white border border-[#20B08E] scale-105' : 'bg-white/95 backdrop-blur-md text-slate-300 shadow-sm border border-slate-200 hover:scale-110 hover:shadow-md'
                         }`}
                         onClick={(e) => {
                           e.stopPropagation();
                           toggleSelect(item._id);
                         }}
                       >
-                        <FiCheck className={isSelected ? 'scale-125' : 'scale-0'} />
+                        <FiCheck className={`transition-all duration-300 ${isSelected ? 'scale-100 opacity-100' : 'scale-50 opacity-0'}`} strokeWidth={3.5} size={24} />
                       </div>
 
-                      <div className="absolute top-4 right-4 flex flex-col gap-2 items-end">
+                      {/* Selected Image Overlay */}
+                      <div className={`absolute inset-0 bg-[#20B08E]/20 pointer-events-none transition-opacity duration-300 z-10 ${isSelected ? 'opacity-100' : 'opacity-0'}`} />
+
+                      <div className="absolute top-4 right-4 z-20 flex flex-col gap-2 items-end">
                         <span className={`px-3 py-1.5 text-[9px] font-black uppercase tracking-widest rounded-full shadow-lg backdrop-blur-md ${item.isAvailable ? 'bg-white/90 text-[#20B08E]' : 'bg-red-500 text-white'}`}>
                           {item.isAvailable ? 'In Stock' : 'Out of Stock'}
                         </span>

@@ -35,6 +35,7 @@ const ProfessionalProfile = () => {
   const { data: notificationPrefs = {} } = useGetNotificationPreferencesQuery();
   const [updateNotificationPrefs, { isLoading: isUpdatingNotificationPrefs }] = useUpdateNotificationPreferencesMutation();
   const [isEditing, setIsEditing] = useState(false);
+  const [formErrors, setFormErrors] = useState({});
 
   const handleUpdateNotificationPrefs = async (newPrefs) => {
     const toastId = toastService.loading('Updating preferences...');
@@ -134,16 +135,33 @@ const ProfessionalProfile = () => {
 
   const handleSave = async () => {
     const missingFields = [];
-    if (!name?.trim()) missingFields.push('Name');
-    if (!email?.trim()) missingFields.push('Email');
-    if (!contactNo?.trim()) missingFields.push('Contact Number');
-    if (missingFields.length > 0) {
-      toastService.error(`Please fill in the required fields: ${missingFields.join(', ')}`);
-      return;
+    const errors = {};
+    if (!name?.trim()) {
+      missingFields.push('Name');
+      errors.name = 'Name is required';
+    }
+    if (!email?.trim()) {
+      missingFields.push('Email');
+      errors.email = 'Email is required';
+    }
+    if (!contactNo?.trim()) {
+      missingFields.push('Contact Number');
+      errors.contactNo = 'Contact Number is required';
     }
 
     if (!linkedin?.trim() && !instagram?.trim()) {
-      toastService.error('Please enter either a LinkedIn Profile URL or an Instagram Profile URL.');
+      errors.social = 'Please enter either a LinkedIn Profile URL or an Instagram Profile URL';
+      missingFields.push('Social');
+    }
+
+    setFormErrors(errors);
+
+    if (missingFields.length > 0) {
+      toastService.error(`Please fill in the required fields`);
+      const firstError = missingFields[0].toLowerCase().replace(' ', '');
+      const elementId = firstError === 'social' ? 'linkedin' : firstError === 'contactnumber' ? 'contactNo' : firstError;
+      const el = document.getElementById(elementId);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
 
@@ -275,6 +293,25 @@ const ProfessionalProfile = () => {
     }
   }, [fetchedUserData]);
 
+  useEffect(() => {
+    if (isEditing) {
+      document.body.classList.add('has-action-bar');
+    } else {
+      document.body.classList.remove('has-action-bar');
+    }
+    return () => document.body.classList.remove('has-action-bar');
+  }, [isEditing]);
+
+  const calculateProgress = () => {
+    let score = 0;
+    if (name?.trim()) score += 25;
+    if (email?.trim()) score += 25;
+    if (contactNo?.trim()) score += 25;
+    if (linkedin?.trim() || instagram?.trim()) score += 25;
+    return score;
+  };
+  const progress = calculateProgress();
+
   const isProfileIncomplete = !name || !email || !contactNo || (!linkedin?.trim() && !instagram?.trim());
 
   useEffect(() => {
@@ -302,10 +339,14 @@ const ProfessionalProfile = () => {
           </div>
         </div>
       )}
-      <div className="max-w-4xl mx-auto p-4 md:p-6 lg:p-8 bg-white shadow-lg rounded-xl pt-8">
+      <div className={`max-w-4xl mx-auto p-4 md:p-6 lg:p-8 bg-white shadow-lg rounded-xl pt-8 ${isEditing ? 'mb-24' : ''}`}>
         {/* Header Banner */}
         <div className="relative bg-gradient-to-r from-[#0d9488] to-[#134e4a] px-6 py-8 text-white rounded-t-lg -mx-6 -mt-2 mb-6 ml-[0.5px] mr-[0.5px]">
-          <div className="text-center">
+          {/* Progress Bar */}
+          <div className="absolute top-0 left-0 right-0 h-1.5 bg-black/20 rounded-t-lg overflow-hidden" title={`Profile ${progress}% Complete`}>
+            <div className="h-full bg-green-400 transition-all duration-500 ease-out" style={{ width: `${progress}%` }} />
+          </div>
+          <div className="text-center mt-2">
             <div className="h-12 w-12 md:h-24 md:w-24 lg:w-32 lg:h-32 bg-white rounded-full flex items-center justify-center mx-auto mb-4 overflow-hidden relative group border-4 border-white shadow-lg">
               {profilePicture && typeof profilePicture === 'string' ? (
                 <img src={profilePicture} alt="Profile" className="w-full h-full object-cover rounded-full" />
@@ -342,152 +383,192 @@ const ProfessionalProfile = () => {
           </div>
         </div>
 
-        <div className="space-y-4">
-          {/* Name */}
-          <div>
-            <label htmlFor="name" className="flex items-center gap-1 text-sm font-medium text-gray-600">
-              <Icon name="Profile" className="w-10 h-10 text-[#0d9488]" />
-              Name <RequiredLabel />
-            </label>
-            <input
-              type="text"
-              id="name"
-              className="mt-1 block w-full p-2.5 text-sm md:text-base md:p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              disabled={!isEditing}
-            />
-          </div>
+        <div className="space-y-6">
+          {/* Basic Details Card */}
+          <div className="bg-white border border-gray-100 rounded-xl p-5 md:p-6 shadow-sm space-y-5">
+            <h3 className="text-lg font-semibold text-gray-800 border-b pb-2 mb-4">Basic Details</h3>
+            
+            {/* Name */}
+            <div id="namecontainer">
+              <label htmlFor="name" className="flex items-center gap-1 text-sm font-medium text-gray-600 mb-1">
+                Name <RequiredLabel />
+                {name?.trim() && !formErrors.name && <span className="text-green-500 ml-1">✓</span>}
+              </label>
+              <input
+                type="text"
+                id="name"
+                className={`mt-1 block w-full p-2.5 text-sm md:text-base md:p-3 border rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)] ${formErrors.name ? 'border-red-500 bg-red-50' : 'bg-gray-50'}`}
+                value={name}
+                onChange={(e) => {
+                  setName(e.target.value);
+                  if (formErrors.name) setFormErrors((prev) => ({ ...prev, name: '' }));
+                }}
+                disabled={!isEditing}
+              />
+              {formErrors.name && <p className="text-red-500 text-sm mt-1">{formErrors.name}</p>}
+            </div>
 
-          {/* Email */}
-          <div>
-            <label htmlFor="email" className="flex items-center gap-2 text-sm font-medium text-gray-600">
-              <Icon name="Email" className="w-10 h-10 text-[#0d9488]" />
-              Email <RequiredLabel />
-            </label>
-            <input
-              type="email"
-              id="email"
-              className="mt-1 block w-full p-2.5 text-sm md:text-base md:p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              disabled={!isEditing}
-            />
-          </div>
+            {/* Email */}
+            <div id="emailcontainer">
+              <label htmlFor="email" className="flex items-center gap-1 text-sm font-medium text-gray-600 mb-1">
+                Email <RequiredLabel />
+                {email && <span className="text-[10px] bg-green-100 text-green-700 px-2 py-0.5 rounded-full font-bold ml-1">Verified ✓</span>}
+              </label>
+              <input
+                type="email"
+                id="email"
+                className={`mt-1 block w-full p-2.5 text-sm md:text-base md:p-3 border rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)] ${formErrors.email ? 'border-red-500 bg-red-50' : 'bg-gray-50'}`}
+                value={email}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  if (formErrors.email) setFormErrors((prev) => ({ ...prev, email: '' }));
+                }}
+                disabled={!isEditing}
+              />
+              {formErrors.email && <p className="text-red-500 text-sm mt-1">{formErrors.email}</p>}
+            </div>
 
-          {/* Contact Number */}
-          <div className="w-full">
-            <label htmlFor="contactNo" className="flex items-center gap-2 text-sm font-medium text-gray-600 mb-1">
-              <Icon name="Phone" className="w-10 h-10 text-teal-primary" />
-              <span>Contact Number <RequiredLabel /></span>
-            </label>
-            <CountryPhoneInput
-              value={contactNo}
-              onChange={(value) => setContactNo(value)}
-              disabled={!isEditing}
-              className="mt-1"
-            />
-          </div>
-
-          {/* Password */}
-          <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <p className="text-sm font-semibold text-slate-900">Password</p>
-                <p className="mt-1 text-xs text-slate-600">
-                  {hasPasswordSet
-                    ? 'You can change your password anytime for email sign in.'
-                    : 'Set your password once so you can sign in with email and password, not only OTP.'}
-                </p>
+            {/* Contact Number */}
+            <div id="contactno" className="w-full">
+              <label htmlFor="contactNo" className="flex items-center gap-1 text-sm font-medium text-gray-600 mb-1">
+                Contact Number <RequiredLabel />
+                {contactNo?.trim() && !formErrors.contactNo && <span className="text-green-500 ml-1">✓</span>}
+                <span title="Required to verify identity for bookings" className="text-gray-400 cursor-help ml-1">(?)</span>
+              </label>
+              <div className={formErrors.contactNo ? 'border border-red-500 rounded-md' : ''}>
+                <CountryPhoneInput
+                  value={contactNo}
+                  onChange={(value) => {
+                    setContactNo(value);
+                    if (formErrors.contactNo) setFormErrors((prev) => ({ ...prev, contactNo: '' }));
+                  }}
+                  disabled={!isEditing}
+                />
               </div>
-              <Button
-                type="button"
-                onClick={() => navigate('/change-profile-password')}
-                className="w-full sm:w-auto rounded-md bg-[#0d9488] px-4 py-2 text-sm text-white"
-              >
-                {hasPasswordSet ? 'Change Password' : 'Set Password'}
-              </Button>
+              {formErrors.contactNo && <p className="text-red-500 text-sm mt-1">{formErrors.contactNo}</p>}
             </div>
-          </div>
 
-          {/* Bio */}
-          <div>
-            <label htmlFor="bio" className="block text-sm font-medium text-gray-600">Bio</label>
-            <textarea
-              id="bio"
-              rows={4}
-              className="mt-1 block w-full px-4 py-3 bg-white border shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)] rounded-lg focus:border-teal-500 transition-all duration-200 sm:text-sm"
-              value={bio}
-              onChange={(e) => setBio(e.target.value)}
-              disabled={!isEditing}
-            />
-          </div>
-
-          {/* Company & Designation */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label htmlFor="company" className="block text-sm font-medium text-gray-600">Company</label>
-              <input
-                type="text"
-                id="company"
-                className="mt-1 block w-full p-2.5 text-sm md:text-base md:p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
-                value={company}
-                onChange={(e) => setCompany(e.target.value)}
-                disabled={!isEditing}
-                placeholder="Where do you work?"
-              />
+            {/* Password */}
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 mt-2">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <p className="text-sm font-semibold text-slate-900">Password</p>
+                  <p className="mt-1 text-xs text-slate-600">
+                    {hasPasswordSet
+                      ? 'You can change your password anytime for email sign in.'
+                      : 'Set your password once so you can sign in with email and password, not only OTP.'}
+                  </p>
+                </div>
+                <Button
+                  type="button"
+                  onClick={() => navigate('/change-profile-password')}
+                  className="w-full sm:w-auto rounded-md bg-[#0d9488] px-4 py-2 text-sm text-white"
+                >
+                  {hasPasswordSet ? 'Change Password' : 'Set Password'}
+                </Button>
+              </div>
             </div>
+
+            {/* Bio */}
             <div>
-              <label htmlFor="designation" className="block text-sm font-medium text-gray-600">Designation</label>
-              <input
-                type="text"
-                id="designation"
-                className="mt-1 block w-full p-2.5 text-sm md:text-base md:p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
-                value={designation}
-                onChange={(e) => setDesignation(e.target.value)}
+              <label htmlFor="bio" className="block text-sm font-medium text-gray-600 mb-1">Bio</label>
+              <textarea
+                id="bio"
+                rows={4}
+                className="mt-1 block w-full px-4 py-3 bg-gray-50 border focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)] rounded-lg focus:border-teal-500 transition-all duration-200 sm:text-sm"
+                value={bio}
+                onChange={(e) => setBio(e.target.value)}
                 disabled={!isEditing}
-                placeholder="Title (from role)"
               />
             </div>
           </div>
 
-          {/* LinkedIn, Instagram & Website */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div>
-              <label htmlFor="linkedin" className="block text-sm font-medium text-gray-600">LinkedIn Profile URL</label>
-              <input
-                type="url"
-                id="linkedin"
-                className="mt-1 block w-full p-2.5 text-sm md:text-base md:p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
-                value={linkedin}
-                onChange={(e) => setLinkedin(e.target.value)}
-                disabled={!isEditing}
-                placeholder="https://linkedin.com/in/username"
-              />
+          {/* Professional Details Card */}
+          <div className="bg-white border border-gray-100 rounded-xl p-5 md:p-6 shadow-sm space-y-5">
+            <h3 className="text-lg font-semibold text-gray-800 border-b pb-2 mb-4">Professional Details</h3>
+            
+            {/* Company & Designation */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label htmlFor="company" className="block text-sm font-medium text-gray-600 mb-1">Company</label>
+                <input
+                  type="text"
+                  id="company"
+                  className="mt-1 block w-full p-2.5 text-sm md:text-base md:p-3 border rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)] bg-gray-50"
+                  value={company}
+                  onChange={(e) => setCompany(e.target.value)}
+                  disabled={!isEditing}
+                  placeholder="Where do you work?"
+                />
+              </div>
+              <div>
+                <label htmlFor="designation" className="block text-sm font-medium text-gray-600 mb-1">Designation</label>
+                <input
+                  type="text"
+                  id="designation"
+                  className="mt-1 block w-full p-2.5 text-sm md:text-base md:p-3 border rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)] bg-gray-50"
+                  value={designation}
+                  onChange={(e) => setDesignation(e.target.value)}
+                  disabled={!isEditing}
+                  placeholder="What is your role?"
+                />
+              </div>
             </div>
-            <div>
-              <label htmlFor="instagram" className="block text-sm font-medium text-gray-600">Instagram Profile URL</label>
-              <input
-                type="url"
-                id="instagram"
-                className="mt-1 block w-full p-2.5 text-sm md:text-base md:p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
-                value={instagram}
-                onChange={(e) => setInstagram(e.target.value)}
-                disabled={!isEditing}
-                placeholder="https://instagram.com/username"
-              />
-            </div>
-            <div>
-              <label htmlFor="website" className="block text-sm font-medium text-gray-600">Personal Website / Portfolio</label>
-              <input
-                type="url"
-                id="website"
-                className="mt-1 block w-full p-2.5 text-sm md:text-base md:p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
-                value={website}
-                onChange={(e) => setWebsite(e.target.value)}
-                disabled={!isEditing}
-                placeholder="https://yourwebsite.com"
-              />
+
+            {/* Social Links */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+              <div id="sociallinks" className="md:col-span-2">
+                <p className="text-sm text-gray-500 mb-3">Please provide at least one social profile (LinkedIn or Instagram) <RequiredLabel /></p>
+              </div>
+              <div>
+                <label htmlFor="linkedin" className="flex items-center gap-1 text-sm font-medium text-gray-600 mb-1">
+                  LinkedIn Profile URL
+                  {linkedin?.trim() && !formErrors.social && <span className="text-green-500 ml-1">✓</span>}
+                </label>
+                <input
+                  type="url"
+                  id="linkedin"
+                  className={`mt-1 block w-full p-2.5 text-sm md:text-base md:p-3 border rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)] ${formErrors.social ? 'border-red-500 bg-red-50' : 'bg-gray-50'}`}
+                  value={linkedin}
+                  onChange={(e) => {
+                    setLinkedin(e.target.value);
+                    if (formErrors.social) setFormErrors((prev) => ({ ...prev, social: '' }));
+                  }}
+                  disabled={!isEditing}
+                  placeholder="https://linkedin.com/in/username"
+                />
+                {formErrors.social && <p className="text-red-500 text-sm mt-1">{formErrors.social}</p>}
+              </div>
+              <div>
+                <label htmlFor="instagram" className="flex items-center gap-1 text-sm font-medium text-gray-600 mb-1">
+                  Instagram Profile URL
+                  {instagram?.trim() && !formErrors.social && <span className="text-green-500 ml-1">✓</span>}
+                </label>
+                <input
+                  type="url"
+                  id="instagram"
+                  className={`mt-1 block w-full p-2.5 text-sm md:text-base md:p-3 border rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)] ${formErrors.social ? 'border-red-500 bg-red-50' : 'bg-gray-50'}`}
+                  value={instagram}
+                  onChange={(e) => {
+                    setInstagram(e.target.value);
+                    if (formErrors.social) setFormErrors((prev) => ({ ...prev, social: '' }));
+                  }}
+                  disabled={!isEditing}
+                  placeholder="https://instagram.com/username"
+                />
+              </div>
+              <div className="md:col-span-2">
+                <label htmlFor="website" className="block text-sm font-medium text-gray-600 mb-1">Personal Website / Portfolio</label>
+                <input
+                  type="url"
+                  id="website"
+                  className="mt-1 block w-full p-2.5 text-sm md:text-base md:p-3 border rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)] bg-gray-50"
+                  value={website}
+                  onChange={(e) => setWebsite(e.target.value)}
+                  disabled={!isEditing}
+                  placeholder="https://yourwebsite.com"
+                />
+              </div>
             </div>
           </div>
 
@@ -636,256 +717,48 @@ const ProfessionalProfile = () => {
             </div>
           </div>
 
-          <div className="space-y-4">
-            {/* Address sections commented out for hotfix
-            <div className="bg-gray-50 rounded-xl p-6 border border-gray-100 mt-8">
-              <div className="flex justify-between items-center mb-6">
-                <h3 className="md:text-lg text-base font-semibold text-gray-800">Residential Address</h3>
-                {isEditing && (
-                  <button
-                    type="button"
-                    onClick={() => handleLocationClick('residential')}
-                    className="inline-flex items-center px-3 py-1.5 text-sm font-medium text-teal-600 hover:text-teal-700 hover:bg-teal-50 rounded-lg transition-colors duration-200"
-                  >
-                    <Icon name="Location" className="w-4 h-4 mr-1.5" />
-                    Use Current Location
-                  </button>
-                )}
-              </div>
-              <div className="grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-6">
-                <div className="sm:col-span-3">
-                  <label htmlFor="address-street" className="block text-sm font-medium text-gray-600">
-                    Street
-                  </label>
-                  <input
-                    type="text"
-                    id="address-street"
-                    className="mt-1 block w-full px-4 md:py-3 py-2 bg-white border-gray-200 rounded-lg focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all duration-200 sm:text-sm text-sm"
-                    value={address.street || ''}
-                    onChange={(e) => handleAddressChange('street', e.target.value)}
-                    disabled={!isEditing}
-                  />
-                </div>
-
-                <div className="sm:col-span-3">
-                  <label htmlFor="address-city" className="block text-sm font-medium text-gray-600">
-                    City
-                  </label>
-                  <input
-                    type="text"
-                    id="address-city"
-                    className="mt-1 block w-full px-4 md:py-3 py-2 bg-white border-gray-200 rounded-lg focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all duration-200 sm:text-sm text-sm"
-                    value={address.city || ''}
-                    onChange={(e) => handleAddressChange('city', e.target.value)}
-                    disabled={!isEditing}
-                  />
-                </div>
-
-                <div className="sm:col-span-3">
-                  <label htmlFor="address-state" className="block text-sm font-medium text-gray-600">
-                    State
-                  </label>
-                  <input
-                    type="text"
-                    id="address-state"
-                    className="mt-1 block w-full px-4 md:py-3 py-2 bg-white border-gray-200 rounded-lg focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all duration-200 sm:text-sm text-sm"
-                    value={address.state || ''}
-                    onChange={(e) => handleAddressChange('state', e.target.value)}
-                    disabled={!isEditing}
-                  />
-                </div>
-
-                <div className="sm:col-span-3">
-                  <label htmlFor="address-pincode" className="block text-sm font-medium text-gray-600">
-                    Pincode
-                  </label>
-                  <input
-                    type="text"
-                    id="address-pincode"
-                    maxLength={6}
-                    pattern="[0-9]*"
-                    className="mt-1 block w-full px-4 md:py-3 py-2 bg-white border-gray-200 rounded-lg focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all duration-200 sm:text-sm text-sm"
-                    value={address.pincode || ''}
-                    onChange={(e) => {
-                      const val = e.target.value.replace(/\D/g, '').slice(0, 6);
-                      handleAddressChange('pincode', val);
-                    }}
-                    disabled={!isEditing}
-                  />
-                </div>
-
-                <div className="sm:col-span-3">
-                  <label htmlFor="address-country" className="block text-sm font-medium text-gray-600">
-                    Country
-                  </label>
-                  <input
-                    type="text"
-                    id="address-country"
-                    className="mt-1 block w-full px-4 md:py-3 py-2 bg-white border-gray-200 rounded-lg focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all duration-200 sm:text-sm text-sm"
-                    value={address.country || 'India'}
-                    onChange={(e) => handleAddressChange('country', e.target.value)}
-                    disabled={!isEditing}
-                  />
-                </div>
+          {/* Action Buttons - Sticky Footer */}
+          {isEditing && (
+            <div className="fixed bottom-[64px] lg:bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-3 md:p-4 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] z-40">
+              <div className="max-w-4xl mx-auto w-full flex justify-end gap-3 px-4 md:px-0">
+                <Button
+                  type="button"
+                  onClick={() => {
+                    if (fetchedUserData) {
+                      const user = fetchedUserData.data.user;
+                      setName(user?.name || '');
+                      setEmail(user?.email || '');
+                      setContactNo(user?.contact_no || '');
+                      setProfilePicture(user?.profile_img || user?.photoURL || null);
+                      setBio(user?.bio || '');
+                      setCompany(user?.company || '');
+                      setDesignation(user?.designation || '');
+                      setWebsite(user?.website || '');
+                      setLinkedin(user?.linkedin || '');
+                      setInstagram(user?.instagram || '');
+                      setDefaultVisibility(user?.communitySettings?.defaultVisibility ?? true);
+                      setHideMyRegularStatus(user?.communitySettings?.hideMyRegularStatus || false);
+                    }
+                    setIsEditing(false);
+                  }}
+                  className="flex justify-center py-2 px-6 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[var(--focus-color)] w-full sm:w-auto"
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type="submit"
+                  onClick={handleSave}
+                  disabled={isUpdating}
+                  className={`flex justify-center py-2 px-6 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-teal-600 hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-500 disabled:opacity-50 disabled:cursor-not-allowed w-full sm:w-auto ${isUpdating
+                      ? 'opacity-50 cursor-not-allowed'
+                      : ''
+                    }`}
+                >
+                  {isUpdating ? 'Saving...' : 'Save Profile'}
+                </Button>
               </div>
             </div>
-            <div className="bg-gray-50 rounded-xl p-6 border border-gray-100 mt-8">
-              <div className="flex justify-between items-center mb-6">
-                <h3 className="md:text-lg text-base font-semibold text-gray-800">Work Address</h3>
-            {isEditing && (
-                  <button
-                    type="button"
-                    onClick={() => handleLocationClick('work')}
-                    className="inline-flex items-center px-3 py-1.5 text-sm font-medium text-teal-600 hover:text-teal-700 hover:bg-teal-50 rounded-lg transition-colors duration-200"
-                  >
-                    <Icon name="Location" className="w-4 h-4 mr-1.5" />
-                    Use Current Location
-                  </button>
-                )}
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div>
-                  <label
-                    htmlFor="workAddressStreet"
-                    className="block text-sm font-medium text-gray-600"
-                  >
-                    Street
-                  </label>
-                  <input
-                    type="text"
-                    id="workAddressStreet"
-                    className="mt-1 block w-full px-4 md:py-3 py-2 bg-white border-gray-200 rounded-lg focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all duration-200 sm:text-sm text-sm"
-                    value={workAddress.street}
-                    onChange={(e) => setWorkAddress({ ...workAddress, street: e.target.value })}
-                    disabled={!isEditing}
-                  />
-                </div>
-                <div>
-                  <label htmlFor="workAddressCity" className="block text-sm font-medium text-gray-600">
-                    City
-                  </label>
-                  <input
-                    type="text"
-                    id="workAddressCity"
-                    className="mt-1 block w-full px-4 md:py-3 py-2 bg-white border-gray-200 rounded-lg focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all duration-200 sm:text-sm text-sm"
-                    value={workAddress.city}
-                    onChange={(e) => setWorkAddress({ ...workAddress, city: e.target.value })}
-                    disabled={!isEditing}
-                  />
-                </div>
-                <div>
-                  <label htmlFor="workAddressState" className="block text-sm font-medium text-gray-600">
-                    State
-                  </label>
-                  <input
-                    type="text"
-                    id="workAddressState"
-                    className="mt-1 block w-full px-4 md:py-3 py-2 bg-white border-gray-200 rounded-lg focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all duration-200 sm:text-sm text-sm"
-                    value={workAddress.state}
-                    onChange={(e) => setWorkAddress({ ...workAddress, state: e.target.value })}
-                    disabled={!isEditing}
-                  />
-                </div>
-                <div>
-                  <label
-                    htmlFor="workAddressPincode"
-                    className="block text-sm font-medium text-gray-600"
-                  >
-                    Pincode
-                  </label>
-                  <input
-                    type="text"
-                    id="workAddressPincode"
-                    maxLength={6}
-                    pattern="[0-9]*"
-                    className="mt-1 block w-full px-4 md:py-3 py-2 bg-white border-gray-200 rounded-lg focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all duration-200 sm:text-sm text-sm"
-                    value={workAddress.pincode}
-                    onChange={(e) => {
-                      const val = e.target.value.replace(/\D/g, '').slice(0, 6);
-                      setWorkAddress({ ...workAddress, pincode: val });
-                    }}
-                    disabled={!isEditing}
-                  />
-                </div>
-                <div>
-                  <label
-                    htmlFor="workAddressCountry"
-                    className="block text-sm font-medium text-gray-600"
-                  >
-                    Country
-                  </label>
-                  <input
-                    type="text"
-                    id="workAddressCountry"
-                    className="mt-1 block w-full px-4 md:py-3 py-2 bg-white border-gray-200 rounded-lg focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all duration-200 sm:text-sm text-sm"
-                    value={workAddress.country}
-                    onChange={(e) => setWorkAddress({ ...workAddress, country: e.target.value })}
-                    disabled={!isEditing}
-                  />
-                </div>
-              </div>
-            </div>
-            */}
-
-            <div className="pt-4 flex flex-col sm:flex-row gap-2 sm:gap-3 sm:justify-end">
-              {!isEditing ? null : (
-                <>
-                  <Button
-                    type="button"
-                    onClick={() => {
-                      if (fetchedUserData) {
-                        const user = fetchedUserData?.data?.user;
-                        setName(shouldHideDerivedProfileName(user) ? '' : user?.name || '');
-                        setEmail(user?.email || '');
-                        setContactNo(user?.contact_no || '');
-                        setProfilePicture(user?.profile_img || user?.photoURL || null);
-                        setBio(user?.bio || '');
-                        setAddress({
-                          street: user?.address?.street || '',
-                          city: user?.address?.city || '',
-                          state: user?.address?.state || '',
-                          pincode: user?.address?.pincode || '',
-                          country: user?.address?.country || 'India',
-                        });
-                        const workLocationString = user?.workLocation || '';
-                        const parts = workLocationString.split(', ').map((p) => p.trim());
-                        setWorkAddress((prev) => ({
-                          ...prev,
-                          street: parts[0] || '',
-                          city: parts[1] || '',
-                          state: parts[2] || '',
-                          pincode: parts[3] || '',
-                          country: parts[4] || 'India',
-                        }));
-                        setCompany(user?.company || '');
-                        setDesignation(user?.designation || '');
-                        setWebsite(user?.website || '');
-                        setLinkedin(user?.linkedin || '');
-                        setInstagram(user?.instagram || '');
-                        setDefaultVisibility(user?.communitySettings?.defaultVisibility ?? true);
-                        setHideMyRegularStatus(user?.communitySettings?.hideMyRegularStatus || false);
-                      }
-                      setIsEditing(false);
-                    }}
-                    className="flex justify-center py-2 px-4 border border-gray-100 shadow-sm text-sm font-medium rounded-md text-gray-600 bg-white hover:bg-[var(--bg-hover)] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[var(--focus-color)] w-full sm:w-auto"
-                  >
-                    Cancel
-                  </Button>
-                  <Button
-                    type="submit"
-                    onClick={handleSave}
-                    disabled={isUpdating || !name?.trim() || !email?.trim() || !contactNo?.trim() || (!linkedin?.trim() && !instagram?.trim())}
-                    className={`flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-[#0d9488] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[var(--focus-color)] disabled:opacity-50 disabled:cursor-not-allowed w-full sm:w-auto ${isUpdating || !name?.trim() || !email?.trim() || !contactNo?.trim() || (!linkedin?.trim() && !instagram?.trim())
-                        ? 'opacity-50 cursor-not-allowed'
-                        : ''
-                      }`}
-                  >
-                    {isUpdating ? 'Saving...' : 'Save Profile'}
-                  </Button>
-                </>
-              )}
-            </div>
-          </div>
+          )}
         </div>
       </div>
     </>

@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import { format } from 'date-fns';
 import { FaUserCircle } from 'react-icons/fa';
 import { Button } from '@/features/BookingOverview/ui/button';
@@ -97,7 +97,7 @@ const BookingCard = ({ booking }) => {
       <div className="flex gap-3 items-start min-w-0">
         
         {/* LEFT SECTION - Date & Status */}
-        <div className="flex flex-col items-center flex-shrink-0 w-16">
+        <div className="flex flex-col items-center flex-shrink-0 w-20">
           <div className="text-center bg-gray-50 rounded-lg p-2 w-full">
             <div className="text-2xl font-bold text-[#0d9488] leading-none">
               {hasValidDates ? format(safeStartDate, 'dd') : '--'}

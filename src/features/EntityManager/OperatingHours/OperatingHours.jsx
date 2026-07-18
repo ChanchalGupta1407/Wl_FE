@@ -288,7 +288,7 @@ const OperatingHours = () => {
     });
     if (current) groups.push(current);
 
-    return groups.map((g) => {
+    const regularSchedule = groups.map((g) => {
       const shortDay = (d) => d.slice(0, 3);
       const dayRange = g.startDay === g.endDay
         ? shortDay(g.startDay)
@@ -311,7 +311,29 @@ const OperatingHours = () => {
 
       return { dayRange, hours, isClosed: g.schedule.status === 'Closed' };
     });
-  }, [weeklyAvailability]);
+
+    const specialSchedule = (specialHours || []).map((sh) => {
+      const dateObj = new Date(sh.date);
+      const dateStr = dateObj.toLocaleDateString(undefined, { timeZone: 'UTC', month: 'short', day: 'numeric' });
+      let hours;
+      if (sh.status === 'Closed' || !sh.shifts || sh.shifts.length === 0) {
+        hours = 'Closed';
+      } else {
+        hours = sh.shifts.map(shift => {
+          const [openH, openM] = (shift.open || '00:00').split(':').map(Number);
+          const [closeH, closeM] = (shift.close || '23:59').split(':').map(Number);
+          const is24Hours = (openH * 60 + openM === 0) && (closeH * 60 + closeM === 1439);
+          if (is24Hours) return 'Open 24 Hours';
+          
+          const isOvernight = (closeH * 60 + closeM) < (openH * 60 + openM);
+          return `${formatTime12(shift.open)} – ${formatTime12(shift.close)}${isOvernight ? ' +1' : ''}`;
+        }).join(', ');
+      }
+      return { dayRange: dateStr, hours, isClosed: sh.status === 'Closed', isSpecial: true };
+    });
+
+    return [...regularSchedule, ...specialSchedule];
+  }, [weeklyAvailability, specialHours]);
 
   if (isLoading) return <Loading />;
 
@@ -458,7 +480,14 @@ const OperatingHours = () => {
               <div className="space-y-2.5">
                 {customerPreview.map((item, i) => (
                   <div key={i} className="flex items-center justify-between">
-                    <span className="text-sm font-semibold text-slate-700">{item.dayRange}</span>
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm font-semibold text-slate-700">{item.dayRange}</span>
+                      {item.isSpecial && (
+                        <span className="px-2 py-0.5 text-[10px] font-medium bg-amber-100 text-amber-700 rounded-full">
+                          Holiday
+                        </span>
+                      )}
+                    </div>
                     <span
                       className={`text-sm font-medium ${
                         item.isClosed ? 'text-red-400' : 'text-slate-600'

@@ -28,9 +28,10 @@ const chatSlice = createSlice({
     },
     // Action to add a message to the active conversation
     addMessage: (state, action) => {
-      // Support both { message, currentUserId } and legacy formats
-      const newMessage = action.payload.message || action.payload;
-      const currentUserId = action.payload.currentUserId;
+      // payload could be the message itself or { message, currentUserId }
+      const hasUserIdWrapper = action.payload && action.payload.message && action.payload.currentUserId;
+      const newMessage = hasUserIdWrapper ? action.payload.message : action.payload;
+      const currentUserId = hasUserIdWrapper ? action.payload.currentUserId : undefined;
 
       // Always update the conversations list (lastMessage, unreadCount, order)
       const conversationIndex = state.conversations.findIndex(

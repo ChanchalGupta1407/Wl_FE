@@ -143,7 +143,8 @@ const ChatWidget = () => {
         // Emit getUserConversations whenever widget is open
         socket.emit('getUserConversations');
       }
-      const handleReceiveMessage = (message) => {
+
+      socket.on('receiveMessage', (message) => {
         const formattedMessage = {
           ...message,
           timestamp: message.createdAt || new Date().toISOString(),
@@ -163,32 +164,18 @@ const ChatWidget = () => {
           // This is either a message from another user, or a message from the current user
           // that was not initially added as pending (e.g., if the app reloaded)
           dispatch(addMessage({ message: formattedMessage, currentUserId: user_id }));
-          
-          if (!isWidgetOpen || activeConversationId !== formattedMessage.conversation) {
-            import('../store/slices/notificationSlice').then(({ addNotification }) => {
-              dispatch(
-                addNotification({
-                  type: 'message',
-                  message: `New message from ${formattedMessage.sender.name}: ${formattedMessage.content}`,
-                  conversationId: formattedMessage.conversation,
-                  senderId: formattedMessage.sender._id,
-                })
-              );
-            });
-            toastService.info(`New message from ${formattedMessage.sender.name}`);
-          }
         }
-      };
+      });
 
-      const handleUserConversations = (data) => {
+      socket.on('userConversations', (data) => {
         dispatch(setConversations(data));
-      };
+      });
 
-      const handleConversationHistory = (data) => {
+      socket.on('conversationHistory', (data) => {
         dispatch(setMessages(data.messages));
-      };
+      });
 
-      const handleTyping = ({ conversationId, userId, isTyping: typingStatus, userName }) => {
+      socket.on('typing', ({ conversationId, userId, isTyping: typingStatus, userName }) => {
         if (conversationId === activeConversationId && userId !== user_id) {
           setTypingUsers((prev) => {
             if (typingStatus) {
@@ -200,22 +187,17 @@ const ChatWidget = () => {
             }
           });
         }
-      };
-
-      socket.on('receiveMessage', handleReceiveMessage);
-      socket.on('userConversations', handleUserConversations);
-      socket.on('conversationHistory', handleConversationHistory);
-      socket.on('typing', handleTyping);
+      });
 
       return () => {
-        socket.off('receiveMessage', handleReceiveMessage);
-        socket.off('userConversations', handleUserConversations);
-        socket.off('conversationHistory', handleConversationHistory);
-        socket.off('typing', handleTyping);
+        socket.off('receiveMessage');
+        socket.off('userConversations');
+        socket.off('conversationHistory');
+        socket.off('typing');
         emitStopTyping.cancel(); // Cancel any pending debounced calls
       };
     }
-  }, [isWidgetOpen, activeConversationId, user_id, dispatch, emitStopTyping]);
+  }, [isWidgetOpen, user_id, dispatch, emitStopTyping]);
 
   useEffect(() => {
     if (activeConversationId && isWidgetOpen) {
@@ -276,9 +258,7 @@ const ChatWidget = () => {
 
   const activeConversation = conversations.find((conv) => conv._id === activeConversationId);
 
-  const unreadCountTotal = conversations
-    .filter((conv) => !(conv.type === 'group' && conv.name?.startsWith('EntityChat_')))
-    .reduce((acc, conv) => acc + (conv.unreadCount || 0), 0);
+  const unreadCountTotal = conversations.reduce((acc, conv) => acc + (conv.unreadCount || 0), 0);
 
   const getOtherParticipant = (conversation) => {
     if (!conversation || conversation.type === 'group') return null;

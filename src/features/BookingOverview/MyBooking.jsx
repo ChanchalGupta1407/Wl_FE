@@ -27,6 +27,7 @@ import toastService from '../../utils/toastService';
 import Button from '../../components/common/Button';
 
 import DashboardHeader from '../../components/DashboardHeader';
+import Wishlist from './Wishlist';
 
 const MyBooking = () => {
   useEffect(() => {
@@ -483,8 +484,13 @@ const MyBooking = () => {
           </div>
         </div>
 
-        {/* Bookings Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 p-4 sm:p-6 mt-2 max-w-7xl mx-auto">
+        {/* Conditional Rendering for Favorites vs Bookings */}
+        {tab === 'favorites' ? (
+          <div className="max-w-7xl mx-auto mt-2">
+            <Wishlist />
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 p-4 sm:p-6 mt-2 max-w-7xl mx-auto">
           {isLoading ? (
             <>
               {Array.from({ length: 4 }).map((_, i) => (
@@ -516,7 +522,8 @@ const MyBooking = () => {
           ) : (
             <NoData />
           )}
-        </div>
+          </div>
+        )}
 
         {/* Finish Booking Confirmation Modal */}
         {finishModalBooking && (

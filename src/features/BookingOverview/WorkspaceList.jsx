@@ -102,17 +102,17 @@ const WorkspaceList = ({
             return (
               <div
                 key={workspace._id}
-                className="group bg-white rounded-2xl border border-gray-200 shadow-sm hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 overflow-hidden flex flex-col"
+                className="group bg-white rounded-2xl border border-gray-200 shadow-sm hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 overflow-hidden flex flex-col isolate"
               >
                 {/* ───────── Image Section ───────── */}
 
-                <div className="relative w-full h-[210px] overflow-hidden">
+                <div className="relative w-full h-[210px] overflow-hidden rounded-t-2xl">
                   {workspace.optimizedImages?.[0] || workspace.images?.[0] ? (
                     <Link to={`/workspace/${workspace._id}`}>
                       <img
                         src={workspace.optimizedImages?.[0] || workspace.images[0]}
                         alt={workspace.name}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 rounded-t-2xl"
                       />
                     </Link>
                   ) : (

@@ -302,11 +302,11 @@ const NetworkingTab = ({ venueId, venueName }) => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
             {/* Here Now */}
             <div className="space-y-6">
-              <div className="flex items-center justify-between px-2">
-                <h3 className="text-lg font-bold text-slate-800 uppercase tracking-tight flex items-center gap-3">
+              <div className="flex items-center justify-between px-2 pb-2 border-b border-slate-100/60 mb-2">
+                <h3 className="text-[13px] font-bold text-slate-800 uppercase tracking-wider flex items-center gap-3">
                    People Here Now
-                   <span className="flex items-center gap-1.5 text-[9px] bg-emerald-50 text-emerald-500 px-3 py-1 rounded-full border border-emerald-100 font-bold tracking-widest shadow-sm">
-                     <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                   <span className="flex items-center gap-1.5 text-[9px] bg-emerald-50 text-emerald-600 px-2.5 py-1 rounded-md border border-emerald-100 font-bold tracking-widest shadow-sm">
+                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
                      LIVE
                    </span>
                 </h3>
@@ -324,12 +324,13 @@ const NetworkingTab = ({ venueId, venueName }) => {
                     />
                   ))
                 ) : (
-                  <div className="bg-slate-50/50 rounded-3xl p-16 text-center border-2 border-dashed border-slate-100 flex flex-col items-center justify-center">
-                    <div className="w-16 h-16 bg-white rounded-2xl shadow-sm border border-slate-100 flex items-center justify-center mb-6">
-                      <Icon name="GlobeICON" className="w-8 h-8 text-slate-200" />
+                  <div className="bg-gradient-to-b from-slate-50 to-white rounded-3xl p-16 text-center border border-slate-100 shadow-sm flex flex-col items-center justify-center transition-all hover:shadow-md">
+                    <div className="w-16 h-16 bg-white rounded-2xl shadow-sm border border-slate-100 flex items-center justify-center mb-6 relative overflow-hidden group">
+                      <div className="absolute inset-0 bg-teal-500/5 group-hover:bg-teal-500/10 transition-colors"></div>
+                      <Icon name="GlobeICON" className="w-8 h-8 text-teal-600 relative z-10" />
                     </div>
-                    <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">Be the first to check in!</p>
-                    <p className="text-xs text-slate-300 mt-2 font-bold">Network with others working here today.</p>
+                    <p className="text-[11px] font-bold text-slate-400 uppercase tracking-widest">Be the first to check in</p>
+                    <p className="text-sm text-slate-500 mt-2 font-medium">Network with others working here today.</p>
                   </div>
                 )}
               </div>
@@ -337,8 +338,8 @@ const NetworkingTab = ({ venueId, venueName }) => {
 
             {/* Regulars */}
             <div className="space-y-6">
-              <div className="px-2">
-                <h3 className="text-lg font-bold text-slate-800 uppercase tracking-tight">Regular Visitors</h3>
+              <div className="px-2 pb-2 border-b border-slate-100/60 mb-2">
+                <h3 className="text-[13px] font-bold text-slate-800 uppercase tracking-wider">Regular Visitors</h3>
               </div>
               <div className="space-y-4">
                 {regulars.length > 0 ? (
@@ -352,12 +353,13 @@ const NetworkingTab = ({ venueId, venueName }) => {
                     />
                   ))
                 ) : (
-                  <div className="bg-slate-50/50 rounded-3xl p-16 text-center border-2 border-dashed border-slate-100 flex flex-col items-center justify-center">
-                    <div className="w-16 h-16 bg-white rounded-2xl shadow-sm border border-slate-100 flex items-center justify-center mb-6">
-                      <Icon name="StarFilled" className="w-8 h-8 text-amber-100" />
+                  <div className="bg-gradient-to-b from-slate-50 to-white rounded-3xl p-16 text-center border border-slate-100 shadow-sm flex flex-col items-center justify-center transition-all hover:shadow-md">
+                    <div className="w-16 h-16 bg-white rounded-2xl shadow-sm border border-slate-100 flex items-center justify-center mb-6 relative overflow-hidden group">
+                      <div className="absolute inset-0 bg-amber-500/5 group-hover:bg-amber-500/10 transition-colors"></div>
+                      <Icon name="StarFilled" className="w-8 h-8 text-amber-400 relative z-10" />
                     </div>
-                    <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">No regulars yet</p>
-                    <p className="text-xs text-slate-300 mt-2 font-bold">Regular activity appears after multiple visits.</p>
+                    <p className="text-[11px] font-bold text-slate-400 uppercase tracking-widest">No regulars yet</p>
+                    <p className="text-sm text-slate-500 mt-2 font-medium">Regular activity appears after multiple visits.</p>
                   </div>
                 )}
               </div>

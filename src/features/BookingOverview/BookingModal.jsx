@@ -1146,9 +1146,16 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
         throw new Error('Booking info missing or user not authenticated.');
       }
       if (isReschedule) {
+        const starts_at = `${formData.booking_start_date}T${formData.booking_start_time}:00.000Z`;
+        const ends_at = `${formData.booking_end_date}T${formData.booking_end_time}:00.000Z`;
+
         await rescheduleBooking({
           bookingId: prefilledData.bookingId,
-          bookingData: { ...formData },
+          bookingData: { 
+            ...formData,
+            starts_at,
+            ends_at
+          },
         }).unwrap();
         // toastService.success('Rescheduled successfully!');
         onClose?.();

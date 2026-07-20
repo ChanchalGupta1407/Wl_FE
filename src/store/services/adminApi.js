@@ -710,6 +710,51 @@ export const adminApi = api.injectEndpoints({
       query: (userId) => `/admin/transactions/credits/${userId}`,
       providesTags: (result, error, userId) => [{ type: 'CreditLedger', id: userId }],
     }),
+
+    // Admin Networking Hub
+    getAdminConnections: builder.query({
+      query: ({ page = 1, limit = 20, status, search } = {}) => {
+        const params = new URLSearchParams({ page, limit });
+        if (status) params.append('status', status);
+        if (search) params.append('search', search);
+        return `/admin/networking/connections?${params.toString()}`;
+      },
+      providesTags: ['AdminConnections'],
+    }),
+    severAdminConnection: builder.mutation({
+      query: ({ id, reason }) => ({
+        url: `/admin/networking/connections/${id}/sever`,
+        method: 'PUT',
+        body: { reason },
+      }),
+      invalidatesTags: ['AdminConnections'],
+    }),
+    getAdminConversations: builder.query({
+      query: ({ page = 1, limit = 20 } = {}) => `/admin/networking/conversations?page=${page}&limit=${limit}`,
+      providesTags: ['AdminConversations'],
+    }),
+    getAdminConversationMessages: builder.query({
+      query: ({ id, page = 1, limit = 50 }) => `/admin/networking/conversations/${id}/messages?page=${page}&limit=${limit}`,
+      providesTags: (result, error, { id }) => [{ type: 'AdminMessages', id }],
+    }),
+    deleteAdminMessage: builder.mutation({
+      query: (id) => ({
+        url: `/admin/networking/messages/${id}`,
+        method: 'DELETE',
+      }),
+      invalidatesTags: ['AdminMessages'],
+    }),
+    getAdminCommunityPosts: builder.query({
+      query: ({ page = 1, limit = 20 } = {}) => `/admin/networking/community-posts?page=${page}&limit=${limit}`,
+      providesTags: ['AdminCommunityPosts'],
+    }),
+    deleteAdminCommunityPost: builder.mutation({
+      query: (id) => ({
+        url: `/admin/networking/community-posts/${id}`,
+        method: 'DELETE',
+      }),
+      invalidatesTags: ['AdminCommunityPosts'],
+    }),
   }),
 });
 
@@ -795,6 +840,13 @@ export const {
   useClearMetricsMutation,
   useGetAdminCreditsSummaryQuery,
   useGetAdminUserCreditDetailQuery,
+  useGetAdminConnectionsQuery,
+  useSeverAdminConnectionMutation,
+  useGetAdminConversationsQuery,
+  useGetAdminConversationMessagesQuery,
+  useDeleteAdminMessageMutation,
+  useGetAdminCommunityPostsQuery,
+  useDeleteAdminCommunityPostMutation,
 } = adminApi;
 
 export const useGetAllMasterDataQuery = adminApi.useGetAllMasterDataQuery;

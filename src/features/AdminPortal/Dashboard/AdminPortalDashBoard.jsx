@@ -433,7 +433,7 @@ function AdminPortalDashboard() {
                       <XAxis dataKey="date" />
                       <YAxis />
                       <Tooltip />
-                      <Bar dataKey="entities" fill="#0d9488" />
+                      <Bar dataKey="entities" fill="#4f46e5" />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>

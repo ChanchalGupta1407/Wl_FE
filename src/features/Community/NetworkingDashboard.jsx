@@ -4,7 +4,8 @@ import { useNavigate } from 'react-router-dom';
 import {
   useGetConnectionsQuery,
   useRespondToConnectionMutation,
-  useBlockConnectionMutation
+  useBlockConnectionMutation,
+  useDiscoverPeopleQuery,
 } from '../../store/services/communityApi';
 import DashboardHeader from '../../components/DashboardHeader';
 import { setActiveConversation, setWidgetOpen } from '../../store/slices/chatSlice';
@@ -28,13 +29,13 @@ const NetworkingDashboard = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [showPrivacyModal, setShowPrivacyModal] = useState(false);
 
-  // All three queries return counts for the badge indicators
-  const { data: acceptedData, isLoading: loadingAccepted } = useGetConnectionsQuery('accepted');
-  const { data: receivedData, isLoading: loadingReceived } = useGetConnectionsQuery('received');
-  const { data: sentData, isLoading: loadingSent } = useGetConnectionsQuery('sent');
+  // Fetch all non-blocked connections
+  const { data: allConnectionsData, isLoading: loadingAll } = useGetConnectionsQuery('all');
+  const { data: discoverData, isLoading: loadingDiscover } = useDiscoverPeopleQuery(undefined, {
+    skip: !currentUserId,
+  });
 
-  // Use the counts metadata returned by the API (works regardless of current filter)
-  const counts = acceptedData?.counts || receivedData?.counts || sentData?.counts || {};
+  const counts = allConnectionsData?.counts || {};
   const acceptedCount = counts.accepted ?? 0;
   const pendingCount = counts.pending ?? 0;
   const sentCount = counts.sent ?? 0;
@@ -76,11 +77,10 @@ const NetworkingDashboard = () => {
     }
   };
 
-  if (loadingAccepted || loadingReceived || loadingSent) return <Loading />;
+  if (loadingAll) return <Loading />;
 
-  const connections = acceptedData?.data || [];
-  const receivedRequests = receivedData?.data || [];
-  const sentRequests = sentData?.data || [];
+  const allConnections = allConnectionsData?.data || [];
+  const discoverUsers = discoverData?.data || [];
 
   const getOtherUser = (conn) => {
     if (!conn) return null;
@@ -97,6 +97,23 @@ const NetworkingDashboard = () => {
         otherUser?.company?.toLowerCase().includes(searchQuery.toLowerCase());
     });
   };
+
+  const sortedConnections = [...filterUsers(allConnections)].sort((a, b) => {
+    // Priority 1: Received pending (Needs user action)
+    const aReceivedPending = a.status === 'pending' && a.toUser?._id === currentUserId;
+    const bReceivedPending = b.status === 'pending' && b.toUser?._id === currentUserId;
+    if (aReceivedPending && !bReceivedPending) return -1;
+    if (!aReceivedPending && bReceivedPending) return 1;
+
+    // Priority 2: Sent pending (Awaiting action from others)
+    const aSentPending = a.status === 'pending' && a.fromUser?._id === currentUserId;
+    const bSentPending = b.status === 'pending' && b.fromUser?._id === currentUserId;
+    if (aSentPending && !bSentPending) return -1;
+    if (!aSentPending && bSentPending) return 1;
+
+    // Priority 3: Accepted connections
+    return new Date(b.createdAt) - new Date(a.createdAt);
+  });
 
   return (
     <div className="flex flex-col min-h-screen bg-[#f8fafc]">
@@ -172,21 +189,14 @@ const NetworkingDashboard = () => {
                 <TabsList className="w-full flex flex-wrap justify-start sm:justify-start items-center gap-2 sm:gap-3 px-1 sm:px-2 py-2 bg-transparent border-b border-slate-200/80">
                   <TabsTrigger value="connections" className="group min-w-max rounded-lg px-4 sm:px-5 py-2 font-bold transition-all md:text-sm text-xs flex items-center gap-1.5">
                     Connections
-                    <span className="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 text-slate-600 group-data-[state=active]:bg-white/20 group-data-[state=active]:text-white">
-                      {acceptedCount}
-                    </span>
+                    {(pendingCount > 0 || acceptedCount > 0) && (
+                      <span className={`px-1.5 py-0.5 rounded-md text-[10px] font-bold ${pendingCount > 0 ? 'bg-teal-50 text-teal-600 animate-pulse' : 'bg-slate-100 text-slate-600'} group-data-[state=active]:bg-white/30 group-data-[state=active]:text-white`}>
+                        {pendingCount > 0 ? pendingCount : acceptedCount}
+                      </span>
+                    )}
                   </TabsTrigger>
-                  <TabsTrigger value="received" className="group min-w-max rounded-lg px-4 sm:px-5 py-2 font-bold transition-all md:text-sm text-xs flex items-center gap-1.5">
-                    Connection Interests
-                    <span className={`px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-teal-50 text-teal-600 group-data-[state=active]:bg-white/30 group-data-[state=active]:text-white ${pendingCount > 0 ? 'animate-pulse' : ''}`}>
-                      {pendingCount}
-                    </span>
-                  </TabsTrigger>
-                  <TabsTrigger value="sent" className="group min-w-max rounded-lg px-4 sm:px-5 py-2 font-bold transition-all md:text-sm text-xs flex items-center gap-1.5">
-                    Interests Sent
-                    <span className="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 text-slate-500 group-data-[state=active]:bg-white/20 group-data-[state=active]:text-white">
-                      {sentCount}
-                    </span>
+                  <TabsTrigger value="discover" className="min-w-max rounded-lg px-4 sm:px-5 py-2 font-bold transition-all md:text-sm text-xs flex items-center gap-1.5">
+                    Discover
                   </TabsTrigger>
                   <TabsTrigger value="feed" className="min-w-max rounded-lg px-4 sm:px-5 py-2 font-bold transition-all md:text-sm text-xs">
                     Community Feed
@@ -196,17 +206,50 @@ const NetworkingDashboard = () => {
 
               <TabsContent value="connections">
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {filterUsers(connections).length > 0 ? (
-                    filterUsers(connections).map(conn => {
+                  {sortedConnections.length > 0 ? (
+                    sortedConnections.map(conn => {
                       const otherUser = getOtherUser(conn);
+                      const isReceivedPending = conn.status === 'pending' && conn.toUser?._id === currentUserId;
+                      const isSentPending = conn.status === 'pending' && conn.fromUser?._id === currentUserId;
+                      
                       return (
-                        <UserCard
-                          key={conn._id}
-                          user={otherUser}
-                          currentUserId={currentUserId}
-                          connectionStatus="accepted"
-                          onChat={() => handleChat(conn.conversationId)}
-                        />
+                        <div key={conn._id} className="relative">
+                          {isReceivedPending && (
+                            <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-teal-100 text-teal-800 text-[10px] font-bold px-3 py-1 rounded-full z-10 whitespace-nowrap shadow-sm border border-teal-200">
+                              Wants to connect with you
+                            </div>
+                          )}
+                          {isSentPending && (
+                            <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-amber-50 text-amber-600 text-[10px] font-bold px-3 py-1 rounded-full z-10 whitespace-nowrap shadow-sm border border-amber-200">
+                              Awaiting their response
+                            </div>
+                          )}
+                          <UserCard
+                            user={otherUser}
+                            currentUserId={currentUserId}
+                            connectionStatus={conn.status}
+                            connectionMessage={conn.message}
+                            venueContext={conn.venueId?.name}
+                            onChat={conn.status === 'accepted' ? () => handleChat(conn.conversationId) : undefined}
+                            hideActionButton={isReceivedPending}
+                          />
+                          {isReceivedPending && (
+                            <div className="absolute bottom-4 right-5 flex gap-2">
+                              <button
+                                onClick={() => handleRespond(conn._id, 'accept')}
+                                className="bg-[#0d9488] text-white px-3 py-1.5 text-[10px] font-bold rounded-lg shadow-lg shadow-teal-500/20 hover:scale-105 transition-all"
+                              >
+                                APPROVE
+                              </button>
+                              <button
+                                onClick={() => handleRespond(conn._id, 'ignore')}
+                                className="bg-white text-slate-400 border border-slate-100 px-3 py-1.5 text-[10px] font-bold rounded-lg hover:bg-slate-50 transition-all"
+                              >
+                                IGNORE
+                              </button>
+                            </div>
+                          )}
+                        </div>
                       );
                     })
                   ) : (
@@ -227,54 +270,17 @@ const NetworkingDashboard = () => {
                 </div>
               </TabsContent>
 
-              <TabsContent value="received">
+              <TabsContent value="discover">
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {filterUsers(receivedRequests).length > 0 ? (
-                    filterUsers(receivedRequests).map(conn => (
-                      <div key={conn._id} className="relative">
-                        <UserCard
-                          user={conn.fromUser}
-                          currentUserId={currentUserId}
-                          connectionStatus="pending"
-                          hideActionButton={true}
-                        />
-                        <div className="absolute mt-3 top-[6.5rem] right-5 flex gap-2">
-                          <button
-                            onClick={() => handleRespond(conn._id, 'accept')}
-                            className="bg-[#0d9488] text-white px-3 py-1.5 text-[10px] rounded-lg shadow-lg shadow-teal-500/20 hover:scale-105 transition-all"
-                          >
-                            APPROVE
-                          </button>
-                          <button
-                            onClick={() => handleRespond(conn._id, 'ignore')}
-                            className="bg-white text-slate-400 border border-slate-100 px-3 py-1.5 text-[10px] font-bold rounded-lg hover:bg-slate-50 transition-all"
-                          >
-                            IGNORE
-                          </button>
-                        </div>
-                      </div>
-                    ))
-                  ) : (
-                    <div className="col-span-full md:py-24 py-4 text-center bg-slate-50 rounded-lg border border-dashed border-slate-200">
-                      <div className="w-16 h-16 bg-white rounded-lg shadow-sm flex items-center justify-center mx-auto mb-4 border border-slate-100">
-                        <Icon name="BellGrey" className="w-8 h-8 text-teal-400" />
-                      </div>
-                      <h3 className="text-xl font-bold text-slate-800">You're all caught up</h3>
-                      <p className="text-slate-400 mt-2 max-w-xs mx-auto">When other professionals want to connect with you, they'll appear here.</p>
-                    </div>
-                  )}
-                </div>
-              </TabsContent>
-
-              <TabsContent value="sent">
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {filterUsers(sentRequests).length > 0 ? (
-                    filterUsers(sentRequests).map(conn => (
+                  {loadingDiscover ? (
+                    <Loading />
+                  ) : discoverUsers.length > 0 ? (
+                    discoverUsers.map(user => (
                       <UserCard
-                        key={conn._id}
-                        user={conn.toUser}
+                        key={user._id}
+                        user={user}
                         currentUserId={currentUserId}
-                        connectionStatus="pending"
+                        connectionStatus="none"
                       />
                     ))
                   ) : (
@@ -282,8 +288,8 @@ const NetworkingDashboard = () => {
                       <div className="w-16 h-16 bg-white rounded-2xl shadow-sm flex items-center justify-center mx-auto mb-4 border border-slate-100">
                         <Icon name="Search" className="w-8 h-8 text-teal-400" />
                       </div>
-                      <h3 className="text-xl font-bold text-slate-800">Expand Your Reach</h3>
-                      <p className="text-slate-400 mt-2 max-w-xs mx-auto">Found someone interesting? Send them a connection interest from the venue networking tab.</p>
+                      <h3 className="text-xl font-bold text-slate-800">No Discoveries Yet</h3>
+                      <p className="text-slate-400 mt-2 max-w-xs mx-auto">Check into a venue to discover other professionals.</p>
                     </div>
                   )}
                 </div>

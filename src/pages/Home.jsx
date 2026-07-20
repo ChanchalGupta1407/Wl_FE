@@ -1,4 +1,4 @@
-import React, { useEffect, useState, Suspense, lazy } from 'react';
+import React, { useEffect, useState } from 'react';
 import { IoArrowUp } from 'react-icons/io5';
 import Navbar from '../components/Navbar';
 import Icon from '../components/Icon/Icon';
@@ -17,16 +17,15 @@ import Hero from '../components/Hero';
 // AOS loaded dynamically below to reduce initial bundle
 import SEO from '../components/common/SEO';
 
-// Lazy load below-the-fold components
-const BenefitsCard = lazy(() => import('../components/BenefitsCard'));
-const FAQ = lazy(() => import('../components/FAQ'));
-const CTA = lazy(() => import('../components/CTA'));
-const Footer = lazy(() => import('../components/Footer'));
-const PreLoginOffersPopup = lazy(() => import('../components/common/PreLoginOffersPopup'));
-const ProfessionalToolkit = lazy(() => import('../components/ProfessionalToolkit'));
-const OrgPortalTeaser = lazy(() => import('../components/OrgPortalTeaser'));
-const CitySelection = lazy(() => import('./CitySelection'));
-const CityStrip = lazy(() => import('../components/CityStrip'));
+import BenefitsCard from '../components/BenefitsCard';
+import FAQ from '../components/FAQ';
+import CTA from '../components/CTA';
+import Footer from '../components/Footer';
+import PreLoginOffersPopup from '../components/common/PreLoginOffersPopup';
+import ProfessionalToolkit from '../components/ProfessionalToolkit';
+import OrgPortalTeaser from '../components/OrgPortalTeaser';
+import CitySelection from './CitySelection';
+import CityStrip from '../components/CityStrip';
 
 const S3_BASE = import.meta.env.VITE_S3_ASSETS_URL || '';
 
@@ -381,12 +380,9 @@ premium hospitality space for work India,"
       </div>
 
       {showCityModal && (
-        <Suspense fallback={null}>
-          <CitySelection onClose={() => setShowCityModal(false)} />
-        </Suspense>
+        <CitySelection onClose={() => setShowCityModal(false)} />
       )}
 
-      <Suspense fallback={<div className="min-h-screen flex items-center justify-center">Loading...</div>}>
         {/* Multi-City Strip */}
         <CityStrip />
 
@@ -566,7 +562,6 @@ premium hospitality space for work India,"
           <Footer />
         </div>
         <PreLoginOffersPopup />
-      </Suspense>
     </div>
   );
 };

@@ -1,4 +1,5 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useGetAbuseMetricsQuery } from '@/store/services/communityApi';
 import Icon from '@/components/Icon/Icon';
 import Button from '@/components/common/Button';
@@ -7,6 +8,7 @@ import AdminPortalHeader from '@/components/AdminPortalHeader';
 import Loading from '@/components/Loading';
 
 const CommunityModeration = () => {
+    const navigate = useNavigate();
     const { data: metricsData, isLoading, error } = useGetAbuseMetricsQuery();
 
     if (isLoading) return <Loading />;
@@ -22,9 +24,34 @@ const CommunityModeration = () => {
 
     const { reportedCount, blockedCount, topSenders } = metricsData?.data || {};
 
+    const handleExport = () => {
+        if (!topSenders || topSenders.length === 0) return;
+        
+        const headers = ['Name', 'Email', 'Role', 'Requests Sent', 'Total Platform Reported', 'Total Platform Blocked'];
+        const csvContent = [
+            headers.join(','),
+            ...topSenders.map(sender => [
+                `"${sender.user?.name || 'Unknown User'}"`,
+                `"${sender.user?.email || 'N/A'}"`,
+                `"${sender.user?.role || 'PROFESSIONAL'}"`,
+                sender.requestCount,
+                reportedCount,
+                blockedCount
+            ].join(','))
+        ].join('\n');
+
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.setAttribute('download', 'community_moderation_analysis.csv');
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    };
+
     return (
-        <div className="flex flex-col h-full bg-[#f8fafc]">
-            <AdminPortalHeader title="Community Moderation" />
+        <div className="flex flex-col h-full bg-white rounded-lg shadow-sm border border-gray-200">
             
             <div className="flex-1 overflow-y-auto p-4 mx-auto w-full">
                 <div className="mb-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -92,7 +119,9 @@ const CommunityModeration = () => {
                             <h3 className="text-xl font-bold text-slate-800">Top Active Senders</h3>
                             <p className="text-sm text-slate-500">Identifying users with unusually high connection activity.</p>
                         </div>
-                        <Button className="bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 text-xs px-4 py-2 font-bold rounded-lg shadow-sm">
+                        <Button 
+                            onClick={handleExport}
+                            className="bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 text-xs px-4 py-2 font-bold rounded-lg shadow-sm">
                             Export Analysis
                         </Button>
                     </div>
@@ -135,7 +164,9 @@ const CommunityModeration = () => {
                                             </td>
                                             <td className="px-6 py-5 text-right">
                                                 <div className="flex items-center justify-end gap-2 opacity-100 transition-opacity">
-                                                    <Button className="bg-[#0d9488] text-white text-[10px] px-3 py-1 font-bold rounded-lg transition-all hover:bg-[#0b7a70]">
+                                                    <Button 
+                                                        onClick={() => navigate(`/admin/users-management/${sender.user?._id}`)}
+                                                        className="bg-[#0d9488] text-white text-[10px] px-3 py-1 font-bold rounded-lg transition-all hover:bg-[#0b7a70]">
                                                         View Details
                                                     </Button>
                                                 </div>

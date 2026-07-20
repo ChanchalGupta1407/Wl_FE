@@ -169,6 +169,57 @@ export const communityApi = api.injectEndpoints({
       invalidatesTags: ['CommunityPosts'],
     }),
 
+    likePost: builder.mutation({
+      query: (postId) => ({
+        url: `/community/posts/${postId}/like`,
+        method: 'PUT',
+      }),
+      invalidatesTags: ['CommunityPosts'],
+    }),
+    addComment: builder.mutation({
+      query: ({ postId, content }) => ({
+        url: `/community/posts/${postId}/comments`,
+        method: 'POST',
+        body: { content },
+      }),
+      invalidatesTags: ['CommunityPosts'],
+    }),
+    deleteComment: builder.mutation({
+      query: ({ postId, commentId }) => ({
+        url: `/community/posts/${postId}/comments/${commentId}`,
+        method: 'DELETE',
+      }),
+      invalidatesTags: ['CommunityPosts'],
+    }),
+    updateCommunityPost: builder.mutation({
+      query: ({ postId, content }) => ({
+        url: `/community/posts/${postId}`,
+        method: 'PUT',
+        body: { content },
+      }),
+      invalidatesTags: ['CommunityPosts'],
+    }),
+    deleteCommunityPost: builder.mutation({
+      query: (postId) => ({
+        url: `/community/posts/${postId}`,
+        method: 'DELETE',
+      }),
+      invalidatesTags: ['CommunityPosts'],
+    }),
+
+    getMutualConnections: builder.query({
+      query: (targetUserId) => ({
+        url: `/community/connections/${targetUserId}/mutual`,
+        method: 'GET',
+      }),
+    }),
+    discoverPeople: builder.query({
+      query: () => ({
+        url: `/community/discover`,
+        method: 'GET',
+      }),
+    }),
+
     // Admin Abuse Metrics
     getAbuseMetrics: builder.query({
       query: () => '/community/admin/abuse-metrics',
@@ -193,4 +244,11 @@ export const {
   useCreateCommunityPostMutation,
   useLazyGetEntityGroupChatQuery,
   useVoteInPollMutation,
+  useLikePostMutation,
+  useAddCommentMutation,
+  useDeleteCommentMutation,
+  useUpdateCommunityPostMutation,
+  useDeleteCommunityPostMutation,
+  useGetMutualConnectionsQuery,
+  useDiscoverPeopleQuery,
 } = communityApi;

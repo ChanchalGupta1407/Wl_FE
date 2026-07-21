@@ -2493,68 +2493,6 @@ const EventDetailPage = ({ role = 'professional' }) => {
                     </div>
                   </section>
                 )}
-              </div>
-
-              {/* Right Column - Rules, FAQ, and Info (Span 1) */}
-              <div className="space-y-6">
-                <section className="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm">
-                  <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2 mb-5">
-                    <div className="w-1.5 h-6 bg-[#0d9488] rounded-full" />
-                    Information
-                  </h2>
-                  <div className="grid grid-cols-1 gap-4">
-                    <div className="flex justify-between items-center rounded-xl bg-slate-50/50 p-3">
-                      <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Status</span>
-                      <span className={`rounded-full px-3 py-1 text-[10px] font-bold uppercase ${statusClasses[event.status] || 'bg-slate-200 text-slate-700'}`}>
-                        {event.status || 'Pending'}
-                      </span>
-                    </div>
-                    <div className="space-y-3 px-1">
-                      <div>
-                        <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Pricing Type</p>
-                        <p className="text-sm font-semibold text-slate-700">{event.pricingType}</p>
-                      </div>
-                      <div>
-                        <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Full Address</p>
-                        <p className="text-sm font-semibold text-slate-700 leading-relaxed">
-                          {event.location?.fullAddress || event.venueAddress || '-'}
-                        </p>
-                      </div>
-                    <div className="grid grid-cols-2 gap-3">
-                      <div>
-                        <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">City</p>
-                        <p className="text-sm font-semibold text-slate-700">{event.location?.city || '-'}</p>
-                      </div>
-                      <div>
-                        <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">State</p>
-                        <p className="text-sm font-semibold text-slate-700">{event.location?.state || '-'}</p>
-                      </div>
-                    </div>
-                    <div className="grid grid-cols-2 gap-3">
-                      <div>
-                        <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Postal Code</p>
-                        <p className="text-sm font-semibold text-slate-700">{event.location?.postalCode || '-'}</p>
-                      </div>
-                      <div>
-                        <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Location</p>
-                        <p className="text-sm font-semibold text-slate-700">{event.location?.search || '-'}</p>
-                      </div>
-                    </div>
-                    </div>
-                  </div>
-                </section>
-
-                <section className="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm">
-                  <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-                    <div className="w-1.5 h-6 bg-[#0d9488] rounded-full" />
-                    Rules
-                  </h2>
-                  <div className="mt-4 p-4 rounded-xl bg-amber-50/30 border border-amber-100/50">
-                    <p className="whitespace-pre-line text-sm leading-relaxed text-slate-600 italic">
-                      {event.rules || 'No specific rules provided for this event.'}
-                    </p>
-                  </div>
-                </section>
 
                 <section className="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm">
                   <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
@@ -2588,79 +2526,6 @@ const EventDetailPage = ({ role = 'professional' }) => {
                     <p className="mt-4 text-sm text-slate-500 italic">No FAQ added yet.</p>
                   )}
                 </section>
-
-                {((event.highlights && event.highlights.length > 0) || ((isHostedView || isAdminView) && getEventDateStatus(event) === 'past')) && (
-                  <section className="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm">
-                    <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2 mb-5">
-                      <div className="w-1.5 h-6 bg-[#0d9488] rounded-full" />
-                      Highlights
-                    </h2>
-                    
-                    {event.highlights && event.highlights.length > 0 && (
-                      <div className="grid grid-cols-2 gap-3 mb-4">
-                        {event.highlights.map((imageUrl, index) => (
-                          <button
-                            key={`highlight-${index}`}
-                            type="button"
-                            onClick={() => setSelectedImage(imageUrl)}
-                            className="group relative aspect-square overflow-hidden rounded-xl border border-slate-100"
-                          >
-                            <img
-                              src={imageUrl}
-                              alt={`${event.title} highlight ${index + 1}`}
-                              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
-                            />
-                          </button>
-                        ))}
-                      </div>
-                    )}
-
-                    {(isHostedView || isAdminView) && getEventDateStatus(event) === 'past' && (
-                      <div className={`mt-4 ${event.highlights?.length ? 'border-t border-slate-50 pt-4' : ''}`}>
-                        <label className="flex flex-col items-center justify-center w-full h-24 border-2 border-slate-100 border-dashed rounded-xl cursor-pointer bg-slate-50/50 hover:bg-slate-50 transition-colors">
-                          <div className="flex flex-col items-center justify-center">
-                            <Icon name="Plus" className="w-5 h-5 text-slate-300 mb-1" />
-                            <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Add Highlights</p>
-                          </div>
-                          <input 
-                            type="file" 
-                            className="hidden" 
-                            multiple 
-                            accept="image/*"
-                            onChange={handleHighlightFilesSelect} 
-                          />
-                        </label>
-
-                        {highlightFiles.length > 0 && (
-                          <div className="mt-4 space-y-3">
-                            <div className="grid grid-cols-4 gap-2">
-                              {highlightFiles.map((file, index) => (
-                                <div key={index} className="relative group rounded-lg overflow-hidden aspect-square border border-slate-100">
-                                  <img src={file.preview} alt="Preview" className="w-full h-full object-cover" />
-                                  <button
-                                    type="button"
-                                    onClick={() => handleRemoveHighlightFile(index)}
-                                    className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity"
-                                  >
-                                    <Icon name="Cross" className="w-4 h-4 text-white" />
-                                  </button>
-                                </div>
-                              ))}
-                            </div>
-                            
-                            <Button 
-                              onClick={handleUploadHighlights}
-                              disabled={isAddingHighlights || isUploadingChangeImages}
-                              className="w-full rounded-xl bg-[#0d9488] text-white text-[10px] font-bold uppercase tracking-widest py-2"
-                            >
-                              {isAddingHighlights ? 'Saving...' : 'Save Photos'}
-                            </Button>
-                          </div>
-                        )}
-                      </div>
-                    )}
-                  </section>
-                )}
 
                 {(isHostedView || isAdminView) && (
                   <section className="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm">
@@ -2888,6 +2753,144 @@ const EventDetailPage = ({ role = 'professional' }) => {
                     </div>
                   </section>
                 )}
+
+              </div>
+
+              {/* Right Column - Rules, FAQ, and Info (Span 1) */}
+              <div className="space-y-6">
+                <section className="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm">
+                  <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2 mb-5">
+                    <div className="w-1.5 h-6 bg-[#0d9488] rounded-full" />
+                    Information
+                  </h2>
+                  <div className="grid grid-cols-1 gap-4">
+                    <div className="flex justify-between items-center rounded-xl bg-slate-50/50 p-3">
+                      <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Status</span>
+                      <span className={`rounded-full px-3 py-1 text-[10px] font-bold uppercase ${statusClasses[event.status] || 'bg-slate-200 text-slate-700'}`}>
+                        {event.status || 'Pending'}
+                      </span>
+                    </div>
+                    <div className="space-y-3 px-1">
+                      <div>
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Pricing Type</p>
+                        <p className="text-sm font-semibold text-slate-700">{event.pricingType}</p>
+                      </div>
+                      <div>
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Full Address</p>
+                        <p className="text-sm font-semibold text-slate-700 leading-relaxed">
+                          {event.location?.fullAddress || event.venueAddress || '-'}
+                        </p>
+                      </div>
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">City</p>
+                        <p className="text-sm font-semibold text-slate-700">{event.location?.city || '-'}</p>
+                      </div>
+                      <div>
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">State</p>
+                        <p className="text-sm font-semibold text-slate-700">{event.location?.state || '-'}</p>
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Postal Code</p>
+                        <p className="text-sm font-semibold text-slate-700">{event.location?.postalCode || '-'}</p>
+                      </div>
+                      <div>
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Location</p>
+                        <p className="text-sm font-semibold text-slate-700">{event.location?.search || '-'}</p>
+                      </div>
+                    </div>
+                    </div>
+                  </div>
+                </section>
+
+                <section className="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm">
+                  <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+                    <div className="w-1.5 h-6 bg-[#0d9488] rounded-full" />
+                    Rules
+                  </h2>
+                  <div className="mt-4 p-4 rounded-xl bg-amber-50/30 border border-amber-100/50">
+                    <p className="whitespace-pre-line text-sm leading-relaxed text-slate-600 italic">
+                      {event.rules || 'No specific rules provided for this event.'}
+                    </p>
+                  </div>
+                </section>
+
+                {((event.highlights && event.highlights.length > 0) || ((isHostedView || isAdminView) && getEventDateStatus(event) === 'past')) && (
+                  <section className="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm">
+                    <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2 mb-5">
+                      <div className="w-1.5 h-6 bg-[#0d9488] rounded-full" />
+                      Highlights
+                    </h2>
+                    
+                    {event.highlights && event.highlights.length > 0 && (
+                      <div className="grid grid-cols-2 gap-3 mb-4">
+                        {event.highlights.map((imageUrl, index) => (
+                          <button
+                            key={`highlight-${index}`}
+                            type="button"
+                            onClick={() => setSelectedImage(imageUrl)}
+                            className="group relative aspect-square overflow-hidden rounded-xl border border-slate-100"
+                          >
+                            <img
+                              src={imageUrl}
+                              alt={`${event.title} highlight ${index + 1}`}
+                              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
+                            />
+                          </button>
+                        ))}
+                      </div>
+                    )}
+
+                    {(isHostedView || isAdminView) && getEventDateStatus(event) === 'past' && (
+                      <div className={`mt-4 ${event.highlights?.length ? 'border-t border-slate-50 pt-4' : ''}`}>
+                        <label className="flex flex-col items-center justify-center w-full h-24 border-2 border-slate-100 border-dashed rounded-xl cursor-pointer bg-slate-50/50 hover:bg-slate-50 transition-colors">
+                          <div className="flex flex-col items-center justify-center">
+                            <Icon name="Plus" className="w-5 h-5 text-slate-300 mb-1" />
+                            <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Add Highlights</p>
+                          </div>
+                          <input 
+                            type="file" 
+                            className="hidden" 
+                            multiple 
+                            accept="image/*"
+                            onChange={handleHighlightFilesSelect} 
+                          />
+                        </label>
+
+                        {highlightFiles.length > 0 && (
+                          <div className="mt-4 space-y-3">
+                            <div className="grid grid-cols-4 gap-2">
+                              {highlightFiles.map((file, index) => (
+                                <div key={index} className="relative group rounded-lg overflow-hidden aspect-square border border-slate-100">
+                                  <img src={file.preview} alt="Preview" className="w-full h-full object-cover" />
+                                  <button
+                                    type="button"
+                                    onClick={() => handleRemoveHighlightFile(index)}
+                                    className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity"
+                                  >
+                                    <Icon name="Cross" className="w-4 h-4 text-white" />
+                                  </button>
+                                </div>
+                              ))}
+                            </div>
+                            
+                            <Button 
+                              onClick={handleUploadHighlights}
+                              disabled={isAddingHighlights || isUploadingChangeImages}
+                              className="w-full rounded-xl bg-[#0d9488] text-white text-[10px] font-bold uppercase tracking-widest py-2"
+                            >
+                              {isAddingHighlights ? 'Saving...' : 'Save Photos'}
+                            </Button>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </section>
+                )}
+
+
               </div>
             </div>
           </section>

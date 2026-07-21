@@ -1,4 +1,4 @@
-﻿import { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import Icon from '../Icon/Icon';
 import AdminPortalHeader from '../AdminPortalHeader';
 import { useGetEntityQuery } from '../../store/services/adminApi';
@@ -107,70 +107,85 @@ function CreatePromoModal({
       setMaxGuests={setMaxGuests}
       discountType={formData.discount_type}
     >
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <Input
-          label="Promo Code"
-          name="code"
-          required
-          onChange={handleChange}
-          placeholder="e.g., ISTART"
-        />
-
-        {/* Discount Type Selector */}
-        <div>
-          <label className="text-sm font-semibold block mb-2">
-            Discount Type
-            <RequiredLabel />
-          </label>
-          <Select
-            variant="modern"
-            value={formData.discount_type}
-            onValueChange={(val) =>
-              handleChange({
-                target: { name: 'discount_type', value: val },
-              })
-            }
-          >
-            <SelectTrigger className="w-full border p-5 rounded-xl bg-white">
-              <SelectValue placeholder="Select Discount Type" />
-            </SelectTrigger>
-
-            <SelectContent>
-              <SelectItem value="percentage">Percentage (%)</SelectItem>
-              <SelectItem value="fixed_amount">Fixed Amount (₹)</SelectItem>
-              <SelectItem value="free_hours">Free Hours (for booking)</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-
-        {formData.discount_type !== 'free_hours' && (
+      <form onSubmit={handleSubmit} className="space-y-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <Input
-            label={
-              formData.discount_type === 'percentage' ? 'Discount Value (%)' : 'Discount Amount (₹)'
-            }
-            name="discount_value"
-            type="number"
-            min={1}
-            max={formData.discount_type === 'percentage' ? 100 : 99999}
+            label="Promo Code"
+            name="code"
             required
             onChange={handleChange}
+            placeholder="e.g., ISTART"
+            className="w-full border border-gray-200 p-3 rounded-xl focus:ring-2 focus:ring-[#0d9488] outline-none transition-all uppercase"
           />
-        )}
 
-        <Input
-          label="Total Usage Limit"
-          name="max_uses"
-          type="number"
-          onChange={handleChange}
-          placeholder="0 = unlimited"
-        />
-        <Input
-          label="Valid Until"
-          name="valid_until"
-          type="date"
-          onChange={handleChange}
-          min={new Date().toISOString().slice(0, 10)}
-        />
+          {/* Discount Type Selector */}
+          <div>
+            <label className="text-sm font-semibold text-gray-700 block mb-2">
+              Discount Type
+              <RequiredLabel />
+            </label>
+            <Select
+              variant="modern"
+              value={formData.discount_type}
+              onValueChange={(val) =>
+                handleChange({
+                  target: { name: 'discount_type', value: val },
+                })
+              }
+            >
+              <SelectTrigger className="w-full border border-gray-200 p-3 rounded-xl bg-white shadow-sm h-[50px] hover:border-[#0d9488] transition-colors">
+                <SelectValue placeholder="Select Discount Type" />
+              </SelectTrigger>
+
+              <SelectContent>
+                <SelectItem value="percentage">Percentage (%)</SelectItem>
+                <SelectItem value="fixed_amount">Fixed Amount (₹)</SelectItem>
+                <SelectItem value="free_hours">Free Hours (for booking)</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          {formData.discount_type !== 'free_hours' && (
+            <div className="animate-in fade-in zoom-in-95 duration-200">
+              <Input
+                label={
+                  formData.discount_type === 'percentage' ? 'Discount Value (%)' : 'Discount Amount (₹)'
+                }
+                name="discount_value"
+                type="number"
+                min={1}
+                max={formData.discount_type === 'percentage' ? 100 : 99999}
+                required
+                onChange={handleChange}
+              />
+            </div>
+          )}
+
+          <Input
+            label="Total Usage Limit"
+            name="max_uses"
+            type="number"
+            onChange={handleChange}
+            placeholder="0 = unlimited"
+          />
+          <Input
+            label="Valid Until"
+            name="valid_until"
+            type="date"
+            onChange={handleChange}
+            min={new Date().toISOString().slice(0, 10)}
+          />
+
+          <div>
+            <label className="text-sm font-semibold text-gray-700 block mb-2">Voucher Image</label>
+            <input
+              type="file"
+              accept="image/*"
+              onChange={(e) => setVoucherFile(e.target.files[0])}
+              className="w-full border border-gray-200 p-[9px] rounded-xl bg-white shadow-sm file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-[#0d9488] file:text-white hover:file:bg-teal-700 transition-all cursor-pointer text-sm text-gray-500"
+            />
+          </div>
+        </div>
 
         <ModalActions onClose={onClose} submitLabel="Create" />
       </form>
@@ -274,80 +289,110 @@ function EditPromoModal({
       setMaxGuests={setMaxGuests}
       discountType={formData.discount_type}
     >
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <Input
-          label="Promo Code"
-          name="code"
-          value={formData.code}
-          onChange={handleChange}
-          required
-        />
-
-        {/* Discount Type Selector */}
-        <div>
-          <label className="text-sm font-semibold block mb-2">Discount Type</label>
-          <Select
-            variant="modern"
-            value={formData.discount_type}
-            onValueChange={(val) =>
-              handleChange({
-                target: { name: 'discount_type', value: val },
-              })
-            }
-          >
-            <SelectTrigger className="w-full border p-3 rounded-xl bg-white">
-              <SelectValue placeholder="Select Discount Type" />
-            </SelectTrigger>
-
-            <SelectContent>
-              <SelectItem value="percentage">Percentage (%)</SelectItem>
-              <SelectItem value="fixed_amount">Fixed Amount (₹)</SelectItem>
-              <SelectItem value="free_hours">Free Hours (for booking)</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-
-        {formData.discount_type !== 'free_hours' && (
+      <form onSubmit={handleSubmit} className="space-y-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <Input
-            label={
-              formData.discount_type === 'percentage' ? 'Discount Value (%)' : 'Discount Amount (₹)'
-            }
-            name="discount_value"
-            type="number"
-            min={1}
-            max={formData.discount_type === 'percentage' ? 100 : 99999}
-            value={formData.discount_value}
+            label="Promo Code"
+            name="code"
+            value={formData.code}
             onChange={handleChange}
             required
+            className="w-full border border-gray-200 p-3 rounded-xl focus:ring-2 focus:ring-[#0d9488] outline-none transition-all uppercase"
           />
-        )}
 
-        <Input
-          label="Total Usage Limit"
-          name="max_uses"
-          type="number"
-          value={formData.max_uses}
-          onChange={handleChange}
-          placeholder="0 = unlimited"
-        />
-        <Input
-          label="Valid Until (Date & Time)"
-          name="valid_until"
-          type="datetime-local"
-          value={formData.valid_until}
-          onChange={handleChange}
-          min={new Date().toISOString().slice(0, 16)}
-        />
+          {/* Discount Type Selector */}
+          <div>
+            <label className="text-sm font-semibold text-gray-700 block mb-2">Discount Type</label>
+            <Select
+              variant="modern"
+              value={formData.discount_type}
+              onValueChange={(val) =>
+                handleChange({
+                  target: { name: 'discount_type', value: val },
+                })
+              }
+            >
+              <SelectTrigger className="w-full border border-gray-200 p-3 rounded-xl bg-white shadow-sm h-[50px] hover:border-[#0d9488] transition-colors">
+                <SelectValue placeholder="Select Discount Type" />
+              </SelectTrigger>
 
-        <label className="flex gap-2 items-center">
-          <input
-            type="checkbox"
-            name="is_active"
-            checked={formData.is_active}
+              <SelectContent>
+                <SelectItem value="percentage">Percentage (%)</SelectItem>
+                <SelectItem value="fixed_amount">Fixed Amount (₹)</SelectItem>
+                <SelectItem value="free_hours">Free Hours (for booking)</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          {formData.discount_type !== 'free_hours' && (
+            <div className="animate-in fade-in zoom-in-95 duration-200">
+              <Input
+                label={
+                  formData.discount_type === 'percentage' ? 'Discount Value (%)' : 'Discount Amount (₹)'
+                }
+                name="discount_value"
+                type="number"
+                min={1}
+                max={formData.discount_type === 'percentage' ? 100 : 99999}
+                value={formData.discount_value}
+                onChange={handleChange}
+                required
+              />
+            </div>
+          )}
+
+          <Input
+            label="Total Usage Limit"
+            name="max_uses"
+            type="number"
+            value={formData.max_uses}
             onChange={handleChange}
+            placeholder="0 = unlimited"
           />
-          Active
-        </label>
+          
+          <Input
+            label="Valid Until (Date & Time)"
+            name="valid_until"
+            type="datetime-local"
+            value={formData.valid_until}
+            onChange={handleChange}
+            min={new Date().toISOString().slice(0, 16)}
+          />
+
+          <div>
+            <label className="text-sm font-semibold text-gray-700 block mb-2">Voucher Image</label>
+            <div className="flex gap-3 items-center">
+              {(promo.voucher_image_url || promo.voucher_image) && (
+                <div className="w-12 h-12 flex-shrink-0 rounded-lg overflow-hidden border border-gray-200 shadow-sm">
+                  <img 
+                    src={promo.voucher_image_url || promo.voucher_image} 
+                    alt="Voucher" 
+                    className="w-full h-full object-cover" 
+                  />
+                </div>
+              )}
+              <input
+                type="file"
+                accept="image/*"
+                onChange={(e) => setVoucherFile(e.target.files[0])}
+                className="flex-1 w-full border border-gray-200 p-[9px] rounded-xl bg-white shadow-sm file:mr-4 file:py-1.5 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-[#0d9488] file:text-white hover:file:bg-teal-700 transition-all cursor-pointer text-sm text-gray-500"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div className="pt-4">
+          <label className="flex gap-3 items-center w-max cursor-pointer bg-white px-5 py-3 rounded-xl border border-gray-200 shadow-sm hover:border-[#0d9488] transition-colors">
+            <input
+              type="checkbox"
+              name="is_active"
+              checked={formData.is_active}
+              onChange={handleChange}
+              className="w-5 h-5 accent-[#0d9488] rounded"
+            />
+            <span className="font-semibold text-gray-800">Promo Code is Active</span>
+          </label>
+        </div>
 
         <ModalActions onClose={onClose} submitLabel="Update" />
       </form>
@@ -628,66 +673,99 @@ export default function PromoCode() {
           {promoCodes.map((promo) => (
             <div
               key={promo.id}
-              className="border rounded-xl p-4 flex flex-col justify-between bg-white shadow-md"
+              className="group border border-gray-100 rounded-2xl overflow-hidden flex flex-col justify-between bg-white shadow-sm hover:shadow-xl transition-all duration-300"
             >
-              <div>
-                <div className="flex items-center justify-between">
-                  <div>
-                    <div className="font-mono font-bold text-lg">{promo.code}</div>
-                    {promo.is_global && (
-                      <span className="inline-block bg-purple-100 text-purple-700 text-xs px-2 py-0.5 rounded mt-1">
-                        Global
-                      </span>
-                    )}
+              {/* Image Section */}
+              <div className="relative h-40 bg-gray-50 flex items-center justify-center overflow-hidden border-b">
+                {(promo.voucher_image_url || promo.voucher_image) ? (
+                  <img src={promo.voucher_image_url || promo.voucher_image} alt={promo.code} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                ) : (
+                  <div className="flex flex-col items-center text-gray-400">
+                    <span className="text-sm font-medium">No voucher image available</span>
                   </div>
-                  <Button
-                    className="rounded-full bg-[#0d9488] flex items-center justify-center"
-                    onClick={() => setViewPromo(promo)}
-                    title="View"
-                  >
-                    <Icon name="EyeOutLIneWhite" className="w-5 h-5" />
-                  </Button>
-                </div>
-
-                <p className="mt-2 text-sm font-medium">
-                  {promo.discount_type === 'free_hours'
-                    ? `${promo.free_hours_value || promo.special_promo_config?.max_booking_hours || 6} FREE Hours`
-                    : promo.discount_type === 'fixed_amount'
-                      ? `₹${promo.discount_value} OFF`
-                      : `${promo.discount_value}% OFF`}
-                </p>
-
-                <div className="mt-2 text-sm text-gray-600 space-y-1">
-                  {!promo.is_global && (
-                    <div>Entity: {promo.entity_name || promo.entity_id?.name}</div>
-                  )}
-                  <div>
-                    Uses: {promo.current_uses || 0}/{promo.max_uses || '∞'}
-                  </div>
-                  {promo.valid_until && (
-                    <div>Expires: {new Date(promo.valid_until).toLocaleString('en-IN', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</div>
-                  )}
-                  {promo.special_promo_config?.one_time_per_user && (
-                    <span className="text-blue-600 text-xs">One-time per user</span>
-                  )}
+                )}
+                {promo.is_global && (
+                  <span className="absolute top-3 left-3 bg-purple-600 text-white text-xs font-bold px-3 py-1 rounded-full shadow-md backdrop-blur-sm bg-opacity-90">
+                    Global Promo
+                  </span>
+                )}
+                <div className={`absolute top-3 right-3 text-xs font-bold px-3 py-1 rounded-full shadow-md backdrop-blur-sm bg-opacity-90 ${promo.is_active ? 'bg-green-500 text-white' : 'bg-red-500 text-white'}`}>
+                  {promo.is_active ? 'Active' : 'Inactive'}
                 </div>
               </div>
 
-              <div className="flex gap-2 mt-4 justify-end">
-                <Button
-                  onClick={() => setEditingPromo(promo)}
-                  className="bg-blue-100 px-3 py-1 rounded-lg"
-                  title="Edit"
-                >
-                  <Icon name="Edit" className="w-8 h-8" />
-                </Button>
-                <Button
-                  onClick={() => openDeleteModal(promo)}
-                  className="bg-red-100 px-3 py-1 rounded-lg"
-                  title="Delete"
-                >
-                  <Icon name="Delete" className="w-8 h-8" />
-                </Button>
+              {/* Content Section */}
+              <div className="p-5 flex flex-col flex-grow justify-between">
+                <div>
+                  <div className="flex items-center justify-between mb-3">
+                    <div className="font-mono font-black text-xl tracking-wider text-gray-800 bg-gray-100 px-3 py-1 rounded-lg">
+                      {promo.code}
+                    </div>
+                  </div>
+
+                  <p className="text-lg font-bold text-[#0d9488] mb-4">
+                    {promo.discount_type === 'free_hours'
+                      ? `${promo.free_hours_value || promo.special_promo_config?.max_booking_hours || 6} FREE Hours`
+                      : promo.discount_type === 'fixed_amount'
+                        ? `₹${promo.discount_value} OFF`
+                        : `${promo.discount_value}% OFF`}
+                  </p>
+
+                  <div className="space-y-2 text-sm text-gray-600 border-t pt-4">
+                    {!promo.is_global && (
+                      <div className="flex justify-between">
+                        <span className="text-gray-400">Entity:</span>
+                        <span className="font-medium text-gray-700 truncate ml-2">
+                          {promo.entity_name || promo.entity_id?.name || 'N/A'}
+                        </span>
+                      </div>
+                    )}
+                    <div className="flex justify-between">
+                      <span className="text-gray-400">Uses:</span>
+                      <span className="font-medium text-gray-700">
+                        {promo.current_uses || 0} / {promo.max_uses || '∞'}
+                      </span>
+                    </div>
+                    {promo.valid_until && (
+                      <div className="flex justify-between">
+                        <span className="text-gray-400">Expires:</span>
+                        <span className="font-medium text-gray-700">
+                          {new Date(promo.valid_until).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}
+                        </span>
+                      </div>
+                    )}
+                    {promo.special_promo_config?.one_time_per_user && (
+                      <div className="flex items-center gap-1 text-blue-600 bg-blue-50 px-2 py-1 rounded-md w-max mt-2">
+                        <span className="text-xs font-semibold">✓ One-time per user</span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* Actions */}
+                <div className="flex gap-2 mt-5 pt-4 border-t border-gray-100">
+                  <Button
+                    onClick={() => setViewPromo(promo)}
+                    className="flex-1 bg-gray-50 hover:bg-gray-100 text-gray-700 font-medium py-2 rounded-xl transition-colors flex items-center justify-center gap-2"
+                    title="View Details"
+                  >
+                    View
+                  </Button>
+                  <Button
+                    onClick={() => setEditingPromo(promo)}
+                    className="flex-1 bg-blue-50 hover:bg-blue-100 text-blue-700 font-medium py-2 rounded-xl transition-colors flex items-center justify-center gap-2"
+                    title="Edit"
+                  >
+                    Edit
+                  </Button>
+                  <Button
+                    onClick={() => openDeleteModal(promo)}
+                    className="flex-shrink-0 bg-red-50 hover:bg-red-100 text-red-600 px-4 py-2 rounded-xl transition-colors flex items-center justify-center"
+                    title="Delete"
+                  >
+                    <Icon name="Delete" className="w-5 h-5" />
+                  </Button>
+                </div>
               </div>
             </div>
           ))}
@@ -762,154 +840,174 @@ function ModalWrapper({
   discountType,
 }) {
   return (
-    <div className="fixed inset-0 z-10 bg-black/40 backdrop-blur-sm flex items-start sm:items-center justify-center overflow-auto p-4 md:ml-52 lg:ml-64 ml-14">
-      <div className="bg-white px-6 py-2 rounded-lg w-full max-w-xl md:max-w-2xl max-h-[70vh] overflow-auto">
-        <div className="flex justify-between items-center mb-2">
-          <h2 className="text-xl font-bold">{title}</h2>
-          <Button onClick={onClose} title="Close">
-            <Icon name="Close" className="w-12 h-12" />
+    <div className="fixed inset-0 z-[60] bg-black/40 backdrop-blur-sm flex items-start sm:items-center justify-center p-4 md:ml-52 lg:ml-64 ml-14">
+      <div className="bg-white rounded-2xl w-full max-w-3xl lg:max-w-4xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden relative">
+        <div className="px-8 py-5 border-b border-gray-100 flex justify-between items-center flex-shrink-0 bg-white z-10">
+          <h2 className="text-2xl font-bold text-gray-800">{title}</h2>
+          <Button onClick={onClose} className="hover:bg-gray-100 rounded-full p-2 transition-colors" title="Close">
+            <Icon name="Close" className="w-8 h-8" />
           </Button>
         </div>
 
-        {/* Global Toggle */}
-        <div className="mb-4 p-3 bg-purple-50 rounded-lg">
-          <label className="flex gap-2 items-center cursor-pointer">
-            <input
-              type="checkbox"
-              checked={!!isGlobal}
-              onChange={(e) => setIsGlobal(e.target.checked)}
-              className="w-4 h-4"
-            />
-            <span className="font-semibold text-purple-700">Global Promo Code</span>
-          </label>
-          <p className="text-xs text-gray-500 mt-1">Works across all entities</p>
-        </div>
-
-        {/* Entity Selection */}
-        {!isGlobal && (
-          <div className="mb-4">
-            <label className="text-sm font-semibold block mb-1">
-              Entity
-              <RequiredLabel />
-            </label>
-
-            <Select
-              variant="modern"
-              value={selectedEntityId}
-              onValueChange={(val) => setSelectedEntityId(val)}
-            >
-              <SelectTrigger className="border p-2 rounded-lg w-full bg-white">
-                <SelectValue placeholder="Select entity" />
-              </SelectTrigger>
-
-              <SelectContent>
-                {approvedEntities.map((en) => (
-                  <SelectItem key={en._id} value={en._id}>
-                    {en.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-        )}
-
-        {/* Apply To */}
-        <div className="mb-4 flex items-center gap-6">
-          <label className="flex gap-2 items-center">
-            <input
-              type="checkbox"
-              checked={!!applyToBookings}
-              onChange={(e) => setApplyToBookings(e.target.checked)}
-            />
-            <span className="text-sm">Apply to Bookings</span>
-          </label>
-          <label className="flex gap-2 items-center">
-            <input
-              type="checkbox"
-              checked={!!applyToFBOrders}
-              onChange={(e) => setApplyToFBOrders(e.target.checked)}
-            />
-            <span className="text-sm">Apply to F&B Orders</span>
-          </label>
-        </div>
-
-        {/* Special Promo Config */}
-        <div className="mb-4 p-3 bg-blue-50 rounded-lg">
-          <label className="flex gap-2 items-center cursor-pointer mb-2">
-            <input
-              type="checkbox"
-              checked={!!isSpecial}
-              onChange={(e) => setIsSpecial(e.target.checked)}
-              className="w-4 h-4"
-            />
-            <span className="font-semibold text-blue-700">Special Promo (ISTART-type)</span>
-          </label>
-
-          {isSpecial && (
-            <div className="space-y-3 mt-3 pl-4 border-l-2 border-blue-200">
-              <label className="flex gap-2 items-center">
+        <div className="overflow-y-auto flex-grow relative">
+          <div className="px-8 pt-6 pb-2">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6 mb-8">
+          {/* Left Column: Scope & Entity */}
+          <div className="space-y-5">
+            <div className="p-4 bg-purple-50 border border-purple-100 rounded-xl transition-all hover:shadow-sm">
+              <label className="flex gap-3 items-center cursor-pointer">
                 <input
                   type="checkbox"
-                  checked={!!oneTimePerUser}
-                  onChange={(e) => setOneTimePerUser(e.target.checked)}
+                  checked={!!isGlobal}
+                  onChange={(e) => setIsGlobal(e.target.checked)}
+                  className="w-5 h-5 accent-purple-600 rounded"
                 />
-                <span className="text-sm">One-time use per user</span>
+                <span className="font-semibold text-purple-800">Global Promo Code</span>
               </label>
+              <p className="text-xs text-purple-600 mt-1.5 ml-8">Applies across all entities automatically</p>
+            </div>
 
-              <div className="flex gap-4">
-                <div className="flex-1">
-                  <label className="text-xs font-semibold block mb-1">
-                    {discountType === 'free_hours'
-                      ? 'Free Hours / Max Duration'
-                      : 'Max Booking Hours'}
-                  </label>
+            {!isGlobal && (
+              <div className="animate-in fade-in slide-in-from-top-2 duration-300">
+                <label className="text-sm font-semibold text-gray-700 block mb-2">
+                  Target Entity
+                  <RequiredLabel />
+                </label>
+                <Select
+                  variant="modern"
+                  value={selectedEntityId}
+                  onValueChange={(val) => setSelectedEntityId(val)}
+                >
+                  <SelectTrigger className="border p-3 rounded-xl w-full bg-white shadow-sm hover:border-[#0d9488] transition-colors h-[50px]">
+                    <SelectValue placeholder="Select an entity..." />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {approvedEntities.map((en) => (
+                      <SelectItem key={en._id} value={en._id}>
+                        {en.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
+
+            <div>
+              <label className="text-sm font-semibold text-gray-700 block mb-3">Applicable Areas</label>
+              <div className="flex items-center gap-6 p-4 bg-gray-50 rounded-xl border border-gray-100">
+                <label className="flex gap-2 items-center cursor-pointer">
                   <input
-                    type="number"
-                    min="1"
-                    max="24"
-                    value={maxBookingHours}
-                    onChange={(e) => setMaxBookingHours(e.target.value)}
-                    className="w-full border p-2 rounded"
-                    placeholder="e.g., 6"
+                    type="checkbox"
+                    checked={!!applyToBookings}
+                    onChange={(e) => setApplyToBookings(e.target.checked)}
+                    className="w-5 h-5 accent-[#0d9488] rounded"
                   />
-                </div>
-                <div className="flex-1">
-                  <label className="text-xs font-semibold block mb-1">Max Guests per Booking</label>
+                  <span className="text-sm font-medium text-gray-700">Bookings</span>
+                </label>
+                <label className="flex gap-2 items-center cursor-pointer">
                   <input
-                    type="number"
-                    min="1"
-                    max="20"
-                    value={maxGuests}
-                    onChange={(e) => setMaxGuests(e.target.value)}
-                    className="w-full border p-2 rounded"
-                    placeholder="e.g., 2"
+                    type="checkbox"
+                    checked={!!applyToFBOrders}
+                    onChange={(e) => setApplyToFBOrders(e.target.checked)}
+                    className="w-5 h-5 accent-[#0d9488] rounded"
                   />
-                </div>
+                  <span className="text-sm font-medium text-gray-700">F&B Orders</span>
+                </label>
               </div>
             </div>
-          )}
-        </div>
+          </div>
 
+          {/* Right Column: Special Rules */}
+          <div>
+            <div className={`p-5 rounded-xl border transition-all duration-300 h-full ${isSpecial ? 'bg-blue-50 border-blue-200 shadow-sm' : 'bg-gray-50 border-gray-100 hover:shadow-sm'}`}>
+              <label className="flex gap-3 items-center cursor-pointer mb-5">
+                <input
+                  type="checkbox"
+                  checked={!!isSpecial}
+                  onChange={(e) => setIsSpecial(e.target.checked)}
+                  className="w-5 h-5 accent-blue-600 rounded"
+                />
+                <span className={`font-semibold ${isSpecial ? 'text-blue-800' : 'text-gray-600'}`}>
+                  Special Promo Config (ISTART)
+                </span>
+              </label>
+
+              {isSpecial && (
+                <div className="space-y-4 mt-2 animate-in fade-in slide-in-from-top-2 duration-300">
+                  <label className="flex gap-3 items-center cursor-pointer bg-white p-3.5 rounded-xl border border-blue-100 shadow-sm">
+                    <input
+                      type="checkbox"
+                      checked={!!oneTimePerUser}
+                      onChange={(e) => setOneTimePerUser(e.target.checked)}
+                      className="w-4 h-4 accent-blue-600 rounded"
+                    />
+                    <span className="text-sm font-medium text-gray-700">One-time use per user</span>
+                  </label>
+
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className="text-xs font-semibold text-gray-600 block mb-1.5">
+                        {discountType === 'free_hours'
+                          ? 'Free Hrs / Duration'
+                          : 'Max Booking Hrs'}
+                      </label>
+                      <input
+                        type="number"
+                        min="1"
+                        max="24"
+                        value={maxBookingHours}
+                        onChange={(e) => setMaxBookingHours(e.target.value)}
+                        className="w-full border border-blue-100 p-2.5 rounded-xl bg-white focus:ring-2 focus:ring-blue-200 outline-none transition-shadow shadow-sm"
+                        placeholder="e.g., 6"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-xs font-semibold text-gray-600 block mb-1.5">Max Guests</label>
+                      <input
+                        type="number"
+                        min="1"
+                        max="20"
+                        value={maxGuests}
+                        onChange={(e) => setMaxGuests(e.target.value)}
+                        className="w-full border border-blue-100 p-2.5 rounded-xl bg-white focus:ring-2 focus:ring-blue-200 outline-none transition-shadow shadow-sm"
+                        placeholder="e.g., 2"
+                      />
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="bg-gray-50/80 px-8 py-6 border-t border-gray-100 flex-grow relative">
+        <h3 className="text-sm font-bold text-gray-500 uppercase tracking-wider mb-5 flex items-center gap-2">
+          <span className="w-2 h-2 rounded-full bg-[#0d9488]"></span>
+          Promo Details
+        </h3>
         {children}
       </div>
     </div>
+  </div>
+</div>
   );
 }
 
 function ModalActions({ onClose, submitLabel }) {
   return (
-    <div className="flex gap-2 justify-end pt-0 pb-4 w-full">
+    <div className="sticky bottom-0 flex gap-3 justify-end py-4 px-8 -mx-8 -mb-6 w-[calc(100%+4rem)] bg-gray-50/95 backdrop-blur-md border-t border-gray-200 mt-6 z-20">
       <Button
         type="button"
         onClick={onClose}
-        className="border px-8 py-1 rounded-lg"
+        className="bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 hover:text-gray-900 font-semibold px-8 py-2.5 rounded-xl transition-all shadow-sm focus:ring-2 focus:ring-gray-200 outline-none"
         title="Cancel"
       >
         Cancel
       </Button>
       <Button
         type="submit"
-        className="bg-[#0d9488] text-white px-8 py-1 rounded-lg"
+        className="bg-[#0d9488] hover:bg-teal-700 text-white font-semibold px-10 py-2.5 rounded-xl transition-all shadow-md hover:shadow-lg transform hover:-translate-y-0.5 focus:ring-2 focus:ring-teal-500 focus:ring-offset-2 outline-none"
         title={submitLabel}
       >
         {submitLabel}
@@ -918,14 +1016,14 @@ function ModalActions({ onClose, submitLabel }) {
   );
 }
 
-function Input({ label, name, required, ...props }) {
+function Input({ label, name, required, className, ...props }) {
   return (
     <div>
-      <label className="text-sm font-semibold block mb-2">
+      <label className="text-sm font-semibold text-gray-700 block mb-2">
         {label}
         {required && <RequiredLabel />}
       </label>
-      <input name={name} {...props} className="w-full border p-3 rounded-xl" />
+      <input name={name} {...props} className={className || "w-full border border-gray-200 p-3 rounded-xl focus:ring-2 focus:ring-[#0d9488] outline-none transition-all"} />
     </div>
   );
 }

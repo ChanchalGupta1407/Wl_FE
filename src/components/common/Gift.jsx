@@ -20,7 +20,18 @@ function GiftVoucherCard({ voucher, onViewDetails }) {
 
   return (
     <div className="relative bg-white rounded-xl shadow-md hover:shadow-lg overflow-hidden transition-all duration-300 hover:scale-[1.02] w-full border border-gray-100 flex flex-col">
-      <div className="absolute top-0 left-0 w-full h-1.5 bg-[#0d9488]" />
+      {(voucher.voucher_image_url || voucher.voucher_image) ? (
+        <div className="h-32 w-full bg-gray-50 overflow-hidden relative">
+          <img 
+            src={voucher.voucher_image_url || voucher.voucher_image} 
+            alt={voucher.code} 
+            className="w-full h-full object-cover"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent" />
+        </div>
+      ) : (
+        <div className="absolute top-0 left-0 w-full h-1.5 bg-[#0d9488]" />
+      )}
 
       <div className="p-4 flex-grow">
         <div className="flex justify-between items-start mb-3">

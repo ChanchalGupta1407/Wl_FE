@@ -8,7 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { useGetActiveServiceLocationsQuery } from '../store/services/masterDataApi';
 import Logo from '../../public/latestLogo.webp';
 import SmallLogo from '../../public/WL_Logo.webp';
-import Icon from './Icon/Icon';
+import RightArrowWhiteIcon from '@deotech-solutions/icon-library/src/icons/RightArrowWhite.js';
 export default function Navbar() {
   const [open, setOpen] = useState(false);
   const location = useLocation();
@@ -203,7 +203,7 @@ export default function Navbar() {
                   <Link to={isAuthenticated ? getDashboardPath() : "/signin"}>
                     <Button className="flex gap-1 lg:gap-2 px-3 md:px-4 lg:px-5 md:text-base lg:text-lg font-medium hover:shadow-[0_0_12px_2px_rgba(20,184,166,0.8)] hover:-translate-y-[2px] transition-all duration-300 bg-[#0d9488] text-white">
                       {isAuthenticated ? 'Dashboard' : 'Sign In'}
-                      <Icon name="RightArrowWhite" className="w-5 h-5 lg:w-8 lg:h-8 fill-white" />
+                      <img src={RightArrowWhiteIcon} alt="" className="w-5 h-5 lg:w-8 lg:h-8 object-contain" />
                     </Button>
                   </Link>
                 </>
@@ -337,7 +337,7 @@ export default function Navbar() {
                   <Link to={isAuthenticated ? getDashboardPath() : "/signin"}>
                     <Button className="flex gap-1 lg:gap-2 px-3 md:px-4 lg:px-5 md:text-base lg:text-lg font-medium hover:shadow-[0_0_20px_rgba(20,184,166,0.6)] hover:-translate-y-[2px] transition-all duration-300 bg-teal-500 text-white border border-teal-400/50">
                       {isAuthenticated ? 'Dashboard' : 'Sign In'}
-                      <Icon name="RightArrowWhite" className="w-5 h-5 lg:w-8 lg:h-8 fill-white" />
+                      <img src={RightArrowWhiteIcon} alt="" className="w-5 h-5 lg:w-8 lg:h-8 object-contain" />
                     </Button>
                   </Link>
                 </>
@@ -485,7 +485,7 @@ export default function Navbar() {
                     className="flex gap-2 px-0 md:text-lg lg:text-lg font-medium hover:shadow-[0_0_12px_2px_rgba(20,184,166,0.8)] hover:-translate-y-[2px] transition-all duration-300"
                   >
                     {isAuthenticated ? 'Dashboard' : 'Sign In'}
-                    <Icon name="RightArrowWhite" className="h-10 w-6 relative bottom-1.5" />
+                    <img src={RightArrowWhiteIcon} alt="" className="h-10 w-6 relative bottom-1.5 object-contain" />
                   </Button>
                 </Link>
               </>

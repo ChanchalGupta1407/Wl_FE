@@ -1,5 +1,4 @@
 import React from 'react';
-import Icon from './Icon/Icon';
 
 /**
  * BenefitsCard — renders a single benefit item.
@@ -28,10 +27,10 @@ const ProcessCard = ({ icon, title, description, darkMode = false }) => {
             darkMode ? 'bg-white/15' : 'bg-[#ccfbf1]'
           }`}
         >
-          <Icon
-            name={icon}
+          <img
+            src={icon}
             alt={title}
-            className={`h-10 w-10 md:h-12 md:w-12 xl:h-20 xl:w-20 object-contain ${
+            className={`h-10 w-10 md:h-12 md:w-12 xl:h-20 xl:w-20 object-contain filter-teal ${
               darkMode ? 'brightness-0 invert' : ''
             }`}
           />

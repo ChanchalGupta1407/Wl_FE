@@ -1,5 +1,8 @@
 import React from 'react';
-import Icon from './Icon/Icon';
+import CoffeeIcon from '@deotech-solutions/icon-library/src/icons/Coffee.js';
+import Access247Icon from '@deotech-solutions/icon-library/src/icons/247Access.js';
+import LiveMusicIcon from '@deotech-solutions/icon-library/src/icons/LiveMusic.js';
+import MeetingRoomIcon from '@deotech-solutions/icon-library/src/icons/MeetingRoom.js';
 import { Link } from 'react-router-dom';
 import { IoArrowForwardSharp } from 'react-icons/io5';
 
@@ -10,7 +13,7 @@ const BENTO_CARDS = [
     span: 'md:col-span-2',
     imageKey: 'CafeWorkspace.webp',
     imageAlt: 'Work Anywhere',
-    iconName: 'Coffee',
+    icon: CoffeeIcon,
     iconBg: 'bg-teal-500/10',
     iconBorder: 'border-teal-500/20',
     iconColor: 'text-teal-700',
@@ -29,7 +32,7 @@ const BENTO_CARDS = [
   {
     span: '',
     imageKey: null,
-    iconName: '247Access',
+    icon: Access247Icon,
     iconBg: 'bg-teal-600/10',
     iconBorder: 'border-teal-600/20',
     iconColor: 'text-teal-700',
@@ -46,7 +49,7 @@ const BENTO_CARDS = [
   {
     span: '',
     imageKey: null,
-    iconName: 'LiveMusic',
+    icon: LiveMusicIcon,
     iconBg: 'bg-teal-500/12',
     iconBorder: 'border-teal-500/20',
     iconColor: 'text-teal-600',
@@ -64,7 +67,7 @@ const BENTO_CARDS = [
     span: 'md:col-span-2',
     imageKey: 'MeetingRoom.webp',
     imageAlt: 'Network and Connect',
-    iconName: 'MeetingRoom',
+    icon: MeetingRoomIcon,
     iconBg: 'bg-teal-600/12',
     iconBorder: 'border-teal-600/20',
     iconColor: 'text-teal-700',
@@ -120,7 +123,7 @@ export default function ProfessionalToolkit() {
             <div className="flex flex-col md:flex-row h-full">
               <div className="p-12 lg:p-14 flex-1 flex flex-col justify-center relative z-10">
                 <div className={`w-16 h-16 md:w-20 md:h-20 ${BENTO_CARDS[0].iconBg} rounded-2xl flex items-center justify-center mb-8 border ${BENTO_CARDS[0].iconBorder} shadow-sm`}>
-                  <Icon name={BENTO_CARDS[0].iconName} className={`w-8 h-8 md:w-10 md:h-10 ${BENTO_CARDS[0].iconColor}`} />
+                  <img src={BENTO_CARDS[0].icon} alt="" className={`w-8 h-8 md:w-10 md:h-10 object-contain filter-teal ${BENTO_CARDS[0].iconColor}`} />
                 </div>
                 <h3 className="text-3xl font-extrabold text-slate-900 mb-4">{BENTO_CARDS[0].title}</h3>
                 <p className="text-slate-500 text-lg mb-3 leading-relaxed">{BENTO_CARDS[0].desc}</p>
@@ -153,7 +156,7 @@ export default function ProfessionalToolkit() {
           >
             <div className={`absolute inset-0 bg-gradient-to-br ${BENTO_CARDS[1].hoverGradient} to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-3xl`} />
             <div className={`w-16 h-16 md:w-20 md:h-20 ${BENTO_CARDS[1].iconBg} rounded-2xl flex items-center justify-center mb-8 border ${BENTO_CARDS[1].iconBorder} shadow-sm relative z-10`}>
-              <Icon name={BENTO_CARDS[1].iconName} className={`w-8 h-8 md:w-10 md:h-10 ${BENTO_CARDS[1].iconColor}`} />
+              <img src={BENTO_CARDS[1].icon} alt="" className={`w-8 h-8 md:w-10 md:h-10 object-contain filter-teal ${BENTO_CARDS[1].iconColor}`} />
             </div>
             <h3 className="text-2xl font-extrabold text-slate-900 mb-4 relative z-10">{BENTO_CARDS[1].title}</h3>
             <p className="text-slate-500 mb-3 flex-grow leading-relaxed relative z-10">{BENTO_CARDS[1].desc}</p>
@@ -175,7 +178,7 @@ export default function ProfessionalToolkit() {
           >
             <div className={`absolute inset-0 bg-gradient-to-br ${BENTO_CARDS[2].hoverGradient} to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-3xl`} />
             <div className={`w-16 h-16 md:w-20 md:h-20 ${BENTO_CARDS[2].iconBg} rounded-2xl flex items-center justify-center mb-8 border ${BENTO_CARDS[2].iconBorder} shadow-sm relative z-10`}>
-              <Icon name={BENTO_CARDS[2].iconName} className={`w-8 h-8 md:w-10 md:h-10 ${BENTO_CARDS[2].iconColor}`} />
+              <img src={BENTO_CARDS[2].icon} alt="" className={`w-8 h-8 md:w-10 md:h-10 object-contain filter-teal ${BENTO_CARDS[2].iconColor}`} />
             </div>
             <h3 className="text-2xl font-extrabold text-slate-900 mb-4 relative z-10">{BENTO_CARDS[2].title}</h3>
             <p className="text-slate-500 mb-3 flex-grow leading-relaxed relative z-10">{BENTO_CARDS[2].desc}</p>
@@ -199,7 +202,7 @@ export default function ProfessionalToolkit() {
             <div className="flex flex-col md:flex-row-reverse h-full">
               <div className="p-12 lg:p-14 flex-1 flex flex-col justify-center relative z-10">
                 <div className={`w-16 h-16 md:w-20 md:h-20 ${BENTO_CARDS[3].iconBg} rounded-2xl flex items-center justify-center mb-8 border ${BENTO_CARDS[3].iconBorder} shadow-sm`}>
-                  <Icon name={BENTO_CARDS[3].iconName} className={`w-8 h-8 md:w-10 md:h-10 ${BENTO_CARDS[3].iconColor}`} />
+                  <img src={BENTO_CARDS[3].icon} alt="" className={`w-8 h-8 md:w-10 md:h-10 object-contain filter-teal ${BENTO_CARDS[3].iconColor}`} />
                 </div>
                 <h3 className="text-3xl font-extrabold text-slate-900 mb-4">{BENTO_CARDS[3].title}</h3>
                 <p className="text-slate-500 text-lg mb-3 leading-relaxed">{BENTO_CARDS[3].desc}</p>

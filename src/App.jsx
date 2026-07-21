@@ -44,7 +44,7 @@ const NOTIFICATION_TYPES = {
   // Add other types as needed if they are handled differently
 };
 
-const Home = lazy(() => import('./pages/Home'));
+import Home from './pages/Home';
 const CitySelection = lazy(() => import('./pages/CitySelection'));
 const Register = lazy(() => import('./pages/Register'));
 const OtpLogin = lazy(() => import('./pages/OtpLogin.jsx'));

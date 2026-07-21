@@ -5,8 +5,11 @@ import { useGetAllEntityDataMutation } from '../store/services/bookingApi';
 import { useGetActiveServiceLocationsQuery } from '../store/services/masterDataApi';
 import { Link, useNavigate } from 'react-router-dom';
 import { HashLink } from 'react-router-hash-link';
-import Icon from './Icon/Icon';
 import WorkspaceHeroSlider from './WorkspaceHeroSlider';
+import CoffeeIcon from '@deotech-solutions/icon-library/src/icons/Coffee.js';
+import LiveMusicIcon from '@deotech-solutions/icon-library/src/icons/LiveMusic.js';
+import Access247Icon from '@deotech-solutions/icon-library/src/icons/247Access.js';
+import MeetingRoomIcon from '@deotech-solutions/icon-library/src/icons/MeetingRoom.js';
 import toastService from '../utils/toastService';
 import { debounce } from '../utils/helperFunctions';
 import NEARBY_CONFIG from '../config/nearbyConfig';
@@ -25,7 +28,7 @@ const STATS = [
 const QUICK_ACTIONS = [
   {
     to: '/workspace',
-    iconName: 'Coffee',
+    iconSrc: CoffeeIcon,
     label: 'Book a Cafe',
     desc: 'Find quiet corners with premium coffee & fast Wi-Fi',
     color: 'from-[#0d9488] to-[#0b7e74]',
@@ -33,7 +36,7 @@ const QUICK_ACTIONS = [
   },
   {
     to: '/events',
-    iconName: 'LiveMusic',
+    iconSrc: LiveMusicIcon,
     label: 'Host an Event',
     desc: 'Curated venues for meetups, workshops & networking',
     color: 'from-[#107a70] to-[#0a6b62]',
@@ -41,7 +44,7 @@ const QUICK_ACTIONS = [
   },
   {
     to: '/working-professional/subscription-plans',
-    iconName: '247Access',
+    iconSrc: Access247Icon,
     label: 'Memberships',
     desc: 'Flexible day passes & rolling subscription plans',
     color: 'from-[#14a898] to-[#0d9488]',
@@ -49,7 +52,7 @@ const QUICK_ACTIONS = [
   },
   {
     to: '#organisation-teaser',
-    iconName: 'MeetingRoom',
+    iconSrc: MeetingRoomIcon,
     label: 'Corporate Plans',
     desc: 'Workspace solutions designed for your entire team',
     color: 'from-[#0e8880] to-[#0a6b62]',
@@ -504,7 +507,7 @@ export default function Hero({ title, description }) {
                       transition: 'box-shadow 0.2s ease',
                     }}
                   >
-                    <Icon name={action.iconName} className="w-12 h-12 sm:w-16 sm:h-16 lg:w-20 lg:h-20 text-white drop-shadow" />
+                    <img src={action.iconSrc} alt={action.label} className="w-12 h-12 sm:w-16 sm:h-16 lg:w-20 lg:h-20 drop-shadow brightness-0 invert" />
                     {action.comingSoon && (
                       <div className="absolute top-2 right-2 sm:top-3 sm:right-3 px-2 py-0.5 rounded-full bg-white/20 backdrop-blur-md border border-white/30 text-white text-[9px] sm:text-[10px] font-bold uppercase tracking-wider shadow-sm z-10 whitespace-nowrap">
                         Coming Soon

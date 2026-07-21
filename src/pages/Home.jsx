@@ -1,7 +1,19 @@
 import React, { useEffect, useState } from 'react';
 import { IoArrowUp } from 'react-icons/io5';
 import Navbar from '../components/Navbar';
-import Icon from '../components/Icon/Icon';
+import ParkingIcon from '@deotech-solutions/icon-library/src/icons/Parking.js';
+import WifiIcon from '@deotech-solutions/icon-library/src/icons/Wifi.js';
+import ChargingPlugIcon from '@deotech-solutions/icon-library/src/icons/ChargingPlug.js';
+import MeetingRoomIcon from '@deotech-solutions/icon-library/src/icons/MeetingRoom.js';
+import Access247Icon from '@deotech-solutions/icon-library/src/icons/247Access.js';
+import WheelChairIcon from '@deotech-solutions/icon-library/src/icons/WheelChair.js';
+import RestroomIcon from '@deotech-solutions/icon-library/src/icons/Restroom.js';
+import MineralWaterBottleIcon from '@deotech-solutions/icon-library/src/icons/MineralWaterBottle.js';
+import BarIcon from '@deotech-solutions/icon-library/src/icons/Bar.js';
+import LiveMusicIcon from '@deotech-solutions/icon-library/src/icons/LiveMusic.js';
+import SportsIcon from '@deotech-solutions/icon-library/src/icons/Sports.js';
+import PetFriendlyIcon from '@deotech-solutions/icon-library/src/icons/PetFriendly.js';
+import GameZoneIcon from '@deotech-solutions/icon-library/src/icons/GameZone.js';
 import './Home.css';
 import { Link } from 'react-router-dom';
 import { useSelector } from 'react-redux';
@@ -16,6 +28,8 @@ import {
 import Hero from '../components/Hero';
 // AOS loaded dynamically below to reduce initial bundle
 import SEO from '../components/common/SEO';
+import AOS from 'aos';
+import 'aos/dist/aos.css';
 
 import BenefitsCard from '../components/BenefitsCard';
 import FAQ from '../components/FAQ';
@@ -40,12 +54,7 @@ const Home = () => {
     }
   }, []);
   useEffect(() => {
-    let mounted = true;
-    import('aos/dist/aos.css');
-    import('aos').then((AOS) => {
-      if (mounted) AOS.default.init();
-    });
-    return () => { mounted = false; };
+    AOS.init();
   }, []);
 
   useEffect(() => {
@@ -67,50 +76,42 @@ const Home = () => {
 
   const features = [
     {
-      icon: <Icon name="Parking" alt="Parking" className="h-16 w-16 text-[#0d9488] " />,
+      icon: <img src={ParkingIcon} alt="Parking" className="h-16 w-16 text-[#0d9488] object-contain" />,
       title: 'Parking',
       description: 'Convenient parking options available',
     },
     {
-      icon: <Icon name="Wifi" alt="High Speed Wi-Fi" className="h-16 w-16 text-[#0d9488]" />,
+      icon: <img src={WifiIcon} alt="High Speed Wi-Fi" className="h-16 w-16 text-[#0d9488] object-contain" />,
       title: 'High Speed Wi-Fi',
       description: 'Ultra-fast internet for productivity',
     },
     {
-      icon: (
-        <Icon name="ChargingPlug" alt="Charging Plugs" className="h-16 w-16 text-[#0d9488]" />
-      ),
+      icon: <img src={ChargingPlugIcon} alt="Charging Plugs" className="h-16 w-16 text-[#0d9488] object-contain" />,
       title: 'Charging Plugs',
       description: 'Plenty of charging stations available',
     },
     {
-      icon: <Icon name="MeetingRoom" alt="Meeting Rooms" className="h-16 w-16 text-[#0d9488]" />,
+      icon: <img src={MeetingRoomIcon} alt="Meeting Rooms" className="h-16 w-16 text-[#0d9488] object-contain" />,
       title: 'Meeting Rooms',
       description: 'Professional spaces for collaboration',
     },
     {
-      icon: <Icon name="247Access" alt="24/7 Access" className="h-16 w-16 text-[#0d9488]" />,
+      icon: <img src={Access247Icon} alt="24/7 Access" className="h-16 w-16 text-[#0d9488] object-contain" />,
       title: '24/7 Access',
       description: 'Work whenever inspiration strikes',
     },
     {
-      icon: <Icon name="WheelChair" alt="Accessibility" className="h-16 w-16 text-[#0d9488]" />,
+      icon: <img src={WheelChairIcon} alt="Accessibility" className="h-16 w-16 text-[#0d9488] object-contain" />,
       title: 'Wheelchair Accessibility',
       description: 'Inclusive spaces for everyone',
     },
     {
-      icon: <Icon name="Restroom" alt="Restrooms" className="h-16 w-16 text-[#0d9488]" />,
+      icon: <img src={RestroomIcon} alt="Restrooms" className="h-16 w-16 text-[#0d9488] object-contain" />,
       title: 'Restrooms',
       description: 'Clean and well-maintained facilities',
     },
     {
-      icon: (
-        <Icon
-          name="MineralWaterBottle"
-          alt="Mineral Water"
-          className="h-16 w-16 text-[#0d9488]"
-        />
-      ),
+      icon: <img src={MineralWaterBottleIcon} alt="Mineral Water" className="h-16 w-16 text-[#0d9488] object-contain" />,
       title: 'Mineral Water',
       description: 'Stay hydrated while you work',
     },
@@ -212,17 +213,17 @@ const Home = () => {
       description: 'Enjoy gourmet coffee while you work in a relaxed atmosphere',
     },
     {
-      image: <Icon name="Bar" />,
+      image: <img src={BarIcon} alt="Bar Workspace" />,
       title: 'Bar Workspace',
       description: 'A creative corner for solo tasks, casual meetings, and downtime drinks',
     },
     {
-      image: <Icon name="LiveMusic" />,
+      image: <img src={LiveMusicIcon} alt="Live Music Workspace" />,
       title: 'Live Music Workspace',
       description: 'Energize your workflow with live tunes and a vibrant atmosphere',
     },
     {
-      image: <Icon name="Sports" />,
+      image: <img src={SportsIcon} alt="Live Sports Workspace" />,
       title: 'Live Sports Workspace',
       description: 'A high-energy space where work and matchday excitement collide',
     },
@@ -232,7 +233,7 @@ const Home = () => {
       description: 'Work surrounded by greenery, fresh air, and calm energy',
     },
     {
-      image: <Icon name="PetFriendly" />,
+      image: <img src={PetFriendlyIcon} alt="Pet Friendly Workspace" />,
       title: 'Pet Friendly Workspace',
       description: 'No need to leave your buddy behind—work together, stay together',
     },
@@ -242,7 +243,7 @@ const Home = () => {
       description: 'A private, focused space designed for deep work and comfort',
     },
     {
-      image: <Icon name="GameZone" />,
+      image: <img src={GameZoneIcon} alt="Game Zone Workspace" />,
       title: 'Game Zone Workspace',
       description: 'Balance productivity and play in one vibrant space.',
     },

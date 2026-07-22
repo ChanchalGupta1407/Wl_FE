@@ -257,8 +257,8 @@ const MenuManagement = () => {
             </div>
 
             {/* Search and Food Type Filter Row */}
-            <div className="flex flex-wrap items-center gap-3 mb-4">
-              <div className="relative flex-1 min-w-0">
+            <div className="flex flex-col xl:flex-row xl:items-center gap-4 mb-5">
+              <div className="relative w-full xl:flex-1">
                 <Icon name="Search" className="absolute left-2 top-1/2 -translate-y-1/2 text-gray-400 w-6 h-6" />
                 <input
                   type="text"
@@ -268,7 +268,7 @@ const MenuManagement = () => {
                   className="w-full pl-10 pr-4 py-1.5 text-sm sm:text-base bg-white/50 border border-white/60 rounded-lg focus:outline-none focus:ring-4 focus:ring-[#20B08E]/10 focus:border-[#20B08E] transition-all shadow-sm"
                 />
               </div>
-              <div className="flex flex-wrap items-center gap-2 justify-start sm:justify-end">
+              <div className="flex flex-wrap items-center gap-2 justify-start xl:justify-end w-full xl:w-auto mt-2 xl:mt-0">
                 {['all', 'veg', 'non-veg', 'egg', 'vegan'].map((ft) => (
                   <button
                     key={ft}

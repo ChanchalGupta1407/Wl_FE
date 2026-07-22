@@ -7,6 +7,14 @@ import { useGetMutualConnectionsQuery } from '../../store/services/communityApi'
   const isWP = user.role === 'professional' || user.role === 'Professional';
   const isMe = Boolean(user?._id && currentUserId && String(user._id) === String(currentUserId));
 
+  const getExternalUrl = (url) => {
+    if (!url) return '';
+    if (!/^https?:\/\//i.test(url)) {
+      return `https://${url}`;
+    }
+    return url;
+  };
+
   const { data: mutualData } = useGetMutualConnectionsQuery(user._id, {
     skip: !user._id || isMe,
   });
@@ -19,7 +27,7 @@ import { useGetMutualConnectionsQuery } from '../../store/services/communityApi'
   };
 
   return (
-    <div className={`p-5 sm:p-6 rounded-2xl border transition-all duration-500 bg-white group hover:shadow-[0_8px_30px_rgb(0,0,0,0.08)] hover:-translate-y-1 relative overflow-hidden ${
+    <div className={`p-4 sm:p-5 rounded-2xl border transition-all duration-500 bg-white group hover:shadow-[0_8px_30px_rgb(0,0,0,0.08)] hover:-translate-y-1 relative overflow-hidden ${
       isLocalPresence 
         ? 'border-emerald-100 shadow-lg shadow-emerald-500/5 bg-gradient-to-br from-white via-white to-emerald-50/30' 
         : 'border-slate-100 shadow-md shadow-slate-200/40'
@@ -30,7 +38,7 @@ import { useGetMutualConnectionsQuery } from '../../store/services/communityApi'
       <div className="flex items-start gap-5">
         {/* Profile Image & Role Badge */}
         <div className="relative">
-          <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden bg-slate-50 flex-shrink-0 border border-slate-200 shadow-md transition-all duration-500 group-hover:shadow-xl group-hover:-translate-y-1">
+          <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden bg-slate-50 flex-shrink-0 border border-slate-200 shadow-md transition-all duration-500 group-hover:shadow-xl group-hover:-translate-y-1">
             {user.profile_img || user.photoURL ? (
               <img
                 src={user.profile_img || user.photoURL}
@@ -47,11 +55,7 @@ import { useGetMutualConnectionsQuery } from '../../store/services/communityApi'
               </div>
             )}
           </div>
-          {isWP && (
-             <div className="absolute -bottom-2 -right-2 bg-gradient-to-r from-teal-500 to-teal-600 text-white text-[10px] px-2.5 py-1 rounded-lg font-bold shadow-md border-2 border-white tracking-wider uppercase">
-               WP
-             </div>
-          )}
+
         </div>
 
         {/* User Info */}
@@ -62,8 +66,11 @@ import { useGetMutualConnectionsQuery } from '../../store/services/communityApi'
                 <span className="truncate">{user.name}</span>
                 {isMe && <span className="flex-shrink-0 text-[10px] text-teal-700 bg-teal-50 border border-teal-100 px-2 py-0.5 rounded-full font-bold uppercase tracking-wider">You</span>}
               </h4>
-              <p className="text-sm text-slate-500 truncate font-semibold mt-1 tracking-tight">{user.designation || 'Professional'}</p>
-              <p className="text-[11px] text-slate-400 truncate uppercase tracking-widest font-bold mt-1 opacity-70 leading-tight">{user.company || 'WorkLeisure Member'}</p>
+              <p className="text-[13px] sm:text-sm text-slate-600 truncate font-semibold mt-1 tracking-tight">{user.designation || 'Professional'}</p>
+              <p className="text-[10px] sm:text-[11px] text-slate-500 truncate uppercase tracking-widest font-bold mt-1.5 leading-tight flex items-center gap-1.5">
+                <svg className="w-3 h-3 flex-shrink-0 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                <span className="truncate">{user.company || 'WorkLeisure Member'}</span>
+              </p>
             </div>
             {isLocalPresence && (
               <span className="flex-shrink-0 flex items-center gap-1.5 text-[8px] text-[#0d9488] font-bold bg-emerald-50 px-2.5 py-1.5 rounded-full border border-emerald-100 tracking-widest uppercase shadow-sm">
@@ -105,22 +112,22 @@ import { useGetMutualConnectionsQuery } from '../../store/services/communityApi'
             </div>
           )}
 
-          <div className="mt-5 flex items-center justify-between gap-3 pt-4 border-t border-slate-100/80 relative z-10">
+          <div className="mt-4 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 sm:gap-3 pt-4 border-t border-slate-100/80 relative z-10">
             {/* Social Links */}
             {(user.linkedin || user.website || isMe) && (
-              <div className="flex items-center gap-2 pr-2">
+              <div className="flex items-center gap-2 pr-1 sm:pr-2">
                 {user.linkedin && (
-                  <a href={user.linkedin} target="_blank" rel="noopener noreferrer" className="w-8 h-8 rounded-full bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-400 hover:text-[#0a66c2] hover:bg-blue-50 hover:border-blue-100 transition-all duration-300">
-                     <Icon name="Linkedin" className="w-3.5 h-3.5" />
+                  <a href={getExternalUrl(user.linkedin)} target="_blank" rel="noopener noreferrer" className="w-10 h-10 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center text-[#0a66c2] hover:bg-blue-50 hover:border-blue-200 transition-all duration-300 shadow-sm">
+                     <Icon name="Linkedin" className="w-6 h-6" />
                   </a>
                 )}
                 {user.website && (
-                  <a href={user.website} target="_blank" rel="noopener noreferrer" className="w-8 h-8 rounded-full bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-400 hover:text-teal-600 hover:bg-teal-50 hover:border-teal-100 transition-all duration-300">
-                     <Icon name="GlobeICON" className="w-3.5 h-3.5" />
+                  <a href={getExternalUrl(user.website)} target="_blank" rel="noopener noreferrer" className="w-10 h-10 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center text-teal-600 hover:bg-teal-50 hover:border-teal-200 transition-all duration-300 shadow-sm">
+                     <Icon name="GlobeICON" className="w-6 h-6" />
                   </a>
                 )}
                 {isMe && (
-                  <div className="text-[10px] text-slate-400 font-medium uppercase tracking-wider italic ml-1">Visible to others</div>
+                  <div className="text-[9px] sm:text-[10px] text-slate-400 font-medium uppercase tracking-wider italic ml-1">Visible to others</div>
                 )}
               </div>
             )}
@@ -130,7 +137,7 @@ import { useGetMutualConnectionsQuery } from '../../store/services/communityApi'
               <Button
                 onClick={() => onConnect(user._id)}
                 disabled={connectionStatus === 'pending'}
-                className={`flex-1 justify-center px-4 py-2 text-[11px] font-bold uppercase tracking-wider rounded-xl transition-all ${
+                className={`flex-1 justify-center px-2 sm:px-4 py-2.5 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider rounded-xl transition-all shadow-sm ${
                   connectionStatus === 'pending'
                     ? 'bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed'
                     : 'bg-slate-900 text-white hover:bg-teal-600 hover:shadow-lg hover:shadow-teal-500/20 active:scale-95'
@@ -142,9 +149,9 @@ import { useGetMutualConnectionsQuery } from '../../store/services/communityApi'
             {connectionStatus === 'accepted' && (
               <Button
                 onClick={() => onChat && onChat()}
-                className="flex-1 justify-center px-4 py-2 text-[11px] uppercase border-2 border-teal-600 tracking-wider rounded-xl font-bold text-teal-600 bg-transparent hover:bg-teal-50 transition-all flex items-center gap-2 active:scale-95"
+                className="flex-1 justify-center px-2 sm:px-4 py-2.5 sm:py-3 text-xs sm:text-sm uppercase border border-transparent tracking-wider rounded-xl font-bold text-white bg-teal-600 hover:bg-teal-700 shadow-sm transition-all flex items-center gap-1.5 sm:gap-2 active:scale-95"
               >
-                <Icon name="Comment" className="w-4 h-4" />
+                <Icon name="Comment" className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
                 CHAT
               </Button>
             )}

@@ -712,7 +712,7 @@ const CreateEvent = ({ role = 'professional' }) => {
           discountValue: clampNumericString(coupon.discountValue, {
             min: 0,
             // Percentage: cap at 100; Flat (rupees): cap at event price
-            max: coupon.discountType === 'Flat'
+            max: coupon.discountType === 'Value'
               ? (nextPrice === '' ? undefined : Number(nextPrice))
               : 100,
           }),
@@ -852,7 +852,7 @@ const CreateEvent = ({ role = 'professional' }) => {
         // Determine the effective discountType after this update
         const effectiveType = field === 'discountType' ? value : coupon.discountType;
         const maxForType =
-          effectiveType === 'Flat'
+          effectiveType === 'Value'
             ? (Number.isFinite(basePrice) && basePrice > 0 ? basePrice : undefined)
             : 100; // Percentage max is always 100
 
@@ -1198,7 +1198,7 @@ const CreateEvent = ({ role = 'professional' }) => {
     if (formData.enableCoupons) {
       const hasInvalidCouponValue = formData.coupons.some((coupon) => {
         const val = Number(coupon.discountValue || 0);
-        if (coupon.discountType === 'Flat') {
+        if (coupon.discountType === 'Value') {
           return val > Number(formData.price);
         }
         // Percentage: must be 1–100

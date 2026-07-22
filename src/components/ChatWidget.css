@@ -6,7 +6,7 @@
 
 .chat-widget-container {
   position: fixed;
-  bottom: 24px;
+  bottom: 96px;
   right: 24px;
   z-index: 1000;
   font-family: 'Inter', sans-serif;
@@ -14,7 +14,7 @@
 
 @media (max-width: 1023px) {
   .chat-widget-container {
-    bottom: 80px;
+    bottom: 96px;
     right: 16px;
   }
 }

@@ -1960,9 +1960,13 @@ const EventDetailPage = ({ role = 'professional' }) => {
                                                 </label>
                                                 <Select
                                                   value={coupon.discountType}
-                                                  onValueChange={(value) =>
-                                                    updateRequestedCoupon(index, 'discountType', value)
-                                                  }
+                                                  onValueChange={(value) => {
+                                                    updateRequestedCoupon(index, 'discountType', value);
+                                                    const limit = value === 'Value' ? Number(eventData?.price || 0) : 100;
+                                                    if (Number(coupon.discountValue || 0) > limit) {
+                                                      updateRequestedCoupon(index, 'discountValue', limit.toString());
+                                                    }
+                                                  }}
                                                   variant="modern"
                                                 >
                                                   <SelectTrigger className={inputClass}>
@@ -1970,7 +1974,7 @@ const EventDetailPage = ({ role = 'professional' }) => {
                                                   </SelectTrigger>
                                                   <SelectContent>
                                                     <SelectItem value="Percentage">Percentage</SelectItem>
-                                                    <SelectItem value="Flat">Flat</SelectItem>
+                                                    <SelectItem value="Value">Value</SelectItem>
                                                   </SelectContent>
                                                 </Select>
                                               </div>
@@ -2235,9 +2239,13 @@ const EventDetailPage = ({ role = 'professional' }) => {
                                               </label>
                                               <Select
                                                 value={coupon.discountType}
-                                                onValueChange={(value) =>
-                                                  updateRequestedCoupon(index, 'discountType', value)
-                                                }
+                                                onValueChange={(value) => {
+                                                  updateRequestedCoupon(index, 'discountType', value);
+                                                  const limit = value === 'Value' ? Number(eventData?.price || 0) : 100;
+                                                  if (Number(coupon.discountValue || 0) > limit) {
+                                                    updateRequestedCoupon(index, 'discountValue', limit.toString());
+                                                  }
+                                                }}
                                                 variant="modern"
                                               >
                                                 <SelectTrigger className={inputClass}>
@@ -2245,7 +2253,7 @@ const EventDetailPage = ({ role = 'professional' }) => {
                                                 </SelectTrigger>
                                                 <SelectContent>
                                                   <SelectItem value="Percentage">Percentage</SelectItem>
-                                                  <SelectItem value="Flat">Flat</SelectItem>
+                                                  <SelectItem value="Value">Value</SelectItem>
                                                 </SelectContent>
                                               </Select>
                                             </div>

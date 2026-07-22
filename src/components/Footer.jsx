@@ -2,15 +2,12 @@ import React from 'react';
 import { FaInstagram, FaLinkedin, FaWhatsapp, FaYoutube } from 'react-icons/fa';
 import { FiMail, FiMapPin, FiPhone } from 'react-icons/fi';
 import { useNavigate } from 'react-router-dom';
-import Chatbot from './Chatbot';
 import Button from './common/Button';
 
 const Footer = () => {
   const navigate = useNavigate();
   return (
     <div>
-      <Chatbot />
-
       <footer className="bg-[#134e4a] text-white hidden lg:block">
         <div className="container mx-auto px-8 py-8 lg:p-12">
           <div className="flex flex-col gap-8 lg:flex-row lg:gap-10 justify-between">

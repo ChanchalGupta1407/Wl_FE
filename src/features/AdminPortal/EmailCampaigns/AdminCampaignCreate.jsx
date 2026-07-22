@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import AdminPortalHeader from '@/components/AdminPortalHeader';
 import Button from '../../../components/common/Button';
@@ -51,7 +51,7 @@ const AdminCampaignCreate = () => {
                     tags: campaign.audienceMode === 'all' ? [] : campaign.filters.tags.split(',').map(t => t.trim()).filter(Boolean),
                 };
                 const res = await getEstimate(audienceFilter).unwrap();
-                setAudienceEstimate(res.data.count);
+                setAudienceEstimate(res.data?.count ?? res.count);
             } catch (err) {
                 console.error('Failed to fetch estimate', err);
             }

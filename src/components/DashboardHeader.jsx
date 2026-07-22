@@ -12,7 +12,9 @@ import useCanGoBack from '../hooks/useCanGoBack';
 
 const DashboardHeader = ({ title, backPath }) => {
   const navigate = useNavigate();
-  const authUser = useSelector((store) => store.auth.user);
+  const authUserFromStore = useSelector((store) => store.auth.user);
+  const profileUser = useSelector((store) => store.currentUserData?.currentUser);
+  const authUser = { ...authUserFromStore, ...profileUser };
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);

@@ -1663,7 +1663,7 @@ const CreateEvent = ({ role = 'professional' }) => {
                   Event Category <span className="text-red-500">*</span>
                 </span>
 
-                <Select onValueChange={handleCategorySelect} closeOnSelect={false} variant="modern">
+                <Select value={formData.category.length > 0 ? "has-values" : ""} onValueChange={handleCategorySelect} closeOnSelect={false} variant="modern">
                   <SelectTrigger className="w-full rounded-2xl border !border-slate-200 bg-white px-4 py-3 text-sm sm:text-base text-slate-900 outline-none transition hover:border-[#0d9488] focus:border-[#0d9488] focus:ring-4 focus:ring-[#0d9488]/15">
                     <SelectValue
                       placeholder={

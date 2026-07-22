@@ -9,6 +9,7 @@ import {
 } from '../../store/services/communityApi';
 import { timeAgo, calculatePollStats } from './communityUtils';
 import CommunityPostSkeleton from './CommunityPostSkeleton';
+import CommunityPost from './CommunityPost';
 import Button from '../../components/common/Button';
 import Icon from '../../components/Icon/Icon';
 import toastService from '../../utils/toastService';
@@ -297,113 +298,13 @@ const CommunityFeed = ({ venueId, canPost, mode = 'venue' }) => {
             </div>
           ) : (
             posts.map(post => (
-              <div key={post._id} className="bg-white rounded-lg p-8 sm:p-10 shadow-2xl shadow-slate-400/30 border border-slate-300 hover:shadow-slate-400/40 transition-all duration-700 hover:-translate-y-1.5 group">
-                <div className="flex items-start justify-between mb-8">
-                  <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 rounded-xl overflow-hidden bg-slate-100 border-2 border-slate-300 shadow-md shadow-slate-300/30 transition-transform group-hover:scale-110 duration-500">
-                       <img 
-                          src={post.author?.profile_img || post.author?.photoURL || `https://api.dicebear.com/7.x/initials/svg?seed=${post.author?.name || 'User'}&backgroundColor=060e20&textColor=ffffff`} 
-                          alt={post.author?.name} 
-                          className="w-full h-full object-cover" 
-                       />
-                    </div>
-                    <div>
-                      <h4 className="text-base font-bold text-slate-900 tracking-tight leading-tight">{post.author?.name}</h4>
-                      <div className="flex items-center gap-3 mt-1.5">
-                        <p className="text-xs text-slate-400 font-bold uppercase tracking-widest opacity-70">{post.author?.designation || 'Professional'}</p>
-                        {activeFeed !== 'venue' && post.entity?.name && (
-                          <span className="text-[9px] bg-[#0d9488]/10 text-[#0d9488] px-2.5 py-1 rounded-full font-bold uppercase tracking-widest flex items-center gap-1.5 border border-primary/10 shadow-sm">
-                            <Icon name="MapPin" className="w-3 h-3" />
-                            {post.entity.name}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-1 opacity-40 group-hover:opacity-100 transition-opacity">
-                     <Icon name="Clock" className="w-4 h-4 text-slate-400" />
-                     <span className="text-xs text-slate-400 font-bold uppercase tracking-widest">{timeAgo(post.createdAt)}</span>
-                  </div>
-                </div>
-                
-                <p className="text-base text-slate-700 leading-relaxed font-semibold mb-8 whitespace-pre-wrap px-1">
-                  {post.content}
-                </p>
-
-                {(post.images?.[0] || post.image) && (
-                  <div className="mb-8 rounded-lg overflow-hidden border border-slate-300 shadow-lg shadow-slate-400/20 animate-in fade-in duration-700">
-                    <img src={post.images?.[0] || post.image} alt="Post content" className="w-full object-cover max-h-[500px]" />
-                  </div>
-                )}
-
-                {post.poll && (
-                  <div className="bg-gradient-to-br from-slate-50 via-white to-slate-50/50 rounded-2xl p-6 sm:p-8 mb-8 border border-slate-200 shadow-xl shadow-slate-200/50 group/poll">
-                     <h5 className="text-base font-extrabold text-slate-800 mb-6 flex items-center gap-3.5 tracking-tight">
-                        <Icon name="Audit" className="w-6 h-6 flex-shrink-0" />
-                        <span>{post.poll.question}</span>
-                     </h5>
-                     <div className="space-y-4">
-                       {(() => {
-                         const stats = calculatePollStats(post.poll.options, currentUserId);
-                         return stats.options.map((opt) => {
-                           const { percentage, hasVoted } = opt;
-                           const anyVoted = stats.anyVoted;
-
-                         return (
-                           <button
-                             key={opt._id}
-                             onClick={() => !anyVoted && handleVote(post._id, opt._id)}
-                             disabled={anyVoted}
-                             className="w-full relative group/opt overflow-hidden rounded-2xl transition-all active:scale-[0.99]"
-                           >
-                             <div className={`flex items-center justify-between px-6 py-4 rounded-2xl text-sm font-bold relative z-10 transition-all ${
-                               hasVoted 
-                                 ? 'bg-teal-50/30 border-2 border-teal-500 text-teal-900 shadow-md shadow-teal-500/5' 
-                                 : anyVoted
-                                   ? 'bg-slate-50/40 border border-slate-200 text-slate-400 cursor-default'
-                                   : 'bg-white border border-slate-350 text-slate-700 hover:bg-slate-50 hover:border-slate-450 hover:text-slate-900 cursor-pointer shadow-sm'
-                             } overflow-hidden`}>
-                                <span className="relative z-20 flex items-center gap-3">
-                                  {opt.text}
-                                  {hasVoted && <Icon name="CheckCircle" className="w-5 h-5 animate-in zoom-in" />}
-                                </span>
-                                <span className={`relative z-20 font-bold ${
-                                  hasVoted ? 'text-teal-600' : 'text-slate-400 group-hover/opt:text-slate-800'
-                                } transition-colors`}>{percentage}%</span>
-                                
-                                <div 
-                                  className={`absolute left-0 top-0 h-full transition-all duration-1000 ease-out z-0 origin-left ${
-                                    hasVoted ? 'bg-teal-500/10' : 'bg-slate-300/10'
-                                  }`} 
-                                  style={{ width: `${percentage}%` }}
-                                />
-                             </div>
-                           </button>
-                         );
-                       });
-                     })()}
-                     </div>
-                     <div className="flex items-center justify-between mt-6 px-2">
-                       <p className="text-xs text-slate-400 font-bold uppercase tracking-[0.15em] flex items-center gap-2">
-                         <span className="w-2 h-2 rounded-full bg-slate-300"></span>
-                         {calculatePollStats(post.poll.options, currentUserId).totalVotes} Total Votes
-                       </p>
-                       <span className="text-xs text-slate-300 font-bold italic">Poll results are live</span>
-                     </div>
-                  </div>
-                )}
-                
-                <div className="flex items-center gap-8 px-2">
-                   <button className="flex items-center gap-2 text-slate-400 hover:text-red-500 transition-all group/action">
-                      <Icon name="StarOutline" className="w-6 h-6 transition-transform group-hover/action:scale-110" />
-                      <span className="text-xs font-bold tracking-widest">{post.likes?.length || 0}</span>
-                   </button>
-                   <button className="flex items-center gap-2 text-slate-400 hover:text-[#0d9488] transition-all group/action">
-                      <Icon name="Comment" className="w-6 h-6 transition-transform group-hover/action:scale-110" />
-                      <span className="text-xs font-bold tracking-widest">{post.comments?.length || 0} REPLIES</span>
-                   </button>
-                </div>
-              </div>
+              <CommunityPost
+                key={post._id}
+                post={post}
+                activeFeed={activeFeed}
+                handleVote={handleVote}
+                currentUserId={currentUserId}
+              />
             ))
           )}
         </div>

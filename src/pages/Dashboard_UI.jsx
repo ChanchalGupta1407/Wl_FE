@@ -38,8 +38,7 @@ function Dashboard_UI() {
     entityManagerDashboard && entityManagerDashboard?.body ? entityManagerDashboard.body : {};
   const {
     total_approved_bookings,
-    total_rejected_reservations,
-    total_pending_bookings,
+    total_cancelled_bookings,
     total_bookings,
     sales_over_time,
     sales_by_category,
@@ -111,29 +110,30 @@ function Dashboard_UI() {
           />
 
           <StatsCardDashboard
-            icon={<Icon name="Information" alt="Pending Bookings" className="w-4 h-4 md:w-5 md:h-5" />}
-            iconColor="bg-amber-100 dark:bg-amber-900/30"
-            title="Pending Bookings"
-            value={total_pending_bookings}
-            tooltipText="New booking requests awaiting your review."
-          />
-
-          <StatsCardDashboard
-            icon={<Icon name="CheckmarkWhite" alt="Approved Bookings" className="w-4 h-4 md:w-5 md:h-5" />}
+            icon={<Icon name="CheckmarkWhite" alt="Confirmed (Upcoming)" className="w-4 h-4 md:w-5 md:h-5" />}
             iconColor="bg-emerald-100 dark:bg-emerald-900/30"
-            title="Approved Bookings"
+            title="Confirmed (Upcoming)"
             value={total_approved_bookings}
             trend="up"
-            tooltipText="Bookings that have been reviewed and accepted by you."
+            tooltipText="Accepted bookings that are scheduled and upcoming."
           />
 
           <StatsCardDashboard
-            icon={<Icon name="Close" alt="Rejected Reservations" className="w-4 h-4 md:w-5 md:h-5" />}
+            icon={<Icon name="StayWhite" alt="Active Bookings" className="w-4 h-4 md:w-5 md:h-5" />}
+            iconColor="bg-blue-100 dark:bg-blue-900/30"
+            title="Active Bookings"
+            value={total_approved_bookings}
+            trend="up"
+            tooltipText="Bookings currently confirmed and in-session or about to begin."
+          />
+
+          <StatsCardDashboard
+            icon={<Icon name="Close" alt="Cancelled Bookings" className="w-4 h-4 md:w-5 md:h-5" />}
             iconColor="bg-rose-100 dark:bg-rose-900/30"
-            title="Rejected Reservations"
-            value={total_rejected_reservations}
+            title="Cancelled Bookings"
+            value={total_cancelled_bookings}
             trend="down"
-            tooltipText="Booking requests that you declined."
+            tooltipText="Bookings that were cancelled by the guest or your team."
           />
 
           <StatsCardDashboard

@@ -131,6 +131,7 @@ const AdminMenuManagement = lazy(
   () => import('./features/AdminPortal/Menu/AdminMenuManagement.jsx'),
 );
 const AdminFoodOrders = lazy(() => import('./features/AdminPortal/Menu/AdminFoodOrders.jsx'));
+const AdminNetworkingHub = lazy(() => import('./features/AdminPortal/Networking'));
 
 const AdminLeadsManagement = lazy(
   () => import('./features/AdminPortal/Leads/AdminLeadsManagement.jsx'),
@@ -523,7 +524,6 @@ const router = createBrowserRouter([
                   { path: 'events/edit', element: <CreateEvent role="admin" /> },
                   { path: 'entities', element: <AdminPortalEntity /> },
                   { path: 'entities/:id', element: <AdminEntityDetail /> }, // New route for entity details
-                  { path: 'community-moderation', element: <CommunityModeration /> },
                   { path: 'master-data', element: <AdminMasterData /> },
                   { path: 'visitors', element: <AdminVisitors /> },
                   { path: 'bookings', element: <AdminReservations /> },
@@ -543,6 +543,7 @@ const router = createBrowserRouter([
                   { path: 'plans', element: <PlanManagementPage /> },
                   { path: 'organisations', element: <OrganisationManagement /> },
                   { path: 'organisations/:organisationId', element: <OrganisationDetail /> },
+                  { path: 'networking', element: <AdminNetworkingHub /> },
                   {
                     path: 'subscriptions',
                     element: <AdminSubscription />,

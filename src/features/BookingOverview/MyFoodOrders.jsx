@@ -37,12 +37,20 @@ const MyFoodOrders = () => {
     }
   }, [data, page]);
 
+  const isToday = (dateString) => {
+    const date = new Date(dateString);
+    const today = new Date();
+    return date.getDate() === today.getDate() &&
+      date.getMonth() === today.getMonth() &&
+      date.getFullYear() === today.getFullYear();
+  };
+
   const activeOrders = useMemo(() => 
-    allOrders.filter(o => !['DELIVERED', 'CANCELLED', 'REFUNDED'].includes(o.status)), 
+    allOrders.filter(o => !['DELIVERED', 'CANCELLED', 'REFUNDED'].includes(o.status) && isToday(o.createdAt)), 
   [allOrders]);
 
   const pastOrders = useMemo(() => 
-    allOrders.filter(o => ['DELIVERED', 'CANCELLED', 'REFUNDED'].includes(o.status)), 
+    allOrders.filter(o => ['DELIVERED', 'CANCELLED', 'REFUNDED'].includes(o.status) || !isToday(o.createdAt)), 
   [allOrders]);
 
   const handleOrderAgain = (order) => {

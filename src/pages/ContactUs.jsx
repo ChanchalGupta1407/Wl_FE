@@ -1,4 +1,4 @@
-﻿import React, { useState } from 'react';
+import React, { useState } from 'react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import { FaMapPin, FaPhone } from 'react-icons/fa6';
@@ -89,7 +89,7 @@ const ContactUs = () => {
                       id="firstName"
                       value={formData.firstName}
                       onChange={handleChange}
-                      className="w-full px-4 py-2 border border-gray-100 rounded-md focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)] focus:outline-none"
+                      className="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-md focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)] focus:outline-none"
                     />
                   </div>
                   <div>
@@ -101,7 +101,7 @@ const ContactUs = () => {
                       id="lastName"
                       value={formData.lastName}
                       onChange={handleChange}
-                      className="w-full px-4 py-2 border border-gray-100 rounded-md focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)] focus:outline-none"
+                      className="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-md focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)] focus:outline-none"
                     />
                   </div>
                 </div>
@@ -115,7 +115,7 @@ const ContactUs = () => {
                     id="email"
                     value={formData.email}
                     onChange={handleChange}
-                    className="w-full px-4 py-2 border border-gray-100 rounded-md focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)] focus:outline-none"
+                    className="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-md focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)] focus:outline-none"
                   />
                 </div>
 
@@ -128,7 +128,7 @@ const ContactUs = () => {
                     id="phone"
                     value={formData.phone}
                     onChange={handleChange}
-                    className="w-full px-4 py-2 border border-gray-100 rounded-md focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)] focus:outline-none"
+                    className="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-md focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)] focus:outline-none"
                   />
                 </div>
 
@@ -141,7 +141,7 @@ const ContactUs = () => {
                     rows={4}
                     value={formData.message}
                     onChange={handleChange}
-                    className="w-full px-4 py-2 border border-gray-100 rounded-md focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)] focus:outline-none"
+                    className="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-md focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)] focus:outline-none"
                   ></textarea>
                 </div>
 

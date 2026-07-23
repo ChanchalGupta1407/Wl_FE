@@ -8,7 +8,7 @@ import toastService from '@/utils/toastService';
 import useDocumentUpload from '@/hooks/useDocumentUpload';
 import Loading from '../../../components/Loading';
 
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useOutletContext } from 'react-router-dom';
 import {
   RequiredLabel,
   isValidUrl,
@@ -27,6 +27,7 @@ import CountryPhoneInput from '@/components/common/CountryPhoneInput';
 
 const OrganisationProfile = () => {
   const navigate = useNavigate();
+  const { open } = useOutletContext() || { open: true };
   const [isEditMode, setIsEditMode] = useState(false);
   const [profileImage, setProfileImage] = useState(null);
   const [errors, setErrors] = useState({
@@ -57,6 +58,29 @@ const OrganisationProfile = () => {
   const [updateMyOrganisation, { isLoading: isUpdating }] = useUpdateMyOrganisationMutation();
   const { uploadFile, isUploading } = useDocumentUpload();
   const organisation = organisationData?.body;
+
+  const hasChanges = React.useMemo(() => {
+    if (!organisation) return false;
+    const initial = {
+      name: organisation.owner?.name || '',
+      companyName: organisation.companyName || '',
+      companyType: organisation.companyType || '',
+      email: organisation.email || '',
+      contact_no: organisation.contact_no || '',
+      gstNumber: organisation.gstNumber || '',
+      website: organisation.website || '',
+      linkedin: organisation.linkedin || '',
+      instagram: organisation.instagram || '',
+      address: {
+        street: organisation.address?.street || '',
+        city: organisation.address?.city || '',
+        state: organisation.address?.state || '',
+        pincode: organisation.address?.pincode || '',
+      },
+      profileImage: organisation.profileImage || '',
+    };
+    return JSON.stringify(formData) !== JSON.stringify(initial) || profileImage !== organisation.profileImage;
+  }, [formData, profileImage, organisation]);
 
   useEffect(() => {
     document.body.classList.add('has-action-bar');
@@ -590,7 +614,7 @@ const OrganisationProfile = () => {
         </div>
         
         {/* Sticky Action Bar */}
-        <div className="fixed bottom-[64px] lg:bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-4 px-4 md:px-6 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] z-40 flex justify-between items-center lg:pl-64">
+        <div className={`fixed bottom-[64px] lg:bottom-0 ${open ? 'lg:left-64' : 'lg:left-16'} left-0 right-0 bg-white border-t border-gray-200 p-4 px-4 md:px-6 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] z-30 flex justify-between items-center transition-all duration-300`}>
           <div className="text-sm text-gray-500 hidden md:flex items-center gap-2">
             {progress === 100 ? (
               <span className="text-green-600 font-semibold flex items-center gap-2"><Icon name="CheckCircle" className="w-4 h-4"/> Profile Complete</span>
@@ -602,9 +626,9 @@ const OrganisationProfile = () => {
             <button
               onClick={handleSave}
               className={`bg-[#0d9488] font-bold text-white px-8 py-2.5 rounded-md transition-all shadow-md ${
-                !isEditMode || isUpdating ? 'opacity-50 cursor-not-allowed' : 'hover:bg-teal-700'
+                !isEditMode || isUpdating || !hasChanges ? 'opacity-50 cursor-not-allowed' : 'hover:bg-teal-700'
               }`}
-              disabled={!isEditMode || isUpdating}
+              disabled={!isEditMode || isUpdating || !hasChanges}
             >
               {isUpdating ? 'Saving...' : 'Save Profile'}
             </button>

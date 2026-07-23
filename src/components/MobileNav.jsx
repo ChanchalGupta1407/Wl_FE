@@ -102,7 +102,8 @@ const MobileNav = () => {
           { title: 'Subscription', icon: <Icon name="Subscription" className={iconClass} />, path: '/org/subscription' },
         ];
       case 'admin':
-        return [
+        const hasMarketingPermission = user?.permissions?.includes('marketing') ?? true;
+        const baseAdminItems = [
           { title: 'Dashboard', icon: <Icon name="Dashboard" className={iconClass} />, path: '/admin/dashboard' },
           { title: 'Event Mgmt', icon: <Icon name="UsersWhite" className={iconClass} />, path: '/admin/event-approvals', activePaths: ['/admin/event-approvals', '/admin/all-events', '/admin/change-requests', '/admin/events'] },
           { title: 'Entities', icon: <Icon name="Entities" className={iconClass} />, path: '/admin/entities' },
@@ -111,6 +112,15 @@ const MobileNav = () => {
           { title: 'Organisations', icon: <Icon name="Organization" className={iconClass} />, path: '/admin/organisations' },
           { title: 'Master Data', icon: <Icon name="MasterData" className={iconClass} />, path: '/admin/master-data' },
           { title: 'Referrals', icon: <Icon name="Referrals" className={iconClass} />, path: '/admin/referral-management' },
+          { title: 'Lead Mgmt', icon: <Icon name="Entities" className={iconClass} />, path: '/admin/leads' },
+        ];
+        
+        if (hasMarketingPermission) {
+          baseAdminItems.push({ title: 'Email Campaigns', icon: <Icon name="Entities" className={iconClass} />, path: '/admin/email-campaigns' });
+        }
+        
+        return [
+          ...baseAdminItems,
           { title: 'Plans', icon: <Icon name="Plans" className={iconClass} />, path: '/admin/plans' },
           { title: 'Promo-Codes', icon: <Icon name="Bookings" className={iconClass} />, path: '/admin/promo-codes' },
           { title: 'Subscriptions', icon: <Icon name="Subscription" className={iconClass} />, path: '/admin/subscriptions' },

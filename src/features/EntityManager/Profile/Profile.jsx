@@ -18,7 +18,7 @@ import KeyHighlights from '../../EntityManager/Profile/KeyHighlight';
 import Icon from '../../../components/Icon/Icon';
 import toastService from '../../../utils/toastService';
 import AddressEditModal from './AddressEditModal';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, Link, useOutletContext } from 'react-router-dom';
 import {
   Select,
   SelectContent,
@@ -30,6 +30,7 @@ import CountryPhoneInput from '@/components/common/CountryPhoneInput';
 
 const Profile = () => {
   const authUser = useSelector((store) => store.auth.user);
+  const { open } = useOutletContext() || { open: true };
   const [entityData, setEntityData] = useState(null);
   const [errorVibrate, setErrorVibrate] = useState(false);
   const [updateEntityDetails] = useUpdateEntityDetailsMutation();
@@ -122,6 +123,54 @@ const Profile = () => {
     setHasWifiPassword(!!data?.wifi?.ssid);
     setNoImages(!(data?.images?.length > 0));
   }, [fetchedResData, isLoading, isEntityDetailsError, entityDetailsError]);
+
+  const hasChanges = React.useMemo(() => {
+    if (!fetchedResData?.data) return false;
+    const data = fetchedResData.data;
+    const initialEntity = {
+      name: data?.name || '',
+      address: {
+        street: data?.address?.street || '',
+        city: data?.address?.city || '',
+        state: data?.address?.state || '',
+        pincode: data?.address?.pincode || '',
+        country: data?.address?.country || '',
+        formattedAddress: data?.address?.formattedAddress || '',
+      },
+      contact_no: data?.contact_no || '',
+      email: data?.email || '',
+      images: Array.isArray(data?.images) ? data.images : [],
+      pricePerHour: data?.pricePerHour || '',
+      allowEventHosting: !!data?.allowEventHosting,
+      // For keyHighlights we do a shallow comparison of lengths to keep it simple, or JSON stringify
+    };
+
+    const currentEntity = {
+      name: entityData?.name || '',
+      address: {
+        street: entityData?.address?.street || '',
+        city: entityData?.address?.city || '',
+        state: entityData?.address?.state || '',
+        pincode: entityData?.address?.pincode || '',
+        country: entityData?.address?.country || '',
+        formattedAddress: entityData?.address?.formattedAddress || '',
+      },
+      contact_no: entityData?.contact_no || '',
+      email: entityData?.email || '',
+      images: Array.isArray(entityData?.images) ? entityData.images : [],
+      pricePerHour: entityData?.pricePerHour || '',
+      allowEventHosting: !!entityData?.allowEventHosting,
+    };
+    
+    const initialWifi = { ssid: data?.wifi?.ssid || '', password: '' };
+    const currentWifi = wifi;
+    
+    const wifiChanged = JSON.stringify(initialWifi) !== JSON.stringify(currentWifi);
+    const entityChanged = JSON.stringify(initialEntity) !== JSON.stringify(currentEntity);
+    const highlightsChanged = JSON.stringify(data?.keyHighlights || []) !== JSON.stringify(entityData?.keyHighlights || []);
+
+    return wifiChanged || entityChanged || highlightsChanged || isProfileImageUploading;
+  }, [entityData, wifi, fetchedResData, isProfileImageUploading]);
 
   useEffect(() => {
     if (qrCodeRes?.data) setQrCodeDataUrl(qrCodeRes.data);
@@ -794,7 +843,7 @@ const Profile = () => {
           </div>
           
           {/* Sticky Action Bar */}
-          <div className="fixed bottom-[64px] lg:bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-4 px-4 md:px-6 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] z-40 flex justify-between items-center lg:pl-64">
+          <div className={`fixed bottom-[64px] lg:bottom-0 ${open ? 'lg:left-64' : 'lg:left-16'} left-0 right-0 bg-white border-t border-gray-200 p-4 px-4 md:px-6 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] z-30 flex justify-between items-center transition-all duration-300`}>
             <div className="text-sm text-gray-500 hidden md:flex items-center gap-2">
               {progress === 100 ? (
                 <span className="text-green-600 font-semibold flex items-center gap-2"><Icon name="CheckCircle" className="w-4 h-4"/> Profile Complete</span>
@@ -806,7 +855,7 @@ const Profile = () => {
               {authUser?.isNewUser ? (
                 <SaveAndNextButton label="Save and Next" type="submit" onClick={handleNextClick} disabled={isUploading} />
               ) : (
-                <SaveAndNextButton label="Save" type="submit" onClick={handleNextClick} disabled={isUploading} />
+                <SaveAndNextButton label="Save" type="submit" onClick={handleNextClick} disabled={isUploading || !hasChanges} className={!hasChanges ? "opacity-50 cursor-not-allowed" : ""} />
               )}
             </div>
           </div>

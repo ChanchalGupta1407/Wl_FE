@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 
 const TabsContext = React.createContext();
 
@@ -35,8 +35,8 @@ const TabsList = React.forwardRef(({ className = '', children, ...props }, ref) 
     <div
       ref={ref}
       className={`
-        inline-flex items-center justify-start rounded-lg gap-2 p-1 text-muted-foreground w-full
-        overflow-x-auto no-scrollbar scroll-smooth
+        inline-flex items-center justify-start rounded-xl gap-2 p-2 text-slate-500 w-full bg-slate-100/80
+        flex-wrap border border-slate-200/50 shadow-inner
         ${className}
       `}
       {...props}
@@ -58,10 +58,10 @@ const TabsTrigger = React.forwardRef(({ className = '', children, value, ...prop
       type="button"
       data-state={isActive ? 'active' : 'inactive'}
       className={`
-        inline-flex items-center justify-center whitespace-nowrap rounded-lg py-2 px-4 md:text-sm text-xs font-medium 
-        ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 
-        focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50
-        ${isActive ? 'bg-[#0d9488] text-white shadow-sm' : 'hover:bg-background/50 border border-primary text-[#0d9488] '}
+        inline-flex items-center justify-center whitespace-nowrap rounded-lg py-2.5 px-6 text-sm font-semibold 
+        transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500
+        disabled:pointer-events-none disabled:opacity-50 relative
+        ${isActive ? 'bg-white text-teal-800 shadow-md ring-1 ring-slate-200/50 scale-[1.02]' : 'text-slate-500 hover:text-teal-700 hover:bg-slate-200/50'}
         ${className}
       `}
       onClick={() => onValueChange(value)}

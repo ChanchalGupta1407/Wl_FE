@@ -40,12 +40,12 @@ function SubscriptionLanding({ userType }) {
   const { title, description, keywords, canonical } = seoData[userType] || seoData.default;
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50">
       <SEO title={title} description={description} keywords={keywords} canonical={canonical} />
 
       <Navbar />
 
-      <section className="py-16 px-4 md:py-24">
+      <section className="pt-32 pb-16 px-4 md:pt-36 md:pb-24">
         <div className="container mx-auto max-w-6xl">
           <Subscription userType={userType} />
         </div>

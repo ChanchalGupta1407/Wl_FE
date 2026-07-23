@@ -18,6 +18,7 @@ import { debounce } from 'lodash';
 import toastService from '../utils/toastService';
 import Icon from './Icon/Icon';
 import Button from './common/Button';
+import { MdChat } from 'react-icons/md';
 
 const ChatWidget = () => {
   const dispatch = useDispatch();
@@ -36,6 +37,7 @@ const ChatWidget = () => {
   const [isTyping, setIsTyping] = useState(false); // Current user typing status
   const [typingUsers, setTypingUsers] = useState([]); // Other users typing
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 640);
+  const [isDismissed, setIsDismissed] = useState(false); // State to dismiss the floating button
 
   useEffect(() => {
     const handleResize = () => setIsMobile(window.innerWidth <= 640);
@@ -266,6 +268,14 @@ const ChatWidget = () => {
     .filter((conv) => !(conv.type === 'group' && conv.name?.startsWith('EntityChat_')))
     .reduce((acc, conv) => acc + (conv.unreadCount || 0), 0);
 
+  const prevUnreadCount = useRef(unreadCountTotal);
+  useEffect(() => {
+    if (unreadCountTotal > prevUnreadCount.current) {
+      setIsDismissed(false); // Re-show the widget toggle button if there is a new unread message
+    }
+    prevUnreadCount.current = unreadCountTotal;
+  }, [unreadCountTotal]);
+
   const getOtherParticipant = (conversation) => {
     if (!conversation || conversation.type === 'group') return null;
     return conversation.participants.find((p) => p._id !== user_id);
@@ -317,19 +327,34 @@ const ChatWidget = () => {
   };
 
   return (
-    <div className="chat-widget-container">
-      {!isWidgetOpen && (
-        <button
-          className="chat-toggle-button bg-teal-primary text-white p-4 rounded-full shadow-[0_8px_30px_rgb(0,0,0,0.12)] hover:bg-teal-600 transition-all flex items-center justify-center transform hover:scale-105 active:scale-95"
-          onClick={toggleChat}
-        >
-          <Icon name="Comment" className="w-8 h-8 text-white stroke-white fill-white" />
-          {unreadCountTotal > 0 && (
-            <span className="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] font-bold w-6 h-6 flex items-center justify-center rounded-full border-2 border-white shadow-sm">
-              {unreadCountTotal > 9 ? '9+' : unreadCountTotal}
-            </span>
-          )}
-        </button>
+    <div className="chat-widget-container group">
+      {!isWidgetOpen && unreadCountTotal > 0 && !isDismissed && (
+        <div className="relative inline-block">
+          <button
+            className="chat-toggle-button bg-teal-primary text-white p-4 rounded-full shadow-[0_8px_30px_rgb(0,0,0,0.12)] hover:bg-teal-600 transition-all flex items-center justify-center transform hover:scale-105 active:scale-95"
+            onClick={toggleChat}
+          >
+            <MdChat className="w-8 h-8 text-white" />
+            {unreadCountTotal > 0 && (
+              <span className="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] font-bold w-6 h-6 flex items-center justify-center rounded-full border-2 border-white shadow-sm">
+                {unreadCountTotal > 9 ? '9+' : unreadCountTotal}
+              </span>
+            )}
+          </button>
+          
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              setIsDismissed(true);
+            }}
+            className="absolute -top-2 -left-2 bg-white text-gray-500 rounded-full w-5 h-5 flex items-center justify-center border border-gray-200 shadow-sm opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity hover:bg-gray-100 hover:text-gray-800"
+            title="Dismiss"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3" viewBox="0 0 20 20" fill="currentColor">
+              <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
+            </svg>
+          </button>
+        </div>
       )}
       {isWidgetOpen && (
         <div className="chat-window">
@@ -346,7 +371,7 @@ const ChatWidget = () => {
               <div className="flex justify-between items-center p-4 border-b border-slate-100 bg-white shadow-sm">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-xl bg-white flex items-center border border-[#0d9488] justify-center text-[#0d9488] shadow-lg">
-                    <Icon name="Comment" className="w-8 h-8" />
+                    <MdChat className="w-6 h-6 text-teal-600" />
                   </div>
                   <h3 className="text-sm font-bold text-slate-800 uppercase tracking-widest">
                     Conversations
@@ -486,18 +511,18 @@ const ChatWidget = () => {
               <div className="message-display flex-1 overflow-y-auto p-3" ref={messageDisplayRef}>
                 {(isLoadingMessages || isFetchingMessages) && messagePage === 1 && (
                   <div className="text-center text-gray-500 py-2">
-                    <Icon name="RefreshIcon" className="mr-2 animate-spin" />
+                    <Icon name="RefreshIcon" className="w-6 h-6 inline-block mr-2 animate-spin" />
                   </div>
                 )}
                 {isFetchingMessages && messagePage > 1 && (
                   <div className="text-center text-gray-500 py-2">
-                    <Icon name="RefreshIcon" className="mr-2 animate-spin" />
+                    <Icon name="RefreshIcon" className="w-5 h-5 inline-block mr-2 animate-spin" />
                     Loading older messages...
                   </div>
                 )}
                 {messages.length === 0 && !isLoadingMessages && !isFetchingMessages && (
                   <div className="flex flex-col items-center justify-center h-full opacity-60">
-                    <Icon name="Comment" className="w-12 h-12 text-gray-300 mb-2" />
+                    <MdChat className="w-12 h-12 mb-2 text-gray-400 opacity-50" />
                     <p className="text-sm text-gray-500">No messages yet. Say hi!</p>
                   </div>
                 )}

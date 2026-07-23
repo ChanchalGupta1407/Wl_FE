@@ -156,7 +156,7 @@ const getLowestCouponPrice = (basePrice, coupons = []) => {
     if (discountVal <= 0) continue;
 
     let effectivePrice;
-    if (coupon.discountType === 'Flat' || coupon.discount_type === 'fixed_amount') {
+    if (coupon.discountType === 'Value' || coupon.discount_type === 'fixed_amount') {
       effectivePrice = Math.max(0, basePrice - discountVal);
     } else {
       // Percentage

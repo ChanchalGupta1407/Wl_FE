@@ -142,30 +142,30 @@ const CommunityFeed = ({ venueId, canPost, mode = 'venue' }) => {
         setPage(1);
       }}>
         {/* Feed Filter Tabs */}
-        <div className="flex items-center justify-between mb-8 px-4 sm:px-0">
-          <TabsList className="bg-slate-50 p-2 rounded-2xl border border-slate-300 w-full">
+        <div className="flex items-center justify-between mb-6 sm:mb-8 px-2 sm:px-0">
+          <TabsList className="bg-slate-50 p-1.5 sm:p-2 rounded-2xl border border-slate-300 w-full flex">
             {mode === 'venue' && (
-              <TabsTrigger value="venue" className="text-xs px-6 py-2">
-                <Icon name={activeFeed === 'venue' ? "GlobeWhite" : "GlobeICON"} className="w-6 h-6 mr-2" />
+              <TabsTrigger value="venue" className="text-[10px] sm:text-xs px-2 sm:px-6 py-2 flex-1 sm:flex-none">
+                <Icon name="GlobeICON" className="w-4 h-4 sm:w-6 sm:h-6 mr-1.5 sm:mr-2" />
                 Venue
               </TabsTrigger>
             )}
             {mode === 'global' && (
-              <TabsTrigger value="global" className="text-xs px-6 py-2">
-                <Icon name={activeFeed === 'global' ? "GlobeWhite" : "GlobeICON"} className="w-6 h-6 mr-2" />
+              <TabsTrigger value="global" className="text-[10px] sm:text-xs px-2 sm:px-6 py-2 flex-1 sm:flex-none">
+                <Icon name="GlobeICON" className="w-4 h-4 sm:w-6 sm:h-6 mr-1.5 sm:mr-2" />
                 Global
               </TabsTrigger>
             )}
-            <TabsTrigger value="me" className="text-xs px-6 py-2">
-              <Icon name={activeFeed === 'me' ? "ProfileWhite" : "User"} className="w-6 h-6 mr-2" />
+            <TabsTrigger value="me" className="text-[10px] sm:text-xs px-2 sm:px-6 py-2 flex-1 sm:flex-none">
+              <Icon name="User" className="w-4 h-4 sm:w-6 sm:h-6 mr-1.5 sm:mr-2" />
               My Posts
             </TabsTrigger>
           </TabsList>
         </div>
 
         {/* Create Post Action */}
-        <div className="bg-white rounded-lg p-8 sm:p-10 shadow-2xl shadow-slate-400/30 border border-slate-300 flex gap-6 sm:gap-8 mx-2 sm:mx-0 transition-all hover:shadow-slate-400/40 duration-500 mb-10">
-            <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-lg overflow-hidden bg-[#0d9488] shrink-0 border-2 border-slate-300 group hover:scale-105 transition-transform flex items-center justify-center">
+        <div className="bg-white rounded-lg p-4 sm:p-10 shadow-2xl shadow-slate-400/30 border border-slate-300 flex flex-col sm:flex-row gap-4 sm:gap-8 mx-0 sm:mx-0 transition-all hover:shadow-slate-400/40 duration-500 mb-8 sm:mb-10 relative overflow-hidden">
+            <div className="w-10 h-10 sm:w-16 sm:h-16 rounded-lg overflow-hidden bg-[#0d9488] shrink-0 border-2 border-slate-300 group hover:scale-105 transition-transform flex items-center justify-center">
             <img 
               src={user?.profile_img || user?.photoURL || `https://api.dicebear.com/7.x/initials/svg?seed=${user?.name || 'User'}&backgroundColor=060e20&textColor=ffffff`} 
               alt={user?.name || 'User'} 
@@ -176,14 +176,14 @@ const CommunityFeed = ({ venueId, canPost, mode = 'venue' }) => {
               }}
             />
           </div>
-          <form onSubmit={handlePostSubmit} className="flex-1 flex flex-col gap-6 relative">
+          <form onSubmit={handlePostSubmit} className="flex-1 flex flex-col gap-4 sm:gap-6 relative min-w-0">
             {!canPost && (
               <div className="absolute inset-0 z-20 bg-white/60 backdrop-blur-[2px] rounded-lg flex flex-col items-center justify-center p-6 text-center animate-in fade-in duration-500">
                 <div className="w-12 h-12 text-[#0d9488] rounded-lg border border-[#0d9488] flex items-center justify-center bg-white mb-4 shadow-xl">
                   <Icon name="Lock" className="w-8 h-8" />
                 </div>
                 <h4 className="text-sm font-bold text-slate-800 uppercase tracking-widest mb-1">Access Restricted</h4>
-                <p className="text-xs text-slate-500 font-bold max-w-[200px]">Requires an active booking or a Weekly / Monthly / Yearly subscription to post updates</p>
+                <p className="text-xs text-slate-500 font-bold max-w-[200px]">Requires an active Weekly / Monthly / Yearly subscription to post updates</p>
               </div>
             )}
             <div className="relative group">
@@ -213,7 +213,7 @@ const CommunityFeed = ({ venueId, canPost, mode = 'venue' }) => {
             {showPollCreator && (
               <div className="bg-slate-50/80 backdrop-blur-sm rounded-2xl p-6 space-y-4 animate-in fade-in slide-in-from-top-4 border border-slate-300 shadow-lg shadow-slate-300/20">
                  <div className="flex items-center gap-3 mb-2 px-2">
-                   <Icon name="Audit" className="w-6 h-6" />
+                   <Icon name="Audit" className="w-6 h-6" style={{ filter: 'brightness(0) saturate(100%) invert(37%) sepia(98%) saturate(388%) hue-rotate(140deg)' }} />
                    <h5 className="text-sm font-bold text-slate-800 uppercase tracking-widest">Create a Poll</h5>
                  </div>
                  <input 
@@ -249,23 +249,23 @@ const CommunityFeed = ({ venueId, canPost, mode = 'venue' }) => {
               </div>
             )}
 
-            <div className="flex justify-between items-center px-2">
-              <div className="flex gap-6 text-slate-400">
+            <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-4 px-1 sm:px-2">
+              <div className="flex gap-4 sm:gap-6 text-slate-400 items-center justify-start">
                  <button 
                     type="button" 
                     onClick={() => setShowPollCreator(!showPollCreator)}
-                    className={`hover:text-[#0d9488] transition-all flex items-center gap-2 group ${showPollCreator ? 'text-[#0d9488]' : ''}`}
+                    className={`hover:text-[#0d9488] transition-all flex items-center gap-1.5 sm:gap-2 group ${showPollCreator ? 'text-[#0d9488]' : ''}`}
                  >
-                   <Icon name="Audit" className="w-6 h-6 transition-all group-hover:scale-110" />
-                   <span className="text-xs font-bold uppercase tracking-widest">Poll</span>
+                   <Icon name="Audit" className="w-5 h-5 sm:w-6 sm:h-6 transition-all group-hover:scale-110" style={{ filter: 'brightness(0) saturate(100%) invert(37%) sepia(98%) saturate(388%) hue-rotate(140deg)' }} />
+                   <span className="text-[10px] sm:text-xs font-bold uppercase tracking-widest">Poll</span>
                  </button>
                   <button 
                     type="button" 
                     onClick={() => imageInputRef.current?.click()}
-                    className={`hover:text-[#0d9488] transition-all flex items-center gap-2 group ${imagePreview ? 'text-[#0d9488]' : ''}`}
+                    className={`hover:text-[#0d9488] transition-all flex items-center gap-1.5 sm:gap-2 group ${imagePreview ? 'text-[#0d9488]' : ''}`}
                   >
-                    <Icon name="CloudUploadThemeColour" className="w-6 h-6 transition-all group-hover:scale-110" />
-                    <span className="text-xs font-bold uppercase tracking-widest">Image</span>
+                    <Icon name="CloudUploadThemeColour" className="w-5 h-5 sm:w-6 sm:h-6 transition-all group-hover:scale-110" />
+                    <span className="text-[10px] sm:text-xs font-bold uppercase tracking-widest">Image</span>
                   </button>
                   <input 
                     type="file" 
@@ -278,7 +278,7 @@ const CommunityFeed = ({ venueId, canPost, mode = 'venue' }) => {
               <Button 
                  type="submit" 
                  disabled={isCreating || isUploading || !newPostContent.trim()}
-                 className="bg-slate-900 hover:bg-slate-800 text-white px-10 py-4 rounded-2xl text-xs font-bold uppercase tracking-widest disabled:opacity-50 shadow-2xl shadow-slate-900/20 transition-all hover:scale-105 active:scale-95 border border-slate-800"
+                 className="bg-slate-900 hover:bg-slate-800 text-white px-6 sm:px-10 py-3 sm:py-4 rounded-xl sm:rounded-2xl text-[10px] sm:text-xs font-bold uppercase tracking-widest disabled:opacity-50 shadow-2xl shadow-slate-900/20 transition-all hover:scale-[1.02] active:scale-95 border border-slate-800 w-full sm:w-auto mt-2 sm:mt-0"
               >
                 {isUploading ? 'Uploading...' : isCreating ? 'Sharing...' : 'Post Update'}
               </Button>
@@ -291,7 +291,7 @@ const CommunityFeed = ({ venueId, canPost, mode = 'venue' }) => {
           {posts.length === 0 ? (
             <div className="bg-slate-50/40 rounded-lg p-20 text-center border-2 border-dashed border-slate-300 flex flex-col items-center justify-center shadow-lg shadow-slate-200/30">
               <div className="w-20 h-20 bg-white rounded-lg shadow-sm border border-slate-100 flex items-center justify-center mb-8">
-                <Icon name="Audit" className="w-10 h-10 text-slate-100" />
+                <Icon name="Audit" className="w-10 h-10 text-slate-100" style={{ filter: 'brightness(0) invert(0.8)' }} />
               </div>
               <h4 className="text-xl font-bold text-slate-800 mb-2 tracking-tight">Community Stream is Empty</h4>
               <p className="text-xs text-slate-400 font-bold uppercase tracking-[0.2em]">Be the first to spark a conversation</p>

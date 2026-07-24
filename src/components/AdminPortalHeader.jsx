@@ -141,7 +141,7 @@ function AdminPortalHeader({ title, onHandleClick, showButton }) {
         </div>
 
         {/* Page Title */}
-        <h1 className="text-base md:text-lg font-semibold text-gray-800 flex-grow text-center truncate px-4">
+        <h1 className="text-base md:text-lg font-semibold text-gray-800 flex-grow text-left truncate px-4">
           {title}
         </h1>
 
@@ -240,7 +240,7 @@ function AdminPortalHeader({ title, onHandleClick, showButton }) {
                     onClick={handleClearCache}
                   >
                     <div className="w-7 h-7 rounded-lg bg-gray-100 flex items-center justify-center flex-shrink-0">
-                      <Icon name="Refresh" className={`w-6 h-6 ${isClearingCache ? 'animate-spin' : ''}`} />
+                      <Icon name="RefreshIcon" className={`w-6 h-6 ${isClearingCache ? 'animate-spin' : ''}`} />
                     </div>
                     <span className="text-sm text-gray-700">{isClearingCache ? 'Clearing...' : 'Clear System Cache'}</span>
                   </li>

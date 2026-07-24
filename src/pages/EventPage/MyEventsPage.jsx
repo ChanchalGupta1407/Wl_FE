@@ -332,7 +332,7 @@ const MyEventsPage = () => {
               <p className="mt-2 text-sm text-slate-500">Please try again.</p>
             </div>
           ) : filteredEvents.length > 0 ? (
-            <div className="grid gap-5 md:grid-cols-2">
+            <div className="grid gap-6 md:grid-cols-2">
               {filteredEvents.map((event) => (
                 <EventSummaryCard
                   key={event._id}

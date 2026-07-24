@@ -391,13 +391,13 @@ const SharedMenuManagement = ({ variant = 'entity' }) => {
                 </div>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2 mt-2 md:mt-0">
                 {selectedIds.size > 0 && (
-                  <div className="flex items-center gap-2 bg-teal-50 border border-teal-100 p-1 rounded-lg">
+                  <div className="flex flex-wrap items-center gap-2 bg-teal-50 border border-teal-100 p-1.5 rounded-lg w-full sm:w-auto">
                     <select
                       value={bulkCategory}
                       onChange={(e) => setBulkCategory(e.target.value)}
-                      className="bg-transparent border-none text-xs font-semibold text-teal-800 outline-none px-2 py-1"
+                      className="bg-transparent border-none text-xs font-semibold text-teal-800 outline-none px-2 py-1 flex-1 sm:flex-none min-w-[130px]"
                     >
                       <option value="">Assign Category...</option>
                       {BUYING_CATEGORIES.map((c) => (
@@ -409,14 +409,14 @@ const SharedMenuManagement = ({ variant = 'entity' }) => {
                     <button
                       onClick={handleBulkCategoryUpdate}
                       disabled={!bulkCategory || isUpdatingCategory}
-                      className="px-3 py-1.5 bg-teal-600 text-white rounded text-xs font-bold disabled:opacity-50"
+                      className="px-3 py-1.5 bg-teal-600 text-white rounded text-xs font-bold disabled:opacity-50 shrink-0"
                     >
                       Apply
                     </button>
                     <button
                       onClick={() => setBulkDeleteModal({ isOpen: true })}
                       disabled={isBulkDeleting}
-                      className="px-3 py-1.5 bg-red-50 text-red-600 border border-red-100 rounded text-xs font-bold shadow-sm hover:bg-red-100 transition disabled:opacity-50 ml-1 flex items-center gap-1"
+                      className="px-3 py-1.5 bg-red-50 text-red-600 border border-red-100 rounded text-xs font-bold shadow-sm hover:bg-red-100 transition disabled:opacity-50 flex items-center gap-1 shrink-0"
                     >
                       <FiTrash2 size={12} />
                       Delete Selected

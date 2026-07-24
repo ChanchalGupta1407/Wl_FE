@@ -186,6 +186,7 @@ function Dashboard_UI() {
                     <button
                       type="button"
                       className="text-slate-400 hover:text-slate-600 focus:outline-none flex items-center justify-center"
+                      onClick={(e) => e.preventDefault()}
                     >
                       <Icon name="Information" className="w-4 h-4 md:w-5 md:h-5" />
                     </button>
@@ -213,6 +214,7 @@ function Dashboard_UI() {
                     <button
                       type="button"
                       className="text-slate-400 hover:text-slate-600 focus:outline-none flex items-center justify-center"
+                      onClick={(e) => e.preventDefault()}
                     >
                       <Icon name="Information" className="w-4 h-4 md:w-5 md:h-5" />
                     </button>

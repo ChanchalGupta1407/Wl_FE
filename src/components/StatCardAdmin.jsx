@@ -66,6 +66,7 @@ const StatCardAdmin = ({
                   <button
                     type="button"
                     className="ml-1 text-slate-400 hover:text-slate-600 focus:outline-none flex items-center justify-center"
+                    onClick={(e) => e.preventDefault()}
                   >
                     <Icon name="Information" className="w-5 h-5" />
                   </button>

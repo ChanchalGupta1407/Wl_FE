@@ -40,6 +40,7 @@ function Dashboard_UI() {
     total_approved_bookings,
     total_cancelled_bookings,
     total_bookings,
+    ongoing_bookings,
     sales_over_time,
     sales_by_category,
     monthly_revenue,
@@ -147,7 +148,7 @@ function Dashboard_UI() {
             icon={<Icon name="StayWhite" alt="Active Bookings" className="w-4 h-4 md:w-5 md:h-5" />}
             iconColor="bg-blue-100 dark:bg-blue-900/30"
             title="Active Bookings"
-            value={total_approved_bookings}
+            value={ongoing_bookings || 0}
             trend="up"
             tooltipText="Bookings currently confirmed and in-session or about to begin."
           />

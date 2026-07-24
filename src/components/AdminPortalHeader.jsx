@@ -141,7 +141,7 @@ function AdminPortalHeader({ title, onHandleClick, showButton }) {
         </div>
 
         {/* Page Title */}
-        <h1 className="text-base md:text-lg font-semibold text-gray-800 flex-grow text-center truncate px-4">
+        <h1 className="text-base md:text-lg font-semibold text-gray-800 flex-grow text-left truncate px-4">
           {title}
         </h1>
 

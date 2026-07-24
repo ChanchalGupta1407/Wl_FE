@@ -611,7 +611,7 @@ const AdminEntityDetail = () => {
             <FaArrowLeft className="mr-2" /> Back to Entities
           </Button>
           <div className="flex flex-col md:flex-row justify-between items-center mb-6">
-            <h1 className="text-2xl md:text-3xl font-extrabold text-center md:text-left">
+            <h1 className="text-2xl md:text-3xl font-extrabold text-left">
               Entity Details
             </h1>
             <Button

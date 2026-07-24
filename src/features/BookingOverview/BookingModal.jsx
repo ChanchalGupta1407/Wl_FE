@@ -275,7 +275,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
 
   const userCreditPoints = creditPointsData?.creditBalance || 0; // Accessing creditBalance
 
-  const [calculateBookingPrice, { data: priceData }] = useCalculateBookingPriceMutation();
+  const [calculateBookingPrice, { data: priceData, isLoading: isCalculatingPrice }] = useCalculateBookingPriceMutation();
 
   const availablePromos = useMemo(() => {
     if (!promoCodesData?.data) return [];
@@ -2295,13 +2295,15 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                   <div className="mt-4">
                     <InputCard label="Payment Method">
                       <div className="w-full border rounded p-2 bg-gray-50">
-                        {payableAmount === 0
-                          ? promoApplied
-                            ? 'Promotional Offer'
-                            : baseAmount === 0
-                              ? 'Covered by Subscription'
-                              : 'Paid with Credit Points'
-                          : 'Razorpay'}
+                        {isCalculatingPrice
+                          ? 'Calculating...'
+                          : payableAmount === 0
+                            ? promoApplied
+                              ? 'Promotional Offer'
+                              : baseAmount === 0
+                                ? 'Covered by Subscription'
+                                : 'Paid with Credit Points'
+                            : 'Razorpay'}
                       </div>
                     </InputCard>
                   </div>

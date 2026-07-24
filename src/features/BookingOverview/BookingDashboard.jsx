@@ -50,7 +50,7 @@ const BookingDashboardForUser = () => {
           : isProfessionalDashboardError
             ? 'Error'
             : upcomingBookings,
-        label: 'Active Bookings',
+        label: 'Upcoming Bookings',
         accentColor: 'bg-[#0d9488]',
         tooltipText: 'Bookings scheduled for today or in the future.',
         customIconStyle: { filter: 'brightness(0) invert(1)' },

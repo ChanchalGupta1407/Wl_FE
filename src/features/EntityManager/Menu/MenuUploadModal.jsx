@@ -101,12 +101,13 @@ const MenuUploadModal = ({ isOpen, onClose, entityId }) => {
 
   const handleSave = async (itemsToSave) => {
     const items = (itemsToSave || extractedItems.filter((i) => i.selected)).map(
-      ({ name, description, price, category, foodType }) => ({
+      ({ name, description, price, category, foodType, image }) => ({
         name,
         description: description || '',
         price: parseFloat(price) || 0,
         category: category || 'Other',
         foodType: foodType || 'veg',
+        image: image || null,
         buyingCategory: 'Other',
       }),
     );
@@ -125,12 +126,13 @@ const MenuUploadModal = ({ isOpen, onClose, entityId }) => {
 
     // 1. Collect truly new items (from newItems array)
     const newItems = (dedupResult.newItems || []).map(
-      ({ name, description, price, category, foodType, customizations }) => ({
+      ({ name, description, price, category, foodType, customizations, image }) => ({
         name,
         description: description || '',
         price: parseFloat(price) || 0,
         category: category || 'Other',
         foodType: foodType || 'veg',
+        image: image || null,
         buyingCategory: 'Other',
         customizations: customizations || [],
       }),
@@ -149,6 +151,7 @@ const MenuUploadModal = ({ isOpen, onClose, entityId }) => {
           price: parseFloat(item.extracted.price) || 0,
           category: item.extracted.category || 'Other',
           foodType: item.extracted.foodType || 'veg',
+          image: item.extracted.image || null,
           buyingCategory: 'Other',
           customizations: item.extracted.customizations || [],
         });
@@ -160,6 +163,7 @@ const MenuUploadModal = ({ isOpen, onClose, entityId }) => {
           price: parseFloat(item.extracted.price) || item.existing.price,
           category: item.extracted.category || item.existing.category,
           foodType: item.extracted.foodType || item.existing.foodType,
+          image: item.extracted.image || item.existing.image || null,
           customizations: item.extracted.customizations || item.existing.customizations || [],
         });
       }
@@ -342,8 +346,19 @@ const MenuUploadModal = ({ isOpen, onClose, entityId }) => {
                       type="checkbox"
                       checked={item.selected}
                       onChange={() => toggleItem(idx)}
-                      className="mt-1 rounded accent-[#20B08E]"
+                      className="mt-1 rounded accent-[#20B08E] shrink-0"
                     />
+                    
+                    {item.image && (
+                      <div className="w-16 h-16 shrink-0 bg-white rounded-lg border border-gray-200 p-2 flex items-center justify-center overflow-hidden bg-slate-50">
+                        <img 
+                          src={item.image} 
+                          alt={item.name} 
+                          className="w-full h-full object-contain filter drop-shadow-sm" 
+                        />
+                      </div>
+                    )}
+
                     <div className="flex-1 grid grid-cols-2 gap-3">
                       <input
                         value={item.name}

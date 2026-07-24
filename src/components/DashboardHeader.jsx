@@ -196,7 +196,21 @@ const DashboardHeader = ({ title, backPath }) => {
           {dropdownOpen && (
             <div className="absolute right-0 z-30 mt-1.5 w-52 bg-white border border-gray-100 rounded-xl shadow-lg overflow-hidden">
               {/* User info header */}
-              <div className="px-4 py-3 border-b border-gray-50">
+              <div 
+                className="px-4 py-3 border-b border-gray-50 cursor-pointer hover:bg-gray-50 transition-colors"
+                onClick={() => {
+                  setDropdownOpen(false);
+                  const currentRole = authUser?.role?.toLowerCase();
+                  const profilePath = currentRole === 'entity_manager'
+                    ? '/entity-manager/profile'
+                    : currentRole === 'organisation'
+                      ? '/org/profile'
+                      : currentRole === 'professional'
+                        ? '/booking/profile'
+                        : null;
+                  if (profilePath) navigate(profilePath);
+                }}
+              >
                 <div className="flex items-center gap-2.5">
                   {avatarImage ? (
                     <img
@@ -211,7 +225,7 @@ const DashboardHeader = ({ title, backPath }) => {
                   )}
                   <div className="overflow-hidden">
                     <p className="text-sm font-semibold text-gray-800 truncate">{authUser?.name || 'User'}</p>
-                    <p className="text-[10px] text-gray-400 capitalize truncate">{authUser?.role?.replace(/_/g, ' ')}</p>
+                    {authUser?.email && <p className="text-[10px] text-gray-500 truncate">{authUser.email}</p>}
                   </div>
                 </div>
               </div>

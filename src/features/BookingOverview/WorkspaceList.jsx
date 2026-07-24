@@ -102,7 +102,7 @@ const WorkspaceList = ({
             return (
               <div
                 key={workspace._id}
-                className="group bg-white rounded-2xl border border-gray-200 shadow-sm hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 overflow-hidden flex flex-col isolate"
+                className="group bg-white rounded-2xl border border-gray-200 shadow-sm hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 overflow-hidden flex flex-col h-full isolate"
               >
                 {/* ───────── Image Section ───────── */}
 
@@ -237,7 +237,7 @@ const WorkspaceList = ({
                   {/* <div className="flex-1 min-h-[8px]" /> */}
 
                   {/* ───────── Footer ───────── */}
-                  <div className="mt-3 pt-1 border-t border-gray-100 px-3">
+                  <div className="mt-auto pt-1 border-t border-gray-100 px-3">
                     {/* Top Row */}
                     <div className="flex items-center justify-between gap-3">
                       <div className="flex items-center gap-1.5 text-sm text-gray-600 min-w-0">

@@ -351,6 +351,14 @@ export const entityManagerApi = api.injectEndpoints({
       }),
       invalidatesTags: ['MenuItem'],
     }),
+    bulkDeleteMenuItems: builder.mutation({
+      query: (data) => ({
+        url: 'menuitems/bulk-delete',
+        method: 'POST',
+        body: data,
+      }),
+      invalidatesTags: ['MenuItem'],
+    }),
     editMenuItem: builder.mutation({
       query: ({ id, ...patch }) => ({
         url: `menuitems/${id}`,
@@ -508,6 +516,7 @@ export const {
   useGetMenuItemsQuery,
   useGetMenuItemByIdQuery,
   useDeleteMenuItemMutation,
+  useBulkDeleteMenuItemsMutation,
   useEditMenuItemMutation,
   useGenerateMenuItemDescriptionMutation,
   useGenerateMenuItemImageMutation,

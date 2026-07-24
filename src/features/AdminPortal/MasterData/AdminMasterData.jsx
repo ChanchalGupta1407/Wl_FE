@@ -1,4 +1,4 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
 import AmenityAndSpaceCard from '../../../components/AmenityAndSpaceCard';
 import Modal from '../../../components/Modal';
 import Loading from '../../../components/Loading';
@@ -78,7 +78,7 @@ export default function AdminMasterData() {
       <div className="grid px-1 py-4 md:p-6 w-full h-full bg-gray-50">
         <div className="flex rounded-lg">
           <div className="bg-white w-full p-6 rounded-lg shadow-lg">
-            <h2 className="md:text-lg xl:text-2xl text-center md:text-left text-black font-bold mb-4">
+            <h2 className="md:text-lg xl:text-2xl text-left text-black font-bold mb-4">
               AMENITY
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
@@ -114,7 +114,7 @@ export default function AdminMasterData() {
         </div>
         <div className="flex rounded-lg pt-6">
           <div className="bg-white w-full p-6 rounded-lg shadow-lg">
-            <h2 className="md:text-lg xl:text-2xl text-center md:text-left text-black font-bold mb-4">
+            <h2 className="md:text-lg xl:text-2xl text-left text-black font-bold mb-4">
               Space Type
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
@@ -152,7 +152,7 @@ export default function AdminMasterData() {
         </div>
         <div className="flex rounded-lg pt-6">
           <div className="bg-white w-full p-6 rounded-lg shadow-lg flex flex-col min-h-[220px] mb-6">
-            <h2 className="md:text-lg xl:text-2xl text-center md:text-left text-black font-bold mb-4">
+            <h2 className="md:text-lg xl:text-2xl text-left text-black font-bold mb-4">
               Key Highlights
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8 flex-grow">

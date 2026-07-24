@@ -110,10 +110,10 @@ const UserDetailsPage = () => {
               </div>
             )}
           </div>
-          <div className="text-center sm:text-left">
+          <div className="text-left">
             <h1 className="text-2xl font-bold text-gray-900">{user.name}</h1>
             <p className="text-sm text-gray-500 mt-0.5">{user.email}</p>
-            <div className="flex flex-wrap justify-center sm:justify-start gap-2 mt-2">
+            <div className="flex flex-wrap justify-start gap-2 mt-2">
               <Badge text={formatRole(user.role)} className="bg-teal-50 text-[#0d9488]" />
               <Badge
                 text={user.isBlocked ? 'Blocked' : 'Active'}

@@ -1,4 +1,4 @@
-﻿import { cn } from '@/lib/utils';
+import { cn } from '@/lib/utils';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import Icon from './Icon/Icon';
 
@@ -33,6 +33,7 @@ const StatsCardDashboard = ({
                         <button
                           type="button"
                           className="text-slate-400 hover:text-slate-600 focus:outline-none flex items-center justify-center"
+                          onClick={(e) => e.preventDefault()}
                         >
                           <Icon name="Information" className="w-4 h-4 md:w-5 md:h-5" />
                         </button>

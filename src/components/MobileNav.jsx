@@ -82,7 +82,7 @@ const MobileNav = () => {
           { title: 'My Events', icon: <Icon name="MyCreditsWhite" className={iconClass} />, path: '/entity-manager/entity-events', activePaths: ['/entity-manager/entity-events', '/entity-manager/events/detail', '/entity-manager/events/create', '/entity-manager/events/edit'] },
           { title: 'Bookings', icon: <Icon name="Bookings" className={iconClass} />, path: '/entity-manager/all-bookings' },
           { title: 'Profile', icon: <Icon name="ProfileWhite" className={iconClass} />, path: '/entity-manager/profile' },
-          { title: 'Wallet', icon: <Icon name="WalletWhite_2" className={iconClass} />, path: '/entity-manager/wallet' },
+          { title: 'Wallet', icon: <Icon name="WalletWhite" className={iconClass} />, path: '/entity-manager/wallet' },
           { title: 'Tables', icon: <Icon name="Tables" className={iconClass} />, path: '/entity-manager/table-management' },
           { title: 'Menu', icon: <Icon name="MenuManagementWebp" className={iconClass} />, path: '/entity-manager/menu' },
           { title: 'Food Orders', icon: <Icon name="FoodOrdersWebp" className={iconClass} />, path: '/entity-manager/food-orders' },
@@ -124,14 +124,14 @@ const MobileNav = () => {
           { title: 'Plans', icon: <Icon name="Plans" className={iconClass} />, path: '/admin/plans' },
           { title: 'Promo-Codes', icon: <Icon name="Bookings" className={iconClass} />, path: '/admin/promo-codes' },
           { title: 'Subscriptions', icon: <Icon name="Subscription" className={iconClass} />, path: '/admin/subscriptions' },
-          { title: 'Cashout', icon: <Icon name="WalletWhite_2" className={iconClass} />, path: '/admin/cashout-requests' },
+          { title: 'Cashout', icon: <Icon name="WalletWhite" className={iconClass} />, path: '/admin/cashout-requests' },
           { title: 'Help & Support', icon: <Icon name="QuestionMark" className={iconClass} />, path: '/admin/support-tickets' },
         ];
       case 'referral_partner':
         return [
           { title: 'Dashboard', icon: <Icon name="Dashboard" className={iconClass} />, path: '/referral-partner/dashboard' },
           { title: 'My Referrals', icon: <Icon name="ReferralsWhite" className={iconClass} />, path: '/referral-partner/referrals' },
-          { title: 'Wallet', icon: <Icon name="WalletWhite_2" className={iconClass} />, path: '/referral-partner/wallet' },
+          { title: 'Wallet', icon: <Icon name="WalletWhite" className={iconClass} />, path: '/referral-partner/wallet' },
         ];
       default:
         return [];

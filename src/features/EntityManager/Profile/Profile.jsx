@@ -443,7 +443,7 @@ const Profile = () => {
           </div>
         </div>
       )}
-      <div className="flex items-center justify-center min-h-screen p-2 md:px-4 md:py-4 pb-24">
+      <div className="flex items-center justify-center min-h-screen p-2 md:px-4 md:py-4 pb-40 md:pb-28">
         <div className="bg-white shadow-lg rounded-lg overflow-hidden w-full transform transition-transform duration-300 relative">
           <div className="absolute top-0 left-0 right-0 h-1.5 bg-gray-100 overflow-hidden" title={`Profile ${progress}% Complete`}>
             <div className="h-full bg-[#0d9488] transition-all duration-500 ease-out" style={{ width: `${progress}%` }} />

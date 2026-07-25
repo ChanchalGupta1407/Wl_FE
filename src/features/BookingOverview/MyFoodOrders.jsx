@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useGetMyFoodOrdersQuery } from '@/store/services/foodOrderApi';
 import { openFoodModal, addToCart } from '@/store/slices/foodOrderSlice';
-import BookingHeader from '@/components/BookingHeader';
+import DashboardHeader from '@/components/DashboardHeader';
 import Loading from '@/components/Loading';
 import Icon from '@/components/Icon/Icon';
 import Button from '@/components/common/Button';
@@ -99,7 +99,7 @@ const MyFoodOrders = () => {
 
   return (
     <div className="min-h-screen bg-gray-50 pb-20">
-      <BookingHeader title="My Food Orders" />
+      <DashboardHeader title="My Food Orders" />
       
       <div className="max-w-3xl mx-auto px-4 py-8 space-y-12">
         {/* Active Orders Section */}

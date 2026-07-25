@@ -1,4 +1,5 @@
-﻿import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 
 import {
   useSelectAdminHighlightMutation,
@@ -215,7 +216,7 @@ const KeyHighlights = ({ entityId, keyHighlights = [], onUpdate }) => {
       </Button>
 
       {/* IMAGE PREVIEW MODAL */}
-      {previewImage && (
+      {previewImage && createPortal(
         <div className="fixed inset-0 z-[999] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
           <button
             onClick={() => setPreviewImage(null)}
@@ -229,11 +230,12 @@ const KeyHighlights = ({ entityId, keyHighlights = [], onUpdate }) => {
             className="max-h-[80vh] max-w-full object-contain rounded-2xl shadow-2xl"
             onClick={() => setPreviewImage(null)}
           />
-        </div>
+        </div>,
+        document.body
       )}
 
       {/* ADD HIGHLIGHTS MODAL */}
-      {isModalOpen && (
+      {isModalOpen && createPortal(
         <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white w-full max-w-3xl rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
 
@@ -374,7 +376,8 @@ const KeyHighlights = ({ entityId, keyHighlights = [], onUpdate }) => {
               </Button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );

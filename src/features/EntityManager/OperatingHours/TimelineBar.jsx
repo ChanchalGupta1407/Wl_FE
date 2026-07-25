@@ -6,9 +6,9 @@ import React from 'react';
  * Supports overnight hours (e.g. 18:00 → 02:00) by rendering two segments.
  */
 const TimelineBar = ({ shifts = [], open, close, status, compact = false }) => {
-  const START_HOUR = 6; // 6 AM
+  const START_HOUR = 0; // 12 AM
   const END_HOUR = 24; // 12 AM (midnight)
-  const TOTAL_HOURS = END_HOUR - START_HOUR; // 18 hours
+  const TOTAL_HOURS = END_HOUR - START_HOUR; // 24 hours
 
   const timeToPercent = (timeStr) => {
     if (!timeStr) return 0;
@@ -122,12 +122,25 @@ const TimelineBar = ({ shifts = [], open, close, status, compact = false }) => {
 
       {/* Time markers (non-compact only) */}
       {!compact && (
-        <div className="flex justify-between mt-1 px-0.5">
-          {[6, 9, 12, 15, 18, 21, 24].map((hr) => (
-            <span key={hr} className="text-[9px] font-medium text-gray-300">
-              {hr === 24 ? '12A' : hr === 12 ? '12P' : hr > 12 ? `${hr - 12}P` : `${hr}A`}
-            </span>
-          ))}
+        <div className="relative mt-1 h-3 w-full px-1">
+          {[0, 4, 8, 12, 16, 20, 24].map((hr, idx, arr) => {
+            const percent = (hr / 24) * 100;
+            const isFirst = idx === 0;
+            const isLast = idx === arr.length - 1;
+            
+            return (
+              <span
+                key={hr}
+                className="absolute text-[9px] font-medium text-gray-300"
+                style={{ 
+                  left: isFirst ? '0%' : isLast ? '100%' : `${percent}%`,
+                  transform: isFirst ? 'none' : isLast ? 'translateX(-100%)' : 'translateX(-50%)',
+                }}
+              >
+                {hr === 24 || hr === 0 ? '12A' : hr === 12 ? '12P' : hr > 12 ? `${hr - 12}P` : `${hr}A`}
+              </span>
+            );
+          })}
         </div>
       )}
     </div>

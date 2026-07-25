@@ -468,9 +468,9 @@ export default function Hero({ title, description }) {
         <div className="text-center mb-4 animate-in fade-in duration-700 delay-450">
           <p className="text-teal-300/50 text-xs font-medium uppercase tracking-[0.2em]">Quick Actions</p>
         </div>
-        <div className="w-full overflow-x-auto hide-scrollbar pb-10 -mb-10 pt-4 z-20 relative px-4 flex sm:justify-center animate-in fade-in slide-in-from-bottom-10 duration-700 delay-500">
+        <div className="w-full overflow-x-auto hide-scrollbar pb-10 -mb-10 pt-24 md:pt-32 -mt-12 md:-mt-16 z-20 relative px-4 flex sm:justify-center animate-in fade-in slide-in-from-bottom-10 duration-700 delay-500">
           <div
-            className="inline-flex items-end gap-4 sm:gap-6 lg:gap-8 px-5 sm:px-10 py-4 sm:py-5 rounded-[2rem] mx-auto min-w-max sm:min-w-0"
+            className="inline-flex items-end gap-3 sm:gap-6 lg:gap-8 px-4 sm:px-10 py-4 sm:py-5 rounded-[2rem] mx-auto min-w-max sm:min-w-0"
             style={{
               background: 'rgba(255,255,255,0.10)',
               backdropFilter: 'blur(20px)',
@@ -483,6 +483,14 @@ export default function Hero({ title, description }) {
             {QUICK_ACTIONS.map((action, i) => {
               const scale = getDockScale(hoveredDockIndex, i);
               const isHovered = hoveredDockIndex === i;
+              const dist = hoveredDockIndex !== null ? Math.abs(hoveredDockIndex - i) : 0;
+              
+              let tx = 0;
+              if (hoveredDockIndex !== null && !isHovered) {
+                const direction = i < hoveredDockIndex ? -1 : 1;
+                tx = direction * (dist === 1 ? 24 : 36);
+              }
+
               return (
                 <HashLink
                   smooth
@@ -492,9 +500,11 @@ export default function Hero({ title, description }) {
                   onMouseEnter={() => setHoveredDockIndex(i)}
                   className="flex flex-col items-center gap-1.5 select-none"
                   style={{
-                    transform: `scale(${scale}) translateY(${isHovered ? '-8px' : hoveredDockIndex !== null && Math.abs(hoveredDockIndex - i) === 1 ? '-3px' : '0px'})`,
+                    transform: `translateX(${tx}px) scale(${scale}) translateY(${isHovered ? '-8px' : dist === 1 ? '-3px' : '0px'})`,
                     transition: 'transform 0.2s cubic-bezier(0.34,1.56,0.64,1)',
                     transformOrigin: 'bottom center',
+                    zIndex: isHovered ? 50 : 10 - dist,
+                    position: 'relative'
                   }}
                 >
                   {/* Icon container */}

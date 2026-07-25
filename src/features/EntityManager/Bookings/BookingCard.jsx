@@ -60,7 +60,7 @@ const BookingCard = ({ booking }) => {
   const statusClasses = {
     CONFIRMED: 'bg-green-100 text-green-600',
     COMPLETED: 'bg-gray-200 text-gray-600',
-    CANCELLED: 'bg-red-100 text-red-600 line-through',
+    CANCELLED: 'bg-red-100 text-red-600',
     PENDING: 'bg-yellow-100 text-yellow-600',
   };
 

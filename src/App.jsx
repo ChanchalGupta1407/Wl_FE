@@ -705,10 +705,14 @@ export default function App() {
         socket.on('connect', () => {});
 
         socket.on('receiveMessage', (message) => {
-          const { conversation: messageConversationId } = message;
-          if (message.sender._id === user_id) {
+          const formattedMessage = {
+            ...message,
+            timestamp: message.createdAt || new Date().toISOString(),
+          };
+          const { conversation: messageConversationId } = formattedMessage;
+          if (formattedMessage.sender._id === user_id) {
             // This is a confirmation for an optimistically sent message, or a message we sent from another tab
-            dispatch(addMessage({ message, currentUserId: user_id })); // Update the message in chatSlice
+            dispatch(addMessage({ message: formattedMessage, currentUserId: user_id })); // Update the message in chatSlice
           } else if (
             !isWidgetOpenRef.current ||
             (isWidgetOpenRef.current && activeConversationIdRef.current !== messageConversationId)
@@ -718,15 +722,15 @@ export default function App() {
             dispatch(
               addNotification({
                 type: 'message',
-                message: `New message from ${message.sender.name}: ${message.content}`,
+                message: `New message from ${formattedMessage.sender.name}: ${formattedMessage.content}`,
                 conversationId: messageConversationId,
-                senderId: message.sender._id,
+                senderId: formattedMessage.sender._id,
               }),
             );
-            toastService.info(`New message from ${message.sender.name}`);
+            toastService.info(`New message from ${formattedMessage.sender.name}`);
           } else {
             // If chat widget is open and message is for the active conversation, just add to chat
-            dispatch(addMessage({ message, currentUserId: user_id }));
+            dispatch(addMessage({ message: formattedMessage, currentUserId: user_id }));
           }
         });
 

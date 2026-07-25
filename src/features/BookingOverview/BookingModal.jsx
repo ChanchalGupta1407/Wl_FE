@@ -31,7 +31,7 @@ import { formatTo12Hour } from '../../utils/timeUtils';
 import { getTimeConstraints } from '../../utils/timeConstraints';
 import CommonDatePicker from '../../components/CommonDatePicker';
 import CommonTimePicker from '../../components/CommonTimePicker';
-import { MdLock } from 'react-icons/md';
+import { MdLock, MdArrowBack, MdLocalOffer, MdClose } from 'react-icons/md';
 
 // Reusable InputCard component for consistent styling
 // eslint-disable-next-line react/display-name
@@ -182,6 +182,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
   const [promoCode, setPromoCode] = useState('');
   const [promoApplied, setPromoApplied] = useState(null);
   const [promoError, setPromoError] = useState('');
+  const [showAllPromosScreen, setShowAllPromosScreen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isPaymentInProgress, setIsPaymentInProgress] = useState(false);
   const [formData, setFormData] = useState({
@@ -270,21 +271,26 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
     { skip: !formData.entity_id || isReschedule }
   );
 
+  const displayWorkspace = isReschedule ? entityData?.data || workspace : workspace;
+
+  const userCreditPoints = creditPointsData?.creditBalance || 0; // Accessing creditBalance
+
+  const [calculateBookingPrice, { data: priceData, isLoading: isCalculatingPrice }] = useCalculateBookingPriceMutation();
+
   const availablePromos = useMemo(() => {
     if (!promoCodesData?.data) return [];
     return promoCodesData.data.filter((promo) => {
       const isExpired = (promo.valid_until || promo.validUntil) 
         ? new Date(promo.valid_until || promo.validUntil) < new Date() 
         : false;
+        
+      if (priceData?.subscriptionInfo?.isActive && promo.special_promo_config?.is_special) {
+         return false; // Skip this promo as it cannot be used with active subscription
+      }
+      
       return promo.apply_to_bookings && !promo.is_hidden && !isExpired;
     });
-  }, [promoCodesData]);
-
-  const displayWorkspace = isReschedule ? entityData?.data || workspace : workspace;
-
-  const userCreditPoints = creditPointsData?.creditBalance || 0; // Accessing creditBalance
-
-  const [calculateBookingPrice, { data: priceData }] = useCalculateBookingPriceMutation();
+  }, [promoCodesData, priceData]);
 
   useEffect(() => {
     // --- Reschedule Duration Logic ---
@@ -379,6 +385,24 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
     }
     return 0;
   }, [priceData]);
+
+  const bestPromo = useMemo(() => {
+    if (!availablePromos || availablePromos.length === 0) return null;
+    return [...availablePromos].sort((a, b) => {
+        const calculateSavings = (promo) => {
+            if (promo.discount_type === 'percentage') {
+                return (baseAmount * promo.discount_value) / 100;
+            } else if (promo.discount_type === 'fixed_amount') {
+                return Math.min(baseAmount, promo.discount_value);
+            } else if (promo.discount_type === 'free_hours') {
+                const hourlyRate = (priceData?.payableHours > 0) ? ((priceData.originalAmount || baseAmount) / priceData.payableHours) : 149;
+                return (promo.free_hours_value || promo.discount_value || 1) * hourlyRate;
+            }
+            return 0;
+        };
+        return calculateSavings(b) - calculateSavings(a);
+    })[0];
+  }, [availablePromos, baseAmount, priceData]);
 
   const calculatedPointsEarned = useMemo(() => {
     if (!priceData || !payableAmount) return 0;
@@ -654,7 +678,16 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
       startTimeConstraints.defaultTime &&
       !startTimeConstraints.closedDay
     ) {
-      setFormData((prev) => ({ ...prev, booking_start_time: startTimeConstraints.defaultTime }));
+      const defaultStart = startTimeConstraints.defaultTime;
+      const [h, m] = defaultStart.split(':').map(Number);
+      const newH = (h + 1) % 24;
+      const defaultEnd = `${String(newH).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+      
+      setFormData((prev) => ({ 
+        ...prev, 
+        booking_start_time: defaultStart,
+        booking_end_time: prev.booking_end_time || defaultEnd
+      }));
     }
   }, [
     formData.booking_start_date,
@@ -1464,8 +1497,16 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                           variant="v2"
                           value={formData.booking_start_time}
                           onChange={(val) => {
-                            setFormData((prev) => ({ ...prev, booking_start_time: val }));
-                            setErrors((prev) => ({ ...prev, booking_start_time: undefined }));
+                            setFormData((prev) => {
+                              const updates = { ...prev, booking_start_time: val };
+                              if (val && !prev.booking_end_time && !isReschedule) {
+                                const [h, m] = val.split(':').map(Number);
+                                const newH = (h + 1) % 24;
+                                updates.booking_end_time = `${String(newH).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+                              }
+                              return updates;
+                            });
+                            setErrors((prev) => ({ ...prev, booking_start_time: undefined, booking_end_time: undefined }));
                           }}
                           disabled={isExtension}
                           className="w-full"
@@ -1476,51 +1517,48 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                           defaultTime={startTimeConstraints.defaultTime}
                         />
                       </div>
+                      {startTimeConstraints.closedDay && (
+                        <p className="text-red-500 text-xs mt-1 font-medium bg-red-50 p-1.5 rounded-md border border-red-100">
+                          No available time slots for the selected date. Please choose a different date.
+                        </p>
+                      )}
                       {errors.booking_start_time && (
                         <p className="text-red-500 text-xs">{errors.booking_start_time}</p>
                       )}
-                      {isReschedule && (
-                        <div className="flex gap-2 mt-1">
-                          <Button
-                            type="button"
-                            size="xs"
-                            onClick={() => {
-                              if (!formData.booking_start_time) return;
-                              const [h, m] = formData.booking_start_time.split(':').map(Number);
-                              let newMin = h * 60 + m - 30;
-                              if (newMin < 0) newMin += 24 * 60;
-                              const newH = Math.floor(newMin / 60) % 24;
-                              const newM = newMin % 60;
-                              setFormData((prev) => ({
-                                ...prev,
-                                booking_start_time: `${String(newH).padStart(2, '0')}:${String(newM).padStart(2, '0')}`,
-                              }));
-                            }}
-                            className="bg-gray-200 text-gray-700 px-2 rounded"
-                          >
-                            - 30m
-                          </Button>
-                          <Button
-                            type="button"
-                            size="xs"
-                            onClick={() => {
-                              if (!formData.booking_start_time) return;
-                              const [h, m] = formData.booking_start_time.split(':').map(Number);
-                              let newMin = h * 60 + m + 30;
-                              if (newMin >= 24 * 60) newMin -= 24 * 60;
-                              const newH = Math.floor(newMin / 60) % 24;
-                              const newM = newMin % 60;
-                              setFormData((prev) => ({
-                                ...prev,
-                                booking_start_time: `${String(newH).padStart(2, '0')}:${String(newM).padStart(2, '0')}`,
-                              }));
-                            }}
-                            className="bg-gray-200 text-gray-700 px-2 rounded"
-                          >
-                            + 30m
-                          </Button>
+                      {!isExtension && (
+                        <div className="flex flex-wrap gap-2 mt-2">
+                          {[-60, -30, 30, 60].map((offset) => (
+                            <Button
+                              key={offset}
+                              type="button"
+                              size="xs"
+                              onClick={() => {
+                                if (!formData.booking_start_time) return;
+                                const [h, m] = formData.booking_start_time.split(':').map(Number);
+                                let newMin = h * 60 + m + offset;
+                                if (newMin < 0) newMin += 24 * 60;
+                                if (newMin >= 24 * 60) newMin -= 24 * 60;
+                                const newH = Math.floor(newMin / 60) % 24;
+                                const newM = newMin % 60;
+                                const newTime = `${String(newH).padStart(2, '0')}:${String(newM).padStart(2, '0')}`;
+                                
+                                setFormData((prev) => {
+                                  const updates = { ...prev, booking_start_time: newTime };
+                                  if (!prev.booking_end_time && !isReschedule) {
+                                    const newEndH = (newH + 1) % 24;
+                                    updates.booking_end_time = `${String(newEndH).padStart(2, '0')}:${String(newM).padStart(2, '0')}`;
+                                  }
+                                  return updates;
+                                });
+                              }}
+                              className="bg-gray-100 hover:bg-gray-200 text-gray-700 px-2 py-1 rounded text-xs font-medium transition-colors"
+                            >
+                              {offset > 0 ? '+' : '-'}{Math.abs(offset) === 60 ? '1h' : '30m'}
+                            </Button>
+                          ))}
                         </div>
                       )}
+
                     </div>
 
                     {/* End Time */}
@@ -1547,8 +1585,40 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                           defaultTime={endTimeConstraints.defaultTime}
                         />
                       </div>
+                      {endTimeConstraints.closedDay && (
+                        <p className="text-red-500 text-xs mt-1 font-medium bg-red-50 p-1.5 rounded-md border border-red-100">
+                          No available time slots for the selected date. Please choose a different date.
+                        </p>
+                      )}
                       {errors.booking_end_time && (
                         <p className="text-red-500 text-xs">{errors.booking_end_time}</p>
+                      )}
+                      {!isReschedule && !isExtension && (
+                        <div className="flex flex-wrap gap-2 mt-2">
+                          {[-60, -30, 30, 60].map((offset) => (
+                            <Button
+                              key={offset}
+                              type="button"
+                              size="xs"
+                              onClick={() => {
+                                if (!formData.booking_end_time) return;
+                                const [h, m] = formData.booking_end_time.split(':').map(Number);
+                                let newMin = h * 60 + m + offset;
+                                if (newMin < 0) newMin += 24 * 60;
+                                if (newMin >= 24 * 60) newMin -= 24 * 60;
+                                const newH = Math.floor(newMin / 60) % 24;
+                                const newM = newMin % 60;
+                                setFormData((prev) => ({
+                                  ...prev,
+                                  booking_end_time: `${String(newH).padStart(2, '0')}:${String(newM).padStart(2, '0')}`,
+                                }));
+                              }}
+                              className="bg-gray-100 hover:bg-gray-200 text-gray-700 px-2 py-1 rounded text-xs font-medium transition-colors"
+                            >
+                              {offset > 0 ? '+' : '-'}{Math.abs(offset) === 60 ? '1h' : '30m'}
+                            </Button>
+                          ))}
+                        </div>
                       )}
                     </div>
                   </div>
@@ -1835,10 +1905,78 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                 </div>
 
               {/* Step 2: Booking Summary & Payment with Credit Points */}
-              <div className={`flex-1 space-y-4 ${step === 2 ? 'block' : 'hidden md:block'}`}>
-                  <h3 className="font-semibold text-lg text-center">Booking Summary & Payment</h3>
+              <div className={`flex-1 ${step === 2 ? 'block' : 'hidden md:block'} overflow-y-auto pr-1`}>
+                 {showAllPromosScreen ? (
+                    <div className="space-y-4 animate-fadeIn">
+                       <div className="flex items-center gap-3 mb-4 pb-3 border-b border-gray-100">
+                          <button 
+                             onClick={() => setShowAllPromosScreen(false)} 
+                             className="p-1.5 hover:bg-gray-100 rounded-full transition-colors"
+                          >
+                             <MdArrowBack className="w-5 h-5 text-gray-700" />
+                          </button>
+                          <h3 className="font-semibold text-lg text-gray-800">Available Offers</h3>
+                       </div>
+                       
+                       <div className="space-y-3">
+                          {availablePromos.map(promo => (
+                             <div key={promo._id} className="border border-gray-200 hover:border-teal-300 rounded-xl p-4 transition-all bg-white shadow-sm hover:shadow-md">
+                                <div className="flex justify-between items-start mb-2">
+                                   <div className="flex items-center gap-2">
+                                      <div className="bg-teal-50 p-1.5 rounded-lg border border-teal-100">
+                                         <MdLocalOffer className="w-4 h-4 text-teal-600" />
+                                      </div>
+                                      <span className="font-bold text-gray-800 uppercase tracking-wide bg-gray-50 px-2 py-0.5 rounded border border-gray-200">{promo.code}</span>
+                                   </div>
+                                   <button
+                                      type="button"
+                                      onClick={() => {
+                                         setPromoCode(promo.code);
+                                         setPromoError('');
+                                         setShowAllPromosScreen(false);
+                                      }}
+                                      className="text-teal-600 font-semibold text-sm hover:text-teal-800 hover:underline px-2 py-1"
+                                   >
+                                      Apply
+                                   </button>
+                                </div>
+                                <div className="text-sm font-medium text-gray-800 mb-1">
+                                    {promo.discount_type === 'percentage'
+                                      ? `${promo.discount_value}% OFF up to ₹${promo.max_discount || '500'}`
+                                      : promo.discount_type === 'fixed_amount'
+                                      ? `Flat ₹${promo.discount_value} OFF`
+                                      : promo.discount_type === 'free_hours'
+                                      ? `${promo.free_hours_value || promo.discount_value} Hours Free`
+                                      : 'Special Offer'}
+                                </div>
+                                <p className="text-xs text-gray-500 mb-2">
+                                   {promo.description || promo.terms || 'Get exclusive savings on this booking.'}
+                                </p>
+                                <div className="bg-gray-50 p-2 rounded text-[10px] text-gray-500 space-y-1">
+                                   <div className="flex gap-1 items-start">
+                                      <span>•</span>
+                                      <span>Cannot be combined with other offers or subscription hours unless specified.</span>
+                                   </div>
+                                   <div className="flex gap-1 items-start">
+                                      <span>•</span>
+                                      <span>Subject to availability and standard venue liability guidelines.</span>
+                                   </div>
+                                   {(promo.valid_until || promo.validUntil) && (
+                                     <div className="flex gap-1 items-start">
+                                        <span>•</span>
+                                        <span>Valid until {new Date(promo.valid_until || promo.validUntil).toLocaleDateString()}.</span>
+                                     </div>
+                                   )}
+                                </div>
+                             </div>
+                          ))}
+                       </div>
+                    </div>
+                 ) : (
+                    <div className="space-y-4">
+                       <h3 className="font-semibold text-lg text-center">Booking Summary & Payment</h3>
 
-                  <div className="grid grid-cols-1 gap-4">
+                       <div className="grid grid-cols-1 gap-4">
                     {[
                       ['Booking Type', formData.booking_type],
                       ['Booking Name', formData.booking_name],
@@ -1922,51 +2060,78 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
 
                       {promoError && <p className="text-red-500 text-sm mt-2">{promoError}</p>}
 
-                      {!promoApplied && availablePromos.length > 0 && (
+                      {!promoApplied && availablePromos.length > 0 && bestPromo && (
                         <div className="mt-3">
-                          <p className="text-xs text-gray-500 mb-2 font-medium">Available Offers</p>
-                          <div 
-                            className="flex gap-2 overflow-x-auto pb-1" 
-                            style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
-                          >
-                            <style>{`.hide-scrollbar::-webkit-scrollbar { display: none; }`}</style>
-                            <div className="flex gap-2 hide-scrollbar">
-                              {availablePromos.map((promo) => (
-                                <button
-                                  key={promo._id}
-                                  type="button"
-                                  onClick={() => {
-                                    setPromoCode(promo.code);
-                                    setPromoError('');
-                                  }}
-                                  className="flex-shrink-0 bg-teal-50 border border-teal-100 hover:border-[#0d9488] rounded-md px-3 py-1.5 text-left transition-colors"
-                                >
-                                  <div className="text-xs font-bold text-[#0d9488]">{promo.code}</div>
-                                  <div className="text-[10px] text-teal-700 mt-0.5 whitespace-nowrap">
-                                    {promo.discount_type === 'percentage'
-                                      ? `${promo.discount_value}% OFF`
-                                      : promo.discount_type === 'fixed_amount'
-                                      ? `₹${promo.discount_value} OFF`
-                                      : promo.discount_type === 'free_hours'
-                                      ? `${promo.free_hours_value || promo.discount_value} Hours Free`
-                                      : 'Special Offer'}
-                                  </div>
-                                </button>
-                              ))}
+                          <p className="text-sm font-semibold text-gray-700 mb-2">Best Offer For You</p>
+                          <div className="border border-teal-200 bg-teal-50 rounded-xl p-3 flex items-center justify-between shadow-sm">
+                            <div className="flex items-start gap-2">
+                               <div className="mt-0.5"><MdLocalOffer className="w-5 h-5 text-teal-600" /></div>
+                               <div>
+                                  <span className="font-bold text-teal-800 bg-teal-100 px-2 py-0.5 rounded text-sm uppercase tracking-wide border border-teal-200">{bestPromo.code}</span>
+                                  <p className="text-xs text-teal-700 mt-1 font-medium">
+                                    {bestPromo.discount_type === 'percentage'
+                                      ? `Get ${bestPromo.discount_value}% OFF on this booking`
+                                      : bestPromo.discount_type === 'fixed_amount'
+                                      ? `Flat ₹${bestPromo.discount_value} OFF on this booking`
+                                      : bestPromo.discount_type === 'free_hours'
+                                      ? `Get ${bestPromo.free_hours_value || bestPromo.discount_value} Hours Free`
+                                      : 'Special Offer applied'}
+                                  </p>
+                               </div>
                             </div>
+                            <button
+                                type="button"
+                                onClick={() => {
+                                  setPromoCode(bestPromo.code);
+                                  setPromoError('');
+                                }}
+                                className="bg-teal-600 hover:bg-teal-700 text-white px-3 py-1.5 rounded-lg text-sm font-semibold transition-colors"
+                            >
+                                Apply
+                            </button>
                           </div>
+                          
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setShowAllPromosScreen(true);
+                              if (scrollRef.current) {
+                                scrollRef.current.scrollTo({ top: 0, behavior: 'smooth' });
+                              }
+                            }}
+                            className="mt-3 text-[#0d9488] text-sm font-semibold hover:underline flex items-center gap-1"
+                          >
+                            View more offers
+                          </button>
                         </div>
                       )}
 
                       {promoApplied && (
-                        <div className="mt-3 p-2 bg-green-50 rounded-lg">
-                          <div className="flex justify-between text-sm">
-                            <span className="text-green-700">Discount Applied:</span>
-                            <span className="font-semibold text-green-700">
-                              {promoApplied.promo_type === 'free_hours'
-                                ? 'FREE BOOKING'
-                                : `-₹${promoApplied.discount_amount}`}
-                            </span>
+                        <div className="mt-3 p-2.5 bg-green-50 rounded-lg border border-green-100 shadow-sm">
+                          <div className="flex justify-between items-center text-sm">
+                            <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
+                              <span className="text-green-700 font-medium">Discount Applied</span>
+                              <span className="font-bold text-green-800 bg-green-100/80 px-2 py-0.5 rounded text-xs uppercase tracking-wide border border-green-200">{promoCode}</span>
+                            </div>
+                            <div className="flex items-center gap-3">
+                              <span className="font-bold text-green-700">
+                                {promoApplied.promo_type === 'free_hours'
+                                  ? 'FREE'
+                                  : `-₹${promoApplied.discount_amount}`}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setPromoCode('');
+                                  setPromoApplied(null);
+                                  setPromoError('');
+                                }}
+                                className="text-green-600/60 hover:text-red-500 transition-colors p-1 rounded-full hover:bg-red-50"
+                                title="Remove Promo Code"
+                              >
+                                <MdClose className="w-4 h-4" />
+                              </button>
+                            </div>
                           </div>
                         </div>
                       )}
@@ -2130,13 +2295,15 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                   <div className="mt-4">
                     <InputCard label="Payment Method">
                       <div className="w-full border rounded p-2 bg-gray-50">
-                        {payableAmount === 0
-                          ? promoApplied
-                            ? 'Promotional Offer'
-                            : baseAmount === 0
-                              ? 'Covered by Subscription'
-                              : 'Paid with Credit Points'
-                          : 'Razorpay'}
+                        {isCalculatingPrice
+                          ? 'Calculating...'
+                          : payableAmount === 0
+                            ? promoApplied
+                              ? 'Promotional Offer'
+                              : baseAmount === 0
+                                ? 'Covered by Subscription'
+                                : 'Paid with Credit Points'
+                            : 'Razorpay'}
                       </div>
                     </InputCard>
                   </div>
@@ -2146,7 +2313,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                     <Button
                       type="button"
                       onClick={handleSubmit}
-                      disabled={isSubmitting || isLoading || isPaymentInProgress}
+                      disabled={isSubmitting || isLoading || isPaymentInProgress || !!promoError}
                       className="bg-[#0d9488] text-white py-1.5 px-4 rounded-lg transition disabled:opacity-60 w-full"
                       title={payableAmount === 0 ? 'Confirm Booking' : 'Pay Now'}
                     >
@@ -2162,7 +2329,9 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                     </Button>
                   </div>
                 </div>
+                )}
               </div>
+            </div>
           ) : step === 3 ? (
             <div className="space-y-6 p-6 text-center animate-fadeIn">
               <div className="w-20 h-20 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-4">

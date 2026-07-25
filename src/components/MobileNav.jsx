@@ -82,7 +82,7 @@ const MobileNav = () => {
           { title: 'My Events', icon: <Icon name="MyCreditsWhite" className={iconClass} />, path: '/entity-manager/entity-events', activePaths: ['/entity-manager/entity-events', '/entity-manager/events/detail', '/entity-manager/events/create', '/entity-manager/events/edit'] },
           { title: 'Bookings', icon: <Icon name="Bookings" className={iconClass} />, path: '/entity-manager/all-bookings' },
           { title: 'Profile', icon: <Icon name="ProfileWhite" className={iconClass} />, path: '/entity-manager/profile' },
-          { title: 'Wallet', icon: <Icon name="WalletWhite_2" className={iconClass} />, path: '/entity-manager/wallet' },
+          { title: 'Wallet', icon: <Icon name="WalletWhite" className={iconClass} />, path: '/entity-manager/wallet' },
           { title: 'Tables', icon: <Icon name="Tables" className={iconClass} />, path: '/entity-manager/table-management' },
           { title: 'Menu', icon: <Icon name="MenuManagementWebp" className={iconClass} />, path: '/entity-manager/menu' },
           { title: 'Food Orders', icon: <Icon name="FoodOrdersWebp" className={iconClass} />, path: '/entity-manager/food-orders' },
@@ -102,7 +102,8 @@ const MobileNav = () => {
           { title: 'Subscription', icon: <Icon name="Subscription" className={iconClass} />, path: '/org/subscription' },
         ];
       case 'admin':
-        return [
+        const hasMarketingPermission = user?.permissions?.includes('marketing') ?? true;
+        const baseAdminItems = [
           { title: 'Dashboard', icon: <Icon name="Dashboard" className={iconClass} />, path: '/admin/dashboard' },
           { title: 'Event Mgmt', icon: <Icon name="UsersWhite" className={iconClass} />, path: '/admin/event-approvals', activePaths: ['/admin/event-approvals', '/admin/all-events', '/admin/change-requests', '/admin/events'] },
           { title: 'Entities', icon: <Icon name="Entities" className={iconClass} />, path: '/admin/entities' },
@@ -111,17 +112,26 @@ const MobileNav = () => {
           { title: 'Organisations', icon: <Icon name="Organization" className={iconClass} />, path: '/admin/organisations' },
           { title: 'Master Data', icon: <Icon name="MasterData" className={iconClass} />, path: '/admin/master-data' },
           { title: 'Referrals', icon: <Icon name="Referrals" className={iconClass} />, path: '/admin/referral-management' },
+          { title: 'Lead Mgmt', icon: <Icon name="Entities" className={iconClass} />, path: '/admin/leads' },
+        ];
+        
+        if (hasMarketingPermission) {
+          baseAdminItems.push({ title: 'Email Campaigns', icon: <Icon name="Entities" className={iconClass} />, path: '/admin/email-campaigns' });
+        }
+        
+        return [
+          ...baseAdminItems,
           { title: 'Plans', icon: <Icon name="Plans" className={iconClass} />, path: '/admin/plans' },
           { title: 'Promo-Codes', icon: <Icon name="Bookings" className={iconClass} />, path: '/admin/promo-codes' },
           { title: 'Subscriptions', icon: <Icon name="Subscription" className={iconClass} />, path: '/admin/subscriptions' },
-          { title: 'Cashout', icon: <Icon name="WalletWhite_2" className={iconClass} />, path: '/admin/cashout-requests' },
+          { title: 'Cashout', icon: <Icon name="WalletWhite" className={iconClass} />, path: '/admin/cashout-requests' },
           { title: 'Help & Support', icon: <Icon name="QuestionMark" className={iconClass} />, path: '/admin/support-tickets' },
         ];
       case 'referral_partner':
         return [
           { title: 'Dashboard', icon: <Icon name="Dashboard" className={iconClass} />, path: '/referral-partner/dashboard' },
           { title: 'My Referrals', icon: <Icon name="ReferralsWhite" className={iconClass} />, path: '/referral-partner/referrals' },
-          { title: 'Wallet', icon: <Icon name="WalletWhite_2" className={iconClass} />, path: '/referral-partner/wallet' },
+          { title: 'Wallet', icon: <Icon name="WalletWhite" className={iconClass} />, path: '/referral-partner/wallet' },
         ];
       default:
         return [];

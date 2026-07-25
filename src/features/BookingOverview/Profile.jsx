@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import toastService from '@/utils/toastService';
 import { useDispatch } from 'react-redux';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate, useOutletContext } from 'react-router-dom';
 import {
   useGetCurrentUserDetailsQuery,
   useUpdateUserDetailsMutation,
@@ -30,6 +30,7 @@ const ProfessionalProfile = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const location = useLocation();
+  const { open } = useOutletContext() || { open: true };
   const { data: fetchedUserData, isLoading, refetch } = useGetCurrentUserDetailsQuery();
   const [updateUserDetails, { isLoading: isUpdating }] = useUpdateUserDetailsMutation();
   const { data: notificationPrefs = {} } = useGetNotificationPreferencesQuery();
@@ -66,6 +67,68 @@ const ProfessionalProfile = () => {
   const [website, setWebsite] = useState('');
   const [defaultVisibility, setDefaultVisibility] = useState(true);
   const [hideMyRegularStatus, setHideMyRegularStatus] = useState(false);
+
+  const hasChanges = React.useMemo(() => {
+    if (!fetchedUserData?.data?.user) return false;
+    const user = fetchedUserData.data.user;
+    const current = {
+      name: name || '',
+      email: email || '',
+      contactNo: contactNo || '',
+      bio: bio || '',
+      company: company || '',
+      designation: designation || '',
+      website: website || '',
+      linkedin: linkedin || '',
+      instagram: instagram || '',
+      defaultVisibility,
+      hideMyRegularStatus,
+      address: {
+        street: address?.street || '',
+        city: address?.city || '',
+        state: address?.state || '',
+        pincode: address?.pincode || '',
+        country: address?.country || 'India'
+      },
+      workAddress: {
+        street: workAddress?.street || '',
+        city: workAddress?.city || '',
+        state: workAddress?.state || '',
+        pincode: workAddress?.pincode || '',
+        country: workAddress?.country || 'India'
+      }
+    };
+    
+    const initial = {
+      name: shouldHideDerivedProfileName(user) ? '' : user?.name || '',
+      email: user?.email || '',
+      contactNo: user?.contact_no || '',
+      bio: user?.bio || '',
+      company: user?.company || '',
+      designation: user?.designation || '',
+      website: user?.website || '',
+      linkedin: user?.linkedin || '',
+      instagram: user?.instagram || '',
+      defaultVisibility: user?.communitySettings?.defaultVisibility ?? true,
+      hideMyRegularStatus: user?.communitySettings?.hideMyRegularStatus || false,
+      address: {
+        street: user?.address?.street || '',
+        city: user?.address?.city || '',
+        state: user?.address?.state || '',
+        pincode: user?.address?.pincode || '',
+        country: user?.address?.country || 'India'
+      },
+      workAddress: {
+        street: user?.workLocation?.street || '',
+        city: user?.workLocation?.city || '',
+        state: user?.workLocation?.state || '',
+        pincode: user?.workLocation?.pincode || '',
+        country: user?.workLocation?.country || 'India'
+      }
+    };
+    
+    return JSON.stringify(current) !== JSON.stringify(initial) || selectedFile !== null;
+  }, [fetchedUserData, name, email, contactNo, bio, company, designation, website, linkedin, instagram, defaultVisibility, hideMyRegularStatus, selectedFile, address, workAddress]);
 
   const [uploadFile] = useUploadFileMutation();
   const hasPasswordSet = fetchedUserData?.data?.user?.hasPasswordSet !== false;
@@ -719,8 +782,8 @@ const ProfessionalProfile = () => {
 
           {/* Action Buttons - Sticky Footer */}
           {isEditing && (
-            <div className="fixed bottom-[64px] lg:bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-3 md:p-4 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] z-40">
-              <div className="max-w-4xl mx-auto w-full flex justify-end gap-3 px-4 md:px-0">
+            <div className={`fixed bottom-[64px] lg:bottom-0 ${open ? 'lg:left-64' : 'lg:left-16'} left-0 right-0 bg-white border-t border-gray-200 p-3 md:p-4 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] z-40 transition-all duration-300`}>
+              <div className="max-w-4xl mx-auto w-full flex justify-end gap-3 px-4 lg:px-8">
                 <Button
                   type="button"
                   onClick={() => {
@@ -748,8 +811,8 @@ const ProfessionalProfile = () => {
                 <Button
                   type="submit"
                   onClick={handleSave}
-                  disabled={isUpdating}
-                  className={`flex justify-center py-2 px-6 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-teal-600 hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-500 disabled:opacity-50 disabled:cursor-not-allowed w-full sm:w-auto ${isUpdating
+                  disabled={isUpdating || !hasChanges}
+                  className={`flex justify-center py-2 px-6 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-teal-600 hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-500 disabled:opacity-50 disabled:cursor-not-allowed w-full sm:w-auto ${(isUpdating || !hasChanges)
                       ? 'opacity-50 cursor-not-allowed'
                       : ''
                     }`}

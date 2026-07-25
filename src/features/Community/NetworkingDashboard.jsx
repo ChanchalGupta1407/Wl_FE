@@ -6,12 +6,14 @@ import {
   useRespondToConnectionMutation,
   useBlockConnectionMutation,
   useDiscoverPeopleQuery,
+  useSendConnectionRequestMutation,
 } from '../../store/services/communityApi';
 import DashboardHeader from '../../components/DashboardHeader';
 import { setActiveConversation, setWidgetOpen } from '../../store/slices/chatSlice';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/features/BookingOverview/ui/tabs';
 import Loading from '../../components/Loading';
 import UserCard from './UserCard';
+import UserCardSkeleton from './UserCardSkeleton';
 import toastService from '../../utils/toastService';
 import Icon from '../../components/Icon/Icon';
 import Button from '@/components/common/Button';
@@ -42,6 +44,7 @@ const NetworkingDashboard = () => {
 
   const [respond] = useRespondToConnectionMutation();
   const [blockUser] = useBlockConnectionMutation();
+  const [sendConnection] = useSendConnectionRequestMutation();
   const { data: subscriptionData } = useGetSubscriptionStatusQuery();
   const subscriptionTier = subscriptionData?.data?.plan?.tier ?? 0;
   const hasActiveSubscription = subscriptionData?.data?.status === 'active';
@@ -74,6 +77,15 @@ const NetworkingDashboard = () => {
       toastService.success(action === 'accept' ? 'Connection established!' : 'Intrerest ignored');
     } catch (err) {
       toastService.error(err?.data?.message || 'Failed to respond');
+    }
+  };
+
+  const handleConnect = async (userId) => {
+    try {
+      await sendConnection({ toUserId: userId }).unwrap();
+      toastService.success('Connection interest sent!');
+    } catch (err) {
+      toastService.error(err?.data?.message || 'Failed to send interest');
     }
   };
 
@@ -123,90 +135,116 @@ const NetworkingDashboard = () => {
 
       <div className="flex-1 overflow-y-auto w-full">
         {/* Luminous Hero Section */}
-        <div className="bg-[#0d9488] text-white pt-12 pb-24 px-6 overflow-hidden relative shadow-[inset_0_-20px_40px_rgba(0,0,0,0.1)]">
-          <div className="max-w-6xl mx-auto relative z-10">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-8">
-              <div className="max-w-2xl transform transition-all hover:scale-[1.01] duration-500">
-                <span className="inline-flex items-center gap-2 px-3 py-1 bg-white/20 backdrop-blur-md text-white rounded-full text-[10px] font-semibold uppercase tracking-widest mb-4 border border-white/20">
-                  <Icon name="SecuredPayment" className="w-3 h-3" />
-                  Verified Professional Network
-                </span>
-                <h1 className="text-2xl sm:text-3xl md:text-6xl mb-6 tracking-tight leading-[1.1]">
-                  Building <span className="text-emerald-100">Better</span> <br />
-                  Professional <span className="underline decoration-emerald-200/40 underline-offset-8">Hub</span>
-                </h1>
-                <p className="text-emerald-50/90 text-sm sm:text-base md:text-lg max-w-xl font-medium leading-relaxed">
-                  Connect with fellow entrepreneurs, digital nomads, and remote workers visiting WorkLeisure spaces in real-time.
-                </p>
+        {acceptedCount > 0 ? (
+          <div className="bg-[#0d9488] text-white pt-6 pb-12 px-6 overflow-hidden relative shadow-[inset_0_-10px_20px_rgba(0,0,0,0.1)]">
+            <div className="max-w-6xl mx-auto relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+              <div className="flex-1 transform transition-all hover:scale-[1.01] duration-500">
+                <h1 className="text-xl sm:text-2xl md:text-3xl font-semibold tracking-tight">Your Professional Hub</h1>
+                <p className="text-emerald-50 text-sm font-medium mt-1">Connect with fellow professionals in real-time.</p>
               </div>
-
-              <div className="flex gap-4">
-                <div className="bg-white/10 backdrop-blur-xl border border-white/20 p-6 sm:p-7 rounded-lg w-32 sm:w-36 text-center transform transition-all hover:translate-y-[-4px] hover:shadow-2xl duration-300">
-                  <div className="text-3xl sm:text-4xl font-bold text-white">{acceptedCount}</div>
-                  <div className="text-[9px] sm:text-[10px] text-emerald-100 uppercase tracking-widest mt-2 font-bold">Connections</div>
+              <div className="flex gap-3">
+                <div className="bg-white/10 backdrop-blur-md border border-white/20 p-3 sm:p-4 rounded-lg min-w-[80px] text-center shadow-lg">
+                  <div className="text-xl sm:text-2xl font-bold text-white">{acceptedCount}</div>
+                  <div className="text-[9px] text-emerald-100 uppercase font-bold tracking-wider mt-1">Connections</div>
                 </div>
-                <div className="bg-white/10 backdrop-blur-xl border border-white/20 p-6 sm:p-7 rounded-lg w-32 sm:w-36 text-center transform transition-all hover:translate-y-[-4px] hover:shadow-2xl duration-300">
-                  <div className="text-3xl sm:text-4xl font-bold text-emerald-100">{pendingCount}</div>
-                  <div className="text-[9px] sm:text-[10px] text-emerald-100 uppercase tracking-widest mt-2 font-bold">Interests</div>
+                <div className="bg-white/10 backdrop-blur-md border border-white/20 p-3 sm:p-4 rounded-lg min-w-[80px] text-center shadow-lg">
+                  <div className="text-xl sm:text-2xl font-bold text-emerald-100">{pendingCount}</div>
+                  <div className="text-[9px] text-emerald-100 uppercase font-bold tracking-wider mt-1">Interests</div>
                 </div>
               </div>
             </div>
+            {/* Luminous Decorative Elements */}
+            <div className="absolute top-0 right-0 w-[300px] h-[300px] bg-white opacity-10 rounded-full blur-[80px] -mr-32 -mt-32"></div>
+            <div className="absolute bottom-0 left-0 w-32 h-32 bg-emerald-300/20 rounded-full blur-2xl -ml-12 -mb-12"></div>
           </div>
+        ) : (
+          <div className="bg-[#0d9488] text-white pt-12 pb-24 px-6 overflow-hidden relative shadow-[inset_0_-20px_40px_rgba(0,0,0,0.1)]">
+            <div className="max-w-6xl mx-auto relative z-10">
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-8">
+                <div className="max-w-2xl transform transition-all hover:scale-[1.01] duration-500">
+                  <span className="inline-flex items-center gap-2 px-3 py-1 bg-white/20 backdrop-blur-md text-white rounded-full text-[10px] font-semibold uppercase tracking-widest mb-4 border border-white/20">
+                    <Icon name="SecuredPayment" className="w-3 h-3" />
+                    Verified Professional Network
+                  </span>
+                  <h1 className="text-2xl sm:text-3xl md:text-6xl mb-6 tracking-tight leading-[1.1]">
+                    Building <span className="text-emerald-100">Better</span> <br />
+                    Professional <span className="underline decoration-emerald-200/40 underline-offset-8">Hub</span>
+                  </h1>
+                  <p className="text-emerald-50/90 text-sm sm:text-base md:text-lg max-w-xl font-medium leading-relaxed">
+                    Connect with fellow entrepreneurs, digital nomads, and remote workers visiting WorkLeisure spaces in real-time.
+                  </p>
+                </div>
 
-          {/* Luminous Decorative Elements */}
-          <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-white opacity-10 rounded-full blur-[120px] -mr-48 -mt-48"></div>
-          <div className="absolute bottom-0 left-0 w-64 h-64 bg-emerald-300/20 rounded-full blur-3xl -ml-24 -mb-24"></div>
-        </div>
+                <div className="flex gap-4">
+                  <div className="bg-white/10 backdrop-blur-xl border border-white/20 p-6 sm:p-7 rounded-lg w-32 sm:w-36 text-center transform transition-all hover:translate-y-[-4px] hover:shadow-2xl duration-300">
+                    <div className="text-3xl sm:text-4xl font-bold text-white">{acceptedCount}</div>
+                    <div className="text-[9px] sm:text-[10px] text-emerald-100 uppercase tracking-widest mt-2 font-bold">Connections</div>
+                  </div>
+                  <div className="bg-white/10 backdrop-blur-xl border border-white/20 p-6 sm:p-7 rounded-lg w-32 sm:w-36 text-center transform transition-all hover:translate-y-[-4px] hover:shadow-2xl duration-300">
+                    <div className="text-3xl sm:text-4xl font-bold text-emerald-100">{pendingCount}</div>
+                    <div className="text-[9px] sm:text-[10px] text-emerald-100 uppercase tracking-widest mt-2 font-bold">Interests</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Luminous Decorative Elements */}
+            <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-white opacity-10 rounded-full blur-[120px] -mr-48 -mt-48"></div>
+            <div className="absolute bottom-0 left-0 w-64 h-64 bg-emerald-300/20 rounded-full blur-3xl -ml-24 -mb-24"></div>
+          </div>
+        )}
 
         {/* Search & Tabs Container */}
         <div className="max-w-6xl mx-auto px-4 sm:px-6 -mt-10 mb-20 relative z-20">
           <div className="bg-white rounded-lg shadow-xl shadow-slate-200/50 p-4 sm:p-6 md:p-8 border border-slate-100">
-            {/* Search Bar — full width, prominent */}
-            <div className="mb-6">
-              <div className="relative w-full">
-                <Icon name="Search" className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400 pointer-events-none" />
-                <input
-                  type="text"
-                  placeholder="Search connections by name, designation or company..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-14 pr-6 py-3.5 bg-white border border-slate-200 rounded-lg text-sm font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary/50 transition-all shadow-sm hover:border-slate-300"
-                />
-                {searchQuery && (
-                  <button
-                    type="button"
-                    onClick={() => setSearchQuery('')}
-                    className="absolute right-4 top-1/2 -translate-y-1/2 w-6 h-6 flex items-center justify-center rounded-full bg-slate-100 hover:bg-slate-200 transition-colors text-slate-500"
-                  >
-                    <Icon name="Close" className="w-3 h-3" />
-                  </button>
-                )}
-              </div>
-            </div>
-
             <Tabs defaultValue="connections" className="w-full">
-              <div className="sticky top-[83px] md:top-[88px] z-30 bg-white pt-2 pb-4 mb-4 md:mb-6">
-                <TabsList className="w-full flex flex-wrap justify-start sm:justify-start items-center gap-2 sm:gap-3 px-1 sm:px-2 py-2 bg-transparent border-b border-slate-200/80">
-                  <TabsTrigger value="connections" className="group min-w-max rounded-lg px-4 sm:px-5 py-2 font-bold transition-all md:text-sm text-xs flex items-center gap-1.5">
+              {/* Sticky Search & Tabs Container */}
+              <div className="sticky top-[56px] md:top-[64px] z-50 bg-white/90 backdrop-blur-xl pt-4 pb-4 mb-6 -mx-4 px-4 sm:-mx-6 sm:px-6 md:-mx-8 md:px-8 border-b border-slate-100 shadow-sm rounded-t-lg">
+                <div className="mb-4">
+                  <div className="relative w-full">
+                    <Icon name="Search" className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400 pointer-events-none" />
+                    <input
+                      type="text"
+                      placeholder="Search connections by name, designation or company..."
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      className="w-full pl-14 pr-6 py-3.5 bg-white border border-slate-200 rounded-lg text-sm font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary/50 transition-all shadow-sm hover:border-slate-300"
+                    />
+                    {searchQuery && (
+                      <button
+                        type="button"
+                        onClick={() => setSearchQuery('')}
+                        className="absolute right-4 top-1/2 -translate-y-1/2 w-6 h-6 flex items-center justify-center rounded-full bg-slate-100 hover:bg-slate-200 transition-colors text-slate-500"
+                      >
+                        <Icon name="Close" className="w-3 h-3" />
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                <TabsList className="max-w-max mx-auto sm:mx-0">
+                  <TabsTrigger value="connections" className="group flex items-center gap-1.5">
                     Connections
                     {(pendingCount > 0 || acceptedCount > 0) && (
-                      <span className={`px-1.5 py-0.5 rounded-md text-[10px] font-bold ${pendingCount > 0 ? 'bg-teal-50 text-teal-600 animate-pulse' : 'bg-slate-100 text-slate-600'} group-data-[state=active]:bg-white/30 group-data-[state=active]:text-white`}>
+                      <span className={`px-1.5 py-0.5 rounded-md text-[10px] font-bold ${pendingCount > 0 ? 'bg-teal-50 text-teal-600 animate-pulse' : 'bg-slate-100 text-slate-600'} group-data-[state=active]:bg-teal-600/20 group-data-[state=active]:text-teal-800`}>
                         {pendingCount > 0 ? pendingCount : acceptedCount}
                       </span>
                     )}
                   </TabsTrigger>
-                  <TabsTrigger value="discover" className="min-w-max rounded-lg px-4 sm:px-5 py-2 font-bold transition-all md:text-sm text-xs flex items-center gap-1.5">
+                  <TabsTrigger value="discover">
                     Discover
                   </TabsTrigger>
-                  <TabsTrigger value="feed" className="min-w-max rounded-lg px-4 sm:px-5 py-2 font-bold transition-all md:text-sm text-xs">
+                  <TabsTrigger value="feed">
                     Community Feed
                   </TabsTrigger>
                 </TabsList>
               </div>
 
               <TabsContent value="connections">
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {sortedConnections.length > 0 ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 p-1">
+                  {loadingAll ? (
+                    Array.from({ length: 6 }).map((_, i) => <UserCardSkeleton key={i} />)
+                  ) : sortedConnections.length > 0 ? (
                     sortedConnections.map(conn => {
                       const otherUser = getOtherUser(conn);
                       const isReceivedPending = conn.status === 'pending' && conn.toUser?._id === currentUserId;
@@ -230,6 +268,7 @@ const NetworkingDashboard = () => {
                             connectionStatus={conn.status}
                             connectionMessage={conn.message}
                             venueContext={conn.venueId?.name}
+                            onConnect={handleConnect}
                             onChat={conn.status === 'accepted' ? () => handleChat(conn.conversationId) : undefined}
                             hideActionButton={isReceivedPending}
                           />
@@ -271,17 +310,19 @@ const NetworkingDashboard = () => {
               </TabsContent>
 
               <TabsContent value="discover">
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 p-1">
                   {loadingDiscover ? (
-                    <Loading />
+                    Array.from({ length: 6 }).map((_, i) => <UserCardSkeleton key={i} />)
                   ) : discoverUsers.length > 0 ? (
                     discoverUsers.map(user => (
-                      <UserCard
-                        key={user._id}
-                        user={user}
-                        currentUserId={currentUserId}
-                        connectionStatus="none"
-                      />
+                      <div key={user._id} className="relative">
+                        <UserCard
+                          user={user}
+                          currentUserId={currentUserId}
+                          connectionStatus="none"
+                          onConnect={handleConnect}
+                        />
+                      </div>
                     ))
                   ) : (
                     <div className="col-span-full md:py-24 py-4 px-2 text-center bg-slate-50 rounded-lg border border-dashed border-slate-200">

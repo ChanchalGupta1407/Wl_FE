@@ -486,8 +486,32 @@ const CommonTimePicker = ({
               </ul>
             </div>
 
-            <div className="mt-3 text-center text-xs text-gray-500">
-              Selected: <span className="font-semibold">{format12hLabel(finalValue24)}</span>
+            <div className="mt-3 flex items-center justify-between border-t border-gray-100 pt-3 text-xs text-gray-500">
+              <div>
+                Selected: <span className="font-semibold">{format12hLabel(finalValue24)}</span>
+              </div>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setOpen(false);
+                  }}
+                  className="rounded-md px-3 py-1.5 font-medium text-gray-600 hover:bg-gray-100 transition-colors"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setOpen(false);
+                  }}
+                  className="rounded-md bg-emerald-600 px-3 py-1.5 font-medium text-white hover:bg-emerald-700 transition-colors"
+                >
+                  OK
+                </button>
+              </div>
             </div>
           </div>,
           document.body,

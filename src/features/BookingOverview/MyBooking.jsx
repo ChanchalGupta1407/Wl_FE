@@ -455,8 +455,8 @@ const MyBooking = () => {
     <>
       <DashboardHeader title="My Bookings" />
       <div className="w-full bg-gray-50 min-h-screen pt-[0px] lg:pt-0">
-        {/* Sticky Header for Mobile: Tabs and Filter */}
-        <div className="sticky md:top-[60px] top-[10px] z-[10] bg-white border-b border-gray-200 shadow-sm w-full">
+        {/* Header for Mobile: Tabs and Filter */}
+        <div className="bg-white border-b border-gray-200 shadow-sm w-full relative z-[10]">
           <div className="p-2 sm:p-3 flex flex-col gap-2 sm:gap-3">
             {/* Top Row: Scrollable Tabs + Create Button */}
             <div className="flex flex-row justify-between items-center w-full gap-2">

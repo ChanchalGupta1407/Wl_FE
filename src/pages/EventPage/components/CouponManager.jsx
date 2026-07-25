@@ -91,7 +91,13 @@ const CouponManager = ({
                     <Select
                       value={coupon.discountType}
                       disabled={isExpired}
-                      onValueChange={(value) => onUpdateCoupon(index, 'discountType', value)}
+                      onValueChange={(value) => {
+                        onUpdateCoupon(index, 'discountType', value);
+                        const limit = value === 'Value' ? Number(price || 0) : 100;
+                        if (Number(coupon.discountValue || 0) > limit) {
+                          onUpdateCoupon(index, 'discountValue', limit.toString());
+                        }
+                      }}
                       variant="modern"
                     >
                       <SelectTrigger
@@ -101,7 +107,7 @@ const CouponManager = ({
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="Percentage">Percentage</SelectItem>
-                        <SelectItem value="Flat">Flat</SelectItem>
+                        <SelectItem value="Value">Value</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
@@ -117,14 +123,14 @@ const CouponManager = ({
                       id={`coupon-discount-value-${index}`}
                       type="number"
                       min="0"
-                      max={coupon.discountType === 'Flat' ? (price || undefined) : 100}
+                      max={coupon.discountType === 'Value' ? (price || undefined) : 100}
                       value={coupon.discountValue}
                       disabled={isExpired}
                       onChange={(e) => {
                         const basePrice = Number(price);
                         let val = e.target.value;
 
-                        const limit = coupon.discountType === 'Flat' ? basePrice : 100;
+                        const limit = coupon.discountType === 'Value' ? basePrice : 100;
                         if (Number(val) > limit) {
                           val = limit;
                         }

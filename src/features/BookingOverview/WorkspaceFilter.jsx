@@ -389,10 +389,18 @@ const WorkspaceFilter = ({
                   </div>
 
                   {/* Apply Filters Button — pinned at bottom */}
-                  <div className="pt-4 pb-2">
+                  <div className="pt-4 pb-2 flex gap-3">
+                    <Button
+                      onClick={() => setSheetOpen(false)}
+                      variant="outline"
+                      className="w-1/2 border-[#0f766e] text-[#0d9488] font-semibold py-2.5 rounded-lg hover:bg-teal-50 transition-colors"
+                      title="Cancel"
+                    >
+                      Cancel
+                    </Button>
                     <Button
                       onClick={handleApplyFilters}
-                      className="w-full bg-[#0d9488] text-white font-semibold py-2.5 rounded-lg hover:bg-teal-700 transition-colors"
+                      className="w-1/2 bg-[#0d9488] text-white font-semibold py-2.5 rounded-lg hover:bg-teal-700 transition-colors"
                       title="Apply Filters"
                     >
                       Apply Filters

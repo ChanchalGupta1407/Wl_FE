@@ -15,7 +15,6 @@ const PHONE_REGEX = /^\+?[\d\s\-\(\)]{7,20}$/;
 const textInputStyle = {
   color: '#0f172a',
   caretColor: '#14b8a6',
-  WebkitTextFillColor: '#0f172a',
 };
 
 const EventAuthModal = ({ open, action, eventTitle, onClose, onVerified, eventId }) => {

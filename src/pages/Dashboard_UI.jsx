@@ -40,6 +40,7 @@ function Dashboard_UI() {
     total_approved_bookings,
     total_cancelled_bookings,
     total_bookings,
+    ongoing_bookings,
     sales_over_time,
     sales_by_category,
     monthly_revenue,
@@ -94,6 +95,31 @@ function Dashboard_UI() {
     ],
   };
 
+  const formatRevenue = (val) => (val != null ? `₹${Number(val).toLocaleString('en-IN')}` : '₹0');
+
+  const currencyChartOptions = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      tooltip: {
+        callbacks: {
+          label: (context) => {
+            const label = context.dataset.label || '';
+            const val = context.parsed.y;
+            return `${label ? `${label}: ` : ''}₹${val != null ? Number(val).toLocaleString('en-IN') : 0}`;
+          },
+        },
+      },
+    },
+    scales: {
+      y: {
+        ticks: {
+          callback: (value) => `₹${Number(value).toLocaleString('en-IN')}`,
+        },
+      },
+    },
+  };
+
   return (
     <>
       <DashboardHeader title="Welcome to Entity Dashboard" />
@@ -122,7 +148,7 @@ function Dashboard_UI() {
             icon={<Icon name="StayWhite" alt="Active Bookings" className="w-4 h-4 md:w-5 md:h-5" />}
             iconColor="bg-blue-100 dark:bg-blue-900/30"
             title="Active Bookings"
-            value={total_approved_bookings}
+            value={ongoing_bookings || 0}
             trend="up"
             tooltipText="Bookings currently confirmed and in-session or about to begin."
           />
@@ -140,7 +166,7 @@ function Dashboard_UI() {
             icon={<Icon name="CoinsWhite" alt="Total Revenue" className="w-4 h-4 md:w-5 md:h-5" />}
             iconColor="bg-indigo-100 dark:bg-indigo-900/30"
             title="Total Revenue (30 days)"
-            value={monthly_revenue?.total_revenue || '$0'}
+            value={formatRevenue(monthly_revenue?.total_revenue)}
             trend="up"
             tooltipText="Gross revenue collected from completed bookings over the last 30 days."
           />
@@ -160,6 +186,7 @@ function Dashboard_UI() {
                     <button
                       type="button"
                       className="text-slate-400 hover:text-slate-600 focus:outline-none flex items-center justify-center"
+                      onClick={(e) => e.preventDefault()}
                     >
                       <Icon name="Information" className="w-4 h-4 md:w-5 md:h-5" />
                     </button>
@@ -187,6 +214,7 @@ function Dashboard_UI() {
                     <button
                       type="button"
                       className="text-slate-400 hover:text-slate-600 focus:outline-none flex items-center justify-center"
+                      onClick={(e) => e.preventDefault()}
                     >
                       <Icon name="Information" className="w-4 h-4 md:w-5 md:h-5" />
                     </button>
@@ -215,7 +243,7 @@ function Dashboard_UI() {
           <div className="relative w-full h-72 min-h-[300px]">
             <Line
               data={monthlyRevenueData}
-              options={{ responsive: true, maintainAspectRatio: false }}
+              options={currencyChartOptions}
             />
           </div>
         </div>
@@ -224,7 +252,7 @@ function Dashboard_UI() {
         <div className="bg-white p-4 rounded-lg shadow-md">
           <h2 className="text-gray-600 text-lg md:text-xl font-semibold mb-4">Sales by Category</h2>
           <div className="relative w-full h-72 min-h-[300px]">
-            <Bar data={barChartData} options={{ responsive: true, maintainAspectRatio: false }} />
+            <Bar data={barChartData} options={currencyChartOptions} />
           </div>
         </div>
       </div>
@@ -233,7 +261,7 @@ function Dashboard_UI() {
       <div className="bg-white p-4 rounded-lg shadow-md md:my-6 my-0  mx-2 md:mx-4">
         <h2 className="text-gray-600 text-lg md:text-xl font-semibold mb-4">Sales Over Time</h2>
         <div className="relative w-full h-72 min-h-[300px]">
-          <Line data={lineChartData} options={{ responsive: true, maintainAspectRatio: false }} />
+          <Line data={lineChartData} options={currencyChartOptions} />
         </div>
       </div>
     </>

@@ -101,7 +101,7 @@ export default function IconSelector({ selectedIcon, setSelectedIcon }) {
           type="text"
           id="icon"
           name="icon"
-          className="block w-full px-3 py-2 bg-[#f1f2f5] border border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm"
+          className="w-full px-4 py-2.5 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-[#0d9488]/30 focus:border-[#0d9488] transition-all shadow-sm"
           placeholder="Type to search icons..."
           value={inputValue}
           onChange={(e) => {

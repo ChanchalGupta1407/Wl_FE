@@ -841,23 +841,23 @@ const Profile = () => {
               {/* We removed the inline Save And Next button below, it's now in the sticky bar */}
             </form>
           </div>
-          
-          {/* Sticky Action Bar */}
-          <div className={`fixed bottom-[64px] lg:bottom-0 ${open ? 'lg:left-64' : 'lg:left-16'} left-0 right-0 bg-white border-t border-gray-200 p-4 px-4 md:px-6 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] z-30 flex justify-between items-center transition-all duration-300`}>
-            <div className="text-sm text-gray-500 hidden md:flex items-center gap-2">
-              {progress === 100 ? (
-                <span className="text-green-600 font-semibold flex items-center gap-2"><Icon name="CheckCircle" className="w-4 h-4"/> Profile Complete</span>
-              ) : (
-                <span>Complete all required fields to unlock features.</span>
-              )}
-            </div>
-            <div className="w-full md:w-auto flex justify-center md:justify-end">
-              {authUser?.isNewUser ? (
-                <SaveAndNextButton label="Save and Next" type="submit" onClick={handleNextClick} disabled={isUploading} />
-              ) : (
-                <SaveAndNextButton label="Save" type="submit" onClick={handleNextClick} disabled={isUploading || !hasChanges} className={!hasChanges ? "opacity-50 cursor-not-allowed" : ""} />
-              )}
-            </div>
+        </div>
+
+        {/* Sticky Action Bar */}
+        <div className={`fixed bottom-[64px] lg:bottom-0 ${open ? 'lg:left-64' : 'lg:left-16'} left-0 right-0 bg-white border-t border-gray-200 p-4 px-4 md:px-6 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] z-30 flex justify-between items-center transition-all duration-300`}>
+          <div className="text-sm text-gray-500 hidden md:flex items-center gap-2">
+            {progress === 100 ? (
+              <span className="text-green-600 font-semibold flex items-center gap-2"><Icon name="CheckCircle" className="w-4 h-4"/> Profile Complete</span>
+            ) : (
+              <span>Complete all required fields to unlock features.</span>
+            )}
+          </div>
+          <div className="w-full md:w-auto flex justify-center md:justify-end">
+            {authUser?.isNewUser ? (
+              <SaveAndNextButton label="Save and Next" type="submit" onClick={handleNextClick} disabled={isUploading} />
+            ) : (
+              <SaveAndNextButton label="Save" type="submit" onClick={handleNextClick} disabled={isUploading || !hasChanges} className={!hasChanges ? "opacity-50 cursor-not-allowed" : ""} />
+            )}
           </div>
         </div>
 

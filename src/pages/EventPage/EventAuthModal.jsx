@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useDispatch } from 'react-redux';
+import { Link } from 'react-router-dom';
 import { Button } from '../../features/BookingOverview/ui/button';
 import toastService from '../../utils/toastService';
 import Icon from '../../components/Icon/Icon';
@@ -223,7 +224,14 @@ const EventAuthModal = ({ open, action, eventTitle, onClose, onVerified, eventId
             </Button>
 
             <p className="text-center text-sm leading-6 text-[#0d9488]">
-              By continuing, you agree to our Terms of Service Privacy Policy
+              By continuing, you agree to our{' '}
+              <Link to="/terms-conditions" target="_blank" rel="noopener noreferrer" className="underline hover:opacity-80">
+                Terms of Service
+              </Link>{' '}
+              and{' '}
+              <Link to="/privacy-policy" target="_blank" rel="noopener noreferrer" className="underline hover:opacity-80">
+                Privacy Policy
+              </Link>
             </p>
           </div>
         ) : (

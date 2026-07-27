@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { HiDotsVertical } from 'react-icons/hi';
 import Icon from './Icon/Icon';
 import Button from './common/Button';
@@ -51,9 +51,9 @@ const DataTableRow = ({
     <tr 
       ref={rowRef}
       key={rowId}
-      className={`hover:bg-[var(--bg-hover)] transition duration-300 ${
+      className={`block md:table-row hover:bg-[var(--bg-hover)] transition duration-300 ${
         rowIndex % 2 === 0 ? 'bg-gray-50' : 'bg-white'
-      } ${openRowId === rowId ? 'z-30' : ''} cursor-pointer`}
+      } ${openRowId === rowId ? 'z-30' : ''} cursor-pointer mb-4 md:mb-0 border border-gray-200 md:border-none rounded-lg md:rounded-none shadow-sm md:shadow-none bg-white`}
       onClick={
         actions && actions.length > 0 ? undefined : () => onRowClick && onRowClick(row[keyField])
       }
@@ -61,16 +61,26 @@ const DataTableRow = ({
       {columns.map((col, colIndex) => {
         const columnKey = col.key || col.field;
         return (
-          <td key={colIndex} className="py-4 px-6">
-            {col.render ? col.render(row[columnKey], row) : row[columnKey]}
+          <td key={colIndex} className="block md:table-cell py-3 px-4 md:py-4 md:px-6 border-b border-gray-100 md:border-none last:border-b-0">
+            <div className="flex justify-between items-center md:block gap-4 w-full">
+              <span className="md:hidden font-bold text-gray-500 text-xs uppercase min-w-[30%] shrink-0">{col.label}</span>
+              <div className="text-right md:text-left flex-1 min-w-0 break-words overflow-hidden flex justify-end md:justify-start">
+                <div className="max-w-full truncate md:whitespace-normal md:overflow-visible">
+                  {col.render ? col.render(row[columnKey], row) : row[columnKey]}
+                </div>
+              </div>
+            </div>
           </td>
         );
       })}
 
       {actions && actions.length > 0 && (
-        <td className={`py-4 relative ${openRowId === rowId ? 'overflow-visible' : ''}`}>
-          {actionsMenu ? (
-            <div className="relative justify-center items-center flex">
+        <td className={`block md:table-cell py-3 px-4 md:py-4 md:px-6 border-b border-gray-100 md:border-none last:border-b-0 relative ${openRowId === rowId ? 'overflow-visible' : ''}`}>
+          <div className="flex justify-between items-center md:block gap-4">
+            <span className="md:hidden font-bold text-gray-500 text-xs uppercase min-w-[30%]">Actions</span>
+            <div className="flex-1 flex justify-end md:justify-center">
+              {actionsMenu ? (
+                <div className="relative justify-center items-center flex">
               <button
                 type="button"
                 aria-label="more actions"
@@ -126,6 +136,8 @@ const DataTableRow = ({
               ))}
             </div>
           )}
+            </div>
+          </div>
         </td>
       )}
     </tr>

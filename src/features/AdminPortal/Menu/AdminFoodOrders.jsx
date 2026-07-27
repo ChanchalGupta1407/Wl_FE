@@ -4,6 +4,7 @@ import Loading from '../../../components/Loading';
 import Icon from '../../../components/Icon/Icon';
 import Button from '../../../components/common/Button';
 import ConfirmationModal from '../../../components/common/ConfirmationModal';
+import AdminPortalHeader from '../../../components/AdminPortalHeader';
 import { Card, CardContent } from '../../BookingOverview/ui/card';
 import {
   useGetEntityFoodOrdersQuery,
@@ -133,7 +134,9 @@ const AdminFoodOrders = () => {
     );
 
   return (
-    <div className="w-full min-h-screen bg-gray-50/50 p-6 lg:p-8">
+    <div>
+      <AdminPortalHeader title="Food Orders" />
+      <div className="w-full min-h-screen bg-gray-50/50 p-6 lg:p-8">
       {/* Rejection Modal */}
       <ConfirmationModal
         isOpen={isRejectModalOpen}
@@ -637,6 +640,7 @@ const AdminFoodOrders = () => {
           </div>
         </div>
       )}
+      </div>
     </div>
   );
 };

@@ -11,6 +11,8 @@ import {
 } from '../../store/services/eventApi';
 import { useGetCurrentUserDetailsQuery } from '../../store/services/userApi';
 import EventPaymentModal from '../../components/EventPaymentModal';
+import PromoCodeInput from '../../components/common/promo/PromoCodeInput';
+import VoucherCard from '../../components/common/promo/VoucherCard';
 
 const EventBookingConfirmPage = () => {
   const PRICE_API_UNAVAILABLE_KEY = 'event_price_api_unavailable_v1';
@@ -471,50 +473,18 @@ const EventBookingConfirmPage = () => {
                 <>
                   <section className="rounded-[28px] border border-slate-200 bg-white p-6">
                     <h2 className="text-xl font-bold text-slate-900">Coupons</h2>
-                    <div className="mt-4 flex flex-col gap-3 sm:flex-row">
-                      <input
-                        type="text"
+                    <div className="mt-4">
+                      <PromoCodeInput
                         value={couponCode}
-                        onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
+                        onChange={(val) => setCouponCode(val)}
+                        onApply={handleApplyCoupon}
+                        onRemove={handleRemoveCoupon}
+                        appliedPromo={appliedCoupon}
+                        isLoading={isCalculatingPrice}
                         disabled={hasReservedEvent}
                         placeholder="Enter coupon code"
-                        className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-slate-900 outline-none transition focus:border-[#0d9488] focus:ring-4 focus:ring-[#0d9488]/15 disabled:bg-slate-50 disabled:text-slate-400"
                       />
-                      <Button
-                        type="button"
-                        onClick={handleApplyCoupon}
-                        disabled={isCalculatingPrice || !!appliedCoupon || hasReservedEvent}
-                        className="rounded-2xl bg-[#0d9488] px-5 py-3 text-white hover:bg-[#0f766e]"
-                      >
-                        {isCalculatingPrice ? 'Applying...' : 'Apply'}
-                      </Button>
                     </div>
-                    {appliedCoupon && (
-                      <div className="mt-3 flex items-center justify-between gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm">
-                        <div className="flex flex-col gap-1">
-                          <p className="text-emerald-700">
-                            {appliedCoupon.code} applied successfully.
-                          </p>
-                          {getCouponExpiryDateTime(appliedCoupon) ? (
-                            <p className="text-xs text-emerald-600">
-                              Valid until {formatDate(getCouponExpiryDateTime(appliedCoupon))}
-                            </p>
-                          ) : (
-                            <p className="text-xs text-emerald-600">
-                              No expiry
-                            </p>
-                          )}
-                        </div>
-                        <button
-                          type="button"
-                          onClick={handleRemoveCoupon}
-                          disabled={isCalculatingPrice}
-                          className="font-semibold text-red-600 transition hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-50"
-                        >
-                          Remove
-                        </button>
-                      </div>
-                    )}
                     
                     {visibleCoupons.length > 0 && (
                       <div className="mt-6 border-t border-slate-100 pt-5">
@@ -529,50 +499,29 @@ const EventBookingConfirmPage = () => {
                             
                             const isUsable = coupon.isActive && !isExpired && !appliedCoupon;
                             
+                            const mappedPromo = {
+                              _id: coupon._id || coupon.id || coupon.code,
+                              code: coupon.code,
+                              discount_type: coupon.discountType === 'Percentage' ? 'percentage' : 'fixed_amount',
+                              discount_value: coupon.discountValue,
+                              valid_until: expiryDateTime,
+                              is_active: coupon.isActive,
+                            };
+                            
                             return (
-                              <button
-                                key={coupon.id || coupon.code}
-                                type="button"
-                                onClick={() => {
-                                  if (isUsable) {
-                                    setCouponCode(coupon.code);
-                                  }
-                                }}
-                                disabled={!isUsable}
-                                className={`group w-full text-left rounded-xl border transition-all ${!coupon.isActive || isExpired ? 'opacity-60 border-slate-100 bg-slate-50 cursor-not-allowed' : 'border-slate-100 bg-white hover:border-[#0d9488]/30 hover:shadow-md cursor-pointer'} p-4`}
-                              >
-                                <div className="flex items-center justify-between">
-                                  <div className="flex flex-col gap-1">
-                                    <div className="flex items-center gap-3">
-                                      <div className="rounded-lg bg-[#f0fdfa] px-3 py-1 font-mono text-sm font-bold text-[#0d9488]">
-                                        {coupon.code}
-                                      </div>
-                                      <div className="flex gap-1">
-                                        {isExpired && (
-                                          <span className="rounded-full bg-red-50 px-2 py-0.5 text-[10px] font-bold text-red-500">Expired</span>
-                                        )}
-                                        {!coupon.isActive && (
-                                          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-500">Inactive</span>
-                                        )}
-                                      </div>
-                                    </div>
-                                    {expiryDateTime && !isExpired ? (
-                                      <p className="text-xs text-slate-500 font-medium">
-                                        Valid until {formatDate(expiryDateTime)}
-                                      </p>
-                                    ) : !isExpired ? (
-                                      <p className="text-xs text-slate-500 font-medium">
-                                        No expiry
-                                      </p>
-                                    ) : null}
-                                  </div>
-                                  <p className="text-sm font-bold text-slate-900">
-                                    {coupon.discountType === 'Percentage'
-                                      ? `${coupon.discountValue}% OFF`
-                                      : `${formatCurrency(coupon.discountValue)} OFF`}
-                                  </p>
-                                </div>
-                              </button>
+                              <div key={coupon.id || coupon.code} className={!isUsable ? 'opacity-50 pointer-events-none' : ''}>
+                                <VoucherCard
+                                  promo={mappedPromo}
+                                  compact={true}
+                                  showActions={true}
+                                  onClaim={(p) => {
+                                    if (isUsable) {
+                                      setCouponCode(p.code);
+                                      // optionally we could also trigger apply automatically
+                                    }
+                                  }}
+                                />
+                              </div>
                             );
                           })}
                         </div>

@@ -26,11 +26,22 @@ const NetworkingTab = ({ venueId, venueName }) => {
   const currentUserId = useSelector((s) => s.auth?.user?.id || s.auth?.user?._id);
   const isAuthenticated = useSelector((s) => s.auth?.isAuthenticated);
   
-  const { data: peopleData, isLoading, refetch, error: peopleError } = useGetPeopleAtVenueQuery(venueId, {
+  const { data: confirmedBookingsData, isLoading: isLoadingBookings } = useGetConfirmedBookingsForEntityQuery(venueId, {
     skip: !venueId || !isAuthenticated,
   });
+  const { data: subscriptionData, isLoading: isLoadingSubscription } = useGetSubscriptionStatusQuery(undefined, {
+    skip: !isAuthenticated,
+  });
+
+  const hasActiveBooking = confirmedBookingsData?.hasConfirmedBooking || false;
+  const hasActiveSubscription = subscriptionData?.data?.status === 'active' || subscriptionData?.data?.active;
+  const canAccessNetworking = hasActiveBooking || hasActiveSubscription;
+
+  const { data: peopleData, isLoading, refetch, error: peopleError } = useGetPeopleAtVenueQuery(venueId, {
+    skip: !venueId || !isAuthenticated || !canAccessNetworking,
+  });
   
-  const isGated = peopleError?.status === 403 || !isAuthenticated;
+  const isGated = peopleError?.status === 403 || !isAuthenticated || !canAccessNetworking;
   
   const [checkIn] = useCheckInMutation();
   const [checkOut] = useCheckOutMutation();
@@ -51,31 +62,25 @@ const NetworkingTab = ({ venueId, venueName }) => {
   // Auto-fetch conversationId for the entity chat
   useEffect(() => {
     const fetchChatId = async () => {
-      if (venueId && isAuthenticated && !activeConversationId) {
+      if (venueId && isAuthenticated && canAccessNetworking && !activeConversationId) {
         try {
           const response = await getEntityGroupChat(venueId).unwrap();
           if (response.data?.conversationId) {
             setActiveConversationId(response.data.conversationId);
           }
         } catch (err) {
-          console.error("Failed to pre-fetch group chat ID", err);
+          if (err?.status !== 403) {
+            console.error("Failed to pre-fetch group chat ID", err);
+          }
         }
       }
     };
-    fetchChatId();
-  }, [venueId, isAuthenticated, getEntityGroupChat, activeConversationId]);
-
-  // Access control queries
-  const { data: confirmedBookingsData, isLoading: isLoadingBookings } = useGetConfirmedBookingsForEntityQuery(venueId, {
-    skip: !venueId || !isAuthenticated,
-  });
-  const { data: subscriptionData, isLoading: isLoadingSubscription } = useGetSubscriptionStatusQuery(undefined, {
-    skip: !isAuthenticated,
-  });
-
-  const hasActiveBooking = confirmedBookingsData?.hasConfirmedBooking || false;
-  const hasActiveSubscription = subscriptionData?.data?.status === 'active' || subscriptionData?.data?.active;
-  const canAccessNetworking = hasActiveBooking || hasActiveSubscription;
+    
+    // Only attempt fetch after access data is loaded
+    if (!isLoadingBookings && !isLoadingSubscription) {
+      fetchChatId();
+    }
+  }, [venueId, isAuthenticated, getEntityGroupChat, activeConversationId, canAccessNetworking, isLoadingBookings, isLoadingSubscription]);
 
   // Listen for socket events
   useEffect(() => {

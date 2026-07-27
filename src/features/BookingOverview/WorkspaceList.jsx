@@ -8,6 +8,7 @@ import WorkspaceAvailability from './WorkspaceAvailability';
 import { useGetPromoCodesByEntityQuery } from '../../store/services/promoCodeApi';
 import { useGetWishlistIdsQuery, useToggleWishlistMutation } from '../../store/services/userApi';
 import NEARBY_CONFIG from '../../config/nearbyConfig';
+import { PromoCodeBadge } from '../../components/common/promo';
 
 // Separate component for promo codes to allow each workspace to fetch its own (now uses bulk data)
 const WorkspacePromoCodes = ({ workspaceId, entityId, allPromoCodes = [] }) => {
@@ -15,30 +16,25 @@ const WorkspacePromoCodes = ({ workspaceId, entityId, allPromoCodes = [] }) => {
     const isExpired = (p.valid_until || p.validUntil) 
       ? new Date(p.valid_until || p.validUntil) < new Date() 
       : false;
-    const matchesEntity = p.is_global || p.entity_id?._id === workspaceId || p.entity_id === workspaceId || 
-                          p.entity_id?._id === entityId || p.entity_id === entityId;
+    const matchesEntity = !p.is_global && (p.entity_id?._id === workspaceId || p.entity_id === workspaceId || 
+                          (entityId && (p.entity_id?._id === entityId || p.entity_id === entityId)));
     return matchesEntity && !isExpired;
   });
 
   if (!promosFor.length) return null;
 
-  const getDiscountText = (promo) => {
-    let parts = [];
-    if (promo.apply_to_fnb_orders) parts.push('F & B');
-    if (promo.apply_to_bookings) parts.push('Bookings');
-    if (parts.length === 0) return null;
-    return `${promo.discount_value}% off ${parts.join(' & ')}`;
-  };
-
   return (
     <div className="flex flex-wrap gap-2 mt-1.5 px-3">
       {promosFor.slice(0, 2).map((p) => (
-        <span
-          key={p._id}
-          className="inline-flex items-center gap-1 bg-amber-100 text-[12px] text-amber-800 px-2.5 py-1 rounded-full font-medium"
-        >
-          🏷️ {getDiscountText(p)}
-        </span>
+        <PromoCodeBadge
+          key={p._id || p.id}
+          code={p.code}
+          discountType={p.discount_type}
+          discountValue={p.discount_value}
+          freeHoursValue={p.free_hours_value}
+          applyTo={{ bookings: p.apply_to_bookings, fnb: p.apply_to_fnb_orders }}
+          size="sm"
+        />
       ))}
     </div>
   );

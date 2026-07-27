@@ -10,6 +10,7 @@ import {
   Tooltip as ChartTooltip,
   Legend,
   PointElement,
+  Filler,
 } from 'chart.js';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
@@ -30,6 +31,7 @@ ChartJS.register(
   ChartTooltip,
   Legend,
   PointElement,
+  Filler,
 );
 
 function Dashboard_UI() {
@@ -113,6 +115,7 @@ function Dashboard_UI() {
     },
     scales: {
       y: {
+        beginAtZero: true,
         ticks: {
           callback: (value) => `₹${Number(value).toLocaleString('en-IN')}`,
         },
@@ -236,9 +239,9 @@ function Dashboard_UI() {
       </div>
 
       {/* Charts */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 items-start p-4 md:px-4 md:py-4" id="tour-charts">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 items-start p-4 md:px-4 md:py-4 mb-4" id="tour-charts">
         {/* Monthly Revenue */}
-        <div className="bg-white p-4 rounded-lg shadow-md">
+        <div className="bg-white p-4 rounded-lg shadow-md w-full">
           <h2 className="text-gray-600 text-lg md:text-xl font-semibold mb-4">Monthly Revenue</h2>
           <div className="relative w-full h-72 min-h-[300px]">
             <Line
@@ -249,19 +252,19 @@ function Dashboard_UI() {
         </div>
 
         {/* Sales by Category */}
-        <div className="bg-white p-4 rounded-lg shadow-md">
+        <div className="bg-white p-4 rounded-lg shadow-md w-full">
           <h2 className="text-gray-600 text-lg md:text-xl font-semibold mb-4">Sales by Category</h2>
           <div className="relative w-full h-72 min-h-[300px]">
             <Bar data={barChartData} options={currencyChartOptions} />
           </div>
         </div>
-      </div>
 
-      {/* Sales Over Time */}
-      <div className="bg-white p-4 rounded-lg shadow-md md:my-6 my-0  mx-2 md:mx-4">
-        <h2 className="text-gray-600 text-lg md:text-xl font-semibold mb-4">Sales Over Time</h2>
-        <div className="relative w-full h-72 min-h-[300px]">
-          <Line data={lineChartData} options={currencyChartOptions} />
+        {/* Sales Over Time */}
+        <div className="bg-white p-4 rounded-lg shadow-md w-full md:col-span-2 lg:col-span-1">
+          <h2 className="text-gray-600 text-lg md:text-xl font-semibold mb-4">Sales Over Time</h2>
+          <div className="relative w-full h-72 min-h-[300px]">
+            <Line data={lineChartData} options={currencyChartOptions} />
+          </div>
         </div>
       </div>
     </>

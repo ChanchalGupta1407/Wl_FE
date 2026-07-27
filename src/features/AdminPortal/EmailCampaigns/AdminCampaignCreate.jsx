@@ -11,8 +11,6 @@ import {
     useGetCampaignAudiencePreviewMutation,
     useGetAdminServiceLocationsQuery,
 } from '@/store/services/adminApi';
-import * as xlsx from 'xlsx';
-import mammoth from 'mammoth';
 
 // ─── Minimal Rich-Text Toolbar (no external deps) ────────────────────────────
 // Uses document.execCommand for a zero-dependency bold/italic/link/etc editor.
@@ -297,12 +295,14 @@ const AdminCampaignCreate = () => {
             if (fileExt === 'txt' || fileExt === 'csv') {
                 text = await file.text();
             } else if (fileExt === 'xlsx' || fileExt === 'xls') {
+                const xlsx = await import('xlsx');
                 const buffer = await file.arrayBuffer();
                 const workbook = xlsx.read(buffer, { type: 'array' });
                 const firstSheetName = workbook.SheetNames[0];
                 const worksheet = workbook.Sheets[firstSheetName];
                 text = xlsx.utils.sheet_to_csv(worksheet);
             } else if (fileExt === 'docx') {
+                const mammoth = (await import('mammoth')).default;
                 const buffer = await file.arrayBuffer();
                 const result = await mammoth.extractRawText({ arrayBuffer: buffer });
                 text = result.value;

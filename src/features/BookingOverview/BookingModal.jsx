@@ -27,6 +27,8 @@ import {
 } from '../../store/slices/bookingSlice';
 import { openFoodModal } from '@/store/slices/foodOrderSlice';
 import Button from '../../components/common/Button';
+import PromoCodeInput from '../../components/common/promo/PromoCodeInput';
+import VoucherCard from '../../components/common/promo/VoucherCard';
 import { formatTo12Hour } from '../../utils/timeUtils';
 import { getTimeConstraints } from '../../utils/timeConstraints';
 import CommonDatePicker from '../../components/CommonDatePicker';
@@ -180,6 +182,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
   const [creditPointsToUse, setCreditPointsToUse] = useState(0);
   const [payableAmount, setPayableAmount] = useState(500); // Default amount
   const [promoCode, setPromoCode] = useState('');
+  const [draftPromoCode, setDraftPromoCode] = useState('');
   const [promoApplied, setPromoApplied] = useState(null);
   const [promoError, setPromoError] = useState('');
   const [showAllPromosScreen, setShowAllPromosScreen] = useState(false);
@@ -1920,55 +1923,18 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                        
                        <div className="space-y-3">
                           {availablePromos.map(promo => (
-                             <div key={promo._id} className="border border-gray-200 hover:border-teal-300 rounded-xl p-4 transition-all bg-white shadow-sm hover:shadow-md">
-                                <div className="flex justify-between items-start mb-2">
-                                   <div className="flex items-center gap-2">
-                                      <div className="bg-teal-50 p-1.5 rounded-lg border border-teal-100">
-                                         <MdLocalOffer className="w-4 h-4 text-teal-600" />
-                                      </div>
-                                      <span className="font-bold text-gray-800 uppercase tracking-wide bg-gray-50 px-2 py-0.5 rounded border border-gray-200">{promo.code}</span>
-                                   </div>
-                                   <button
-                                      type="button"
-                                      onClick={() => {
-                                         setPromoCode(promo.code);
-                                         setPromoError('');
-                                         setShowAllPromosScreen(false);
-                                      }}
-                                      className="text-teal-600 font-semibold text-sm hover:text-teal-800 hover:underline px-2 py-1"
-                                   >
-                                      Apply
-                                   </button>
-                                </div>
-                                <div className="text-sm font-medium text-gray-800 mb-1">
-                                    {promo.discount_type === 'percentage'
-                                      ? `${promo.discount_value}% OFF up to ₹${promo.max_discount || '500'}`
-                                      : promo.discount_type === 'fixed_amount'
-                                      ? `Flat ₹${promo.discount_value} OFF`
-                                      : promo.discount_type === 'free_hours'
-                                      ? `${promo.free_hours_value || promo.discount_value} Hours Free`
-                                      : 'Special Offer'}
-                                </div>
-                                <p className="text-xs text-gray-500 mb-2">
-                                   {promo.description || promo.terms || 'Get exclusive savings on this booking.'}
-                                </p>
-                                <div className="bg-gray-50 p-2 rounded text-[10px] text-gray-500 space-y-1">
-                                   <div className="flex gap-1 items-start">
-                                      <span>•</span>
-                                      <span>Cannot be combined with other offers or subscription hours unless specified.</span>
-                                   </div>
-                                   <div className="flex gap-1 items-start">
-                                      <span>•</span>
-                                      <span>Subject to availability and standard venue liability guidelines.</span>
-                                   </div>
-                                   {(promo.valid_until || promo.validUntil) && (
-                                     <div className="flex gap-1 items-start">
-                                        <span>•</span>
-                                        <span>Valid until {new Date(promo.valid_until || promo.validUntil).toLocaleDateString()}.</span>
-                                     </div>
-                                   )}
-                                </div>
-                             </div>
+                             <VoucherCard
+                               key={promo._id}
+                               promo={promo}
+                               compact={true}
+                               showActions={true}
+                               onClaim={(p) => {
+                                 setPromoCode(p.code);
+                                 setDraftPromoCode(p.code);
+                                 setPromoError('');
+                                 setShowAllPromosScreen(false);
+                               }}
+                             />
                           ))}
                        </div>
                     </div>
@@ -2020,76 +1986,39 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                     <div className="border border-gray-100 rounded-xl p-4">
                       <div className="flex items-center justify-between mb-3">
                         <h4 className="font-semibold text-[#0d9488]">Promo Code</h4>
-                        {promoApplied && (
-                          <span className="text-green-600 text-sm font-medium">✓ Applied</span>
-                        )}
                       </div>
 
-                      <div className="flex gap-2">
-                        <input
-                          type="text"
-                          value={promoCode}
-                          onChange={(e) => {
-                            setPromoCode(e.target.value.toUpperCase());
-                            if (promoError) setPromoError('');
-                          }}
-                          placeholder="Enter promo code"
-                          disabled={!!promoApplied}
-                          className={`flex-1 p-3 border-2 rounded-lg focus:outline-none uppercase ${
-                            promoError
-                              ? 'border-red-400'
-                              : promoApplied
-                                ? 'border-green-400 bg-green-50'
-                                : 'border-gray-100'
-                          }`}
-                        />
-                        {promoApplied && (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setPromoCode('');
-                              setPromoApplied(null);
-                              setPromoError('');
-                            }}
-                            className="px-3 py-2 bg-red-100 text-red-600 rounded-lg hover:bg-red-200"
-                          >
-                            Remove
-                          </button>
-                        )}
-                      </div>
-
-                      {promoError && <p className="text-red-500 text-sm mt-2">{promoError}</p>}
+                      <PromoCodeInput
+                        value={draftPromoCode}
+                        onChange={(val) => {
+                          setDraftPromoCode(val);
+                          if (promoError) setPromoError('');
+                        }}
+                        onApply={() => setPromoCode(draftPromoCode)}
+                        onRemove={() => {
+                          setPromoCode('');
+                          setDraftPromoCode('');
+                          setPromoApplied(null);
+                          setPromoError('');
+                        }}
+                        error={promoError}
+                        appliedPromo={promoApplied}
+                        isLoading={isCalculatingPrice}
+                      />
 
                       {!promoApplied && availablePromos.length > 0 && bestPromo && (
-                        <div className="mt-3">
+                        <div className="mt-4">
                           <p className="text-sm font-semibold text-gray-700 mb-2">Best Offer For You</p>
-                          <div className="border border-teal-200 bg-teal-50 rounded-xl p-3 flex items-center justify-between shadow-sm">
-                            <div className="flex items-start gap-2">
-                               <div className="mt-0.5"><MdLocalOffer className="w-5 h-5 text-teal-600" /></div>
-                               <div>
-                                  <span className="font-bold text-teal-800 bg-teal-100 px-2 py-0.5 rounded text-sm uppercase tracking-wide border border-teal-200">{bestPromo.code}</span>
-                                  <p className="text-xs text-teal-700 mt-1 font-medium">
-                                    {bestPromo.discount_type === 'percentage'
-                                      ? `Get ${bestPromo.discount_value}% OFF on this booking`
-                                      : bestPromo.discount_type === 'fixed_amount'
-                                      ? `Flat ₹${bestPromo.discount_value} OFF on this booking`
-                                      : bestPromo.discount_type === 'free_hours'
-                                      ? `Get ${bestPromo.free_hours_value || bestPromo.discount_value} Hours Free`
-                                      : 'Special Offer applied'}
-                                  </p>
-                               </div>
-                            </div>
-                            <button
-                                type="button"
-                                onClick={() => {
-                                  setPromoCode(bestPromo.code);
-                                  setPromoError('');
-                                }}
-                                className="bg-teal-600 hover:bg-teal-700 text-white px-3 py-1.5 rounded-lg text-sm font-semibold transition-colors"
-                            >
-                                Apply
-                            </button>
-                          </div>
+                          <VoucherCard
+                            promo={bestPromo}
+                            compact={true}
+                            showActions={true}
+                            onClaim={(p) => {
+                              setPromoCode(p.code);
+                              setDraftPromoCode(p.code);
+                              setPromoError('');
+                            }}
+                          />
                           
                           <button
                             type="button"
@@ -2103,36 +2032,6 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                           >
                             View more offers
                           </button>
-                        </div>
-                      )}
-
-                      {promoApplied && (
-                        <div className="mt-3 p-2.5 bg-green-50 rounded-lg border border-green-100 shadow-sm">
-                          <div className="flex justify-between items-center text-sm">
-                            <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
-                              <span className="text-green-700 font-medium">Discount Applied</span>
-                              <span className="font-bold text-green-800 bg-green-100/80 px-2 py-0.5 rounded text-xs uppercase tracking-wide border border-green-200">{promoCode}</span>
-                            </div>
-                            <div className="flex items-center gap-3">
-                              <span className="font-bold text-green-700">
-                                {promoApplied.promo_type === 'free_hours'
-                                  ? 'FREE'
-                                  : `-₹${promoApplied.discount_amount}`}
-                              </span>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setPromoCode('');
-                                  setPromoApplied(null);
-                                  setPromoError('');
-                                }}
-                                className="text-green-600/60 hover:text-red-500 transition-colors p-1 rounded-full hover:bg-red-50"
-                                title="Remove Promo Code"
-                              >
-                                <MdClose className="w-4 h-4" />
-                              </button>
-                            </div>
-                          </div>
                         </div>
                       )}
                     </div>

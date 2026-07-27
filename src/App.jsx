@@ -26,7 +26,8 @@ import { useDispatch, useSelector, shallowEqual } from 'react-redux';
 import { useGetCurrentUserDetailsQuery } from './store/services/userApi';
 import { addCurrentUser } from './store/slices/currentUserSlice';
 // Socket service load deferred until authenticated
-const PromoCode = lazy(() => import('./components/Admin/PromoCode.jsx'));
+const PromoCode = lazy(() => import('./components/Admin/PromoCodes/index.jsx'));
+
 import {
   addMessage,
   setConversations,
@@ -197,7 +198,8 @@ const InvitationHandler = lazy(() => import('./pages/InvitationHandler.jsx'));
 const EmployeeOverview = lazy(() => import('./pages/EmployeeOverview.jsx'));
 const EmployeeLayout = lazy(() => import('./pages/EmployeeLayout.jsx'));
 const SendMoneyPage = lazy(() => import('./pages/SendMoneyPage.jsx')); // New import
-const PromoCodePage = lazy(() => import('./components/Admin/PromoCode.jsx'));
+const PromoCodePage = lazy(() => import('./components/Admin/PromoCodes/index.jsx'));
+
 const EntityWalletPage = lazy(() => import('./pages/EntityWalletPage.jsx')); // New import
 const AppLayout = lazy(() => import('./components/common/AppLayout.jsx'));
 const WorkspaceLayout = lazy(() => import('./components/WorkspaceLayout.jsx'));

@@ -11,6 +11,8 @@ import {
     useGetCampaignAudiencePreviewMutation,
     useGetAdminServiceLocationsQuery,
 } from '@/store/services/adminApi';
+import * as xlsx from 'xlsx';
+import mammoth from 'mammoth';
 
 // ─── Minimal Rich-Text Toolbar (no external deps) ────────────────────────────
 // Uses document.execCommand for a zero-dependency bold/italic/link/etc editor.
@@ -234,6 +236,8 @@ const AdminCampaignCreate = () => {
             role: '',
             tags: '',
             lastActivityDays: '',
+            manualIncludes: '',
+            manualExcludes: '',
         },
         subject: '',
         body: '',
@@ -260,16 +264,79 @@ const AdminCampaignCreate = () => {
     )].sort();
 
     // Build the audience filter object used for both estimate and preview
-    const buildAudienceFilter = () => ({
-        role: campaign.audienceMode === 'all' ? 'all' : campaign.filters.role || 'all',
-        city: campaign.audienceMode === 'all' ? null : campaign.filters.city || null,
-        lastActivityDays: campaign.audienceMode === 'all'
-            ? null
-            : parseInt(campaign.filters.lastActivityDays) || null,
-        tags: campaign.audienceMode === 'all'
-            ? []
-            : campaign.filters.tags.split(',').map(t => t.trim()).filter(Boolean),
-    });
+    const buildAudienceFilter = () => {
+        const parseEmails = (str) => str ? str.split(',').map(e => e.trim()).filter(Boolean) : [];
+        return {
+            role: campaign.audienceMode === 'all' ? 'all' : campaign.filters.role || 'all',
+            city: campaign.audienceMode === 'all' ? null : campaign.filters.city || null,
+            lastActivityDays: campaign.audienceMode === 'all'
+                ? null
+                : parseInt(campaign.filters.lastActivityDays) || null,
+            tags: campaign.audienceMode === 'all'
+                ? []
+                : campaign.filters.tags.split(',').map(t => t.trim()).filter(Boolean),
+            manualIncludes: parseEmails(campaign.filters.manualIncludes),
+            manualExcludes: parseEmails(campaign.filters.manualExcludes),
+        };
+    };
+
+    const extractEmails = (text) => {
+        const emailRegex = /([a-zA-Z0-9._-]+@[a-zA-Z0-9._-]+\.[a-zA-Z0-9._-]+)/gi;
+        const matches = text.match(emailRegex) || [];
+        return [...new Set(matches)]; // Unique emails
+    };
+
+    const handleFileUpload = async (e, type) => {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        try {
+            let text = '';
+            const fileExt = file.name.split('.').pop().toLowerCase();
+
+            if (fileExt === 'txt' || fileExt === 'csv') {
+                text = await file.text();
+            } else if (fileExt === 'xlsx' || fileExt === 'xls') {
+                const buffer = await file.arrayBuffer();
+                const workbook = xlsx.read(buffer, { type: 'array' });
+                const firstSheetName = workbook.SheetNames[0];
+                const worksheet = workbook.Sheets[firstSheetName];
+                text = xlsx.utils.sheet_to_csv(worksheet);
+            } else if (fileExt === 'docx') {
+                const buffer = await file.arrayBuffer();
+                const result = await mammoth.extractRawText({ arrayBuffer: buffer });
+                text = result.value;
+            } else {
+                toastService.error('Unsupported file format.');
+                return;
+            }
+
+            const emails = extractEmails(text);
+            if (emails.length === 0) {
+                toastService.error('No emails found in the file.');
+                return;
+            }
+
+            // Append to existing emails
+            setCampaign(prev => {
+                const existing = prev.filters[type] ? prev.filters[type].split(',').map(em => em.trim()).filter(Boolean) : [];
+                const merged = [...new Set([...existing, ...emails])];
+                return {
+                    ...prev,
+                    filters: {
+                        ...prev.filters,
+                        [type]: merged.join(', ')
+                    }
+                };
+            });
+            toastService.success(`Imported ${emails.length} unique emails.`);
+        } catch (error) {
+            console.error('File import error:', error);
+            toastService.error('Failed to parse file.');
+        } finally {
+            e.target.value = ''; // Reset input
+        }
+    };
 
     // Estimate calculation whenever filters change (debounced 500ms)
     useEffect(() => {
@@ -493,7 +560,8 @@ const AdminCampaignCreate = () => {
 
                                 {/* Segment Filters */}
                                 {campaign.audienceMode === 'filter' && (
-                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-gray-50 p-4 rounded-md border border-gray-200">
+                                    <>
+                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-gray-50 p-4 rounded-md border border-gray-200">
 
                                         {/* City — Service Location Dropdown */}
                                         <div>
@@ -520,7 +588,7 @@ const AdminCampaignCreate = () => {
                                             >
                                                 <option value="">Any Role</option>
                                                 <option value="professional">Professional</option>
-                                                <option value="entity">Entity</option>
+                                                <option value="entity_manager">Entity Manager</option>
                                                 <option value="referral_partner">Referral Partner</option>
                                             </select>
                                         </div>
@@ -556,6 +624,70 @@ const AdminCampaignCreate = () => {
                                             </select>
                                         </div>
                                     </div>
+
+                                    {/* Manual Includes & Excludes */}
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-gray-50 p-4 rounded-md border border-gray-200 mt-4">
+                                        {/* Manual Includes */}
+                                        <div>
+                                            <div className="flex items-center justify-between mb-1">
+                                                <label className="block text-sm font-semibold text-gray-700">
+                                                    Manually Include Emails
+                                                </label>
+                                                <label className="text-xs text-[#0d9488] hover:text-teal-700 cursor-pointer font-medium underline underline-offset-2">
+                                                    Import from File
+                                                    <input 
+                                                        type="file" 
+                                                        accept=".txt,.csv,.xlsx,.xls,.docx" 
+                                                        className="hidden" 
+                                                        onChange={(e) => handleFileUpload(e, 'manualIncludes')}
+                                                    />
+                                                </label>
+                                            </div>
+                                            <textarea
+                                                placeholder="john@example.com, jane@example.com"
+                                                className={`${inputClass} min-h-[80px]`}
+                                                value={campaign.filters.manualIncludes}
+                                                onChange={(e) => setCampaign({ ...campaign, filters: { ...campaign.filters, manualIncludes: e.target.value } })}
+                                            />
+                                            <div className="flex items-center justify-between mt-1 text-xs text-gray-400">
+                                                <span>Comma separated. Overrides other filters.</span>
+                                                <div className="flex gap-2">
+                                                    <span>Sample:</span>
+                                                    <a href="/samples/sample-audience.xlsx" download className="hover:text-gray-600 underline">Excel</a>
+                                                    <a href="/samples/sample-audience.docx" download className="hover:text-gray-600 underline">Word</a>
+                                                    <a href="/samples/sample-audience.csv" download className="hover:text-gray-600 underline">CSV</a>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        {/* Manual Excludes */}
+                                        <div>
+                                            <div className="flex items-center justify-between mb-1">
+                                                <label className="block text-sm font-semibold text-gray-700">
+                                                    Manually Exclude Emails
+                                                </label>
+                                                <label className="text-xs text-red-600 hover:text-red-800 cursor-pointer font-medium underline underline-offset-2">
+                                                    Import from File
+                                                    <input 
+                                                        type="file" 
+                                                        accept=".txt,.csv,.xlsx,.xls,.docx" 
+                                                        className="hidden" 
+                                                        onChange={(e) => handleFileUpload(e, 'manualExcludes')}
+                                                    />
+                                                </label>
+                                            </div>
+                                            <textarea
+                                                placeholder="blocked@example.com, unengaged@example.com"
+                                                className={`${inputClass} min-h-[80px] border-red-200 focus:ring-red-500`}
+                                                value={campaign.filters.manualExcludes}
+                                                onChange={(e) => setCampaign({ ...campaign, filters: { ...campaign.filters, manualExcludes: e.target.value } })}
+                                            />
+                                            <div className="flex items-center justify-between mt-1 text-xs text-gray-400">
+                                                <span>Overrides all inclusions.</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    </>
                                 )}
 
                                 {/* Estimate + Preview */}

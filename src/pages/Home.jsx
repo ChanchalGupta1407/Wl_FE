@@ -14,6 +14,10 @@ import LiveMusicIcon from '@deotech-solutions/icon-library/src/icons/LiveMusic.j
 import SportsIcon from '@deotech-solutions/icon-library/src/icons/Sports.js';
 import PetFriendlyIcon from '@deotech-solutions/icon-library/src/icons/PetFriendly.js';
 import GameZoneIcon from '@deotech-solutions/icon-library/src/icons/GameZone.js';
+import ComplimentaryRefreshmentsIcon from '@deotech-solutions/icon-library/src/icons/ComplimentaryRefreshments.js';
+import NetworkingOpportunitiesIcon from '@deotech-solutions/icon-library/src/icons/NetworkingOpportunities.js';
+import BusinessServicesIcon from '@deotech-solutions/icon-library/src/icons/BusinessServices.js';
+import PrimeLocationsIcon from '@deotech-solutions/icon-library/src/icons/PrimeLocations.js';
 import './Home.css';
 import { Link } from 'react-router-dom';
 import { useSelector } from 'react-redux';
@@ -251,32 +255,32 @@ const Home = () => {
 
   const benefits = [
     {
-      icon: 'ComplimentaryRefreshments',
+      icon: ComplimentaryRefreshmentsIcon,
       title: 'Complimentary Refreshments',
       description: 'Enjoy coffee, tea, and snacks while you work',
     },
     {
-      icon: 'NetworkingOpportunities',
+      icon: NetworkingOpportunitiesIcon,
       title: 'Networking Opportunities',
       description: 'Connect with like-minded professionals and grow your network',
     },
     {
-      icon: 'BusinessServices',
+      icon: BusinessServicesIcon,
       title: 'Business Services',
       description: 'Access to printing, scanning, and other business essentials',
     },
     {
-      icon: 'PrimeLocations',
+      icon: PrimeLocationsIcon,
       title: 'Prime Locations',
       description: 'Work from convenient locations across the city',
     },
     {
-      icon: '247Access',
+      icon: Access247Icon,
       title: 'Flexible Booking',
       description: 'Book by the hour, day, week, or month — pay only for what you use',
     },
     {
-      icon: 'MeetingRoom',
+      icon: MeetingRoomIcon,
       title: 'Vibrant Community',
       description: 'Join a growing network of remote professionals, freelancers, and creators',
     },

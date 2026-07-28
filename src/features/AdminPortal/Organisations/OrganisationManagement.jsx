@@ -1,4 +1,4 @@
-﻿import React, { useState } from 'react';
+import React, { useState } from 'react';
 import OrganisationTable from './OrganisationTable';
 import AddOrganisationModal from './AddOrganisationModal';
 import {
@@ -73,11 +73,11 @@ const OrganisationManagement = () => {
 
       <div className="p-4 sm:p-6 lg:p-4 overflow-x-hidden">
 
-        {/* Single row: all filters + actions */}
-        <div className="flex items-center gap-3 mb-4 w-full">
-
+        {/* All filters + actions */}
+        <div className="flex flex-col xl:flex-row xl:items-center gap-4 mb-4 w-full">
+          
           {/* Searchbar - takes remaining space */}
-          <div className="relative flex-1 min-w-0">
+          <div className="relative w-full xl:flex-1 min-w-0">
             <Icon name="Search" className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
             <input
               type="text"
@@ -88,76 +88,77 @@ const OrganisationManagement = () => {
             />
           </div>
 
-          {/* Deleted Checkboxes */}
-          <div className="flex items-center gap-4 flex-shrink-0">
-            <label className="flex items-center gap-2 text-sm cursor-pointer whitespace-nowrap">
-              <input
-                type="checkbox"
-                checked={includeDeleted}
-                onChange={(e) => {
-                  setIncludeDeleted(e.target.checked);
-                  if (!e.target.checked) setOnlyDeleted(false);
-                }}
-                className="rounded text-[#0d9488] focus:ring-primary"
-              />
-              Include Deleted
-            </label>
-            <label className="flex items-center gap-2 text-sm cursor-pointer whitespace-nowrap">
-              <input
-                type="checkbox"
-                checked={onlyDeleted}
-                onChange={(e) => {
-                  setOnlyDeleted(e.target.checked);
-                  if (e.target.checked) setIncludeDeleted(true);
-                }}
-                className="rounded text-[#0d9488] focus:ring-primary"
-              />
-              Only Deleted
-            </label>
-          </div>
+          <div className="flex flex-wrap items-center gap-4 w-full xl:w-auto">
+            {/* Deleted Checkboxes */}
+            <div className="flex flex-wrap items-center gap-4 flex-shrink-0">
+              <label className="flex items-center gap-2 text-sm cursor-pointer whitespace-nowrap">
+                <input
+                  type="checkbox"
+                  checked={includeDeleted}
+                  onChange={(e) => {
+                    setIncludeDeleted(e.target.checked);
+                    if (!e.target.checked) setOnlyDeleted(false);
+                  }}
+                  className="rounded text-[#0d9488] focus:ring-primary"
+                />
+                Include Deleted
+              </label>
+              <label className="flex items-center gap-2 text-sm cursor-pointer whitespace-nowrap">
+                <input
+                  type="checkbox"
+                  checked={onlyDeleted}
+                  onChange={(e) => {
+                    setOnlyDeleted(e.target.checked);
+                    if (e.target.checked) setIncludeDeleted(true);
+                  }}
+                  className="rounded text-[#0d9488] focus:ring-primary"
+                />
+                Only Deleted
+              </label>
+            </div>
 
-          {/* Status Filter */}
-          <div className="flex-shrink-0">
-            <Select
-              variant="modern"
-              value={filterStatus || ''}
-              onValueChange={(val) => setFilterStatus(val)}
-            >
-              <SelectTrigger className="form-select px-4 py-2 border rounded-md w-40">
-                <SelectValue placeholder="All Statuses" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Statuses</SelectItem>
-                <SelectItem value="Pending">Pending</SelectItem>
-                <SelectItem value="Verified">Verified</SelectItem>
-                <SelectItem value="Rejected">Rejected</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
+            {/* Status Filter */}
+            <div className="flex-shrink-0 w-full sm:w-auto">
+              <Select
+                variant="modern"
+                value={filterStatus || ''}
+                onValueChange={(val) => setFilterStatus(val)}
+              >
+                <SelectTrigger className="form-select px-4 py-2 border rounded-md w-full sm:w-40">
+                  <SelectValue placeholder="All Statuses" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Statuses</SelectItem>
+                  <SelectItem value="Pending">Pending</SelectItem>
+                  <SelectItem value="Verified">Verified</SelectItem>
+                  <SelectItem value="Rejected">Rejected</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
 
-          {/* Reset Button */}
-          {isFilterActive && (
+            {/* Reset Button */}
+            {isFilterActive && (
+              <button
+                className="flex-shrink-0 bg-[#0d9488] text-white py-2 px-4 rounded whitespace-nowrap w-full sm:w-auto"
+                onClick={() => {
+                  setSearchTerm('');
+                  setFilterStatus('all');
+                  setIncludeDeleted(false);
+                  setOnlyDeleted(false);
+                }}
+              >
+                Reset
+              </button>
+            )}
+
+            {/* Add Organisation Button */}
             <button
-              className="flex-shrink-0 bg-[#0d9488] text-white py-2 px-4 rounded whitespace-nowrap"
-              onClick={() => {
-                setSearchTerm('');
-                setFilterStatus('all');
-                setIncludeDeleted(false);
-                setOnlyDeleted(false);
-              }}
+              className="flex-shrink-0 bg-[#0d9488] flex gap-2 text-white py-2 px-6 rounded items-center justify-center whitespace-nowrap w-full sm:w-auto"
+              onClick={() => setIsModalOpen(true)}
             >
-              Reset
+              <Icon name="PlusWhite" className="w-5 h-5" /> Add Organisation
             </button>
-          )}
-
-          {/* Add Organisation Button */}
-          <button
-            className="flex-shrink-0 bg-[#0d9488] flex gap-2 text-white py-2 px-6 rounded items-center justify-center whitespace-nowrap"
-            onClick={() => setIsModalOpen(true)}
-          >
-            <Icon name="PlusWhite" className="w-5 h-5" /> Add Organisation
-          </button>
-
+          </div>
         </div>
 
         <div className="mt-4">

@@ -212,23 +212,23 @@ export default function PreLoginOffersPopup() {
                       <p className="mt-2 text-sm text-slate-500">{getOfferSubtitle(voucher)}</p>
                     </div>
 
-                    <div className="mt-2 rounded-lg border border-primary bg-[linear-gradient(135deg,_#eef2ff,_#f8faff)] px-4 py-3 text-center shadow-sm">
-                      <div className="flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-2">
-                        <div className="inline-flex items-center gap-2 rounded-lg border border-dashed border-[#0d9488]/40 bg-[#0d9488]/10 px-3 py-0.5 text-left shadow-inner">
-                          <FiTag className="text-base text-[#0d9488]" />
-                          <div>
-                            <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-[#0d9488]">
+                    <div className="mt-3 rounded-xl border border-[#0d9488]/20 bg-[linear-gradient(135deg,_#eef2ff,_#f8faff)] p-4 text-center shadow-sm">
+                      <div className="flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-3">
+                        <div className="flex flex-1 items-center justify-center gap-3 rounded-lg border border-dashed border-[#0d9488]/50 bg-[#0d9488]/10 px-4 py-2 text-left shadow-inner w-full sm:w-auto">
+                          <FiTag className="text-xl text-[#0d9488]" />
+                          <div className="flex flex-col">
+                            <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#0d9488]">
                               Use Code
-                            </p>
-                            <p className="text-lg font-bold tracking-[0.18em] text-slate-900">
+                            </span>
+                            <span className="text-lg font-bold tracking-[0.15em] text-slate-900 leading-tight">
                               {voucher.title || voucher.code}
-                            </p>
+                            </span>
                           </div>
                         </div>
                         <Button
                           type="button"
                           onClick={() => handleCopyCode(voucher.title || voucher.code)}
-                          className="inline-flex items-center gap-2 rounded-lg bg-[#0d9488] px-2 py-0.5 text-xs font-bold uppercase tracking-[0.12em] text-white transition "
+                          className="flex w-full sm:w-auto items-center justify-center gap-2 rounded-lg bg-[#0d9488] px-5 py-2.5 text-xs font-bold uppercase tracking-[0.12em] text-white transition hover:bg-[#0b766c]"
                         >
                           {copiedCode === (voucher.title || voucher.code) ? (
                             <>
@@ -244,15 +244,17 @@ export default function PreLoginOffersPopup() {
                         </Button>
                       </div>
 
-                      <p className="mt-1 inline-flex items-center gap-1.5 text-[12px] text-black font-medium">
-                        <FiCalendar className="text-xs" />
-                        Valid till {formatExpiry(voucher)}
-                      </p>
-                      <p className="mt-1 text-xs leading-5 text-slate-500">
-                        {voucher.message ||
-                          voucher.description ||
-                          'Claim this offer before it expires.'}
-                      </p>
+                      <div className="mt-3 flex flex-col items-center gap-1.5 border-t border-[#0d9488]/10 pt-3">
+                        <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700">
+                          <FiCalendar className="text-sm text-[#0d9488]" />
+                          Valid till {formatExpiry(voucher)}
+                        </p>
+                        <p className="text-xs leading-relaxed text-slate-500 max-w-[90%]">
+                          {voucher.message ||
+                            voucher.description ||
+                            'Claim this offer before it expires.'}
+                        </p>
+                      </div>
                     </div>
 
                     <div className="mt-3 flex flex-wrap justify-center gap-2">

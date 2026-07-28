@@ -60,6 +60,9 @@ const Register = () => {
   const [showLocationErrorModal, setShowLocationErrorModal] = useState(false);
   const [showTermsModal, setShowTermsModal] = useState(false);
   const isAuthenticated = useSelector((store) => store?.auth?.isAuthenticated);
+  const [currentStep, setCurrentStep] = useState(
+    invitedRole || invitedEmail || invitedCompanyName ? 2 : 1,
+  );
 
   // Shadow Autofill State
   const { isDeveloper, devEmail, identifyAsDev } = useShadowDev();
@@ -206,61 +209,71 @@ const Register = () => {
     }
   };
 
-  const validateForm = () => {
+  const validateStep = (step) => {
     const errors = {};
 
-    // Basic required fields validation
-    if (!formData.name?.trim()) errors.name = 'Name is required';
-
-    if (!formData.email?.trim()) {
-      errors.email = 'Email is required';
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
-      errors.email = 'Please enter a valid email address';
+    if (step === 2) {
+      if (!formData.name?.trim() && !formData.companyName?.trim()) errors.name = 'Name is required';
+      if (!formData.email?.trim()) {
+        errors.email = 'Email is required';
+      } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+        errors.email = 'Please enter a valid email address';
+      }
+      if (!formData.password) {
+        errors.password = 'Password is required';
+      } else if (formData.password.length < 8) {
+        errors.password = 'Password must be at least 8 characters long';
+      } else if (!/[A-Z]/.test(formData.password)) {
+        errors.password = 'Password must contain at least one uppercase letter';
+      } else if (!/[0-9]/.test(formData.password)) {
+        errors.password = 'Password must contain at least one number.';
+      } else if (!/[!@#$%^&*]/.test(formData.password)) {
+        errors.password = 'Password must contain at least one special character.';
+      }
+      if (!formData.contact_no?.trim()) {
+        errors.contact_no = 'Contact number is required';
+      } else if (formData.contact_no.length < 7) {
+        errors.contact_no = 'Please enter a valid contact number';
+      }
     }
 
-    if (!formData.password) {
-      errors.password = 'Password is required';
-    } else if (formData.password.length < 8) {
-      errors.password = 'Password must be at least 8 characters long';
-    } else if (!/[A-Z]/.test(formData.password)) {
-      errors.password = 'Password must contain at least one uppercase letter';
-    } else if (!/[0-9]/.test(formData.password)) {
-      errors.password = 'Password must contain at least one number.';
-    } else if (!/[!@#$%^&*]/.test(formData.password)) {
-      errors.password = 'Password must contain at least one special character.';
-    }
-
-    if (!formData.contact_no?.trim()) {
-      errors.contact_no = 'Contact number is required';
-    } else if (formData.contact_no.length < 7) {
-      errors.contact_no = 'Please enter a valid contact number';
-    }
-
-    if (formData.role === 'entity_manager' && !formData.entity_name?.trim()) {
-      errors.entity_name = 'Entity name is required';
-    }
-
-    if (
-      (formData.role === 'organisation' || formData.role === 'organization') &&
-      !formData.companyName?.trim()
-    ) {
-      errors.companyName = 'Company/Organization name is required';
-    }
-
-    // Address validation for specific roles
-    if (['entity_manager', 'organisation'].includes(formData.role)) {
-      if (!formData.address?.street?.trim()) errors['address.street'] = 'Street address is required';
-      if (!formData.address?.city?.trim()) errors['address.city'] = 'City is required';
-      if (!formData.address?.state?.trim()) errors['address.state'] = 'State is required';
-      if (!formData.address?.pincode?.trim()) {
-        errors['address.pincode'] = 'Pincode is required';
-      } else if (!/^[0-9]{6}$/.test(formData.address.pincode)) {
-        errors['address.pincode'] = 'Pincode must be 6 digits';
+    if (step === 3) {
+      if (formData.role === 'entity_manager' && !formData.entity_name?.trim()) {
+        errors.entity_name = 'Entity name is required';
+      }
+      if (
+        (formData.role === 'organisation' || formData.role === 'organization') &&
+        !formData.companyName?.trim()
+      ) {
+        errors.companyName = 'Company/Organization name is required';
+      }
+      if (['entity_manager', 'organisation'].includes(formData.role)) {
+        if (!formData.address?.street?.trim())
+          errors['address.street'] = 'Street address is required';
+        if (!formData.address?.city?.trim()) errors['address.city'] = 'City is required';
+        if (!formData.address?.state?.trim()) errors['address.state'] = 'State is required';
+        if (!formData.address?.pincode?.trim()) {
+          errors['address.pincode'] = 'Pincode is required';
+        } else if (!/^[0-9]{6}$/.test(formData.address.pincode)) {
+          errors['address.pincode'] = 'Pincode must be 6 digits';
+        }
       }
     }
 
     setFormErrors(errors);
     return Object.keys(errors).length === 0;
+  };
+
+  const nextStep = () => {
+    if (validateStep(currentStep)) {
+      setCurrentStep((prev) => prev + 1);
+    } else {
+      setTimeout(scrollToFirstError, 100);
+    }
+  };
+
+  const prevStep = () => {
+    setCurrentStep((prev) => prev - 1);
   };
 
   const scrollToFirstError = () => {
@@ -280,7 +293,8 @@ const Register = () => {
     setFormErrors({});
 
     // Validate form
-    if (!validateForm()) {
+    const finalStep = ['entity_manager', 'organisation'].includes(formData.role) ? 3 : 2;
+    if (!validateStep(finalStep)) {
       // Wait for state to update before scrolling
       setTimeout(scrollToFirstError, 100);
       return;
@@ -393,7 +407,9 @@ const Register = () => {
 
     if (formData.role === 'entity_manager') {
       if (!hasRealLocation) {
-        toastService.error('Entity Location is required. Please allow location access or use the "Find my location" button.');
+        toastService.error(
+          'Entity Location is required. Please allow location access or use the "Find my location" button.',
+        );
         return;
       }
       if (!formData.entity_name) {
@@ -691,85 +707,6 @@ const Register = () => {
 
   const role = formData.role;
 
-  const AuthCards = ({ isMobile = false }) => {
-    // Determine which card to show based on current role (defaulting to 'professional' if null)
-    // If current role is 'professional', show 'Register as Entity' option
-    // If current role is 'entity_manager', show 'Register as Professional' option
-
-    // We use the local state role (formData.role) as the source of truth for the current page context
-    const isProfessional = formData.role === 'professional';
-
-    return (
-      <div className={`grid grid-cols-1 gap-3 sm:gap-4 ${isMobile ? 'mt-6 sm:mt-8 lg:hidden' : 'mt-4 sm:mt-6'}`}>
-        {/* Show Professional card ONLY if we are currently an Entity Manager */}
-        {!isProfessional && (
-          <div onClick={() => dispatch(addRole('professional'))} className="cursor-pointer">
-            <div
-              className={`${
-                isMobile
-                  ? 'bg-white border border-gray-200'
-                  : 'bg-white/10 backdrop-blur-sm border border-white/20'
-              } rounded-xl shadow-md p-3 sm:p-4 flex flex-col justify-between hover:scale-[1.02] transition-all duration-300`}
-            >
-              <div className="flex items-center justify-between w-full">
-                <div className="flex items-center gap-3 sm:gap-4 min-w-0">
-                  <div className="h-10 w-10 sm:h-12 sm:w-12 rounded-md bg-[#0d9488] grid place-items-center flex-shrink-0">
-                    <Icon name="WorkingProfessional" className="w-6 h-6 sm:w-8 sm:h-8 object-contain" />
-                  </div>
-                  <p
-                    className={`font-medium text-sm sm:text-base lg:text-lg leading-snug ${isMobile ? 'text-gray-800' : 'text-white'}`}
-                  >
-                    Register as a
-                    <br />
-                    Working Professional?
-                  </p>
-                </div>
-                <RiArrowRightDoubleFill className="w-10 h-10 sm:w-12 sm:h-12 fill-white flex-shrink-0 lg:relative lg:top-3.5 lg:right-5 xl:relative xl:top-3.5 xl:right-12" />
-              </div>
-
-              <p className={`text-xs sm:text-sm mt-2 sm:mt-3 ${isMobile ? 'text-gray-600' : 'text-white/80'}`}>
-                Freelancer, Remote Workers, Entrepreneur
-              </p>
-            </div>
-          </div>
-        )}
-
-        {/* Show Entity card ONLY if we are currently a Professional */}
-        {isProfessional && (
-          <div onClick={() => dispatch(addRole('entity_manager'))} className="cursor-pointer">
-            <div
-              className={`${
-                isMobile
-                  ? 'bg-white border border-gray-200'
-                  : 'bg-white/10 backdrop-blur-sm border border-white/20'
-              } rounded-xl shadow-md p-3 sm:p-4 flex flex-col justify-between hover:scale-[1.02] transition-all duration-300`}
-            >
-              <div className="flex items-center justify-between w-full">
-                <div className="flex items-center gap-3 sm:gap-4 min-w-0">
-                  <div className="h-10 w-10 sm:h-1fdsaf2 sm:w-12 rounded-md bg-[#0d9488] grid place-items-center flex-shrink-0">
-                    <Icon name="EntityOwner" className="w-6 h-6 sm:w-8 sm:h-8 object-contain" />
-                  </div>
-                  <p
-                    className={`font-medium text-sm sm:text-base lg:text-lg leading-snug ${isMobile ? 'text-gray-800' : 'text-white'}`}
-                  >
-                    Register as an
-                    <br />
-                    Entity?
-                  </p>
-                </div>
-                <RiArrowRightDoubleFill className="w-10 h-10 sm:w-12 sm:h-12 fill-white flex-shrink-0 lg:relative lg:top-3.5 lg:right-5 xl:relative xl:top-3.5 xl:right-12" />
-              </div>
-
-              <p className={`text-xs sm:text-sm mt-2 sm:mt-3 ${isMobile ? 'text-gray-600' : 'text-white/80'}`}>
-                Cafes, Clubs, Hotels, Bars
-              </p>
-            </div>
-          </div>
-        )}
-      </div>
-    );
-  };
-
   return (
     <AuthLayout
       title={showVerificationMessage ? 'Registration Successful' : 'Create an Account'}
@@ -787,7 +724,6 @@ const Register = () => {
             Create an account to start booking workspaces, managing your entity, or growing your
             network.
           </p>
-          <AuthCards />
         </div>
       }
     >
@@ -850,367 +786,460 @@ const Register = () => {
             autoComplete="off"
             noValidate
           >
-            {invitedCompanyName && (
-              <h2 className="text-lg sm:text-xl font-bold text-gray-800 mb-3 sm:mb-4">Joining {invitedCompanyName}</h2>
-            )}
-            <div>
-              <label htmlFor="name" className="flex items-center gap-2 text-xs sm:text-sm md:text-base font-bold">
-                <Icon name="User" className="h-5 w-5 sm:h-6 sm:w-6 md:h-8 md:w-8" />{' '}
-                <span>
-                  User Name <RequiredLabel />
-                </span>
-              </label>
-              <input
-                type="text"
-                placeholder="Name"
-                name="name"
-                value={formData.name}
-                onChange={onChange}
-                className="mt-1 border border-gray-300 rounded-md w-full px-3 sm:px-3 py-2 sm:py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
-                required
-                autoComplete="off"
-              />
+            {/* Step Indicators */}
+            <div className="flex items-center gap-2 mb-6">
+              {[1, 2, 3].map((step) => {
+                if (step === 3 && !['entity_manager', 'organisation'].includes(formData.role))
+                  return null;
+                const isActive = currentStep >= step;
+                return (
+                  <React.Fragment key={step}>
+                    <div
+                      className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold ${isActive ? 'bg-teal-600 text-white' : 'bg-gray-200 text-gray-500'}`}
+                    >
+                      {step}
+                    </div>
+                    {step <
+                      (['entity_manager', 'organisation'].includes(formData.role) ? 3 : 2) && (
+                      <div
+                        className={`h-1 flex-1 ${currentStep > step ? 'bg-teal-600' : 'bg-gray-200'}`}
+                      />
+                    )}
+                  </React.Fragment>
+                );
+              })}
             </div>
 
-            {/* Entity Name field for entity_manager role */}
-            {formData.role === 'entity_manager' && (
-              <div>
-                <label
-                  htmlFor="name"
-                  className="flex items-center gap-2 text-xs sm:text-sm md:text-base font-bold"
-                >
-                  <Icon name="EntityOwners" className="h-5 w-5 sm:h-6 sm:w-6 md:h-8 md:w-8" />{' '}
-                  <span>
-                    Entity Name <RequiredLabel />
-                  </span>
-                </label>
-                <input
-                  type="text"
-                  placeholder="Entity Name"
-                  name="entity_name"
-                  value={formData.entity_name}
-                  onChange={onChange}
-                  className="mt-1 border border-gray-300 rounded-md w-full px-3 sm:px-3 py-2 sm:py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
-                  required
-                  autoComplete="off"
-                />
+            {currentStep === 1 && (
+              <div className="space-y-4 animate-fadeIn max-w-2xl mx-auto w-full">
+                <h2 className="text-xl sm:text-2xl font-bold text-gray-800 text-center mb-6">
+                  Choose your account type
+                </h2>
+                <div className="flex flex-col gap-4">
+                  <div
+                    onClick={() => {
+                      dispatch(addRole('professional'));
+                      setFormData({ ...formData, role: 'professional' });
+                      setCurrentStep(2);
+                    }}
+                    className={`group flex items-center p-4 sm:p-5 border-2 rounded-2xl cursor-pointer transition-all duration-300 ${formData.role === 'professional' ? 'border-teal-600 bg-teal-50 shadow-md' : 'border-gray-100 bg-white hover:border-teal-300 hover:shadow-lg'}`}
+                  >
+                    <div className="h-14 w-14 rounded-xl flex items-center justify-center flex-shrink-0 mr-4 bg-teal-600 shadow-sm transition-transform duration-300 group-hover:scale-110">
+                      <Icon name="WorkingProfessional" className="w-8 h-8 object-contain" />
+                    </div>
+                    <div className="flex-1">
+                      <h3 className="font-bold text-lg text-gray-900 mb-1">Working Professional</h3>
+                      <p className="text-sm text-gray-500">
+                        Freelancer, Remote Workers, Entrepreneur
+                      </p>
+                    </div>
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      className="h-6 w-6 text-gray-400 group-hover:text-teal-600 transition-all duration-300 group-hover:translate-x-1"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M9 5l7 7-7 7"
+                      />
+                    </svg>
+                  </div>
+                  <div
+                    onClick={() => {
+                      dispatch(addRole('entity_manager'));
+                      setFormData({ ...formData, role: 'entity_manager' });
+                      setCurrentStep(2);
+                    }}
+                    className={`group flex items-center p-4 sm:p-5 border-2 rounded-2xl cursor-pointer transition-all duration-300 ${formData.role === 'entity_manager' ? 'border-teal-600 bg-teal-50 shadow-md' : 'border-gray-100 bg-white hover:border-teal-300 hover:shadow-lg'}`}
+                  >
+                    <div className="h-14 w-14 rounded-xl flex items-center justify-center flex-shrink-0 mr-4 bg-teal-600 shadow-sm transition-transform duration-300 group-hover:scale-110">
+                      <Icon name="EntityOwner" className="w-8 h-8 object-contain" />
+                    </div>
+                    <div className="flex-1">
+                      <h3 className="font-bold text-lg text-gray-900 mb-1">Entity</h3>
+                      <p className="text-sm text-gray-500">Cafes, Clubs, Hotels, Bars</p>
+                    </div>
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      className="h-6 w-6 text-gray-400 group-hover:text-teal-600 transition-all duration-300 group-hover:translate-x-1"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M9 5l7 7-7 7"
+                      />
+                    </svg>
+                  </div>
+                </div>
               </div>
             )}
 
-            {/* single Company / Organization field for organisation role (uses invitedCompanyName if present) */}
-            {(formData.role === 'organisation' || formData.role === 'organization') && (
-              <div>
-                <label
-                  htmlFor="companyName"
-                  className="flex items-center gap-2 text-xs sm:text-sm md:text-base font-bold"
-                >
-                  <Icon name="EntityOwners" className="h-5 w-5 sm:h-6 sm:w-6 md:h-8 md:w-8" />{' '}
-                  <span>
-                    Company / Organization Name <RequiredLabel />
-                  </span>
-                </label>
-                <input
-                  type="text"
-                  placeholder="Company / Organization Name"
-                  name="companyName"
-                  value={formData.companyName}
-                  onChange={onChange}
-                  className={`mt-1 border border-gray-300 rounded-md w-full px-3 sm:px-3 py-2 sm:py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent ${invitedCompanyName ? 'bg-gray-100 cursor-not-allowed' : ''}`}
-                  required
-                  autoComplete="off"
-                  readOnly={!!invitedCompanyName}
-                />
-              </div>
-            )}
-
-            <div className="flex flex-col gap-3 sm:gap-4 w-full">
-              <div
-                className={`w-full ${invitedEmail ? 'bg-gray-100 cursor-not-allowed rounded-md p-1' : ''}`}
-              >
-                <label
-                  htmlFor="email"
-                  className="flex items-center gap-2 text-xs sm:text-sm md:text-base font-bold"
-                >
-                  <Icon name="Email" className="h-5 w-5 sm:h-6 sm:w-6 md:h-8 md:w-8" />{' '}
-                  <span>
-                    Email <RequiredLabel />
-                  </span>
-                </label>
-                <input
-                  id="email"
-                  type="email"
-                  placeholder="Email"
-                  name="email"
-                  value={formData.email}
-                  onChange={invitedEmail ? undefined : handleEmailChange}
-                  onBlur={validateEmail}
-                  className="mt-1 border rounded-md w-full px-3 sm:px-3 py-2 sm:py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
-                  required
-                  autoComplete="email"
-                  readOnly={!!invitedEmail}
-                />
-                {formData.emailError && (
-                  <p className="text-red-500 text-xs sm:text-sm mt-1">{formData.emailError}</p>
+            {currentStep === 2 && (
+              <div className="space-y-4 animate-fadeIn">
+                {invitedCompanyName && (
+                  <h2 className="text-lg sm:text-xl font-bold text-gray-800 mb-3 sm:mb-4">
+                    Joining {invitedCompanyName}
+                  </h2>
                 )}
-              </div>
-              <div className="w-full">
-                <label
-                  htmlFor="contactNo"
-                  className="flex items-center gap-2 text-xs sm:text-sm md:text-base font-bold"
-                >
-                  <Icon name="Contact" className="h-5 w-5 sm:h-6 sm:w-6 md:h-8 md:w-8" />{' '}
-                  <span>
-                    Contact No. <RequiredLabel />
-                  </span>
-                </label>
-                <CountryPhoneInput
-                  value={formData.contact_no}
-                  onChange={(value) => setFormData({ ...formData, contact_no: value, contactError: '' })}
-                  error={formData.contactError}
-                />
-                {formData.contactError && (
-                  <p className="text-red-500 text-xs sm:text-sm mt-1">{formData.contactError}</p>
-                )}
-              </div>
-            </div>
-
-            <div>
-              <label
-                htmlFor="password"
-                className="flex items-center gap-2 text-xs sm:text-sm md:text-base font-bold"
-              >
-                <Icon name="Lock" className="h-5 w-5 sm:h-6 sm:w-6 md:h-8 md:w-8" />{' '}
-                <span>
-                  Password <RequiredLabel />
-                </span>
-              </label>
-              <div className="relative">
-                <input
-                  id="password"
-                  type={showPassword ? 'text' : 'password'}
-                  placeholder="Password"
-                  name="password"
-                  value={formData.password}
-                  onChange={handlePasswordChange}
-                  className={`mt-1 border rounded-md w-full px-3 sm:px-3 py-2 sm:py-2.5 text-sm focus:outline-none ${
-                    passwordError
-                      ? 'border-gray-300 focus:ring-2 focus:ring-teal-500'
-                      : 'border-gray-300 focus:ring-2 focus:ring-teal-500'
-                  } pr-10`}
-                  required
-                  autoComplete="new-password"
-                />
-                <span
-                  className="absolute right-3 top-1/2 transform -translate-y-1/2 cursor-pointer text-gray-400 hover:text-teal-600"
-                  onClick={() => setShowPassword((prev) => !prev)}
-                  tabIndex={0}
-                  role="button"
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
-                >
-                  {showPassword ? (
-                    <Icon name="EyeHidden" className="h-6 w-6 sm:h-6 sm:w-6 md:h-7 md:w-7" />
-                  ) : (
-                    <Icon name="EyeVisible" className="h-6 w-6 sm:h-6 sm:w-6 md:h-7 md:w-7" />
+                <div>
+                  <label
+                    htmlFor="name"
+                    className="flex items-center gap-2 text-xs sm:text-sm md:text-base font-bold"
+                  >
+                    <Icon name="User" className="h-5 w-5 sm:h-6 sm:w-6 md:h-8 md:w-8" />
+                    <span>
+                      User Name <RequiredLabel />
+                    </span>
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="Name"
+                    name="name"
+                    value={formData.name || formData.companyName || ''}
+                    onChange={onChange}
+                    className="mt-1 border border-gray-300 rounded-md w-full px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
+                    required
+                  />
+                  {formErrors.name && (
+                    <p className="text-red-500 text-xs mt-1">{formErrors.name}</p>
                   )}
-                </span>
-              </div>
-              {passwordError && <p className="text-red-500 text-xs sm:text-sm mt-1.5">{passwordError}</p>}
-            </div>
+                </div>
+                <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 w-full">
+                  <div
+                    className={`w-full ${invitedEmail ? 'bg-gray-100 cursor-not-allowed rounded-md p-1' : ''}`}
+                  >
+                    <label
+                      htmlFor="email"
+                      className="flex items-center gap-2 text-xs sm:text-sm md:text-base font-bold"
+                    >
+                      <Icon name="Email" className="h-5 w-5 sm:h-6 sm:w-6 md:h-8 md:w-8" />
+                      <span>
+                        Email <RequiredLabel />
+                      </span>
+                    </label>
+                    <input
+                      id="email"
+                      type="email"
+                      placeholder="Email"
+                      name="email"
+                      value={formData.email}
+                      onChange={
+                        invitedEmail
+                          ? undefined
+                          : (e) =>
+                              setFormData({
+                                ...formData,
+                                email: e.target.value.replace(/\s+/g, ''),
+                              })
+                      }
+                      className="mt-1 border rounded-md w-full px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
+                      required
+                      readOnly={!!invitedEmail}
+                    />
+                    {formErrors.email && (
+                      <p className="text-red-500 text-xs mt-1">{formErrors.email}</p>
+                    )}
+                  </div>
+                  <div className="w-full">
+                    <label
+                      htmlFor="contactNo"
+                      className="flex items-center gap-2 text-xs sm:text-sm md:text-base font-bold"
+                    >
+                      <Icon name="Contact" className="h-5 w-5 sm:h-6 sm:w-6 md:h-8 md:w-8" />
+                      <span>
+                        Contact No. <RequiredLabel />
+                      </span>
+                    </label>
+                    <CountryPhoneInput
+                      value={formData.contact_no}
+                      onChange={(value) =>
+                        setFormData({ ...formData, contact_no: value, contactError: '' })
+                      }
+                    />
+                    {formErrors.contact_no && (
+                      <p className="text-red-500 text-xs mt-1">{formErrors.contact_no}</p>
+                    )}
+                  </div>
+                </div>
+                <div>
+                  <label
+                    htmlFor="password"
+                    className="flex items-center gap-2 text-xs sm:text-sm md:text-base font-bold"
+                  >
+                    <Icon name="Lock" className="h-5 w-5 sm:h-6 sm:w-6 md:h-8 md:w-8" />
+                    <span>
+                      Password <RequiredLabel />
+                    </span>
+                  </label>
+                  <div className="relative">
+                    <input
+                      id="password"
+                      type={showPassword ? 'text' : 'password'}
+                      placeholder="Password"
+                      name="password"
+                      value={formData.password}
+                      onChange={(e) => {
+                        const { value } = e.target;
+                        setFormData({ ...formData, password: value });
+                        if (formErrors.password)
+                          setFormErrors((prev) => ({ ...prev, password: null }));
+                      }}
+                      className="mt-1 border rounded-md w-full px-3 py-2 text-sm pr-10 focus:outline-none focus:ring-2 focus:ring-teal-500"
+                      required
+                    />
+                    <span
+                      className="absolute right-3 top-1/2 transform -translate-y-1/2 cursor-pointer text-gray-400 hover:text-teal-600"
+                      onClick={() => setShowPassword(!showPassword)}
+                    >
+                      {showPassword ? (
+                        <Icon name="EyeHidden" className="h-6 w-6" />
+                      ) : (
+                        <Icon name="EyeVisible" className="h-6 w-6" />
+                      )}
+                    </span>
+                  </div>
+                  {formErrors.password && (
+                    <p className="text-red-500 text-xs mt-1">{formErrors.password}</p>
+                  )}
+                </div>
 
-            {/* Referral Code Input Field */}
-            {formData.role === 'entity_manager' && (
-              <div>
-                <label
-                  htmlFor="referralCode"
-                  className="flex items-center gap-2 text-xs sm:text-sm md:text-base font-bold"
-                >
-                  Referral Code (Optional)
-                </label>
-                <input
-                  type="text"
-                  placeholder="Enter Referral Code"
-                  name="referralCode"
-                  value={referralCodeInput}
-                  onChange={handleReferralCodeChange}
-                  className="mt-1 border border-gray-300 rounded-md w-full px-3 sm:px-3 py-2 sm:py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
-                  autoComplete="off"
-                />
-                {referralCodeError && (
-                  <p className="text-red-500 text-xs sm:text-sm mt-1">{referralCodeError}</p>
-                )}
-                {appliedReferrerId && !referralCodeError && (
-                  <p className="text-green-500 text-xs sm:text-sm mt-1">Referral code applied!</p>
+                {/* Referral code in step 2 for all */}
+                <div>
+                  <label
+                    htmlFor="referralCode"
+                    className="flex items-center gap-2 text-xs sm:text-sm md:text-base font-bold"
+                  >
+                    Referral Code (Optional)
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="Enter Referral Code"
+                    value={referralCodeInput}
+                    onChange={(e) => {
+                      const code = e.target.value;
+                      setReferralCodeInput(code);
+                      setReferralCodeError('');
+                      setAppliedReferrerId(null);
+                      if (code.length > 0) debouncedApplyReferralCode(code);
+                      else debouncedApplyReferralCode.cancel();
+                    }}
+                    className="mt-1 border border-gray-300 rounded-md w-full px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
+                  />
+                  {referralCodeError && (
+                    <p className="text-red-500 text-xs mt-1">{referralCodeError}</p>
+                  )}
+                  {appliedReferrerId && !referralCodeError && (
+                    <p className="text-green-500 text-xs mt-1">Referral code applied!</p>
+                  )}
+                </div>
+
+                {!['entity_manager', 'organisation'].includes(formData.role) ? (
+                  <div className="mt-6">
+                    <div className="flex items-start gap-2 mb-4">
+                      <input
+                        id="agree_terms"
+                        type="checkbox"
+                        className="mt-1.5"
+                        checked={agreedToTerms}
+                        onChange={(e) => {
+                          setAgreedToTerms(e.target.checked);
+                          if (e.target.checked) setShowTermsError(false);
+                        }}
+                      />
+                      <label htmlFor="agree_terms" className="text-xs sm:text-sm text-gray-700">
+                        I agree to terms and conditions{' '}
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            setShowTermsModal(true);
+                          }}
+                          className="text-teal-600 hover:underline bg-transparent border-none p-0 cursor-pointer"
+                        >
+                          Click here to view details
+                        </button>
+                      </label>
+                    </div>
+                    <div className="flex gap-4">
+                      <Button type="button" onClick={prevStep} variant="secondary">
+                        Back
+                      </Button>
+                      <button
+                        type="submit"
+                        disabled={isLoading || !isRecaptchaReady}
+                        className="flex-1 bg-teal-600 hover:bg-teal-700 disabled:bg-teal-400 text-white font-semibold rounded-lg"
+                      >
+                        {isLoading ? 'Processing...' : 'Create Account'}
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="flex gap-4 mt-6">
+                    <Button type="button" onClick={prevStep} variant="secondary">
+                      Back
+                    </Button>
+                    <button
+                      type="button"
+                      onClick={nextStep}
+                      className="flex-1 bg-teal-600 hover:bg-teal-700 text-white font-semibold rounded-lg py-2"
+                    >
+                      Next: Details
+                    </button>
+                  </div>
                 )}
               </div>
             )}
 
-            {['entity_manager', 'organisation'].includes(formData.role) && (
-            <div>
-              <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 sm:gap-3 mb-3">
-                <h3 className="text-sm sm:text-base lg:text-lg font-bold text-gray-700">Entity Address Details</h3>
-                <button
-                  type="button"
-                  onClick={handleLocationClick}
-                  className="flex items-center gap-1 text-xs sm:text-sm text-teal-600 hover:text-teal-700 font-semibold transition-colors whitespace-nowrap"
-                >
-                  <Icon name="Location" className="w-4 h-4" />
-                  <span>Use Current Location</span>
-                </button>
+            {currentStep === 3 && ['entity_manager', 'organisation'].includes(formData.role) && (
+              <div className="space-y-4 animate-fadeIn">
+                {formData.role === 'entity_manager' && (
+                  <div>
+                    <label
+                      htmlFor="entity_name"
+                      className="flex items-center gap-2 text-xs sm:text-sm md:text-base font-bold"
+                    >
+                      <Icon name="EntityOwners" className="h-5 w-5 sm:h-6 sm:w-6 md:h-8 md:w-8" />
+                      <span>
+                        Entity Name <RequiredLabel />
+                      </span>
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="Entity Name"
+                      name="entity_name"
+                      value={formData.entity_name}
+                      onChange={onChange}
+                      className="mt-1 border border-gray-300 rounded-md w-full px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
+                    />
+                    {formErrors.entity_name && (
+                      <p className="text-red-500 text-xs mt-1">{formErrors.entity_name}</p>
+                    )}
+                  </div>
+                )}
+                {['organisation', 'organization'].includes(formData.role) && (
+                  <div>
+                    <label
+                      htmlFor="companyName"
+                      className="flex items-center gap-2 text-xs sm:text-sm md:text-base font-bold"
+                    >
+                      <Icon name="EntityOwners" className="h-5 w-5" />
+                      <span>
+                        Company / Organization Name <RequiredLabel />
+                      </span>
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="Company / Organization Name"
+                      name="companyName"
+                      value={formData.companyName}
+                      onChange={onChange}
+                      className={`mt-1 border border-gray-300 rounded-md w-full px-3 py-2 text-sm ${invitedCompanyName ? 'bg-gray-100' : ''}`}
+                      readOnly={!!invitedCompanyName}
+                    />
+                    {formErrors.companyName && (
+                      <p className="text-red-500 text-xs mt-1">{formErrors.companyName}</p>
+                    )}
+                  </div>
+                )}
+
+                <div>
+                  <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 mb-3">
+                    <h3 className="text-sm sm:text-base font-bold text-gray-700">
+                      Address Details
+                    </h3>
+                    <button
+                      type="button"
+                      onClick={handleLocationClick}
+                      className="flex items-center gap-1 text-xs text-teal-600 hover:text-teal-700 font-semibold"
+                    >
+                      <Icon name="Location" className="w-4 h-4" />
+                      <span>Use Current Location</span>
+                    </button>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    {['street', 'city', 'state', 'pincode', 'country'].map((field) => (
+                      <div key={field}>
+                        <label className="flex items-center gap-2 text-xs sm:text-sm font-bold capitalize">
+                          <span>
+                            {field} <RequiredLabel />
+                          </span>
+                        </label>
+                        <input
+                          type="text"
+                          placeholder={field}
+                          name={field}
+                          value={formData.address[field]}
+                          onChange={(e) => {
+                            let value = e.target.value;
+                            if (field === 'pincode') value = value.replace(/\D/g, '');
+                            setFormData({
+                              ...formData,
+                              address: { ...formData.address, [field]: value },
+                            });
+                            if (formErrors[`address.${field}`])
+                              setFormErrors((prev) => ({ ...prev, [`address.${field}`]: null }));
+                          }}
+                          className="mt-1 border border-gray-300 rounded-md w-full px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
+                        />
+                        {formErrors[`address.${field}`] && (
+                          <p className="text-red-500 text-xs mt-1">
+                            {formErrors[`address.${field}`]}
+                          </p>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="mt-6">
+                  <div className="flex items-start gap-2 mb-4">
+                    <input
+                      id="agree_terms"
+                      type="checkbox"
+                      className="mt-1.5"
+                      checked={agreedToTerms}
+                      onChange={(e) => {
+                        setAgreedToTerms(e.target.checked);
+                        if (e.target.checked) setShowTermsError(false);
+                      }}
+                    />
+                    <label htmlFor="agree_terms" className="text-xs sm:text-sm text-gray-700">
+                      I agree to terms and conditions{' '}
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          setShowTermsModal(true);
+                        }}
+                        className="text-teal-600 hover:underline bg-transparent border-none p-0 cursor-pointer"
+                      >
+                        Click here to view details
+                      </button>
+                    </label>
+                  </div>
+                  <div className="flex gap-4">
+                    <Button type="button" onClick={prevStep} variant="secondary">
+                      Back
+                    </Button>
+                    <button
+                      type="submit"
+                      disabled={isLoading || !isRecaptchaReady}
+                      className="flex-1 bg-teal-600 hover:bg-teal-700 disabled:bg-teal-400 text-white font-semibold rounded-lg py-2"
+                    >
+                      {isLoading ? 'Processing...' : 'Create Account'}
+                    </button>
+                  </div>
+                </div>
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
-                <div>
-                  <label
-                    htmlFor="street"
-                    className="flex items-center gap-2 text-xs sm:text-sm md:text-base font-bold"
-                  >
-                    <Icon name="Street" className="h-5 w-5 sm:h-6 sm:w-6 md:h-8 md:w-8" />{' '}
-                    <span>
-                      Street <RequiredLabel />
-                    </span>
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="Street"
-                    name="street"
-                    value={formData.address.street}
-                    onChange={handleAddressChange}
-                    className="mt-1 border border-gray-300 rounded-md w-full px-3 sm:px-3 py-2 sm:py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
-                    required
-                    autoComplete="off"
-                  />
-                </div>
-                <div>
-                  <label
-                    htmlFor="city"
-                    className="flex items-center gap-2 text-xs sm:text-sm md:text-base font-bold"
-                  >
-                    <Icon name="City" className="h-5 w-5 sm:h-6 sm:w-6 md:h-8 md:w-8" />{' '}
-                    <span>
-                      City <RequiredLabel />
-                    </span>
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="City"
-                    name="city"
-                    value={formData.address.city}
-                    onChange={handleAddressChange}
-                    className="mt-1 border border-gray-300 rounded-md w-full px-3 sm:px-3 py-2 sm:py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
-                    required
-                    autoComplete="off"
-                  />
-                </div>
-                <div>
-                  <label
-                    htmlFor="state"
-                    className="flex items-center gap-2 text-xs sm:text-sm md:text-base font-bold"
-                  >
-                    <Icon name="State" className="h-5 w-5 sm:h-6 sm:w-6 md:h-8 md:w-8" />{' '}
-                    <span>
-                      State <RequiredLabel />
-                    </span>
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="State"
-                    name="state"
-                    value={formData.address.state}
-                    onChange={handleAddressChange}
-                    className="mt-1 border border-gray-300 rounded-md w-full px-3 sm:px-3 py-2 sm:py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
-                    required
-                    autoComplete="off"
-                  />
-                </div>
-                <div>
-                  <label
-                    htmlFor="pincode"
-                    className="flex items-center gap-2 text-xs sm:text-sm md:text-base font-bold"
-                  >
-                    <Icon name="Pincode" className="h-5 w-5 sm:h-6 sm:w-6 md:h-8 md:w-8" />{' '}
-                    <span>
-                      Pincode <RequiredLabel />
-                    </span>
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="Pincode"
-                    name="pincode"
-                    value={formData.address.pincode}
-                    onChange={handleAddressChange}
-                    className="mt-1 border border-gray-300 rounded-md w-full px-3 sm:px-3 py-2 sm:py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
-                    required
-                    autoComplete="off"
-                  />
-                </div>
-                <div>
-                  <label
-                    htmlFor="country"
-                    className="flex items-center gap-2 text-xs sm:text-sm md:text-base font-bold"
-                  >
-                    <Icon name="Country" className="h-5 w-5 sm:h-6 sm:w-6 md:h-8 md:w-8" />{' '}
-                    <span>
-                      Country <RequiredLabel />
-                    </span>
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="Country"
-                    name="country"
-                    value={formData.address.country}
-                    onChange={handleAddressChange}
-                    className="mt-1 border border-gray-300 rounded-md w-full px-3 sm:px-3 py-2 sm:py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
-                    required
-                    autoComplete="off"
-                  />
-                </div>
-              </div>
-            </div>
             )}
-
-            <div className="flex items-start gap-2">
-              <input
-                id="agree_terms"
-                type="checkbox"
-                className="mt-1.5"
-                checked={agreedToTerms}
-                onChange={(e) => {
-                  setAgreedToTerms(e.target.checked);
-                  if (e.target.checked) setShowTermsError(false);
-                }}
-              />
-              <label htmlFor="agree_terms" className="text-xs sm:text-sm text-gray-700 leading-snug">
-                I agree to terms and conditions{' '}
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    setShowTermsModal(true);
-                  }}
-                  className="text-teal-600 hover:underline bg-transparent border-none p-0 cursor-pointer"
-                >
-                  Click here to view details
-                </button>
-              </label>
-            </div>
-
-            <button
-              type="submit"
-              disabled={isLoading || !isRecaptchaReady}
-              className="
-    w-full
-    flex items-center justify-center
-    bg-teal-600 hover:bg-teal-700
-    disabled:bg-teal-400 disabled:cursor-not-allowed
-    text-white font-semibold
-    text-sm sm:text-base
-    py-2 sm:py-2.5
-    rounded-lg
-    transition-all duration-200
-    active:scale-95
-  "
-            >
-              {isLoading ? 'Processing...' : 'Register'}
-            </button>
           </form>
           <div className="mt-3 sm:mt-4 text-center">
             <p className="text-xs sm:text-sm text-gray-600">
@@ -1220,7 +1249,6 @@ const Register = () => {
               </Link>
             </p>
           </div>
-          <AuthCards isMobile={true} />
         </>
       )}
 

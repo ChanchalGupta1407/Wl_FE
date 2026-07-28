@@ -230,28 +230,29 @@ const BookingCredits = () => {
         <div className="p-12 text-center"><Icon name="RefreshIcon" className="animate-spin h-8 w-8 mx-auto text-teal-600" /></div>
       ) : paymentHistoryData.length > 0 ? (
         <>
-          <div className={`divide-y divide-gray-50 transition-opacity duration-300 ${isPaymentsReFetching ? 'opacity-50' : 'opacity-100'}`}>
-            {paymentHistoryData.map((txn) => {
-              const iconData = getTransactionIcon(txn.type);
+          <div className="overflow-hidden hide-scrollbar">
+            <div className={`w-full divide-y divide-gray-50 transition-opacity duration-300 ${isPaymentsReFetching ? 'opacity-50' : 'opacity-100'}`}>
+              {paymentHistoryData.map((txn) => {
+                const iconData = getTransactionIcon(txn.type);
               const isCreditOnly = txn.paymentId === 'CREDIT_ONLY';
               const displayId = isCreditOnly ? 'Paid via Credits' : (txn.paymentId ? `ID: ${txn.paymentId}` : null);
               
               return (
                 <div key={txn._id} className="p-4 lg:px-6 hover:bg-gray-50/80 transition flex items-center justify-between group">
-                  <div className="flex items-center gap-4">
-                    <div className={`w-14 h-14 rounded-full flex items-center justify-center ${iconData.bg} shrink-0 group-hover:scale-105 transition-transform`}>
-                      <Icon name={iconData.name} className="w-8 h-8 opacity-90" />
+                  <div className="flex items-center gap-3 sm:gap-4 overflow-hidden">
+                    <div className={`w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center ${iconData.bg} shrink-0 group-hover:scale-105 transition-transform`}>
+                      <Icon name={iconData.name} className="w-6 h-6 sm:w-8 sm:h-8 opacity-90" />
                     </div>
-                    <div>
-                      <p className="font-semibold text-gray-900 capitalize text-sm lg:text-base">
+                    <div className="overflow-hidden">
+                      <p className="font-semibold text-gray-900 capitalize text-sm lg:text-base truncate">
                         {txn.type ? txn.type.replace(/_/g, ' ') : 'Booking Payment'}
                       </p>
-                      <div className="flex items-center gap-2 text-xs font-medium text-gray-500 mt-1">
-                        <span>{new Date(txn.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
+                      <div className="flex flex-wrap items-center gap-1 sm:gap-2 text-[11px] sm:text-xs font-medium text-gray-500 mt-1">
+                        <span className="whitespace-nowrap">{new Date(txn.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
                         {displayId && (
                           <>
-                            <span className="w-1 h-1 bg-gray-300 rounded-full"></span>
-                            <span className="font-mono bg-gray-100 px-1.5 py-0.5 rounded text-gray-600 truncate max-w-[120px] lg:max-w-[200px]">
+                            <span className="w-1 h-1 bg-gray-300 rounded-full hidden sm:inline-block"></span>
+                            <span className="font-mono bg-gray-100 px-1.5 py-0.5 rounded text-gray-600 truncate max-w-[90px] sm:max-w-[120px] lg:max-w-[200px]">
                               {displayId}
                             </span>
                           </>
@@ -259,15 +260,16 @@ const BookingCredits = () => {
                       </div>
                     </div>
                   </div>
-                  <div className="text-right shrink-0 ml-4">
-                    <p className="font-bold text-gray-900 text-lg">₹{txn.finalAmount || txn.amount || 0}</p>
-                    <span className={`inline-block mt-1 px-2.5 py-0.5 rounded-full text-[10px] uppercase font-bold tracking-wider border ${getStatusStyles(txn.status)}`}>
+                  <div className="text-right shrink-0 ml-2 sm:ml-4">
+                    <p className="font-bold text-gray-900 text-base sm:text-lg">₹{txn.finalAmount || txn.amount || 0}</p>
+                    <span className={`inline-block mt-1 px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] uppercase font-bold tracking-wider border ${getStatusStyles(txn.status)}`}>
                       {txn.status || 'Success'}
                     </span>
                   </div>
                 </div>
               );
             })}
+            </div>
           </div>
           {renderPagination(paymentsPage, paymentTotalPages, setPaymentsPage, isPaymentsReFetching)}
         </>
@@ -293,35 +295,37 @@ const BookingCredits = () => {
         <div className="p-12 text-center"><Icon name="RefreshIcon" className="animate-spin h-8 w-8 mx-auto text-teal-600" /></div>
       ) : creditHistoryData.length > 0 ? (
         <>
-          <div className={`divide-y divide-gray-50 transition-opacity duration-300 ${isHistoryReFetching ? 'opacity-50' : 'opacity-100'}`}>
-            {creditHistoryData.map((item) => (
-              <div key={item._id} className="p-4 lg:px-6 hover:bg-gray-50/80 transition flex items-center justify-between group">
-                <div className="flex items-center gap-4">
-                  <div className={`w-12 h-12 rounded-full flex items-center justify-center shrink-0 ${item.points > 0 ? 'bg-green-100' : 'bg-red-100'} group-hover:scale-105 transition-transform`}>
-                    <Icon name={item.points > 0 ? 'UpArrow' : 'DownArrow'} className={`w-5 h-5 ${item.points > 0 ? 'text-green-600' : 'text-red-600'}`} />
+          <div className="overflow-hidden hide-scrollbar">
+            <div className={`w-full divide-y divide-gray-50 transition-opacity duration-300 ${isHistoryReFetching ? 'opacity-50' : 'opacity-100'}`}>
+              {creditHistoryData.map((item) => (
+                <div key={item._id} className="p-4 lg:px-6 hover:bg-gray-50/80 transition flex items-center justify-between group">
+                <div className="flex items-center gap-3 sm:gap-4 overflow-hidden">
+                  <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center shrink-0 ${item.points > 0 ? 'bg-green-100' : 'bg-red-100'} group-hover:scale-105 transition-transform`}>
+                    <Icon name={item.points > 0 ? 'UpArrow' : 'DownArrow'} className={`w-4 h-4 sm:w-5 sm:h-5 ${item.points > 0 ? 'text-green-600' : 'text-red-600'}`} />
                   </div>
-                  <div>
-                    <p className="font-semibold text-gray-900 text-sm lg:text-base">
+                  <div className="overflow-hidden">
+                    <p className="font-semibold text-gray-900 text-sm lg:text-base truncate">
                       {item.bookingId?.booking_name || item.remarks || 'Credit Reward'}
                     </p>
-                    <p className="text-xs font-medium text-gray-500 mt-1">
+                    <p className="text-[11px] sm:text-xs font-medium text-gray-500 mt-1 truncate">
                       {new Date(item.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })} • {new Date(item.createdAt).toLocaleTimeString('en-IN', {hour: '2-digit', minute:'2-digit'})}
                     </p>
                     {(item.bookingId || (item.sourceId && item.sourceId.booking_type)) && (
-                      <button onClick={() => setSelectedBooking(item.bookingId || item.sourceId)} className="text-teal-600 text-xs font-semibold hover:underline mt-1.5 inline-block">
+                      <button onClick={() => setSelectedBooking(item.bookingId || item.sourceId)} className="text-teal-600 text-[11px] sm:text-xs font-semibold hover:underline mt-1 sm:mt-1.5 inline-block">
                         View Source Details
                       </button>
                     )}
                   </div>
                 </div>
-                <div className="text-right shrink-0 ml-4">
-                  <p className={`font-bold text-lg lg:text-xl ${item.points > 0 ? 'text-green-600' : 'text-gray-900'}`}>
+                <div className="text-right shrink-0 ml-2 sm:ml-4">
+                  <p className={`font-bold text-base sm:text-lg lg:text-xl ${item.points > 0 ? 'text-green-600' : 'text-gray-900'}`}>
                     {item.points > 0 ? '+' : ''}{item.points}
                   </p>
-                  <p className="text-gray-400 text-[10px] uppercase font-bold tracking-wider mt-1">{item.status || 'Processed'}</p>
+                  <p className="text-gray-400 text-[9px] sm:text-[10px] uppercase font-bold tracking-wider mt-1">{item.status || 'Processed'}</p>
                 </div>
               </div>
             ))}
+            </div>
           </div>
           {renderPagination(creditsPage, creditTotalPages, setCreditsPage, isHistoryReFetching)}
         </>

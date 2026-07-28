@@ -317,7 +317,7 @@ const AdminEventApprovalPage = () => {
                     </div>
                     <div className="sm:col-span-2">
                       <p className="text-sm text-slate-500">Description</p>
-                      <p className="mt-1 min-h-[84px] text-slate-700 line-clamp-3">
+                      <p className="mt-1 min-h-[84px] max-h-32 overflow-y-auto text-slate-700 whitespace-pre-wrap">
                         {event.description}
                       </p>
                     </div>

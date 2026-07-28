@@ -29,6 +29,7 @@ import { Card, CardContent } from '../../features/BookingOverview/ui/card';
 import ScrollableTabs from './ScrollableTabs';
 import { useSelector } from 'react-redux';
 import DashboardHeader from '../DashboardHeader';
+import AdminPortalHeader from '../AdminPortalHeader';
 
 const BUYING_CATEGORIES = [
   'Complementary Meals',
@@ -273,7 +274,9 @@ const SharedMenuManagement = ({ variant = 'entity' }) => {
 
   return (
     <div className="flex flex-col min-h-screen bg-[#f8fafc]">
-      {!isAdmin && (
+      {isAdmin ? (
+        <AdminPortalHeader title="Menu Management" />
+      ) : (
         <div className="sticky top-0 !pt-0 z-40 w-full">
           <DashboardHeader title="Menu Management" />
         </div>

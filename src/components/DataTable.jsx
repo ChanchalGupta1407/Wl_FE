@@ -1,4 +1,4 @@
-﻿import React, { useState } from 'react';
+import React, { useState } from 'react';
 import FilterComponent from './FilterComponent';
 import TablePagination from './Pagination';
 import DataTableRow from './DataTableRow.jsx';
@@ -34,10 +34,10 @@ const DataTable = ({
           />
         </div>
 
-        <div className="w-full overflow-x-auto rounded-lg border border-gray-100 shadow-sm animate-fade-in custom-scrollbar">
-          <table className="min-w-full text-left text-sm bg-white/90 table-fixed">
-            <thead className="background text-[#0d9488] uppercase text-xs border-b">
-              <tr>
+        <div className="w-full overflow-x-hidden md:overflow-x-auto rounded-lg border-0 md:border md:border-gray-100 md:shadow-sm animate-fade-in custom-scrollbar">
+          <table className="min-w-full text-left text-sm bg-transparent md:bg-white/90 table-fixed block md:table">
+            <thead className="hidden md:table-header-group background text-[#0d9488] uppercase text-xs border-b">
+              <tr className="block md:table-row">
                 {columns.map((col, index) => (
                   <th key={index} className="py-3 px-6 text-nowrap">
                     {col.label}
@@ -49,7 +49,7 @@ const DataTable = ({
               </tr>
             </thead>
 
-            <tbody className="bg-white">
+            <tbody className="block md:table-row-group bg-transparent md:bg-white">
               {data.length === 0 ? (
                 <tr>
                   <td

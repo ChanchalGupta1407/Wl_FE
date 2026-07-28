@@ -478,7 +478,7 @@ const MyBooking = () => {
                 className="bg-[#0d9488] text-white text-xs sm:text-sm whitespace-nowrap px-3 py-1.5 sm:px-4 sm:py-2 shrink-0 rounded-lg shadow-sm"
                 onClick={() => navigate('/workspace')}
               >
-                + Find a Space
+                Find a Space
               </Button>
             </div>
           </div>
@@ -638,9 +638,9 @@ const MyBooking = () => {
               </div>
             )}
 
-            <div className="flex justify-end gap-4 mt-9">
+            <div className="flex justify-end gap-3 mt-9">
               <Button
-                className="border border-[var(--color-red)] px-4 py-1 text-red-500"
+                className="px-5 py-2.5 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
                 onClick={() => {
                   setCancelBooking(null);
                   setRefundType('credits');
@@ -649,7 +649,7 @@ const MyBooking = () => {
                 No
               </Button>
               <Button
-                className="px-4 py-1 bg-[#0d9488]"
+                className="px-5 py-2.5 text-sm font-medium text-white bg-[#0d9488] rounded-lg shadow-sm hover:opacity-90 transition-opacity"
                 disabled={isCancelling}
                 onClick={handleCancelBooking}
               >

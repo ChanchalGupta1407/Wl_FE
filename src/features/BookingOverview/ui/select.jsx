@@ -1,4 +1,4 @@
-﻿import React, { useState, useRef, useEffect, useLayoutEffect, useCallback } from 'react';
+import React, { useState, useRef, useEffect, useLayoutEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 
 const SelectContext = React.createContext();
@@ -164,7 +164,7 @@ const SelectTrigger = React.forwardRef(({ className = '', disabled, children, ..
       {children}
 
       <svg
-        className={`w-5 h-5 ml-2 transition-transform ${isOpen ? 'rotate-180' : ''}`}
+        className={`w-5 h-5 ml-2 shrink-0 transition-transform ${isOpen ? 'rotate-180' : ''}`}
         fill="none"
         stroke="currentColor"
         viewBox="0 0 24 24"

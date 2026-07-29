@@ -38,11 +38,11 @@ const TimelineBar = ({ shifts = [], open, close, status, compact = false }) => {
   return (
     <div className="w-full">
       {/* Timeline Bar */}
-      <div className={`relative ${height} bg-gray-100 rounded-full overflow-hidden`}>
+      <div className={`relative ${height} bg-gray-100 rounded-md overflow-hidden`}>
         {isClosed || activeShifts.length === 0 ? (
           // Closed — diagonal hatching pattern
           <div
-            className="absolute inset-0 rounded-full opacity-40"
+            className="absolute inset-0 rounded-md opacity-40"
             style={{
               backgroundImage:
                 'repeating-linear-gradient(45deg, transparent, transparent 4px, #d1d5db 4px, #d1d5db 5px)',
@@ -62,7 +62,7 @@ const TimelineBar = ({ shifts = [], open, close, status, compact = false }) => {
                 <React.Fragment key={idx}>
                   {/* First segment: open time → end of bar (midnight) */}
                   <div
-                    className="absolute top-0 bottom-0 rounded-r-full bg-gradient-to-r from-[#20b08e] to-[#0d9488] shadow-sm transition-all duration-500 ease-out"
+                    className="absolute top-0 bottom-0 rounded-r-md bg-gradient-to-r from-[#20b08e] to-[#0d9488] shadow-sm transition-all duration-500 ease-out"
                     style={{
                       left: `${leftPercent}%`,
                       width: `${100 - leftPercent}%`,
@@ -71,7 +71,7 @@ const TimelineBar = ({ shifts = [], open, close, status, compact = false }) => {
                   {/* Second segment: start of bar (6AM) → close time (clamped to visible range) */}
                   {rightPercent > 0 && (
                     <div
-                      className="absolute top-0 bottom-0 left-0 rounded-l-full bg-gradient-to-r from-[#0d9488] to-[#20b08e] shadow-sm transition-all duration-500 ease-out"
+                      className="absolute top-0 bottom-0 left-0 rounded-l-md bg-gradient-to-r from-[#0d9488] to-[#20b08e] shadow-sm transition-all duration-500 ease-out"
                       style={{
                         width: `${rightPercent}%`,
                       }}
@@ -85,7 +85,7 @@ const TimelineBar = ({ shifts = [], open, close, status, compact = false }) => {
             return (
               <div
                 key={idx}
-                className="absolute top-0 bottom-0 rounded-full bg-gradient-to-r from-[#20b08e] to-[#0d9488] shadow-sm transition-all duration-500 ease-out"
+                className="absolute top-0 bottom-0 rounded-md bg-gradient-to-r from-[#20b08e] to-[#0d9488] shadow-sm transition-all duration-500 ease-out"
                 style={{
                   left: `${leftPercent}%`,
                   width: `${Math.max(0, rightPercent - leftPercent)}%`,
@@ -122,22 +122,20 @@ const TimelineBar = ({ shifts = [], open, close, status, compact = false }) => {
 
       {/* Time markers (non-compact only) */}
       {!compact && (
-        <div className="relative mt-1 h-3 w-full px-1">
-          {[0, 4, 8, 12, 16, 20, 24].map((hr, idx, arr) => {
+        <div className="relative mt-1 h-3 w-full">
+          {[6, 9, 12, 15, 18].map((hr) => {
             const percent = (hr / 24) * 100;
-            const isFirst = idx === 0;
-            const isLast = idx === arr.length - 1;
             
             return (
               <span
                 key={hr}
-                className="absolute text-[9px] font-medium text-gray-300"
+                className="absolute text-[9px] font-medium text-gray-400"
                 style={{ 
-                  left: isFirst ? '0%' : isLast ? '100%' : `${percent}%`,
-                  transform: isFirst ? 'none' : isLast ? 'translateX(-100%)' : 'translateX(-50%)',
+                  left: `${percent}%`,
+                  transform: 'translateX(-50%)',
                 }}
               >
-                {hr === 24 || hr === 0 ? '12A' : hr === 12 ? '12P' : hr > 12 ? `${hr - 12}P` : `${hr}A`}
+                {hr === 12 ? '12P' : hr > 12 ? `${hr - 12}P` : `${hr}A`}
               </span>
             );
           })}

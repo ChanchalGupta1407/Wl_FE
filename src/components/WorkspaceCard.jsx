@@ -4,12 +4,14 @@ import Icon from './Icon/Icon';
 import { Button } from '../features/BookingOverview/ui/button';
 import StarRating from '../features/EntityManager/Feedback/StarRating';
 import WorkspaceAvailability from '../features/BookingOverview/WorkspaceAvailability';
-import { useGetPromoCodesByEntityQuery } from '../store/services/promoCodeApi';
+import { useGetPromoCodesQuery } from '../store/services/promoCodeApi';
 import { useGetWishlistIdsQuery, useToggleWishlistMutation } from '../store/services/userApi';
+import { PromoCodeBadge } from './common/promo';
+
 
 const WorkspacePromoCodes = ({ workspaceId, entityId, enablePromo, overlay }) => {
-  const { data: promoData } = useGetPromoCodesByEntityQuery(
-    { entityId: workspaceId },
+  const { data: promoData } = useGetPromoCodesQuery(
+    { is_active: true },
     { skip: !workspaceId || !enablePromo },
   );
 
@@ -19,7 +21,8 @@ const WorkspacePromoCodes = ({ workspaceId, entityId, enablePromo, overlay }) =>
     const isExpired = (p.valid_until || p.validUntil) 
       ? new Date(p.valid_until || p.validUntil) < new Date() 
       : false;
-    return (p.entity_id === workspaceId || p.entity_id === entityId) && !isExpired;
+    const matchesEntity = !p.is_global && (p.entity_id?._id === workspaceId || p.entity_id === workspaceId || (entityId && (p.entity_id?._id === entityId || p.entity_id === entityId)));
+    return matchesEntity && !isExpired;
   });
 
   if (!promosFor.length) return null;
@@ -34,15 +37,18 @@ const WorkspacePromoCodes = ({ workspaceId, entityId, enablePromo, overlay }) =>
 
   return (
     <div
-      className={`flex flex-wrap gap-1.5 ${overlay ? 'absolute top-0 left-0 z-10' : 'mt-1.5 ml-2'}`}
+      className={`flex flex-wrap gap-1.5 ${overlay ? 'absolute top-0 left-0 z-10 p-2' : 'mt-1.5 ml-2'}`}
     >
       {promosFor.slice(0, 2).map((p) => (
-        <span
-          key={p._id}
-          className="inline-flex items-center gap-1 bg-amber-200 border border-amber-200 text-[14px] text-amber-700 px-4 py-1.5 rounded-lg font-medium"
-        >
-          🏷️ {getDiscountText(p)}
-        </span>
+        <PromoCodeBadge
+          key={p._id || p.id}
+          code={p.code}
+          discountType={p.discount_type}
+          discountValue={p.discount_value}
+          freeHoursValue={p.free_hours_value}
+          applyTo={{ bookings: p.apply_to_bookings, fnb: p.apply_to_fnb_orders }}
+          size="sm"
+        />
       ))}
     </div>
   );

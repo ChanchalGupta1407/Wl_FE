@@ -189,6 +189,17 @@ export const adminApi = api.injectEndpoints({
         body: { audienceFilter },
       }),
     }),
+    getCampaignAudiencePreview: builder.mutation({
+      query: ({ audienceFilter, page = 1, limit = 20 }) => ({
+        url: `/admin/email-campaigns/audience-preview?page=${page}&limit=${limit}`,
+        method: 'POST',
+        body: { audienceFilter },
+      }),
+    }),
+    getAdminServiceLocations: builder.query({
+      query: () => '/service-locations/all',
+      providesTags: ['ServiceLocations'],
+    }),
     deleteAdminCampaign: builder.mutation({
       query: (campaignId) => ({
         url: `/admin/email-campaigns/${campaignId}`,
@@ -783,6 +794,8 @@ export const {
   useCreateAdminCampaignMutation,
   useSendAdminCampaignMutation,
   useGetCampaignAudienceEstimateMutation,
+  useGetCampaignAudiencePreviewMutation,
+  useGetAdminServiceLocationsQuery,
   useDeleteAdminCampaignMutation,
   useApproveRejectEntityMutation,
   useDeleteEntityMutation,

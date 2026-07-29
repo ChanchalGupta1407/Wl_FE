@@ -52,8 +52,8 @@ export default function TablePagination({
     <div
       className={
         variant === 'workspace'
-          ? 'flex items-center justify-center gap-3 py-6'
-          : 'flex flex-wrap items-center justify-end mr-2 gap-2 p-2'
+          ? 'flex items-center justify-center gap-3 py-6 overflow-x-auto scrollbar-hide'
+          : 'flex items-center justify-center md:justify-end gap-1 md:gap-2 p-2 overflow-x-auto scrollbar-hide w-full'
       }
     >
       <button
@@ -61,8 +61,8 @@ export default function TablePagination({
         disabled={currentPage === 1}
         className={
           variant === 'workspace'
-            ? 'px-4 py-2 rounded-lg border border-gray-200 bg-white hover:bg-gray-100 transition disabled:opacity-40'
-            : 'px-3 py-1 rounded-md border disabled:opacity-50 disabled:cursor-not-allowed bg-white text-black hover:bg-[var(--teal-hover)]'
+            ? 'shrink-0 px-4 py-2 rounded-lg border border-gray-200 bg-white hover:bg-gray-100 transition disabled:opacity-40'
+            : 'shrink-0 px-2 md:px-3 py-1 rounded-md border disabled:opacity-50 disabled:cursor-not-allowed bg-white text-black hover:bg-[var(--teal-hover)]'
         }
       >
         Prev
@@ -70,7 +70,7 @@ export default function TablePagination({
 
       {pages.map((p, idx) =>
         typeof p === 'string' ? (
-          <span key={p} className="px-2 text-gray-400 select-none text-sm">
+          <span key={p} className="shrink-0 px-1 md:px-2 text-gray-400 select-none text-sm">
             …
           </span>
         ) : (
@@ -89,8 +89,8 @@ export default function TablePagination({
         disabled={currentPage === totalPages}
         className={
           variant === 'workspace'
-            ? 'px-4 py-2 rounded-lg border border-gray-200 bg-white hover:bg-gray-100 transition disabled:opacity-40'
-            : 'px-3 py-1 rounded-md border bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed bg-white text-black hover:bg-[var(--teal-hover)]'
+            ? 'shrink-0 px-4 py-2 rounded-lg border border-gray-200 bg-white hover:bg-gray-100 transition disabled:opacity-40'
+            : 'shrink-0 px-2 md:px-3 py-1 rounded-md border disabled:opacity-50 disabled:cursor-not-allowed bg-white text-black hover:bg-[var(--teal-hover)]'
         }
       >
         Next
@@ -106,7 +106,7 @@ function PageButton({ page, currentPage, onClick, variant }) {
     return (
       <button
         onClick={() => onClick(page)}
-        className={`w-8 h-8 rounded-lg border text-sm font-medium transition
+        className={`shrink-0 w-8 h-8 rounded-lg border text-sm font-medium transition
       ${
         isActive
           ? 'bg-[#0d9488] text-white border-primary shadow-md'
@@ -122,7 +122,7 @@ function PageButton({ page, currentPage, onClick, variant }) {
     <button
       onClick={() => onClick(page)}
       aria-current={isActive ? 'page' : undefined}
-      className={`px-3 py-1 rounded-md border border-primary
+      className={`shrink-0 px-2 md:px-3 py-1 rounded-md border border-primary
       ${
         isActive
           ? 'font-bold text-[#0d9488] bg-gray-50'

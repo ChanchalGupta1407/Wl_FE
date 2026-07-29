@@ -201,9 +201,9 @@ export default function Navbar() {
                   </Link>
 
                   <Link to={isAuthenticated ? getDashboardPath() : "/signin"}>
-                    <Button className="flex gap-1 lg:gap-2 px-3 md:px-4 lg:px-5 md:text-base lg:text-lg font-medium hover:shadow-[0_0_12px_2px_rgba(20,184,166,0.8)] hover:-translate-y-[2px] transition-all duration-300 bg-[#0d9488] text-white">
+                    <Button className="inline-flex items-center justify-center gap-1 lg:gap-2 px-3 md:px-4 lg:px-5 md:text-base lg:text-lg font-medium hover:shadow-[0_0_12px_2px_rgba(20,184,166,0.8)] hover:-translate-y-[2px] transition-all duration-300 bg-[#0d9488] text-white">
                       {isAuthenticated ? 'Dashboard' : 'Sign In'}
-                      <img src={RightArrowWhiteIcon} alt="" className="w-5 h-5 lg:w-8 lg:h-8 object-contain" />
+                      <img src={RightArrowWhiteIcon} alt="" className="w-5 h-5 lg:w-8 lg:h-8 shrink-0 object-contain" />
                     </Button>
                   </Link>
                 </>
@@ -335,9 +335,9 @@ export default function Navbar() {
                   </div>
 
                   <Link to={isAuthenticated ? getDashboardPath() : "/signin"}>
-                    <Button className="flex gap-1 lg:gap-2 px-3 md:px-4 lg:px-5 md:text-base lg:text-lg font-medium hover:shadow-[0_0_20px_rgba(20,184,166,0.6)] hover:-translate-y-[2px] transition-all duration-300 bg-teal-500 text-white border border-teal-400/50">
+                    <Button className="inline-flex items-center justify-center gap-1 lg:gap-2 px-3 md:px-4 lg:px-5 md:text-base lg:text-lg font-medium hover:shadow-[0_0_20px_rgba(20,184,166,0.6)] hover:-translate-y-[2px] transition-all duration-300 bg-teal-500 text-white border border-teal-400/50">
                       {isAuthenticated ? 'Dashboard' : 'Sign In'}
-                      <img src={RightArrowWhiteIcon} alt="" className="w-5 h-5 lg:w-8 lg:h-8 object-contain" />
+                      <img src={RightArrowWhiteIcon} alt="" className="w-5 h-5 lg:w-8 lg:h-8 shrink-0 object-contain" />
                     </Button>
                   </Link>
                 </>
@@ -482,10 +482,10 @@ export default function Navbar() {
                 <Link to={isAuthenticated ? getDashboardPath() : "/signin"}>
                   <Button
                     variant="teal"
-                    className="flex gap-2 px-0 md:text-lg lg:text-lg font-medium hover:shadow-[0_0_12px_2px_rgba(20,184,166,0.8)] hover:-translate-y-[2px] transition-all duration-300"
+                    className="inline-flex items-center justify-center gap-2 px-0 md:text-lg lg:text-lg font-medium hover:shadow-[0_0_12px_2px_rgba(20,184,166,0.8)] hover:-translate-y-[2px] transition-all duration-300"
                   >
                     {isAuthenticated ? 'Dashboard' : 'Sign In'}
-                    <img src={RightArrowWhiteIcon} alt="" className="h-10 w-6 relative bottom-1.5 object-contain" />
+                    <img src={RightArrowWhiteIcon} alt="" className="h-10 w-6 shrink-0 relative bottom-1.5 object-contain" />
                   </Button>
                 </Link>
               </>

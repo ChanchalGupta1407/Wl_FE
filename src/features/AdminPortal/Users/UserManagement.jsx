@@ -257,7 +257,7 @@ function AdminUserManagement() {
               ? 'bg-green-100 text-green-600'
               : 'bg-gray-100 text-gray-600';
         return (
-          <span className={`px-1.5 py-1 rounded-full text-sm font-semibold ${badgeStyles}`}>
+          <span className={`px-2 py-1 rounded-full text-sm font-semibold whitespace-nowrap ${badgeStyles}`}>
             {formattedRole}
           </span>
         );

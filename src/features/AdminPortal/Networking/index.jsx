@@ -4,6 +4,7 @@ import ConnectionsTab from './ConnectionsTab';
 import ConversationsTab from './ConversationsTab';
 import CommunityFeedTab from './CommunityFeedTab';
 import CommunityModeration from '../Community/CommunityModeration';
+import AdminPortalHeader from '../../../components/AdminPortalHeader';
 
 const AdminNetworkingHub = () => {
   const [activeTab, setActiveTab] = useState('connections');
@@ -16,9 +17,10 @@ const AdminNetworkingHub = () => {
   ];
 
   return (
-    <div className="p-6 max-w-7xl mx-auto">
+    <div>
+      <AdminPortalHeader title="Networking Management" />
+      <div className="p-6 max-w-7xl mx-auto">
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-gray-800">Networking Management</h1>
         <p className="text-gray-600 mt-1">Audit and manage platform connections, conversations, and community posts.</p>
       </div>
 
@@ -48,6 +50,7 @@ const AdminNetworkingHub = () => {
         {activeTab === 'conversations' && <ConversationsTab />}
         {activeTab === 'community' && <CommunityFeedTab />}
         {activeTab === 'moderation' && <CommunityModeration />}
+      </div>
       </div>
     </div>
   );

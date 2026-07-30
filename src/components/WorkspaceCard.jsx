@@ -4,13 +4,13 @@ import Icon from './Icon/Icon';
 import { Button } from '../features/BookingOverview/ui/button';
 import StarRating from '../features/EntityManager/Feedback/StarRating';
 import WorkspaceAvailability from '../features/BookingOverview/WorkspaceAvailability';
-import { useGetPromoCodesQuery } from '../store/services/promoCodeApi';
+import { useGetPublicPromoCodesQuery } from '../store/services/promoCodeApi';
 import { useGetWishlistIdsQuery, useToggleWishlistMutation } from '../store/services/userApi';
 import { PromoCodeBadge } from './common/promo';
 
 
 const WorkspacePromoCodes = ({ workspaceId, entityId, enablePromo, overlay }) => {
-  const { data: promoData } = useGetPromoCodesQuery(
+  const { data: promoData } = useGetPublicPromoCodesQuery(
     { is_active: true },
     { skip: !workspaceId || !enablePromo },
   );

@@ -326,6 +326,10 @@ const Profile = () => {
       missingFields.push('Contact Number');
       errors.contactNo = 'Contact Number is required';
     }
+    if (!entityData.images || entityData.images.length === 0) {
+      missingFields.push('Images');
+      errors.images = 'At least one image is required';
+    }
 
     setFormErrors(errors);
 
@@ -408,10 +412,11 @@ const Profile = () => {
 
   const calculateProgress = () => {
     let score = 0;
-    if (entityData?.name?.trim()) score += 25;
-    if (entityData?.email?.trim()) score += 25;
-    if (entityData?.address?.formattedAddress?.trim()) score += 25;
-    if (entityData?.contact_no?.trim()) score += 25;
+    if (entityData?.name?.trim()) score += 20;
+    if (entityData?.email?.trim()) score += 20;
+    if (entityData?.address?.formattedAddress?.trim()) score += 20;
+    if (entityData?.contact_no?.trim()) score += 20;
+    if (entityData?.images && entityData.images.length > 0) score += 20;
     return score;
   };
 

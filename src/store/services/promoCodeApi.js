@@ -42,6 +42,21 @@ export const promoCodeApi = api.injectEndpoints({
       providesTags: ['PromoCodes'],
     }),
 
+    // Fetch public promo codes (for unauthenticated users / workspace listing)
+    getPublicPromoCodes: builder.query({
+      query: ({ entity_id, is_active } = {}) => {
+        const params = new URLSearchParams();
+        if (entity_id) params.append('entity_id', entity_id);
+        if (is_active !== undefined) params.append('is_active', is_active);
+        const qs = params.toString();
+        return {
+          url: `/getPromoCodes${qs ? `?${qs}` : ''}`,
+          method: 'GET',
+        };
+      },
+      providesTags: ['PromoCodes'],
+    }),
+
     // Delete a promo code
     deletePromoCode: builder.mutation({
       query: (id) => ({
@@ -86,6 +101,7 @@ export const promoCodeApi = api.injectEndpoints({
 export const {
   useCreatePromoCodeMutation,
   useGetPromoCodesQuery,
+  useGetPublicPromoCodesQuery,
   useDeletePromoCodeMutation,
   useUpdatePromoCodeMutation,
   useGetPromoCodesByEntityQuery,

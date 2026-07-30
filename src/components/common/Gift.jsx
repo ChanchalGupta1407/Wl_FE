@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import DashboardHeader from '../DashboardHeader';
-import { useGetPromoCodesQuery } from '../../store/services/promoCodeApi';
+import { useGetPublicPromoCodesQuery } from '../../store/services/promoCodeApi';
 import Loading from '../Loading';
 import { VoucherCard } from './promo';
 import Icon from '../Icon/Icon';
@@ -91,7 +91,7 @@ function VoucherDetailModal({ voucher, onClose }) {
 export default function Gift() {
   const [selectedVoucher, setSelectedVoucher] = useState(null);
 
-  const { data: promoData, isLoading, isError } = useGetPromoCodesQuery();
+  const { data: promoData, isLoading, isError } = useGetPublicPromoCodesQuery();
 
   const promoList = Array.isArray(promoData?.data) ? promoData.data : [];
 

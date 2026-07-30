@@ -4,7 +4,7 @@ import Icon from '../../components/Icon/Icon';
 import { useSelector, useDispatch } from 'react-redux';
 import { useGetAllEntityDataMutation } from '../../store/services/bookingApi';
 import { useGetAmenitiesQuery, useGetSpaceTypesQuery, useGetActiveServiceLocationsQuery } from '../../store/services/masterDataApi';
-import { useGetPromoCodesQuery } from '../../store/services/promoCodeApi';
+import { useGetPublicPromoCodesQuery } from '../../store/services/promoCodeApi';
 import toastService from '../../utils/toastService';
 import { debounce } from '../../utils/helperFunctions';
 import WorkspaceFilter from './WorkspaceFilter'; // Import the new filter component
@@ -77,7 +77,7 @@ const WorkspaceListingPage = () => {
   const { data: spaceTypesData, isLoading: isLoadingSpaceTypes } = useGetSpaceTypesQuery();
   
   // Fetch all promo codes once to avoid N+1 queries in the list
-  const { data: allPromoCodesData } = useGetPromoCodesQuery();
+  const { data: allPromoCodesData } = useGetPublicPromoCodesQuery();
   const allPromoCodes = allPromoCodesData?.data || [];
 
   const allAmenities = amenitiesData?.masterData?.map((amenity) => amenity.value) || [];

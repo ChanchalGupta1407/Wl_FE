@@ -22,6 +22,8 @@ import {
   useUploadDocumentMutation,
   useGetVerifiedMutation,
   useWaiveOnboardingPaymentMutation,
+  useUpdateOnboardingFeeMutation,
+  useGenerateOnboardingPaymentLinkMutation,
 } from '@/store/services/entityManagerApi';
 import {
   useApproveAmenityAuditMutation,
@@ -83,6 +85,14 @@ const AdminEntityDetail = () => {
   const [gstNumber, setGstNumber] = useState('');
   const [originalData, setOriginalData] = useState(null);
   const [isSubmittingVerification, setIsSubmittingVerification] = useState(false);
+
+  // Payment Link and Fee Edit States
+  const [isEditingFee, setIsEditingFee] = useState(false);
+  const [editedFeeAmount, setEditedFeeAmount] = useState('');
+  const [generatedPaymentLink, setGeneratedPaymentLink] = useState('');
+
+  const [updateOnboardingFee, { isLoading: isUpdatingFee }] = useUpdateOnboardingFeeMutation();
+  const [generatePaymentLink, { isLoading: isGeneratingLink }] = useGenerateOnboardingPaymentLinkMutation();
 
   // Modal states for rejection reason
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -592,6 +602,31 @@ const AdminEntityDetail = () => {
     }
   };
 
+  const handleUpdateFee = async () => {
+    if (!editedFeeAmount || isNaN(editedFeeAmount) || Number(editedFeeAmount) < 0) {
+      toastService.error('Please enter a valid amount');
+      return;
+    }
+    try {
+      await updateOnboardingFee({ entityId, amount: Number(editedFeeAmount) }).unwrap();
+      toastService.success('Fee updated successfully');
+      setIsEditingFee(false);
+      refetch();
+    } catch (err) {
+      toastService.error(err?.data?.message || 'Failed to update fee');
+    }
+  };
+
+  const handleGeneratePaymentLink = async () => {
+    try {
+      const res = await generatePaymentLink(entityId).unwrap();
+      setGeneratedPaymentLink(res?.paymentLink);
+      toastService.success('Payment link generated');
+    } catch (err) {
+      toastService.error(err?.data?.message || 'Failed to generate link');
+    }
+  };
+
   if (isLoading) return <Loading />;
   if (isError)
     return (
@@ -645,9 +680,33 @@ const AdminEntityDetail = () => {
               <div>
                 <p className="text-sm text-gray-500">Amount</p>
                 <div className="flex items-center gap-2 mt-1">
-                  <p className={`font-semibold text-lg ${entityData?.data?.onboardingPayment?.status === 'waived' ? 'line-through text-gray-400' : ''}`}>
-                    ₹{entityData?.data?.onboardingPayment?.amount ?? 1000}
-                  </p>
+                  {isEditingFee ? (
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="number"
+                        value={editedFeeAmount}
+                        onChange={(e) => setEditedFeeAmount(e.target.value)}
+                        className="px-2 py-1 border rounded w-24 text-sm"
+                        min="0"
+                      />
+                      <Button onClick={handleUpdateFee} disabled={isUpdatingFee} className="bg-[#0d9488] text-white px-3 py-1 text-xs">Save</Button>
+                      <Button onClick={() => setIsEditingFee(false)} className="bg-gray-300 text-gray-800 px-3 py-1 text-xs">Cancel</Button>
+                    </div>
+                  ) : (
+                    <>
+                      <p className={`font-semibold text-lg ${entityData?.data?.onboardingPayment?.status === 'waived' ? 'line-through text-gray-400' : ''}`}>
+                        ₹{entityData?.data?.onboardingPayment?.amount ?? 1000}
+                      </p>
+                      {entityData?.data?.onboardingPayment?.status === 'pending' && (
+                        <button 
+                          onClick={() => { setIsEditingFee(true); setEditedFeeAmount(entityData?.data?.onboardingPayment?.amount ?? 1000); }} 
+                          className="text-xs text-[#0d9488] underline ml-2 cursor-pointer"
+                        >
+                          Edit Fee
+                        </button>
+                      )}
+                    </>
+                  )}
                   {entityData?.data?.onboardingPayment?.status === 'waived' && (
                     <span className="text-xs font-semibold text-blue-600 bg-blue-50 border border-blue-200 rounded-full px-2 py-0.5">
                       Waived Off
@@ -675,17 +734,42 @@ const AdminEntityDetail = () => {
               )}
             </div>
             {entityData?.data?.onboardingPayment?.status === 'pending' && (
-              <div className="mt-4">
+              <div className="mt-4 flex flex-wrap gap-3">
                 <Button
                   onClick={handleWaivePayment}
                   disabled={isWaivingPayment}
-                  className="bg-[#0d9488] text-white px-2"
+                  className="bg-[#0d9488] text-white px-3 py-1.5 text-sm"
                 >
                   {isWaivingPayment ? 'Waiving...' : 'Waive Payment Fee'}
                 </Button>
+                <Button
+                  onClick={handleGeneratePaymentLink}
+                  disabled={isGeneratingLink}
+                  className="bg-blue-600 text-white px-3 py-1.5 text-sm"
+                >
+                  {isGeneratingLink ? 'Generating...' : 'Generate Payment Link'}
+                </Button>
               </div>
             )}
-
+            
+            {generatedPaymentLink && (
+              <div className="mt-4 bg-blue-50 border border-blue-200 p-3 rounded-md">
+                <p className="text-sm font-medium text-blue-800 mb-1">1-Time Payment Link Generated:</p>
+                <div className="flex items-center gap-2">
+                  <input type="text" readOnly value={generatedPaymentLink} className="flex-1 px-2 py-1 text-sm border rounded bg-white" />
+                  <Button
+                    onClick={() => {
+                      navigator.clipboard.writeText(generatedPaymentLink);
+                      toastService.success('Copied to clipboard');
+                    }}
+                    className="bg-blue-600 text-white px-3 py-1 text-sm"
+                  >
+                    Copy
+                  </Button>
+                </div>
+                <p className="text-xs text-blue-600 mt-1">An email has also been sent to the entity owner via Razorpay.</p>
+              </div>
+            )}
 
           </div>
 

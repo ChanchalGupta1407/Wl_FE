@@ -101,6 +101,7 @@ function AdminPortalDashboard() {
     subscription_revenue,
     qr_revenue,
     event_revenue,
+    onboarding_revenue,
     expired_credits_released,
     recent_bookings,
     subscription_churn_rate,
@@ -154,13 +155,13 @@ function AdminPortalDashboard() {
       breakdown: [
         { label: 'Bookings', value: formatRevenue(booking_revenue) },
         { label: 'Subscriptions', value: formatRevenue(subscription_revenue) },
+        { label: 'Onboarding Fees', value: formatRevenue(onboarding_revenue) },
         { label: 'QR Payments', value: formatRevenue(qr_revenue) },
         { label: 'Events', value: formatRevenue(event_revenue) },
         { label: 'Credits Released', value: formatRevenue(expired_credits_released) },
       ],
       tooltipText:
-        'Total cash revenue from paid bookings, subscriptions, event tickets, and direct QR payments. Credits Released shows unredeemed promotional credits that expired (not included in total).',
-
+        'Total cash revenue from paid bookings, subscriptions, onboarding fees, event tickets, and direct QR payments. Credits Released shows unredeemed promotional credits that expired (not included in total).',
     },
     {
       iconName: 'StayWhite',

@@ -266,6 +266,7 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
         { title: 'Subscriptions', path: '/admin/subscriptions' },
         { title: 'Bookings', path: '/admin/bookings' },
         { title: 'Transactions', path: '/admin/transactions' },
+        { title: 'Commission Engine', path: '/admin/commission' },
       ]
     },
     {

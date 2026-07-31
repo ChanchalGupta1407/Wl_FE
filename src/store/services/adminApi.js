@@ -766,6 +766,67 @@ export const adminApi = api.injectEndpoints({
       }),
       invalidatesTags: ['AdminCommunityPosts'],
     }),
+
+    // ─── Commission Rules Engine ────────────────────────────────────────────
+    getCommissionRules: builder.query({
+      query: ({ ruleType, systemType, venueTier, entityId, isActive } = {}) => {
+        const params = new URLSearchParams();
+        if (ruleType) params.append('ruleType', ruleType);
+        if (systemType) params.append('systemType', systemType);
+        if (venueTier) params.append('venueTier', venueTier);
+        if (entityId) params.append('entityId', entityId);
+        if (isActive !== undefined) params.append('isActive', isActive);
+        return `/admin/commission-rules?${params.toString()}`;
+      },
+      providesTags: ['CommissionRules'],
+    }),
+    getCommissionRuleById: builder.query({
+      query: (id) => `/admin/commission-rules/${id}`,
+      providesTags: (result, error, id) => [{ type: 'CommissionRules', id }],
+    }),
+    createCommissionRule: builder.mutation({
+      query: (body) => ({
+        url: '/admin/commission-rules',
+        method: 'POST',
+        body,
+      }),
+      invalidatesTags: ['CommissionRules'],
+    }),
+    updateCommissionRule: builder.mutation({
+      query: ({ id, ...body }) => ({
+        url: `/admin/commission-rules/${id}`,
+        method: 'PUT',
+        body,
+      }),
+      invalidatesTags: (result, error, { id }) => ['CommissionRules', { type: 'CommissionRules', id }],
+    }),
+    deactivateCommissionRule: builder.mutation({
+      query: (id) => ({
+        url: `/admin/commission-rules/${id}`,
+        method: 'DELETE',
+      }),
+      invalidatesTags: ['CommissionRules'],
+    }),
+    simulateCommissionRule: builder.mutation({
+      query: (body) => ({
+        url: '/admin/commission-rules/simulate',
+        method: 'POST',
+        body,
+      }),
+    }),
+    getPlatformRevenue: builder.query({
+      query: ({ entityId, sourceType, isSubsidyPayment, startDate, endDate, page = 1, limit = 50 } = {}) => {
+        const params = new URLSearchParams({ page, limit });
+        if (entityId) params.append('entityId', entityId);
+        if (sourceType) params.append('sourceType', sourceType);
+        if (isSubsidyPayment !== undefined) params.append('isSubsidyPayment', isSubsidyPayment);
+        if (startDate) params.append('startDate', startDate);
+        if (endDate) params.append('endDate', endDate);
+        return `/admin/platform-revenue?${params.toString()}`;
+      },
+      providesTags: ['PlatformRevenue'],
+    }),
+    // ────────────────────────────────────────────────────────────────────────
   }),
 });
 
@@ -860,6 +921,13 @@ export const {
   useDeleteAdminMessageMutation,
   useGetAdminCommunityPostsQuery,
   useDeleteAdminCommunityPostMutation,
+  useGetCommissionRulesQuery,
+  useGetCommissionRuleByIdQuery,
+  useCreateCommissionRuleMutation,
+  useUpdateCommissionRuleMutation,
+  useDeactivateCommissionRuleMutation,
+  useSimulateCommissionRuleMutation,
+  useGetPlatformRevenueQuery,
 } = adminApi;
 
 export const useGetAllMasterDataQuery = adminApi.useGetAllMasterDataQuery;

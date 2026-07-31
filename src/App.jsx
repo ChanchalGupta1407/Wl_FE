@@ -51,6 +51,7 @@ const Register = lazy(() => import('./pages/Register'));
 const OtpLogin = lazy(() => import('./pages/OtpLogin.jsx'));
 const SignIn = lazy(() => import('./pages/SignIn'));
 const MagicLogin = lazy(() => import('./pages/MagicLogin'));
+const OnboardingPaymentPage = lazy(() => import('./pages/OnboardingPaymentPage'));
 const AboutUs = lazy(() => import('./pages/AboutUs'));
 const MenuItemsDetails = lazy(() => import('./features/EntityManager/Menu/MenuItemsDetails'));
 const MenuManagement = lazy(() => import('./features/EntityManager/Menu/MenuManagement'));
@@ -125,6 +126,9 @@ const AdminCashoutRequests = lazy(
 );
 const AdminTransactions = lazy(
   () => import('./features/AdminPortal/Transactions/AdminTransactions.jsx'),
+);
+const AdminCommission = lazy(
+  () => import('./features/AdminPortal/Commission/AdminCommission.jsx'),
 );
 const MyTickets = lazy(() => import('./features/BookingOverview/MyTickets.jsx'));
 const AgendaManagement = lazy(() => import('./features/AdminPortal/Agenda/AgendaManagement.jsx'));
@@ -297,6 +301,10 @@ const router = createBrowserRouter([
           {
             path: 'magic-login',
             element: <MagicLogin />,
+          },
+          {
+            path: 'pay-onboarding',
+            element: <OnboardingPaymentPage />,
           },
           {
             path: 'verify-email/:token',
@@ -475,6 +483,9 @@ const router = createBrowserRouter([
                             element: <EntityWalletPage />,
                           },
                           {
+                            path: 'earnings',
+                          },
+                          {
                             path: 'table-management',
                             element: <Tables />,
                           },
@@ -558,6 +569,7 @@ const router = createBrowserRouter([
 
                   { path: 'cashout-requests', element: <Navigate to="/admin/transactions?tab=cashouts" replace /> },
                   { path: 'transactions', element: <AdminTransactions /> },
+                  { path: 'commission', element: <AdminCommission /> },
                   { path: 'agenda-management', element: <AgendaManagement /> },
                   { path: 'menu-management', element: <AdminMenuManagement /> },
                   { path: 'food-orders', element: <AdminFoodOrders /> },

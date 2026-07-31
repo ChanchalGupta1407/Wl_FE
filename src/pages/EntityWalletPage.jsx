@@ -4,29 +4,45 @@ import {
   useGetEntityWalletTransactionsQuery,
   useCreateCashoutRequestMutation,
 } from '../store/services/walletApi';
+import DashboardHeader from '../components/DashboardHeader';
+import Loading from '../components/Loading';
+import DataTable from '../components/DataTable';
 import Icon from '../components/Icon/Icon';
 import Button from '../components/common/Button';
 import Modal from '../components/Modal';
 import toastService from '../utils/toastService';
-import Loading from '../components/Loading';
-import DataTable from '../components/DataTable';
-import DashboardHeader from '../components/DashboardHeader';
+
+const fmtINR = (paise) => `₹${((paise || 0) / 100).toFixed(2)}`;
+const fmtDate = (d) => new Date(d).toLocaleDateString('en-GB') + ' ' + new Date(d).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+
+const StatCard = ({ label, value, sub, icon }) => {
+  return (
+    <div className="rounded-2xl border bg-white border-gray-100 p-5 flex flex-col gap-1 shadow-sm transition-all hover:shadow-md">
+      <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-gray-500">
+        <Icon name={icon} className="w-6 h-6 text-teal-600" />
+        <span>{label}</span>
+      </div>
+      <div className="text-2xl font-black mt-1 text-gray-800">{value}</div>
+      {sub && <div className="text-xs font-medium text-gray-400 mt-0.5">{sub}</div>}
+    </div>
+  );
+};
 
 const EntityWalletPage = () => {
-  const { data: walletData, isLoading: isLoadingBalance } = useGetWalletBalanceQuery();
-  const { data: transactionsData, isLoading: isLoadingTransactions } =
-    useGetEntityWalletTransactionsQuery();
-  const [createCashoutRequest, { isLoading: isCreatingRequest }] =
-    useCreateCashoutRequestMutation();
+  const { data: walletData, isLoading: loadingBalance } = useGetWalletBalanceQuery();
+  const { data: txData, isLoading: loadingTx } = useGetEntityWalletTransactionsQuery();
+  const [createCashoutRequest, { isLoading: isCreatingRequest }] = useCreateCashoutRequestMutation();
 
+  const [filter, setFilter] = useState('');
   const [isCashoutModalOpen, setIsCashoutModalOpen] = useState(false);
   const [cashoutAmount, setCashoutAmount] = useState('');
 
-  const walletBalance = (walletData?.entityWalletBalance || 0) / 100;
+  const balance = (walletData?.entityWalletBalance || 0);
   const cashoutFrequency = walletData?.cashoutFrequency || 'Manual';
   const lastCashoutDate = walletData?.lastCashoutDate;
-  const transactions = transactionsData?.data || [];
+  const transactions = txData?.data || [];
 
+  // Cashout Logic
   let isCashoutDisabled = false;
   let cashoutWarningMessage = '';
 
@@ -54,7 +70,7 @@ const EntityWalletPage = () => {
       return;
     }
 
-    if (parseFloat(cashoutAmount) > walletBalance) {
+    if (parseFloat(cashoutAmount) > (balance / 100)) {
       toastService.error('Insufficient balance');
       return;
     }
@@ -69,36 +85,100 @@ const EntityWalletPage = () => {
     }
   };
 
+  // Calculate aggregate stats from transactions
+  const purchaseTxs = transactions.filter((t) => t.type === 'purchase');
+  const totalNetEarned = purchaseTxs.reduce((sum, t) => sum + (t.amount || 0), 0);
+
+  // Commission info is on the populated platformRevenueTransactionId field
+  const totalCommission = purchaseTxs.reduce((sum, t) => {
+    const rev = t.platformRevenueTransactionId;
+    if (rev && typeof rev === 'object') {
+      return sum + (rev.platformCommission || 0);
+    }
+    return sum;
+  }, 0);
+
+  const totalGross = totalNetEarned + totalCommission;
+
+  const filtered = transactions.filter((t) => {
+    if (!filter) return true;
+    return t.type?.includes(filter);
+  });
+
   const columns = [
     {
       key: 'createdAt',
       label: 'Date',
-      render: (date) =>
-        new Date(date).toLocaleDateString() + ' ' + new Date(date).toLocaleTimeString(),
+      render: (d) => <span className="text-xs text-gray-500">{fmtDate(d)}</span>,
     },
     {
       key: 'type',
       label: 'Type',
-      render: (type) => (
-        <span className={`capitalize text-xs md:text-sm ${type === 'purchase' ? 'text-green-600' : 'text-blue-600'}`}>
-          {type.replace('-', ' ')}
-        </span>
-      ),
-    },
-    {
-      key: 'professionalId',
-      label: 'User',
-      render: (user) => <span className="text-xs md:text-sm">{user ? user.name : '-'}</span>,
+      render: (type, row) => {
+        if (type === 'purchase') {
+          const rev = row.platformRevenueTransactionId;
+          if (rev && rev.sourceType) {
+            const sourceMap = {
+              Booking: 'Booking',
+              FoodOrder: 'F&B',
+              QRPayment: 'QR Code Payment'
+            };
+            return <span className={`px-2 py-0.5 rounded-full text-xs font-medium bg-teal-50 text-teal-700`}>{sourceMap[rev.sourceType] || 'Booking / F&B / QR'}</span>;
+          }
+          return <span className={`px-2 py-0.5 rounded-full text-xs font-medium bg-teal-50 text-teal-700`}>Booking / F&B / QR</span>;
+        }
+
+        const cfg = {
+          'cashout-request': { label: 'Cashout Requested', cls: 'bg-yellow-50 text-yellow-700' },
+          'cashout-complete': { label: 'Cashout Completed', cls: 'bg-green-50 text-green-700' },
+          'cashout-reject': { label: 'Cashout Rejected', cls: 'bg-red-50 text-red-700' },
+        };
+        const c = cfg[type] || { label: type, cls: 'bg-gray-100 text-gray-600' };
+        return <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${c.cls}`}>{c.label}</span>;
+      },
     },
     {
       key: 'amount',
-      label: 'Amount',
+      label: 'Net Payout',
       render: (amount, row) => {
         const isCredit = row.type === 'purchase';
-        const val = amount / 100;
         return (
-          <span className={`text-xs md:text-sm font-bold ${isCredit ? 'text-green-600' : 'text-red-600'}`}>
-            {isCredit ? '+' : '-'}₹{val.toFixed(2)}
+          <span className={`font-bold text-sm ${isCredit ? 'text-green-600' : 'text-red-500'}`}>
+            {isCredit ? '+' : '-'}{fmtINR(Math.abs(amount))}
+          </span>
+        );
+      },
+    },
+    {
+      key: 'platformRevenueTransactionId',
+      label: 'Gross Amount',
+      render: (rev) => {
+        if (!rev || typeof rev !== 'object') return <span className="text-xs text-gray-400">—</span>;
+        const gross = (rev.grossAmount || 0);
+        return <span className="text-sm text-gray-700">{fmtINR(gross)}</span>;
+      },
+    },
+    {
+      key: 'platformRevenueTransactionId',
+      label: 'Platform Fee',
+      render: (rev) => {
+        if (!rev || typeof rev !== 'object') return <span className="text-xs text-gray-400">—</span>;
+        const commission = (rev.platformCommission || 0);
+        if (rev.isSubsidyPayment) return <span className="text-xs text-purple-600 font-medium">Subsidy Credit</span>;
+        if (commission === 0) return <span className="text-xs text-gray-400">₹0.00</span>;
+        return <span className="text-sm text-orange-600 font-medium">-{fmtINR(commission)}</span>;
+      },
+    },
+    {
+      key: 'platformRevenueTransactionId',
+      label: 'Rule Applied',
+      render: (rev) => {
+        if (!rev || typeof rev !== 'object') return <span className="text-xs text-gray-400">—</span>;
+        const rule = rev.commissionRuleId;
+        if (!rule || typeof rule !== 'object') return <span className="text-xs text-gray-400">—</span>;
+        return (
+          <span className="text-xs text-gray-600 bg-gray-50 px-2 py-0.5 rounded border">
+            {rule.name || rule.ruleType}
           </span>
         );
       },
@@ -106,97 +186,80 @@ const EntityWalletPage = () => {
     {
       key: 'status',
       label: 'Status',
-      render: (status, row) => {
-        const isPendingCashout = row.type === 'cashout-request' && status === 'pending';
-        const displayStatus = isPendingCashout ? 'Pending Approval' : status;
-
-        return (
-          <span
-            className={`px-2 py-1 rounded-full text-[10px] md:text-xs ${
-              status === 'completed'
-                ? 'bg-green-100 text-green-800'
-                : status === 'pending'
-                ? 'bg-orange-100 text-orange-800'
-                : 'bg-red-100 text-red-800'
-            }`}
-          >
-            {displayStatus}
-          </span>
-        );
+      render: (status) => {
+        const cls = status === 'completed' ? 'bg-green-100 text-green-700' : status === 'pending' ? 'bg-yellow-100 text-yellow-700' : 'bg-red-100 text-red-700';
+        return <span className={`px-2 py-0.5 rounded-full text-xs ${cls}`}>{status}</span>;
       },
     },
   ];
 
-  if (isLoadingBalance || isLoadingTransactions) return <Loading />;
+  if (loadingBalance || loadingTx) return <Loading />;
 
   return (
     <>
-      <DashboardHeader title="My Wallet" />
+      <DashboardHeader title="My Wallet & Earnings" />
+      <div className="p-4 md:p-6 max-w-7xl mx-auto w-full">
 
-      <div className="p-4 md:p-4 max-w-7xl mx-auto w-full">
-
-        {/* HEADER */}
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 md:mb-8 gap-4">
-          <div>
-            <h1 className="text-xl md:text-2xl mt-2 font-bold text-gray-800">My Wallet</h1>
-            <p className="text-sm md:text-base text-gray-500">
-              Manage your earnings and payouts
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
+          <div className="bg-blue-50 border border-blue-100 rounded-xl px-4 py-3 flex items-start gap-3 flex-1 w-full">
+            <Icon name="Information" className="w-6 h-6 text-blue-500 mt-0.5 flex-shrink-0" />
+            <p className="text-sm text-blue-800">
+              <strong>Your balance already reflects your net payout.</strong> The commission breakdown below is shown for full transparency so you can see exactly how your earnings are calculated.
             </p>
           </div>
 
-          {/* WALLET CARD */}
-          <div className="bg-white p-4 md:p-6 rounded-xl shadow-md border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 md:w-auto w-full">
-
-            <div>
-              <p className="text-xs md:text-sm text-gray-500 mb-1">Available Balance</p>
-
-              <div className="flex items-center gap-2 md:gap-3 flex-wrap">
-                <h2 className="text-2xl md:text-3xl font-bold text-teal-600">
-                  ₹{walletBalance.toFixed(2)}
-                </h2>
-
-                {cashoutFrequency !== 'Manual' && (
-                  <span className="text-[10px] md:text-xs bg-gray-100 px-2 py-1 rounded-md text-gray-600 border">
-                    {cashoutFrequency}
-                  </span>
-                )}
-              </div>
-            </div>
-
-            <div className="flex flex-col items-start sm:items-end w-full sm:w-auto">
-              <Button
-                onClick={() => setIsCashoutModalOpen(true)}
-                disabled={isCashoutDisabled || walletBalance <= 0}
-                className={`w-full sm:w-auto px-4 md:px-6 py-2 md:py-3 text-sm md:text-base rounded-lg flex items-center justify-center gap-2 ${
-                  isCashoutDisabled || walletBalance <= 0
-                    ? 'bg-gray-400 cursor-not-allowed'
-                    : 'bg-teal-600 hover:bg-teal-700 text-white'
-                }`}
-              >
-                <Icon name="WalletWhite_2" className="w-4 h-4 md:w-5 md:h-5" />
-                Cashout
-              </Button>
-
-              {isCashoutDisabled && (
-                <p className="text-xs text-orange-600 mt-2">{cashoutWarningMessage}</p>
-              )}
-            </div>
+          <div className="flex flex-col items-start md:items-end w-full md:w-auto">
+            <Button
+              onClick={() => setIsCashoutModalOpen(true)}
+              disabled={isCashoutDisabled || balance <= 0}
+              className={`w-full sm:w-auto px-6 py-3 text-base font-bold rounded-xl flex items-center justify-center gap-2 ${
+                isCashoutDisabled || balance <= 0
+                  ? 'bg-gray-400 cursor-not-allowed text-white'
+                  : 'bg-teal-600 hover:bg-teal-700 text-white shadow-md'
+              }`}
+            >
+              <Icon name="WalletWhite" className="w-5 h-5" />
+              Cashout Now
+            </Button>
+            {isCashoutDisabled && (
+              <p className="text-xs text-orange-600 mt-2 font-medium">{cashoutWarningMessage}</p>
+            )}
           </div>
         </div>
 
-        {/* TABLE */}
-        <div className="bg-white rounded-xl shadow-sm border overflow-hidden">
-          <div className="p-4 md:p-6 border-b">
-            <h3 className="text-base md:text-lg font-semibold text-gray-800">
-              Transaction History
-            </h3>
-          </div>
+        {/* Stat Cards */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+          <StatCard label="Available Balance" value={fmtINR(balance)} sub={cashoutFrequency !== 'Manual' ? cashoutFrequency + ' Cashout' : 'Ready to cashout'} icon="Wallet" />
+          <StatCard label="Total Net Earned" value={fmtINR(totalNetEarned)} sub="After platform fees" icon="RevenueEnhancement" />
+          <StatCard label="Platform Fees Deducted" value={fmtINR(totalCommission)} sub="Commission charged" icon="Coins" />
+          <StatCard label="Total Gross Revenue" value={fmtINR(totalGross)} sub="Before platform fees" icon="CreditCardUsage" />
+        </div>
 
+        {/* Filter */}
+        <div className="flex items-center gap-3 mb-4">
+          <select
+            value={filter}
+            onChange={(e) => setFilter(e.target.value)}
+            className="border border-gray-200 rounded-lg px-3 py-2 text-sm font-medium text-gray-700 focus:outline-none focus:ring-2 focus:ring-teal-300"
+          >
+            <option value="">All Transactions</option>
+            <option value="purchase">Earnings Only</option>
+            <option value="cashout">Cashouts Only</option>
+          </select>
+        </div>
+
+        {/* Table */}
+        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+          <div className="px-5 py-4 border-b border-gray-100">
+            <h3 className="text-base font-semibold text-gray-800">Transaction History</h3>
+            <p className="text-xs text-gray-400 mt-0.5">Platform fee column shows your commission deduction per transaction</p>
+          </div>
           <div className="overflow-x-auto">
             <DataTable
               columns={columns}
-              data={transactions}
-              itemsPerPage={10}
+              data={filtered}
+              keyField="_id"
+              itemsPerPage={15}
               emptyMessage="No transactions found."
             />
           </div>
@@ -206,53 +269,47 @@ const EntityWalletPage = () => {
         {isCashoutModalOpen && (
           <Modal onClose={() => setIsCashoutModalOpen(false)}>
             <div className="p-4 md:p-6 w-full max-w-md">
-              <h2 className="text-lg md:text-xl font-bold mb-4">Request Cashout</h2>
-
-              <p className="text-sm md:text-base text-gray-600 mb-6">
-                Enter the amount you wish to withdraw.
+              <h2 className="text-xl font-bold mb-4 text-gray-800">Request Cashout</h2>
+              <p className="text-sm text-gray-600 mb-6">
+                Enter the amount you wish to withdraw to your bank account.
               </p>
-
               <form onSubmit={handleCashout}>
                 <div className="mb-6">
-                  <label className="text-sm font-medium text-gray-700 mb-2 block">
+                  <label className="text-sm font-semibold text-gray-700 mb-2 block">
                     Amount (₹)
                   </label>
-
                   <input
                     type="number"
                     value={cashoutAmount}
                     onChange={(e) => setCashoutAmount(e.target.value)}
-                    className="w-full px-3 py-2 text-sm md:text-base border rounded-lg focus:ring-2 focus:ring-teal-500"
+                    className="w-full px-4 py-3 text-base border rounded-xl focus:ring-2 focus:ring-teal-500 bg-gray-50"
                     placeholder="0.00"
                     min="1"
-                    max={walletBalance}
+                    max={balance / 100}
                     step="0.01"
                     required
                   />
-
-                  <p className="text-xs text-gray-500 mt-2">
-                    Max: ₹{walletBalance.toFixed(2)}
+                  <p className="text-xs text-gray-500 mt-2 font-medium">
+                    Available Max: ₹{(balance / 100).toFixed(2)}
                   </p>
                 </div>
-
-                <div className="flex justify-end gap-2 md:gap-3">
+                <div className="flex justify-end gap-3">
                   <button
                     type="button"
                     onClick={() => setIsCashoutModalOpen(false)}
-                    className="px-3 md:px-4 py-2 text-sm md:text-base text-gray-700 hover:bg-gray-100 rounded-lg"
+                    className="px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 rounded-lg"
                   >
                     Cancel
                   </button>
-
                   <button
                     type="submit"
                     disabled={isCreatingRequest}
-                    className="px-3 md:px-4 py-2 text-sm md:text-base bg-teal-600 text-white rounded-lg hover:bg-teal-700 flex items-center gap-2"
+                    className="px-5 py-2 text-sm font-bold bg-teal-600 text-white rounded-lg hover:bg-teal-700 flex items-center gap-2"
                   >
                     {isCreatingRequest && (
                       <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
                     )}
-                    Confirm
+                    Confirm Cashout
                   </button>
                 </div>
               </form>

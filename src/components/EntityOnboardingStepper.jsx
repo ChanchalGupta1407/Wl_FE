@@ -84,6 +84,7 @@ const EntityOnboardingStepper = () => {
   const [updateEntityDetails] = useUpdateEntityDetailsMutation();
   const dispatch = useDispatch();
   const [paymentProcessing, setPaymentProcessing] = useState(false);
+  const [hasAttemptedAutoOpen, setHasAttemptedAutoOpen] = useState(false);
 
   // Load Razorpay script
   useEffect(() => {
@@ -182,6 +183,20 @@ const EntityOnboardingStepper = () => {
     }
     navigate(step.path);
   };
+
+  const allPriorDone = stepStatus.profile && stepStatus.tables && stepStatus.amenities && stepStatus.spaces;
+  const isOnlyPaymentPending = allPriorDone && !stepStatus.payment;
+
+  useEffect(() => {
+    if (isOnlyPaymentPending && !hasAttemptedAutoOpen) {
+      setHasAttemptedAutoOpen(true);
+      // Brief delay to allow UI to render first
+      const timer = setTimeout(() => {
+        handlePayment();
+      }, 1000);
+      return () => clearTimeout(timer);
+    }
+  }, [isOnlyPaymentPending, hasAttemptedAutoOpen]);
 
   return (
     <>
@@ -300,6 +315,31 @@ const EntityOnboardingStepper = () => {
           </div>
         </div>
       </div>
+
+      {/* Persistent Banner */}
+      {isOnlyPaymentPending && (
+        <div className="bg-amber-50 border-l-4 border-amber-400 p-4 mb-4 mx-3 md:mx-auto max-w-3xl mt-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-start sm:items-center">
+            <div className="flex-shrink-0 mt-0.5 sm:mt-0">
+              <svg className="h-5 w-5 text-amber-500" viewBox="0 0 20 20" fill="currentColor">
+                <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+              </svg>
+            </div>
+            <div className="ml-3">
+              <p className="text-sm text-amber-800 font-medium">
+                Your profile is almost ready! Please pay the onboarding fee to go live.
+              </p>
+            </div>
+          </div>
+          <button
+            onClick={handlePayment}
+            disabled={paymentProcessing || isCreatingOrder || isVerifying}
+            className="sm:ml-4 bg-amber-500 hover:bg-amber-600 text-white px-4 py-2 rounded-md text-sm font-medium transition-colors shadow-sm whitespace-nowrap self-start sm:self-auto"
+          >
+            {paymentProcessing || isCreatingOrder || isVerifying ? 'Processing...' : 'Pay Now'}
+          </button>
+        </div>
+      )}
 
       {/* Page content */}
       <Outlet />

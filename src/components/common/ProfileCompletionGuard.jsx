@@ -11,6 +11,7 @@ const ENTITY_ONBOARDING_PATHS = [
   '/entity-manager/amenity',
   '/entity-manager/space',
   '/entity-manager/audit',
+  '/entity-manager/operating-hours',
 ];
 
 /**

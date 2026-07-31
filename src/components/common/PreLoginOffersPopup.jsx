@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import Slider from 'react-slick';
 import { FiArrowRight, FiCalendar, FiCheck, FiCopy, FiGift, FiTag } from 'react-icons/fi';
-import { useGetPromoCodesQuery } from '../../store/services/promoCodeApi';
+import { useGetPublicPromoCodesQuery } from '../../store/services/promoCodeApi';
 import 'slick-carousel/slick/slick.css';
 import 'slick-carousel/slick/slick-theme.css';
 import { Button } from '../../features/BookingOverview/ui/button';
@@ -96,7 +96,7 @@ export default function PreLoginOffersPopup() {
 
   const shouldFetchOffers = !isAuthenticated && !isExcludedRoute;
 
-  const { data: promoData } = useGetPromoCodesQuery(undefined, {
+  const { data: promoData } = useGetPublicPromoCodesQuery(undefined, {
     skip: !shouldFetchOffers,
   });
 

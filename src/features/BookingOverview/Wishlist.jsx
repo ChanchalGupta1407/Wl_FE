@@ -1,6 +1,6 @@
 import React from 'react';
 import { useGetWishlistQuery } from '../../store/services/userApi';
-import { useGetPromoCodesQuery } from '../../store/services/promoCodeApi';
+import { useGetPublicPromoCodesQuery } from '../../store/services/promoCodeApi';
 import WorkspaceList from './WorkspaceList';
 import DashboardHeader from '../../components/DashboardHeader';
 import Icon from '../../components/Icon/Icon';
@@ -8,7 +8,7 @@ import WorkspaceSkeleton from '../../components/skeletons/WorkspaceSkeleton';
 
 const Wishlist = () => {
   const { data: wishlist = [], isLoading, isError, refetch } = useGetWishlistQuery();
-  const { data: allPromoCodesData } = useGetPromoCodesQuery();
+  const { data: allPromoCodesData } = useGetPublicPromoCodesQuery();
   const allPromoCodes = allPromoCodesData?.data || [];
 
   return (

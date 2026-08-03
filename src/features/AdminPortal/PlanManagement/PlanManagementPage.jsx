@@ -1,4 +1,4 @@
-﻿import React, { useState } from 'react';
+import React, { useState } from 'react';
 import { useGetAllPlansQuery, useDeletePlanMutation } from '../../../store/services/planApi';
 import Button from '../../../components/common/Button';
 import DataTable from '../../../components/DataTable';
@@ -18,7 +18,7 @@ import {
   SelectValue,
 } from '../../BookingOverview/ui/select';
 
-const PlanManagementPage = () => {
+const PlanManagementPage = ({ isEmbedded = false }) => {
   const [page, setPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
   const [search, setSearch] = useState('');
@@ -94,45 +94,93 @@ const PlanManagementPage = () => {
   const isFilterActive = search || userTypeFilter;
 
   const columns = [
-    { key: 'planId', label: 'Plan ID' },
-    { key: 'name', label: 'Name' },
-    { key: 'userType', label: 'User Type' },
+    {
+      key: 'name',
+      label: 'Plan',
+      render: (name, row) => (
+        <div className="flex flex-col">
+          <span className="font-semibold text-gray-800 text-sm">{name || 'Unnamed Plan'}</span>
+          <span className="text-xs text-gray-400 mt-0.5">{row.planId || 'N/A'}</span>
+        </div>
+      ),
+    },
+    {
+      key: 'userType',
+      label: 'User Type',
+      render: (userType) => {
+        const types = {
+          entity: 'bg-green-100 text-green-700',
+          corporate: 'bg-blue-100 text-blue-700',
+          individual: 'bg-purple-100 text-purple-700',
+        };
+        const colorClass = types[userType?.toLowerCase()] || 'bg-gray-100 text-gray-700';
+        return (
+          <span className={`px-2.5 py-1 rounded-full text-xs font-semibold capitalize tracking-wide ${colorClass}`}>
+            {userType || 'N/A'}
+          </span>
+        );
+      },
+    },
     {
       key: 'planPrice',
-      label: 'Plan Price',
-      render: (value, row) => <span style={{ color: '#0d9488' }}>₹{row.planPrice}</span>,
+      label: 'Price',
+      render: (value, row) => (
+        <span className="font-bold text-teal-600 text-[15px]">₹{row.planPrice}</span>
+      ),
     },
-    { key: 'period', label: 'Period' },
+    {
+      key: 'period',
+      label: 'Period',
+      render: (period) => (
+        <span className="px-2 py-0.5 bg-gray-50 border border-gray-200 text-gray-600 rounded text-xs capitalize tracking-wide">
+          {period || 'N/A'}
+        </span>
+      ),
+    },
     {
       key: 'displayColor',
       label: 'Color',
       render: (displayColor) => (
-        <div
-          style={{
-            width: '20px',
-            height: '20px',
-            backgroundColor: displayColor,
-            border: '1px solid #ccc',
-            borderRadius: '3px',
-          }}
-        ></div>
+        <div className="flex items-center">
+          <div
+            className="w-5 h-5 rounded-full shadow-sm ring-1 ring-black/10"
+            style={{ backgroundColor: displayColor || '#ccc' }}
+            title={displayColor}
+          />
+        </div>
       ),
     },
-    { key: 'isActive', label: 'Active', render: (isActive) => (isActive ? 'Yes' : 'No') },
+    {
+      key: 'isActive',
+      label: 'Status',
+      render: (isActive) => (
+        <span
+          className={`px-2.5 py-1 rounded-full text-xs font-semibold tracking-wide flex items-center gap-1.5 w-fit ${
+            isActive ? 'bg-emerald-50 text-emerald-600 ring-1 ring-emerald-500/20' : 'bg-gray-50 text-gray-500 ring-1 ring-gray-400/20'
+          }`}
+        >
+          <span className={`w-1.5 h-1.5 rounded-full ${isActive ? 'bg-emerald-500' : 'bg-gray-400'}`} />
+          {isActive ? 'Active' : 'Inactive'}
+        </span>
+      ),
+    },
   ];
 
   const actions = [
     {
-      icon: <Icon name="EyeVisible" className="w-7 h-7" />,
+      icon: <Icon name="EyeVisible" />,
       onClick: (row) => handleViewDetails(row),
+      tooltip: 'View Preview',
     },
     {
-      icon: <Icon name="Edit" className="w-7 h-7" />,
+      icon: <Icon name="Edit" />,
       onClick: (row) => handleOpenModal(row),
+      tooltip: 'Edit Plan',
     },
     {
-      icon: <Icon name="Delete" className="w-7 h-7" />,
+      icon: <Icon name="Delete" />,
       onClick: (row) => handleDelete(row._id),
+      tooltip: 'Delete Plan',
     },
   ];
 
@@ -146,14 +194,14 @@ const PlanManagementPage = () => {
 
   return (
     <div className="w-full">
-      <AdminPortalHeader title="Plan Management" />
-      <div className="px-6 py-6">
+      {!isEmbedded && <AdminPortalHeader title="Plan Management" />}
+      <div className={isEmbedded ? "py-4" : "px-6 py-6"}>
 
         {/* Single row: all filters + actions */}
-        <div className="flex items-center gap-3 mb-6 bg-white p-4 rounded-lg shadow-sm">
+        <div className="flex flex-col md:flex-row md:items-center gap-3 mb-6 bg-white p-4 rounded-lg shadow-sm">
 
           {/* Searchbar - takes remaining space */}
-          <div className="relative flex-1 min-w-0">
+          <div className="relative w-full md:flex-1 min-w-0">
             <Icon name="Search" className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
             <input
               type="text"
@@ -164,47 +212,49 @@ const PlanManagementPage = () => {
             />
           </div>
 
-          {/* User Type Filter */}
-          <div className="flex-shrink-0">
-            <Select
-              variant="modern"
-              value={userTypeFilter || ''}
-              onValueChange={(value) => {
-                setUserTypeFilter(value);
-                setPage(1);
-              }}
+          <div className="flex flex-wrap items-center gap-3 w-full md:w-auto">
+            {/* User Type Filter */}
+            <div className="flex-1 sm:flex-none">
+              <Select
+                variant="modern"
+                value={userTypeFilter || ''}
+                onValueChange={(value) => {
+                  setUserTypeFilter(value);
+                  setPage(1);
+                }}
+              >
+                <SelectTrigger className="w-full sm:w-44">
+                  <SelectValue placeholder="All User Types" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="">All User Types</SelectItem>
+                  <SelectItem value="individual">Individual</SelectItem>
+                  <SelectItem value="entity">Entity</SelectItem>
+                  <SelectItem value="corporate">Corporate</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            {/* Reset Button - only when filter is active */}
+            {isFilterActive && (
+              <button
+                onClick={() => { setSearch(''); setUserTypeFilter(''); setPage(1); }}
+                className="flex-shrink-0 px-4 py-2 text-sm bg-[#0d9488] text-white rounded-lg whitespace-nowrap"
+              >
+                Reset
+              </button>
+            )}
+
+            {/* Add New Plan Button */}
+            <Button
+              textColor="text-white"
+              className="flex-shrink-0 flex items-center bg-[#0d9488] whitespace-nowrap px-4"
+              onClick={() => handleOpenModal()}
             >
-              <SelectTrigger className="w-44">
-                <SelectValue placeholder="All User Types" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="">All User Types</SelectItem>
-                <SelectItem value="individual">Individual</SelectItem>
-                <SelectItem value="entity">Entity</SelectItem>
-                <SelectItem value="corporate">Corporate</SelectItem>
-              </SelectContent>
-            </Select>
+              <Icon name="PlusWhite" className="w-6 h-6 mr-2" />
+              Add New Plan
+            </Button>
           </div>
-
-          {/* Reset Button - only when filter is active */}
-          {isFilterActive && (
-            <button
-              onClick={() => { setSearch(''); setUserTypeFilter(''); setPage(1); }}
-              className="flex-shrink-0 px-4 py-2 text-sm bg-[#0d9488] text-white rounded-lg whitespace-nowrap"
-            >
-              Reset
-            </button>
-          )}
-
-          {/* Add New Plan Button */}
-          <Button
-            textColor="text-white"
-            className="flex-shrink-0 flex items-center bg-[#0d9488] whitespace-nowrap px-4"
-            onClick={() => handleOpenModal()}
-          >
-            <Icon name="PlusWhite" className="w-6 h-6 mr-2" />
-            Add New Plan
-          </Button>
 
         </div>
 

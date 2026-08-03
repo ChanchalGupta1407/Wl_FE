@@ -28,8 +28,8 @@ import { EVENT_FORM_CATEGORY_OPTIONS } from './eventConstants';
 import { parseParticipantFaq, getTimeZoneParts } from './eventPageUtils';
 import CouponManager from './components/CouponManager';
 import EventScheduleFields from './components/EventScheduleFields';
-import OfferTierManager from './components/OfferTierManager';
 import PricingSection from './components/PricingSection';
+import TicketTierManager from './components/TicketTierManager';
 import VenueSelector from './components/VenueSelector';
 import AutofillPanel from '../../dev-tools/AutofillPanel';
 
@@ -50,21 +50,30 @@ const getCategoryDisplayLabel = (category, customCategory) => {
   return category;
 };
 
-const clampNumericString = (value, { min = 0, max } = {}) => {
-  if (value === '' || value === null || typeof value === 'undefined') {
+export const clampNumericString = (value, { min = 0, max } = {}) => {
+  if (value === '' || value === null || value === undefined) {
     return '';
   }
-
   const numericValue = Number(value);
 
   if (Number.isNaN(numericValue)) {
     return '';
   }
 
+  // To allow typing decimals like "5.", we can check if it ends with a dot
+  // and handle it carefully, but it's easier to just return the string
+  // if it's already within bounds, rather than casting it through Number which strips it.
+  
   const boundedValue = Math.min(
     Math.max(numericValue, min),
     typeof max === 'number' ? max : numericValue,
   );
+
+  // If the parsed and bounded value is the same as the parsed original,
+  // we return the original string to preserve decimals and trailing zeros like "5.0"
+  if (boundedValue === numericValue) {
+    return String(value);
+  }
 
   return String(boundedValue);
 };
@@ -257,6 +266,18 @@ const buildEventFormState = ({
     '',
   price: editEvent?.price ?? '',
   pricingType: editEvent?.pricingType || (editEvent?.price > 0 ? 'Paid' : 'Free'),
+  ticketTiers: editEvent?.ticketTiers?.length
+    ? editEvent.ticketTiers.map(tier => ({
+        categoryName: tier.categoryName || 'General',
+        price: String(tier.price ?? ''),
+        groupingOffers: tier.groupingOffers?.length
+          ? tier.groupingOffers.map(offer => ({
+              people: String(Math.max(Number(offer.people ?? 2), 2)),
+              price: String(Math.min(Number(offer.price ?? 0), Number(tier.price ?? offer.price ?? 0)))
+            }))
+          : []
+      }))
+    : [],
   enableGroupingOffers: !!editEvent?.groupingOffers?.length,
   offerTiers: editEvent?.groupingOffers?.length
     ? editEvent.groupingOffers.map((offer) => ({
@@ -711,10 +732,8 @@ const CreateEvent = ({ role = 'professional' }) => {
           ...coupon,
           discountValue: clampNumericString(coupon.discountValue, {
             min: 0,
-            // Percentage: cap at 100; Flat (rupees): cap at event price
-            max: coupon.discountType === 'Value'
-              ? (nextPrice === '' ? undefined : Number(nextPrice))
-              : 100,
+            // Percentage: cap at 100; Flat (rupees): no cap
+            max: coupon.discountType === 'Value' ? undefined : 100,
           }),
         })),
       }));
@@ -801,45 +820,6 @@ const CreateEvent = ({ role = 'professional' }) => {
     }));
   };
 
-  const updateOfferTier = (index, field, value) => {
-    const basePrice = Number(formData.price);
-    setHasManualEdits(true);
-
-    setFormData((prev) => ({
-      ...prev,
-      offerTiers: prev.offerTiers.map((tier, i) =>
-        i === index
-          ? {
-              ...tier,
-              [field]:
-                field === 'people'
-                  ? clampNumericString(value, { min: 2 })
-                  : clampNumericString(value, {
-                      min: 0,
-                      max: Number.isFinite(basePrice) && basePrice > 0 ? basePrice : undefined,
-                    }),
-            }
-          : tier,
-      ),
-    }));
-  };
-
-  const addOfferTier = () => {
-    setHasManualEdits(true);
-    setFormData((prev) => ({
-      ...prev,
-      offerTiers: [...prev.offerTiers, { people: '2', price: '' }],
-    }));
-  };
-
-  const removeOfferTier = (index) => {
-    setHasManualEdits(true);
-    setFormData((prev) => ({
-      ...prev,
-      offerTiers: prev.offerTiers.filter((_, i) => i !== index),
-    }));
-  };
-
   const updateCoupon = (index, field, value) => {
     const basePrice = Number(formData.price);
     setHasManualEdits(true);
@@ -851,10 +831,7 @@ const CreateEvent = ({ role = 'professional' }) => {
 
         // Determine the effective discountType after this update
         const effectiveType = field === 'discountType' ? value : coupon.discountType;
-        const maxForType =
-          effectiveType === 'Value'
-            ? (Number.isFinite(basePrice) && basePrice > 0 ? basePrice : undefined)
-            : 100; // Percentage max is always 100
+        const maxForType = effectiveType === 'Value' ? undefined : 100;
 
         const updatedCoupon = { ...coupon, [field]: value };
 
@@ -1153,41 +1130,33 @@ const CreateEvent = ({ role = 'professional' }) => {
       .concat(customCategory.trim() ? [customCategory.trim()] : []);
 
     if (formData.enableGroupingOffers) {
-      const hasInvalidTier = formData.offerTiers.some(
-        (tier) =>
-          !tier.people ||
-          !tier.price ||
-          Number(tier.people) < 2 ||
-          Number(tier.price) <= 0 ||
-          Number(tier.price) > Number(formData.price),
-      );
-
-      const peopleSet = new Set();
-
-      for (const tier of formData.offerTiers) {
-        if (peopleSet.has(tier.people)) {
-          toastService.error('Duplicate group size not allowed');
-          return;
-        }
-        peopleSet.add(tier.people);
-      }
-
-      for (let i = 1; i < formData.offerTiers.length; i++) {
-        const prev = formData.offerTiers[i - 1];
-        const curr = formData.offerTiers[i];
-
-        if (Number(curr.price) > Number(prev.price)) {
-          toastService.error('Higher group size should not have higher price');
-          return;
-        }
-      }
+      const hasInvalidTier = formData.ticketTiers.some((tier) => {
+        if (!tier.categoryName || !tier.price || Number(tier.price) <= 0) return true;
+        
+        return tier.groupingOffers?.some(
+          (offer) =>
+            !offer.people ||
+            !offer.price ||
+            Number(offer.people) < 2 ||
+            Number(offer.price) <= 0 ||
+            Number(offer.price) > Number(tier.price)
+        );
+      });
 
       if (hasInvalidTier) {
-        toastService.error(
-          'Grouping offer must start from 2 people and price must be ≤ base price',
-        );
+        toastService.error('All ticket tiers must have a valid category name, base price > 0, and grouping offers (if any) starting from 2 people with price ≤ base price');
         return;
       }
+      
+      const categorySet = new Set();
+      for (const tier of formData.ticketTiers) {
+        if (categorySet.has(tier.categoryName)) {
+          toastService.error(`Duplicate category name not allowed: ${tier.categoryName}`);
+          return;
+        }
+        categorySet.add(tier.categoryName);
+      }
+
     }
 
     // if (formData.enableQuestionnaire && !formData.questionnaire.trim()) {
@@ -1199,7 +1168,7 @@ const CreateEvent = ({ role = 'professional' }) => {
       const hasInvalidCouponValue = formData.coupons.some((coupon) => {
         const val = Number(coupon.discountValue || 0);
         if (coupon.discountType === 'Value') {
-          return val > Number(formData.price);
+          return false; // No limit since flat discount can apply to multi-ticket subtotals
         }
         // Percentage: must be 1–100
         return val > 100;
@@ -1238,13 +1207,20 @@ const CreateEvent = ({ role = 'professional' }) => {
     const normalizedCapacity = Number(formData.capacity);
     const normalizedPrice = Number(formData.price);
 
-    const normalizedGroupingOffers = formData.enableGroupingOffers
-      ? formData.offerTiers.map((tier, index) => ({
-          id: `tier-${index + 1}`,
-          people: Number(tier.people),
+    const normalizedTicketTiers = formData.enableGroupingOffers
+      ? formData.ticketTiers.map((tier) => ({
+          categoryName: tier.categoryName.trim(),
           price: Number(tier.price),
+          groupingOffers: tier.groupingOffers?.map(offer => ({
+            people: Number(offer.people),
+            price: Number(offer.price),
+          })) || []
         }))
-      : [];
+      : [{
+          categoryName: 'General',
+          price: normalizedPrice,
+          groupingOffers: []
+        }];
 
     const normalizedCoupons = formData.enableCoupons
       ? formData.coupons.map((coupon, index) => ({
@@ -1310,7 +1286,7 @@ const CreateEvent = ({ role = 'professional' }) => {
         state: formData.state.trim(),
         postalCode: formData.postalCode.trim(),
       },
-      groupingOffers: normalizedGroupingOffers,
+      ticketTiers: normalizedTicketTiers,
       questionnaire: formData.enableQuestionnaire ? formData.questionnaire.trim() : '',
       coupons: normalizedCoupons,
       highlights: formData.highlights.map((h) => h.trim()).filter(Boolean),
@@ -1656,6 +1632,7 @@ const CreateEvent = ({ role = 'professional' }) => {
                 onPricingTypeChange={handlePricingTypeChange}
                 onPriceChange={handlePriceInputChange}
                 inputClass={inputClass}
+                hideBasePrice={formData.enableGroupingOffers}
               />
 
               <div>
@@ -1796,22 +1773,21 @@ const CreateEvent = ({ role = 'professional' }) => {
                 </label>
               </div>
 
-              <OfferTierManager
+              <TicketTierManager
                 pricingType={formData.pricingType}
-                price={formData.price}
                 enableGroupingOffers={formData.enableGroupingOffers}
                 disabled={formData.visibility === 'invite_only'}
-                onToggle={(checked) =>
+                onToggleGrouping={(checked) =>
                   setFormData((prev) => ({
                     ...prev,
                     enableGroupingOffers: checked,
                   }))
                 }
-                offerTiers={formData.offerTiers}
-                onUpdateOfferTier={updateOfferTier}
-                onAddOfferTier={addOfferTier}
-                onRemoveOfferTier={removeOfferTier}
-                onResetOfferTiers={resetOfferTiers}
+                ticketTiers={formData.ticketTiers}
+                onUpdateTicketTiers={(newTiers) => {
+                  setHasManualEdits(true);
+                  setFormData((prev) => ({ ...prev, ticketTiers: newTiers }));
+                }}
                 inputClass={inputClass}
                 cardClass={cardClass}
               />

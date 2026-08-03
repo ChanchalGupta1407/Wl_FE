@@ -1,12 +1,17 @@
-﻿import React from 'react';
+import React from 'react';
 import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import Icon from './Icon/Icon';
 
-const AuthLayout = ({ children, title, subtitle, leftPanelContent }) => {
+const AuthLayout = ({ children, title, subtitle, leftPanelContent, onBackClick }) => {
   const navigate = useNavigate();
 
-  const handleBack = () => {
+  const handleBack = (e) => {
+    if (e) e.preventDefault();
+    if (onBackClick) {
+      onBackClick();
+      return;
+    }
     if (window.history.length > 1) {
       navigate(-1);
     } else {
@@ -18,9 +23,10 @@ const AuthLayout = ({ children, title, subtitle, leftPanelContent }) => {
     <div className="min-h-screen w-full flex flex-col items-center justify-center px-4 py-6 bg-auth">
       {/* Mobile Header */}
       <div className="w-full max-w-6xl flex justify-between items-center md:mb-6 mb-0 lg:hidden px-2">
-        <a
-          href="/"
-          className="flex items-center gap-2 text-[#0d9488] font-medium hover:opacity-80 transition-opacity"
+        <button
+          type="button"
+          onClick={handleBack}
+          className="flex items-center gap-2 text-[#0d9488] font-medium hover:opacity-80 transition-opacity bg-transparent border-none p-0 cursor-pointer"
         >
           <svg
             width="24"
@@ -45,18 +51,18 @@ const AuthLayout = ({ children, title, subtitle, leftPanelContent }) => {
             />
           </svg>
           Back
-        </a>
+        </button>
         <img src="/latestLogo.webp" alt="Logo" className="h-24 w-auto object-contain" />
       </div>
 
       <div className="w-full max-w-6xl flex flex-col lg:flex-row rounded-2xl overflow-hidden shadow-2xl mx-2">
         {/* Illustration Side */}
         <div className="hidden lg:flex lg:flex-col lg:w-1/2 bg-[#13c2b3] p-8 lg:p-12 relative overflow-hidden gap-4">
-          <a href="/" className="z-50 text-white">
+          <button type="button" onClick={handleBack} className="z-50 text-white bg-transparent border-none p-0 cursor-pointer text-left">
             <div className="flex  items-center gap-2">
-              <Icon name="ArrrowLeftWhite" className="w-10 h-10" /> Back to Home
+              <Icon name="ArrrowLeftWhite" className="w-10 h-10" /> Back
             </div>
-          </a>
+          </button>
           <div className="relative z-10 flex flex-col h-full justify-between">
             {leftPanelContent ? (
               leftPanelContent

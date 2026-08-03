@@ -1,4 +1,4 @@
-﻿import React, { useState } from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import AdminPortalHeader from '../../../components/AdminPortalHeader';
 import DataTable from '../../../components/DataTable';
@@ -6,7 +6,7 @@ import Loading from '../../../components/Loading';
 
 import { useGetAllAdminSubscriptionsQuery } from '../../../store/services/adminApi.js';
 
-function AdminSubscriptionManagement() {
+function AdminSubscriptionManagement({ isEmbedded = false }) {
   const [page, setPage] = useState(1);
   const itemsPerPage = 10;
   const navigate = useNavigate();
@@ -80,9 +80,9 @@ function AdminSubscriptionManagement() {
   ];
   return (
     <div className="w-full">
-      <AdminPortalHeader title="Subscriptions" />
+      {!isEmbedded && <AdminPortalHeader title="Subscriptions" />}
 
-      <div className="px-4 py-6">
+      <div className={isEmbedded ? "py-4" : "px-4 py-6"}>
         <DataTable
           columns={columns}
           data={subscriptions}

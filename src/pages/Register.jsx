@@ -672,11 +672,19 @@ const Register = () => {
   };
 
   useEffect(() => {
-    // Only request location for entity_manager
-    if (formData.role === 'entity_manager') {
+    // Only request location for entity_manager on step 3
+    if (formData.role === 'entity_manager' && currentStep === 3) {
       requestLocationSilently();
     }
-  }, [formData.role]);
+  }, [formData.role, currentStep]);
+
+  const handleAuthLayoutBack = () => {
+    if (currentStep > 1 && !(invitedRole || invitedEmail || invitedCompanyName)) {
+      prevStep();
+    } else {
+      navigate(-1);
+    }
+  };
 
   // Shadow Autofill Check Logic
   useEffect(() => {
@@ -717,6 +725,7 @@ const Register = () => {
             : 'Please check your email to verify your account.'
           : 'Sign up to get started with our platform'
       }
+      onBackClick={handleAuthLayoutBack}
       leftPanelContent={
         <div className="flex flex-col h-full justify-center">
           <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-white mb-2">Join Us</h1>

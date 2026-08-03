@@ -18,6 +18,13 @@ function ErrorFallback(props) {
 // Initialize performance metrics logger
 initWebVitalsLogger();
 
+// Globally prevent number inputs from changing value on mouse wheel scroll
+document.addEventListener('wheel', function(event) {
+  if (document.activeElement && document.activeElement.type === 'number') {
+    document.activeElement.blur();
+  }
+});
+
 // Config is now available at build time via import.meta.env
 // No need for async config loading
 ReactDOM.createRoot(document.getElementById('root')).render(

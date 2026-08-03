@@ -202,6 +202,12 @@ export const bookingApi = api.injectEndpoints({
       }),
       providesTags: ['UserBookings'],
     }),
+    callWaiter: builder.mutation({
+      query: (bookingId) => ({
+        url: `/bookings/${bookingId}/call-waiter`,
+        method: 'POST',
+      }),
+    }),
   }),
 });
 
@@ -227,4 +233,5 @@ export const {
   useRescheduleBookingMutation,
   useUpdateBookingStatusMutation,
   useGetConfirmedBookingsForEntityQuery,
+  useCallWaiterMutation,
 } = bookingApi;

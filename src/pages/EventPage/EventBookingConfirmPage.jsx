@@ -62,6 +62,7 @@ const EventBookingConfirmPage = () => {
   );
 
   const [selectedSeats, setSelectedSeats] = useState(1);
+  const [ticketCategory, setTicketCategory] = useState('');
   const [couponCode, setCouponCode] = useState('');
   const [appliedCoupon, setAppliedCoupon] = useState(null);
   const [paymentMethod] = useState('upi');
@@ -124,16 +125,26 @@ const EventBookingConfirmPage = () => {
     navigate,
   ]);
 
+  useEffect(() => {
+    if (event?.ticketTiers?.length > 0 && !ticketCategory) {
+      setTicketCategory(event.ticketTiers[0].categoryName);
+    }
+  }, [event, ticketCategory]);
+
+  const activeTier = event?.ticketTiers?.find(t => t.categoryName === ticketCategory) || null;
   const isFreeEvent = (event?.pricingType || 'Free') === 'Free';
   const isFull = Number(event?.remainingSeats || 0) <= 0;
   const appliedCouponCode = appliedCoupon?.code || '';
-  const groupingOffers = event?.visibility === 'invite_only' ? [] : [...(event?.groupingOffers || [])].sort(
-    (a, b) => Number(a.people) - Number(b.people),
-  );
+  
+  const groupingOffers = event?.visibility === 'invite_only' ? [] : [
+    ...(activeTier ? activeTier.groupingOffers : event?.groupingOffers || [])
+  ].sort((a, b) => Number(a.people) - Number(b.people));
+
   const bestOffer = groupingOffers
     .filter((offer) => selectedSeats >= Number(offer.people || 0))
     .sort((a, b) => Number(b.people || 0) - Number(a.people || 0))[0];
-  const basePrice = Number(event?.price || 0);
+    
+  const basePrice = activeTier ? Number(activeTier.price || 0) : Number(event?.price || 0);
   const localSeatPrice = isFreeEvent ? 0 : bestOffer ? Number(bestOffer.price || 0) : basePrice;
   const localSubtotal = selectedSeats * localSeatPrice;
   const localCouponDiscount = (() => {
@@ -172,6 +183,7 @@ const EventBookingConfirmPage = () => {
           eventId: event._id,
           bookedSeats: selectedSeats,
           couponCode: appliedCouponCode,
+          ticketCategory,
         }).unwrap();
         if (!isCancelled) {
           setServerPricing(response?.success ? (response.data || response) : null);
@@ -200,6 +212,7 @@ const EventBookingConfirmPage = () => {
     selectedSeats,
     appliedCouponCode,
     isPriceApiUnavailable,
+    ticketCategory,
   ]);
 
   const effectivePrice = Number(serverPricing?.seatPrice ?? localSeatPrice);
@@ -280,6 +293,7 @@ const EventBookingConfirmPage = () => {
         eventId: event._id,
         bookedSeats: selectedSeats,
         couponCode: normalizedCode,
+        ticketCategory,
       }).unwrap();
 
       const pricing = response?.success ? (response.data || response) : null;
@@ -339,6 +353,7 @@ const EventBookingConfirmPage = () => {
         eventId: event._id,
         bookedSeats: selectedSeats,
         couponCode: '',
+        ticketCategory,
       }).unwrap();
 
       setServerPricing(response?.success ? (response.data || response) : null);
@@ -356,6 +371,7 @@ const EventBookingConfirmPage = () => {
         bookedSeats: selectedSeats,
         paymentMethod: 'free',
         couponCode: appliedCouponCode,
+        ticketCategory,
       }).unwrap();
 
       toastService.success(res?.message || 'Seat confirmed for this free event.');
@@ -541,12 +557,45 @@ const EventBookingConfirmPage = () => {
                       isFull ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-700'
                     }`}
                   >
-                    {/* {isFull ? 'Event Full' : `${event.remainingSeats} seats left`} */}
                     {isFull ? 'Sold Out' : `limited seats left`}
                   </span>
                 </div>
 
-                <div className="mt-5 rounded-2xl bg-white p-4">
+                {event?.ticketTiers?.length > 0 && (
+                  <div className="mt-5 rounded-2xl bg-white p-4">
+                    <p className="text-sm text-slate-500 mb-3">Ticket Category</p>
+                    <div className="flex flex-col gap-2">
+                      {event.ticketTiers.map((tier) => (
+                        <label
+                          key={tier.categoryName}
+                          className={`flex cursor-pointer items-center justify-between rounded-xl border p-3 transition ${
+                            ticketCategory === tier.categoryName
+                              ? 'border-[#0d9488] bg-teal-50/50'
+                              : 'border-slate-200 hover:border-[#0d9488]/30'
+                          }`}
+                        >
+                          <div className="flex items-center gap-3">
+                            <input
+                              type="radio"
+                              name="ticketCategory"
+                              value={tier.categoryName}
+                              checked={ticketCategory === tier.categoryName}
+                              onChange={() => setTicketCategory(tier.categoryName)}
+                              disabled={hasReservedEvent}
+                              className="h-4 w-4 accent-[#0d9488]"
+                            />
+                            <span className="font-medium text-slate-800">{tier.categoryName}</span>
+                          </div>
+                          <span className="text-sm font-semibold text-slate-900">
+                            {formatCurrency(tier.price)}
+                          </span>
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                <div className="mt-4 rounded-2xl bg-white p-4">
                   <p className="text-sm text-slate-500">Seats</p>
                   <div className="mt-3 flex items-center gap-3">
                     <button
@@ -660,9 +709,10 @@ const EventBookingConfirmPage = () => {
         seatPrice={effectivePrice}
         payableAmount={totalAmount}
         couponDiscount={couponDiscount}
-        couponCode={appliedCoupon?.code || ''}
+        couponCode={appliedCouponCode}
         selectedPaymentMethod={paymentMethod}
         user={paymentUser}
+        ticketCategory={ticketCategory}
         onSuccess={handlePaymentSuccess}
         onCancel={handlePaymentCancel}
         onRemoveCoupon={handleRemoveCoupon}

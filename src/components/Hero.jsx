@@ -1,8 +1,8 @@
 import React, { useCallback, useEffect, useState, useRef } from 'react';
-import { clearAllFilters, setSelectedCity } from '../store/slices/workspaceFilterSlice';
+import { clearAllFilters, setSelectedCity, setSpaceType as setReduxSpaceType } from '../store/slices/workspaceFilterSlice';
 import { useDispatch, useSelector } from 'react-redux';
 import { useGetAllEntityDataMutation } from '../store/services/bookingApi';
-import { useGetActiveServiceLocationsQuery } from '../store/services/masterDataApi';
+import { useGetActiveServiceLocationsQuery, useGetSpaceTypesQuery } from '../store/services/masterDataApi';
 import { Link, useNavigate } from 'react-router-dom';
 import { HashLink } from 'react-router-hash-link';
 import WorkspaceHeroSlider from './WorkspaceHeroSlider';
@@ -95,6 +95,9 @@ export default function Hero({ title, description }) {
 
   const { data: locationsData } = useGetActiveServiceLocationsQuery();
   const dynamicCities = locationsData?.locations?.filter(loc => loc.isActive)?.map(loc => loc.city) || ['Jaipur', 'Ahmedabad', 'Kota'];
+
+  const { data: spaceTypesData } = useGetSpaceTypesQuery();
+  const dynamicSpaceTypes = ['All Spaces', ...(spaceTypesData?.masterData?.map(st => st.value) || ['Cafe', 'Meeting Room', 'Coworking', 'Hotel', 'Bar'])];
 
   useEffect(() => {
     if (heroEntitiesData) {
@@ -205,6 +208,11 @@ export default function Hero({ title, description }) {
   };
 
   const handleFindWorkspaces = () => {
+    if (spaceType && spaceType !== 'All Spaces') {
+      dispatch(setReduxSpaceType(spaceType));
+    } else {
+      dispatch(setReduxSpaceType(''));
+    }
     navigate('/workspace');
   };
 
@@ -347,7 +355,7 @@ export default function Hero({ title, description }) {
               {typeDropdownOpen && (
                 <div className="absolute top-full left-0 mt-2 w-full bg-[#0f2a24]/95 backdrop-blur-xl border border-white/15 rounded-2xl shadow-[0_24px_80px_rgba(0,0,0,0.6)] z-50 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
                   <div className="py-2">
-                    {SPACE_TYPES.map((type) => (
+                    {dynamicSpaceTypes.map((type) => (
                       <button
                         key={type}
                         onClick={() => { setSpaceType(type); setTypeDropdownOpen(false); }}

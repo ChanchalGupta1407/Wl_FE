@@ -131,7 +131,7 @@ function Dashboard_UI() {
         {/* Stats Cards */}
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
           <StatsCardDashboard
-            icon={<Icon name="StayWhite" alt="Total Bookings" className="w-4 h-4 md:w-5 md:h-5" />}
+            icon={<Icon name="StayWhite" alt="Total Bookings" className="w-6 h-6 md:w-8 md:h-8" />}
             iconColor="bg-violet-100 dark:bg-violet-900/30"
             title="Total Bookings"
             value={total_bookings}
@@ -139,7 +139,7 @@ function Dashboard_UI() {
           />
 
           <StatsCardDashboard
-            icon={<Icon name="CheckmarkWhite" alt="Confirmed (Upcoming)" className="w-4 h-4 md:w-5 md:h-5" />}
+            icon={<Icon name="CheckmarkWhite" alt="Confirmed (Upcoming)" className="w-6 h-6 md:w-8 md:h-8" />}
             iconColor="bg-emerald-100 dark:bg-emerald-900/30"
             title="Confirmed (Upcoming)"
             value={total_approved_bookings}
@@ -148,7 +148,7 @@ function Dashboard_UI() {
           />
 
           <StatsCardDashboard
-            icon={<Icon name="StayWhite" alt="Active Bookings" className="w-4 h-4 md:w-5 md:h-5" />}
+            icon={<Icon name="StayWhite" alt="Active Bookings" className="w-6 h-6 md:w-8 md:h-8" />}
             iconColor="bg-blue-100 dark:bg-blue-900/30"
             title="Active Bookings"
             value={ongoing_bookings || 0}
@@ -157,7 +157,7 @@ function Dashboard_UI() {
           />
 
           <StatsCardDashboard
-            icon={<Icon name="Close" alt="Cancelled Bookings" className="w-4 h-4 md:w-5 md:h-5" />}
+            icon={<Icon name="Close" alt="Cancelled Bookings" className="w-6 h-6 md:w-8 md:h-8" />}
             iconColor="bg-rose-100 dark:bg-rose-900/30"
             title="Cancelled Bookings"
             value={total_cancelled_bookings}
@@ -166,7 +166,7 @@ function Dashboard_UI() {
           />
 
           <StatsCardDashboard
-            icon={<Icon name="CoinsWhite" alt="Total Revenue" className="w-4 h-4 md:w-5 md:h-5" />}
+            icon={<Icon name="CoinsWhite" alt="Total Revenue" className="w-6 h-6 md:w-8 md:h-8" />}
             iconColor="bg-indigo-100 dark:bg-indigo-900/30"
             title="Total Revenue (30 days)"
             value={formatRevenue(monthly_revenue?.total_revenue)}

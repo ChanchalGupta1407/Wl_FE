@@ -288,6 +288,12 @@ const UserTour = () => {
             transition: top 0.35s ease, left 0.2s ease;
           }
         }
+        @media (max-width: 768px) {
+          .wl-tour-panel {
+            bottom: max(32px, env(safe-area-inset-bottom, 32px)) !important;
+            width: calc(100vw - 32px) !important;
+          }
+        }
       `}</style>
 
       <div className="wl-tour-blur" />
@@ -427,9 +433,11 @@ const UserTour = () => {
               marginTop: '18px',
               borderTop: '1px solid #f0fdfa',
               background: '#fafffe',
+              flexWrap: 'wrap',
+              gap: '12px',
             }}
           >
-            <div style={{ display: 'flex', gap: '5px', alignItems: 'center' }}>
+            <div style={{ display: 'flex', gap: '5px', alignItems: 'center', flexWrap: 'wrap', flex: '1 1 auto', minWidth: '100px' }}>
               {slides.map((_, slideIndex) => (
                 <div
                   key={slideIndex}
@@ -445,7 +453,7 @@ const UserTour = () => {
               ))}
             </div>
 
-            <div style={{ display: 'flex', gap: '8px' }}>
+            <div style={{ display: 'flex', gap: '8px', flex: '1 1 auto', justifyContent: 'flex-end' }}>
               {!isFirst && (
                 <button
                   className="wl-btn-back"

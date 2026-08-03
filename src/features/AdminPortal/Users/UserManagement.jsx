@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import { useSelector } from 'react-redux';
+import { getBaseurl } from '../../../utils/Constant';
 import AdminPortalHeader from '../../../components/AdminPortalHeader';
 import Icon from '../../../components/Icon/Icon';
 import {
@@ -45,8 +47,44 @@ function AdminUserManagement() {
   const [page, setPage] = useState(1);
   const itemsPerPage = 10;
   const navigate = useNavigate();
+  const token = useSelector((state) => state.auth?.token);
 
+  const handleBulkExport = async () => {
+    try {
+      toastService.info('Preparing export...');
+      const queryParams = new URLSearchParams({
+        ...(role && { role }),
+        ...(search && { search }),
+        ...(status && { status }),
+        ...(includeDeleted && { includeDeleted: 'true' }),
+        ...(onlyDeleted && { onlyDeleted: 'true' }),
+      });
+      const url = `${getBaseurl()}/admin/users/export?${queryParams.toString()}`;
 
+      const response = await fetch(url, {
+        method: 'GET',
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      if (!response.ok) throw new Error('Export failed');
+
+      const blob = await response.blob();
+      const downloadUrl = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = downloadUrl;
+      link.download = 'users_export.csv';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(downloadUrl);
+      toastService.success('Export completed!');
+    } catch (error) {
+      console.error('Export error:', error);
+      toastService.error('Failed to export users');
+    }
+  };
 
   const handleViewUser = (user) => {
     navigate(`/admin/users-management/${user.id}`);
@@ -431,10 +469,18 @@ function AdminUserManagement() {
   };
 
   return (
-    <div className="w-full h-full">
+    <div className="w-full h-full relative">
       <AdminPortalHeader title="Users" />
-
-      <div className="lg:grid gap-6 px-2 py-4 pb-24 md:p-6 md:pb-6">
+      <div className="lg:grid gap-6 px-2 py-4 pb-24 md:p-6 md:pb-6 relative">
+        <div className="mb-4 flex justify-end w-full">
+          <button
+            onClick={handleBulkExport}
+            className="flex items-center justify-center w-full md:w-auto gap-2 px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors text-sm font-medium"
+          >
+            <Icon name="Download" className="w-4 h-4" />
+            Bulk Export All Users
+          </button>
+        </div>
         <DataTable
           columns={columns}
           data={userManagementData} // Now directly using the paginated data from backend

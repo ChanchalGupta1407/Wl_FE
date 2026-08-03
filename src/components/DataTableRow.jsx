@@ -38,7 +38,7 @@ const DataTableRow = ({
   };
 
   const renderIcon = (icon) => {
-    const size = 'h-15 w-15';
+    const size = 'h-5 w-5';
 
     if (typeof icon === 'string') {
       return <Icon name={icon} className={size} />;
@@ -53,7 +53,7 @@ const DataTableRow = ({
       key={rowId}
       className={`block md:table-row hover:bg-[var(--bg-hover)] transition duration-300 ${
         rowIndex % 2 === 0 ? 'bg-gray-50' : 'bg-white'
-      } ${openRowId === rowId ? 'z-30' : ''} cursor-pointer mb-4 md:mb-0 border border-gray-200 md:border-none rounded-lg md:rounded-none shadow-sm md:shadow-none bg-white`}
+      } ${openRowId === rowId ? 'z-30' : ''} cursor-pointer mb-4 md:mb-0 border border-gray-200 md:border-b rounded-lg md:rounded-none shadow-sm md:shadow-none`}
       onClick={
         actions && actions.length > 0 ? undefined : () => onRowClick && onRowClick(row[keyField])
       }
@@ -61,7 +61,7 @@ const DataTableRow = ({
       {columns.map((col, colIndex) => {
         const columnKey = col.key || col.field;
         return (
-          <td key={colIndex} className="block md:table-cell py-3 px-4 md:py-4 md:px-6 border-b border-gray-100 md:border-none last:border-b-0">
+          <td key={colIndex} className="block md:table-cell py-3 px-4 md:py-4 md:px-6 border-b border-gray-100 last:border-b-0 md:last:border-b align-middle">
             <div className="flex justify-between items-center md:block gap-4 w-full">
               <span className="md:hidden font-bold text-gray-500 text-xs uppercase min-w-[30%] shrink-0">{col.label}</span>
               <div className="text-right md:text-left flex-1 min-w-0 break-words overflow-hidden flex justify-end md:justify-start">
@@ -75,7 +75,7 @@ const DataTableRow = ({
       })}
 
       {actions && actions.length > 0 && (
-        <td className={`block md:table-cell py-3 px-4 md:py-4 md:px-6 border-b border-gray-100 md:border-none last:border-b-0 relative ${openRowId === rowId ? 'overflow-visible' : ''}`}>
+        <td className={`block md:table-cell py-3 px-4 md:py-4 md:px-6 border-b border-gray-100 md:last:border-b align-middle relative ${openRowId === rowId ? 'overflow-visible' : ''}`}>
           <div className="flex justify-between items-center md:block gap-4">
             <span className="md:hidden font-bold text-gray-500 text-xs uppercase min-w-[30%]">Actions</span>
             <div className="flex-1 flex justify-end md:justify-center">
@@ -129,7 +129,7 @@ const DataTableRow = ({
                     action.onClick?.(row, e);
                   }}
                 >
-                  <span className="flex items-center justify-center h-10 w-10">
+                  <span className="flex items-center justify-center p-1">
                     {renderIcon(action.icon)}
                   </span>
                 </Button>

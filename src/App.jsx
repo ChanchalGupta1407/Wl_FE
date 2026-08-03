@@ -186,6 +186,9 @@ const Unauthorized = lazy(() => import('./pages/Unauthorized.jsx'));
 const PlanManagementPage = lazy(
   () => import('./features/AdminPortal/PlanManagement/PlanManagementPage'),
 );
+const MasterPlanPage = lazy(
+  () => import('./features/AdminPortal/MasterPlan/MasterPlanPage.jsx'),
+);
 const ServiceLocationsManager = lazy(
   () => import('./features/AdminPortal/ServiceLocations/ServiceLocationsManager'),
 );
@@ -553,14 +556,10 @@ const router = createBrowserRouter([
                   { path: 'audit-management', element: <AdminAuditPage /> }, // New Admin Audit Management Route
                   { path: 'performance', element: <AdminPerformanceDashboard /> },
                   { path: 'bookings-overview', element: <BookingOverview /> },
-                  { path: 'plans', element: <PlanManagementPage /> },
+                  { path: 'master-plan', element: <MasterPlanPage /> },
                   { path: 'organisations', element: <OrganisationManagement /> },
                   { path: 'organisations/:organisationId', element: <OrganisationDetail /> },
                   { path: 'networking', element: <AdminNetworkingHub /> },
-                  {
-                    path: 'subscriptions',
-                    element: <AdminSubscription />,
-                  },
                   {
                     path: 'subscriptions/:id',
                     element: <AdminSubscriptionDetail />,

@@ -1962,9 +1962,8 @@ const EventDetailPage = ({ role = 'professional' }) => {
                                                   value={coupon.discountType}
                                                   onValueChange={(value) => {
                                                     updateRequestedCoupon(index, 'discountType', value);
-                                                    const limit = value === 'Value' ? Number(eventData?.price || 0) : 100;
-                                                    if (Number(coupon.discountValue || 0) > limit) {
-                                                      updateRequestedCoupon(index, 'discountValue', limit.toString());
+                                                    if (value === 'Percentage' && Number(coupon.discountValue || 0) > 100) {
+                                                      updateRequestedCoupon(index, 'discountValue', '100');
                                                     }
                                                   }}
                                                   variant="modern"
@@ -1985,16 +1984,20 @@ const EventDetailPage = ({ role = 'professional' }) => {
                                                 <input
                                                   type="number"
                                                   min="0"
+                                                  max={coupon.discountType === 'Value' ? undefined : 100}
                                                   value={coupon.discountValue}
-                                                  onChange={(e) =>
-                                                    updateRequestedCoupon(
-                                                      index,
-                                                      'discountValue',
-                                                      e.target.value,
-                                                    )
-                                                  }
+                                                  onChange={(e) => {
+                                                    let val = e.target.value;
+                                                    if (coupon.discountType === 'Percentage' && Number(val) > 100) {
+                                                      val = '100';
+                                                    }
+                                                    updateRequestedCoupon(index, 'discountValue', val);
+                                                  }}
                                                   className={inputClass}
                                                 />
+                                                {coupon.discountType === 'Percentage' && Number(coupon.discountValue) > 100 && (
+                                                  <p className="mt-1 text-xs text-red-500">Cannot exceed 100%</p>
+                                                )}
                                               </div>
                                               <div>
                                                 <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">
@@ -2241,9 +2244,8 @@ const EventDetailPage = ({ role = 'professional' }) => {
                                                 value={coupon.discountType}
                                                 onValueChange={(value) => {
                                                   updateRequestedCoupon(index, 'discountType', value);
-                                                  const limit = value === 'Value' ? Number(eventData?.price || 0) : 100;
-                                                  if (Number(coupon.discountValue || 0) > limit) {
-                                                    updateRequestedCoupon(index, 'discountValue', limit.toString());
+                                                  if (value === 'Percentage' && Number(coupon.discountValue || 0) > 100) {
+                                                    updateRequestedCoupon(index, 'discountValue', '100');
                                                   }
                                                 }}
                                                 variant="modern"
@@ -2264,12 +2266,20 @@ const EventDetailPage = ({ role = 'professional' }) => {
                                               <input
                                                 type="number"
                                                 min="0"
+                                                max={coupon.discountType === 'Value' ? undefined : 100}
                                                 value={coupon.discountValue}
-                                                onChange={(e) =>
-                                                  updateRequestedCoupon(index, 'discountValue', e.target.value)
-                                                }
+                                                onChange={(e) => {
+                                                  let val = e.target.value;
+                                                  if (coupon.discountType === 'Percentage' && Number(val) > 100) {
+                                                    val = '100';
+                                                  }
+                                                  updateRequestedCoupon(index, 'discountValue', val);
+                                                }}
                                                 className={inputClass}
                                               />
+                                              {coupon.discountType === 'Percentage' && Number(coupon.discountValue) > 100 && (
+                                                <p className="mt-1 text-xs text-red-500">Cannot exceed 100%</p>
+                                              )}
                                             </div>
                                           </div>
                                         </div>

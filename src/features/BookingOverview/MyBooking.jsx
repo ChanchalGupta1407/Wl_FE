@@ -8,6 +8,7 @@ import {
   useRedeemPointsMutation,
   useGetUserBookingsByTypeQuery,
   useUpdateBookingStatusMutation,
+  useCallWaiterMutation,
   bookingApi,
 } from '../../store/services/bookingApi';
 import { getSocket } from '../../utils/socketService';
@@ -19,7 +20,7 @@ import TabButton from '../../components/TabButton';
 import FilterButton from '../../components/FilterButton';
 import BookingPopup from '../../features/BookingOverview/BookingModal';
 import { BOOKING_STATUS_TABS, BOOKING_FILTER_TYPES } from '../../constants/bookingConstants';
-import { downloadReceipt } from '../../utils/helperFunctions';
+import { downloadReceipt, toLocalISODate } from '../../utils/helperFunctions';
 import nodata from '/nodata.jpg';
 import Loading from '../../components/Loading';
 import BookingSkeleton from '../../components/skeletons/BookingSkeleton';
@@ -85,6 +86,7 @@ const MyBooking = () => {
   const [cancelBookingMutation, { isLoading: isCancelling }] = useCancelBookingMutation();
   const [submitFeedbackMutation, { isLoading: isSubmittingFeedback }] = useSubmitFeedbackMutation();
   const [redeemPointsMutation, { isLoading: isRedeemPoint }] = useRedeemPointsMutation();
+  const [callWaiterMutation] = useCallWaiterMutation();
 
   // Booking Type Helper
   const getBookingType = useCallback(
@@ -318,10 +320,19 @@ const MyBooking = () => {
     );
     // In a real scenario, this would navigate to a payment page or open a payment modal
   };
+  
+  const handleCallWaiter = async (bookingId) => {
+    try {
+      await callWaiterMutation(bookingId).unwrap();
+      toastService.success('Waiter called successfully!');
+    } catch (err) {
+      toastService.error(err?.data?.message || 'Failed to call waiter. Please try again.');
+    }
+  };
   const handleExtendBooking = (booking, isProfessional, hours) => {
     setSelectedBooking(null);
 
-    let newEndDate = new Date(booking.ends_at).toISOString().split('T')[0];
+    let newEndDate = toLocalISODate(new Date(booking.ends_at));
     let newEndTime = new Date(booking.ends_at).toLocaleTimeString('en-GB', {
       hour: '2-digit',
       minute: '2-digit',
@@ -346,7 +357,7 @@ const MyBooking = () => {
       isExtension: true,
       bookingId: booking._id,
 
-      booking_start_date: startsAtDate.toISOString().split('T')[0],
+      booking_start_date: toLocalISODate(startsAtDate),
       booking_start_time: startsAtDate.toLocaleTimeString('en-GB', {
         hour: '2-digit',
         minute: '2-digit',
@@ -413,7 +424,7 @@ const MyBooking = () => {
     if (booking.ends_at) {
       const endsAtDate = new Date(booking.ends_at);
       endInfo = {
-        booking_end_date: endsAtDate.toISOString().split('T')[0],
+        booking_end_date: toLocalISODate(endsAtDate),
         booking_end_time: endsAtDate.toLocaleTimeString('en-GB', {
           hour: '2-digit',
           minute: '2-digit',
@@ -426,7 +437,7 @@ const MyBooking = () => {
       ...booking,
       isReschedule: true,
       bookingId: booking._id,
-      booking_start_date: startsAtDate.toISOString().split('T')[0],
+      booking_start_date: toLocalISODate(startsAtDate),
       booking_start_time: startsAtDate.toLocaleTimeString('en-GB', {
         hour: '2-digit',
         minute: '2-digit',
@@ -516,6 +527,7 @@ const MyBooking = () => {
                 handleRebook={handleRebook}
                 handleRescheduleBooking={handleRescheduleBooking}
                 onFinishBooking={setFinishModalBooking}
+                handleCallWaiter={handleCallWaiter}
                 userRole={userRole}
               />
             ))

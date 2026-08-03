@@ -14,6 +14,7 @@ const EventPaymentModal = ({
   couponCode,
   selectedPaymentMethod,
   user,
+  ticketCategory,
   onSuccess,
   onCancel,
   onRemoveCoupon,
@@ -44,7 +45,13 @@ const EventPaymentModal = ({
       setPaymentStep('processing');
 
       // Step 1: Create payment order (amount is computed securely on backend)
-      const orderData = await createPaymentOrder(event._id, bookedSeats, couponCode, totalAmount);
+      const orderData = await createPaymentOrder(
+        event._id,
+        bookedSeats,
+        couponCode,
+        totalAmount,
+        ticketCategory
+      );
 
       // If free event or amount is 0
       if (orderData.finalAmount === 0) {

@@ -124,11 +124,11 @@ export default function PromoCodeBuilder({
   };
 
   return (
-    <div className="fixed inset-0 z-[60] bg-black/40 backdrop-blur-sm flex items-start sm:items-center justify-center p-4 md:ml-52 lg:ml-64 ml-14">
-      <div className="bg-white rounded-2xl w-full max-w-6xl max-h-[95vh] flex flex-col shadow-2xl overflow-hidden">
+    <div className="fixed inset-0 z-[60] bg-black/40 backdrop-blur-sm flex items-start sm:items-center justify-center p-0 sm:p-4 md:ml-52 lg:ml-64 sm:ml-14 ml-0">
+      <div className="bg-white sm:rounded-2xl w-full h-full sm:h-auto sm:max-h-[95vh] max-w-6xl flex flex-col sm:shadow-2xl overflow-hidden">
         
         {/* ── Header ── */}
-        <div className="px-6 py-4 border-b border-gray-100 flex justify-between items-center flex-shrink-0">
+        <div className="px-4 sm:px-6 py-4 border-b border-gray-100 flex justify-between items-center flex-shrink-0">
           <div>
             <h2 className="text-xl font-bold text-gray-800">
               {mode === 'edit' ? 'Edit Promo Code' : 'Create Promo Code'}
@@ -147,7 +147,7 @@ export default function PromoCodeBuilder({
 
           {/* Left: Form panel */}
           <div className="flex-1 overflow-y-auto border-r border-gray-100">
-            <form id="promo-builder-form" onSubmit={handleSubmit} className="p-6 space-y-6">
+            <form id="promo-builder-form" onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-6">
 
               {/* ── Scope section ── */}
               <section className="space-y-4">
@@ -200,7 +200,7 @@ export default function PromoCodeBuilder({
                 {/* Apply-to */}
                 <div>
                   <label className="text-sm font-semibold text-gray-700 block mb-2">Applicable Areas</label>
-                  <div className="flex items-center gap-6 p-4 bg-gray-50 rounded-xl border border-gray-100">
+                  <div className="flex items-center gap-4 sm:gap-6 flex-wrap p-4 bg-gray-50 rounded-xl border border-gray-100">
                     {[
                       { name: 'applyToBookings', label: 'Bookings' },
                       { name: 'applyToFBOrders', label: 'F&B Orders' },
@@ -238,7 +238,7 @@ export default function PromoCodeBuilder({
                         onChange={(e) => set('code', e.target.value.toUpperCase())}
                         placeholder="e.g., SUMMER25"
                         required
-                        className="flex-1 border border-gray-200 p-3 rounded-xl focus:ring-2 focus:ring-teal-300 outline-none transition-all uppercase font-mono tracking-wider text-sm"
+                        className="flex-1 min-w-0 border border-gray-200 p-3 rounded-xl focus:ring-2 focus:ring-teal-300 outline-none transition-all uppercase font-mono tracking-wider text-sm"
                       />
                       <Button
                         type="button"
@@ -424,7 +424,7 @@ export default function PromoCodeBuilder({
         </div>
 
         {/* ── Footer ── */}
-        <div className="flex gap-3 justify-end px-6 py-4 bg-gray-50/95 backdrop-blur-md border-t border-gray-200 flex-shrink-0">
+        <div className="flex gap-3 justify-end px-4 sm:px-6 py-4 bg-gray-50/95 backdrop-blur-md border-t border-gray-200 flex-shrink-0">
           <Button
             type="button"
             onClick={onClose}

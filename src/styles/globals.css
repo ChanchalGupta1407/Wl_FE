@@ -258,3 +258,4 @@ body {
     filter: blur(15px) hue-rotate(-90deg); 
   }
 }
+* { -webkit-tap-highlight-color: transparent; }

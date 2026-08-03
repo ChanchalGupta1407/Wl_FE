@@ -98,11 +98,11 @@ const BookingCard = ({ booking }) => {
         
         {/* LEFT SECTION - Date & Status */}
         <div className="flex flex-col items-center flex-shrink-0 w-20">
-          <div className="text-center bg-gray-50 rounded-lg p-2 w-full">
-            <div className="text-2xl font-bold text-[#0d9488] leading-none">
+          <div className="text-center bg-[#0d9488] rounded-lg p-2 w-full">
+            <div className="text-2xl font-bold text-white leading-none">
               {hasValidDates ? format(safeStartDate, 'dd') : '--'}
             </div>
-            <div className="text-xs font-semibold uppercase text-gray-500 mt-1">
+            <div className="text-xs font-semibold uppercase text-white/90 mt-1">
               {hasValidDates ? format(safeStartDate, 'MMM') : '---'}
             </div>
           </div>
@@ -124,11 +124,11 @@ const BookingCard = ({ booking }) => {
             {user_id?.photo ? (
               <img
                 src={user_id.photo}
-                className="w-8 h-8 rounded-full object-cover border border-gray-200 flex-shrink-0"
+                className="w-10 h-10 rounded-full object-cover border border-gray-200 flex-shrink-0"
                 alt="User"
               />
             ) : (
-              <FaUserCircle className="text-gray-400 flex-shrink-0" size={32} />
+              <FaUserCircle className="text-gray-400 flex-shrink-0" size={40} />
             )}
             <h2
               className="font-semibold text-gray-800 truncate min-w-0 text-sm"

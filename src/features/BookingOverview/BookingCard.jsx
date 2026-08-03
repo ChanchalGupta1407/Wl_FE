@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from './ui/button';
 import { Card } from './ui/card';
@@ -18,6 +18,7 @@ const BookingCard = React.memo(function BookingCard({
   handleRebook,
   handleRescheduleBooking,
   onFinishBooking,
+  handleCallWaiter,
   userRole,
 }) {
   const bookingType = getBookingType(b);
@@ -371,6 +372,18 @@ const BookingCard = React.memo(function BookingCard({
           </div>
 
           {/* ─── Secondary Actions ─── */}
+          {bookingType === 'active' && handleCallWaiter && (
+            <div className="flex flex-wrap items-center justify-end gap-2 w-full mt-1">
+              <Button
+                size="sm"
+                variant="outline"
+                className="text-xs border-[#0d9488] text-[#0d9488] hover:bg-teal-50 flex-1 sm:flex-none"
+                onClick={() => handleCallWaiter(b._id)}
+              >
+                🙋‍♂️ Call Waiter
+              </Button>
+            </div>
+          )}
           {bookingType !== 'pending' && bookingType !== 'active' && (
             <div className="flex flex-wrap items-center justify-end gap-2 w-full mt-1">
               {bookingType === 'pending' && (

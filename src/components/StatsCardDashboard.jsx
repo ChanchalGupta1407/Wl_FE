@@ -35,7 +35,7 @@ const StatsCardDashboard = ({
                           className="text-slate-400 hover:text-slate-600 focus:outline-none flex items-center justify-center"
                           onClick={(e) => e.preventDefault()}
                         >
-                          <Icon name="Information" className="w-4 h-4 md:w-5 md:h-5" />
+                          <Icon name="Information" className="w-5 h-5 md:w-6 md:h-6" />
                         </button>
                       </TooltipTrigger>
                       <TooltipContent
@@ -51,7 +51,7 @@ const StatsCardDashboard = ({
               </div>
               <div
                 className={cn(
-                  'rounded-full w-8 h-8 md:w-10 md:h-10 flex items-center justify-center transition-transform duration-300 hover:scale-110 shrink-0',
+                  'rounded-full w-12 h-12 md:w-14 md:h-14 flex items-center justify-center transition-transform duration-300 hover:scale-110 shrink-0',
                   iconColor,
                 )}
               >
@@ -72,7 +72,7 @@ const StatsCardDashboard = ({
                       xmlns="http://www.w3.org/2000/svg"
                       viewBox="0 0 20 20"
                       fill="currentColor"
-                      className="w-4 h-4 md:w-5 md:h-5 mr-1"
+                      className="w-5 h-5 md:w-6 md:h-6 mr-1"
                     >
                       <path
                         fillRule="evenodd"
@@ -86,7 +86,7 @@ const StatsCardDashboard = ({
                       xmlns="http://www.w3.org/2000/svg"
                       viewBox="0 0 20 20"
                       fill="currentColor"
-                      className="w-4 h-4 md:w-5 md:h-5 mr-1"
+                      className="w-5 h-5 md:w-6 md:h-6 mr-1"
                     >
                       <path
                         fillRule="evenodd"

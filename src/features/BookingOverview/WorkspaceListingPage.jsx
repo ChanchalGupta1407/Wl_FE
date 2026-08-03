@@ -311,7 +311,7 @@ const WorkspaceListingPage = () => {
           onToggleCollapse={() => setIsFilterCollapsed(!isFilterCollapsed)}
         />
       </div>
-      {workspacesBuffer === undefined || (isLoading && page === 1) || isDebouncing || isLoadingAmenities || isLoadingSpaceTypes ? (
+      {workspacesBuffer === undefined || isLoadingAmenities || isLoadingSpaceTypes ? (
         <div className="max-w-7xl mx-auto px-4 py-2 mt-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
             {Array.from({ length: 6 }).map((_, i) => (
@@ -324,8 +324,16 @@ const WorkspaceListingPage = () => {
           <ComingSoon />
         </div>
       ) : (
-        <>
-          <WorkspaceList
+        <div className="relative">
+          {/* Loading Overlay when filters change */}
+          {((isLoading && page === 1) || isDebouncing) && (
+            <div className="absolute inset-0 z-10 flex items-start justify-center pt-20">
+              <LoadingIndicator />
+            </div>
+          )}
+          
+          <div className={`transition-opacity duration-300 ${((isLoading && page === 1) || isDebouncing) ? 'opacity-50 pointer-events-none' : 'opacity-100'}`}>
+            <WorkspaceList
             filteredWorkspaces={workspacesBuffer?.data || []}
             entitiesData={workspacesBuffer}
             page={page}
@@ -358,7 +366,8 @@ const WorkspaceListingPage = () => {
               <p className="text-gray-400 text-sm font-medium">You've reached the end of the list</p>
             )}
           </div>
-        </>
+          </div>
+        </div>
       )}
       <Footer />
     </div>

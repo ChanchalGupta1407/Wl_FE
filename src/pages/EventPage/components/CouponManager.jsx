@@ -93,9 +93,8 @@ const CouponManager = ({
                       disabled={isExpired}
                       onValueChange={(value) => {
                         onUpdateCoupon(index, 'discountType', value);
-                        const limit = value === 'Value' ? Number(price || 0) : 100;
-                        if (Number(coupon.discountValue || 0) > limit) {
-                          onUpdateCoupon(index, 'discountValue', limit.toString());
+                        if (value === 'Percentage' && Number(coupon.discountValue || 0) > 100) {
+                          onUpdateCoupon(index, 'discountValue', '100');
                         }
                       }}
                       variant="modern"
@@ -123,16 +122,14 @@ const CouponManager = ({
                       id={`coupon-discount-value-${index}`}
                       type="number"
                       min="0"
-                      max={coupon.discountType === 'Value' ? (price || undefined) : 100}
+                      max={coupon.discountType === 'Value' ? undefined : 100}
                       value={coupon.discountValue}
                       disabled={isExpired}
                       onChange={(e) => {
-                        const basePrice = Number(price);
                         let val = e.target.value;
 
-                        const limit = coupon.discountType === 'Value' ? basePrice : 100;
-                        if (Number(val) > limit) {
-                          val = limit;
+                        if (coupon.discountType === 'Percentage' && Number(val) > 100) {
+                          val = '100';
                         }
 
                         onUpdateCoupon(index, 'discountValue', val);
@@ -146,9 +143,7 @@ const CouponManager = ({
                       ? Number(coupon.discountValue) > 100 && (
                           <p className="mt-1 text-xs text-red-500">Cannot exceed 100%</p>
                         )
-                      : Number(coupon.discountValue) > Number(price) && (
-                          <p className="mt-1 text-xs text-red-500">Cannot exceed ₹{price}</p>
-                        )}
+                      : null}
                   </div>
 
                   <div>

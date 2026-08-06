@@ -16,7 +16,7 @@ import { formatTo12Hour, checkIsOpenNow } from '../../utils/timeUtils';
 import { getEventDateStatus } from '../../pages/EventPage/eventPageUtils';
 import { useGetEntityMenuQuery } from '@/store/services/foodOrderApi';
 import { openFoodModal } from '@/store/slices/foodOrderSlice';
-import { useGetConfirmedBookingsForEntityQuery } from '@/store/services/bookingApi';
+import { useGetConfirmedBookingsForEntityQuery, useCallWaiterMutation } from '@/store/services/bookingApi';
 import { MdRestaurantMenu, MdLock } from 'react-icons/md';
 import Loading from '../../components/Loading';
 import UpcomingEventsSection from '../../pages/EventPage/UpcomingEventsSection';
@@ -258,8 +258,24 @@ const WorkspaceDetailPage = () => {
   });
 
   const hasActiveBooking = confirmedBookingsData?.hasConfirmedBooking || false;
+  
+  // Check if there is an active (ongoing) booking
+  const activeBooking = confirmedBookingsData?.bookings?.find(b => b.isActive);
+  
   const hasActiveSubscription = subscriptionData?.data?.status === 'active';
   const canAccessNetworking = hasActiveBooking || hasActiveSubscription;
+  
+  const [callWaiterMutation] = useCallWaiterMutation();
+  
+  const handleCallWaiter = async () => {
+    if (!activeBooking) return;
+    try {
+      await callWaiterMutation(activeBooking._id).unwrap();
+      toastService.success('Waiter called successfully!');
+    } catch (err) {
+      toastService.error(err?.data?.message || 'Failed to call waiter. Please try again.');
+    }
+  };
 
   const { data: response, isLoading, isError, error } = useGetEntityDataByIdQuery(id);
   const workspace = response?.data;
@@ -913,6 +929,26 @@ const WorkspaceDetailPage = () => {
                       <div className="absolute -inset-0.5 bg-gradient-to-r from-teal-400 to-emerald-400 rounded-lg blur opacity-0 group-hover:opacity-20 transition duration-500 pointer-events-none" />
                     )}
                   </div>
+                </CardContent>
+              </Card>
+            )}
+            
+            {/* ─── Call Waiter Card ────────────────────────────────── */}
+            {activeBooking && (
+              <Card className="py-2 mt-6" style={{ border: '1.5px solid #0d9488', borderRadius: '20px' }}>
+                <CardHeader className="pb-2">
+                  <CardTitle className="text-xl text-[#0d9488]">Need Assistance?</CardTitle>
+                </CardHeader>
+                <CardContent className="px-4 sm:px-6 mb-2">
+                  <p className="text-sm text-gray-600 mb-4">
+                    If you are currently at the venue and need help, you can call a waiter to your table.
+                  </p>
+                  <Button
+                    onClick={handleCallWaiter}
+                    className="w-full bg-[#0d9488] text-white py-2 text-sm sm:text-base font-semibold rounded-lg shadow hover:opacity-90"
+                  >
+                    🙋‍♂️ Call Waiter
+                  </Button>
                 </CardContent>
               </Card>
             )}

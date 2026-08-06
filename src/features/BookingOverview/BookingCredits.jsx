@@ -239,11 +239,11 @@ const BookingCredits = () => {
               
               return (
                 <div key={txn._id} className="p-4 lg:px-6 hover:bg-gray-50/80 transition flex items-center justify-between group">
-                  <div className="flex items-center gap-3 sm:gap-4 overflow-hidden">
+                  <div className="flex flex-1 items-center gap-3 sm:gap-4 min-w-0">
                     <div className={`w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center ${iconData.bg} shrink-0 group-hover:scale-105 transition-transform`}>
                       <Icon name={iconData.name} className="w-6 h-6 sm:w-8 sm:h-8 opacity-90" />
                     </div>
-                    <div className="overflow-hidden">
+                    <div className="overflow-hidden min-w-0 flex-1">
                       <p className="font-semibold text-gray-900 capitalize text-sm lg:text-base truncate">
                         {txn.type ? txn.type.replace(/_/g, ' ') : 'Booking Payment'}
                       </p>
@@ -299,11 +299,11 @@ const BookingCredits = () => {
             <div className={`w-full divide-y divide-gray-50 transition-opacity duration-300 ${isHistoryReFetching ? 'opacity-50' : 'opacity-100'}`}>
               {creditHistoryData.map((item) => (
                 <div key={item._id} className="p-4 lg:px-6 hover:bg-gray-50/80 transition flex items-center justify-between group">
-                <div className="flex items-center gap-3 sm:gap-4 overflow-hidden">
+                <div className="flex flex-1 items-center gap-3 sm:gap-4 min-w-0">
                   <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center shrink-0 ${item.points > 0 ? 'bg-green-100' : 'bg-red-100'} group-hover:scale-105 transition-transform`}>
                     <Icon name={item.points > 0 ? 'UpArrow' : 'DownArrow'} className={`w-4 h-4 sm:w-5 sm:h-5 ${item.points > 0 ? 'text-green-600' : 'text-red-600'}`} />
                   </div>
-                  <div className="overflow-hidden">
+                  <div className="overflow-hidden min-w-0 flex-1">
                     <p className="font-semibold text-gray-900 text-sm lg:text-base truncate">
                       {item.bookingId?.booking_name || item.remarks || 'Credit Reward'}
                     </p>

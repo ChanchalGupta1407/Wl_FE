@@ -20,10 +20,10 @@ import { useGetSubscriptionStatusQuery } from '../../store/services/subscription
 import { useGetCurrentUserDetailsQuery } from '../../store/services/userApi';
 import { useCheckInMutation } from '../../store/services/communityApi';
 import { useSelector, useDispatch } from 'react-redux';
-import { 
-  setBookingDraft, 
-  clearBookingDraft, 
-  setPendingFoodOrderBooking 
+import {
+  setBookingDraft,
+  clearBookingDraft,
+  setPendingFoodOrderBooking,
 } from '../../store/slices/bookingSlice';
 import { openFoodModal } from '@/store/slices/foodOrderSlice';
 import Button from '../../components/common/Button';
@@ -52,7 +52,11 @@ const loadRazorpayScript = (src) =>
     script.src = src;
     script.onload = () => resolve(true);
     script.onerror = () => resolve(false);
-    try { document.body.appendChild(script); } catch (e) { console.warn('Script injection blocked by privacy settings', e); }
+    try {
+      document.body.appendChild(script);
+    } catch (e) {
+      console.warn('Script injection blocked by privacy settings', e);
+    }
   });
 
 const toISODate = (date) => {
@@ -60,12 +64,19 @@ const toISODate = (date) => {
 
   //If Date object
   if (date instanceof Date) {
-    return date.toISOString().split('T')[0];
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
   }
 
   //If ISO string with time
   if (typeof date === 'string' && date.includes('T')) {
-    return date.split('T')[0];
+    const d = new Date(date);
+    const year = d.getFullYear();
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
   }
 
   //If already YYYY-MM-DD
@@ -126,13 +137,13 @@ const calculateDurationInHours = (
       const dayOfWeek = dayNames[currentDate.getDay()];
       const availability = weeklyAvailability?.[dayOfWeek];
 
-      const shifts =
-        (availability?.shifts && availability.shifts.length > 0
+      const shifts = (
+        availability?.shifts && availability.shifts.length > 0
           ? availability.shifts
           : availability?.open && availability?.close
-          ? [{ open: availability.open, close: availability.close }]
-          : []
-        ).filter((s) => s.open && s.close);
+            ? [{ open: availability.open, close: availability.close }]
+            : []
+      ).filter((s) => s.open && s.close);
 
       if (availability && availability.status === 'Open' && shifts.length > 0) {
         // Ideally we should check if [userStartTime, userEndTime] fits in shifts
@@ -206,7 +217,13 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
 
   // Initialize from draft if it exists for this entity
   useEffect(() => {
-    if (bookingDraft && bookingDraft.entityId === workspace?.entity_id && !isExtension && !isReschedule && step === 1) {
+    if (
+      bookingDraft &&
+      bookingDraft.entityId === workspace?.entity_id &&
+      !isExtension &&
+      !isReschedule &&
+      step === 1
+    ) {
       setFormData(bookingDraft.formData);
       setStep(bookingDraft.step);
     }
@@ -271,26 +288,28 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
 
   const { data: promoCodesData } = useGetPromoCodesByEntityQuery(
     { entityId: formData.entity_id, is_active: true },
-    { skip: !formData.entity_id || isReschedule }
+    { skip: !formData.entity_id || isReschedule },
   );
 
   const displayWorkspace = isReschedule ? entityData?.data || workspace : workspace;
 
   const userCreditPoints = creditPointsData?.creditBalance || 0; // Accessing creditBalance
 
-  const [calculateBookingPrice, { data: priceData, isLoading: isCalculatingPrice }] = useCalculateBookingPriceMutation();
+  const [calculateBookingPrice, { data: priceData, isLoading: isCalculatingPrice }] =
+    useCalculateBookingPriceMutation();
 
   const availablePromos = useMemo(() => {
     if (!promoCodesData?.data) return [];
     return promoCodesData.data.filter((promo) => {
-      const isExpired = (promo.valid_until || promo.validUntil) 
-        ? new Date(promo.valid_until || promo.validUntil) < new Date() 
-        : false;
-        
+      const isExpired =
+        promo.valid_until || promo.validUntil
+          ? new Date(promo.valid_until || promo.validUntil) < new Date()
+          : false;
+
       if (priceData?.subscriptionInfo?.isActive && promo.special_promo_config?.is_special) {
-         return false; // Skip this promo as it cannot be used with active subscription
+        return false; // Skip this promo as it cannot be used with active subscription
       }
-      
+
       return promo.apply_to_bookings && !promo.is_hidden && !isExpired;
     });
   }, [promoCodesData, priceData]);
@@ -392,18 +411,21 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
   const bestPromo = useMemo(() => {
     if (!availablePromos || availablePromos.length === 0) return null;
     return [...availablePromos].sort((a, b) => {
-        const calculateSavings = (promo) => {
-            if (promo.discount_type === 'percentage') {
-                return (baseAmount * promo.discount_value) / 100;
-            } else if (promo.discount_type === 'fixed_amount') {
-                return Math.min(baseAmount, promo.discount_value);
-            } else if (promo.discount_type === 'free_hours') {
-                const hourlyRate = (priceData?.payableHours > 0) ? ((priceData.originalAmount || baseAmount) / priceData.payableHours) : 149;
-                return (promo.free_hours_value || promo.discount_value || 1) * hourlyRate;
-            }
-            return 0;
-        };
-        return calculateSavings(b) - calculateSavings(a);
+      const calculateSavings = (promo) => {
+        if (promo.discount_type === 'percentage') {
+          return (baseAmount * promo.discount_value) / 100;
+        } else if (promo.discount_type === 'fixed_amount') {
+          return Math.min(baseAmount, promo.discount_value);
+        } else if (promo.discount_type === 'free_hours') {
+          const hourlyRate =
+            priceData?.payableHours > 0
+              ? (priceData.originalAmount || baseAmount) / priceData.payableHours
+              : 149;
+          return (promo.free_hours_value || promo.discount_value || 1) * hourlyRate;
+        }
+        return 0;
+      };
+      return calculateSavings(b) - calculateSavings(a);
     })[0];
   }, [availablePromos, baseAmount, priceData]);
 
@@ -412,12 +434,21 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
     let hours = 0;
     if (formData.booking_start_date && formData.booking_start_time && formData.booking_end_time) {
       const start = new Date(`${formData.booking_start_date}T${formData.booking_start_time}`);
-      const end = new Date(`${formData.booking_end_date || formData.booking_start_date}T${formData.booking_end_time}`);
+      const end = new Date(
+        `${formData.booking_end_date || formData.booking_start_date}T${formData.booking_end_time}`,
+      );
       hours = Math.ceil((end - start) / (1000 * 60 * 60));
     }
     let pts = hours >= 3 ? Math.floor(payableAmount) : hours * 50;
     return Math.max(0, Math.min(pts, Math.floor(payableAmount)));
-  }, [priceData, payableAmount, formData.booking_start_date, formData.booking_end_date, formData.booking_start_time, formData.booking_end_time]);
+  }, [
+    priceData,
+    payableAmount,
+    formData.booking_start_date,
+    formData.booking_end_date,
+    formData.booking_start_time,
+    formData.booking_end_time,
+  ]);
 
   // Extract promo info from price calculation
   useEffect(() => {
@@ -458,7 +489,11 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
         ).toISOString()
       : undefined;
 
-  const { data: availableData, isFetching: isFetchingTables, refetch: refetchAvailableTables } = useGetAvailableTablesQuery(
+  const {
+    data: availableData,
+    isFetching: isFetchingTables,
+    refetch: refetchAvailableTables,
+  } = useGetAvailableTablesQuery(
     {
       entityId: formData.entity_id,
       date: formData.booking_start_date,
@@ -537,7 +572,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
     if (isExtension) return;
 
     const today = new Date();
-    const formattedToday = today.toISOString().split('T')[0];
+    const formattedToday = toISODate(today);
 
     if (formData.booking_type === 'Day') {
       const startDate = formData.booking_start_date || formattedToday;
@@ -560,20 +595,20 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
           ];
           const dayOfWeek = days[new Date(startDate).getDay()];
           const availability = displayWorkspace.weeklyAvailability[dayOfWeek];
-          
-          const shifts =
-            (availability?.shifts && availability.shifts.length > 0
+
+          const shifts = (
+            availability?.shifts && availability.shifts.length > 0
               ? availability.shifts
               : availability?.open && availability?.close
-              ? [{ open: availability.open, close: availability.close }]
-              : []
-            ).filter((s) => s.open && s.close);
+                ? [{ open: availability.open, close: availability.close }]
+                : []
+          ).filter((s) => s.open && s.close);
 
           if (availability && availability.status !== 'Closed') {
-            const hasOvernightShift = shifts.some(shift => {
+            const hasOvernightShift = shifts.some((shift) => {
               const [oh, om] = (shift.open || '00:00').split(':').map(Number);
               const [ch, cm] = (shift.close || '00:00').split(':').map(Number);
-              return (ch * 60 + cm < oh * 60 + om);
+              return ch * 60 + cm < oh * 60 + om;
             });
             if (hasOvernightShift) {
               isOvernightAllowed = true;
@@ -584,7 +619,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
         if (sh * 60 + sm > eh * 60 + em && isOvernightAllowed) {
           const d = new Date(startDate);
           d.setDate(d.getDate() + 1);
-          endDate = d.toISOString().split('T')[0];
+          endDate = toISODate(d);
         }
       }
 
@@ -606,8 +641,8 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
 
       setFormData((prev) => ({
         ...prev,
-        booking_start_date: startDate.toISOString().split('T')[0],
-        booking_end_date: endDate.toISOString().split('T')[0],
+        booking_start_date: toISODate(startDate),
+        booking_end_date: toISODate(endDate),
       }));
     } else if (formData.booking_type === 'Monthly') {
       const startDate = formData.booking_start_date ? new Date(formData.booking_start_date) : today;
@@ -619,8 +654,8 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
 
       setFormData((prev) => ({
         ...prev,
-        booking_start_date: startDate.toISOString().split('T')[0],
-        booking_end_date: endDate.toISOString().split('T')[0],
+        booking_start_date: toISODate(startDate),
+        booking_end_date: toISODate(endDate),
       }));
     }
   }, [
@@ -685,11 +720,11 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
       const [h, m] = defaultStart.split(':').map(Number);
       const newH = (h + 1) % 24;
       const defaultEnd = `${String(newH).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
-      
-      setFormData((prev) => ({ 
-        ...prev, 
+
+      setFormData((prev) => ({
+        ...prev,
         booking_start_time: defaultStart,
-        booking_end_time: prev.booking_end_time || defaultEnd
+        booking_end_time: prev.booking_end_time || defaultEnd,
       }));
     }
   }, [
@@ -766,13 +801,13 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
     const dayOfWeek = getDayOfWeek(formData.booking_start_date);
     const availability = displayWorkspace?.weeklyAvailability?.[dayOfWeek];
 
-    const shifts =
-      (availability?.shifts && availability.shifts.length > 0
+    const shifts = (
+      availability?.shifts && availability.shifts.length > 0
         ? availability.shifts
         : availability?.open && availability?.close
-        ? [{ open: availability.open, close: availability.close }]
-        : []
-      ).filter((s) => s.open && s.close);
+          ? [{ open: availability.open, close: availability.close }]
+          : []
+    ).filter((s) => s.open && s.close);
 
     if (availability && availability.status === 'Closed') {
       newErrors.booking_start_date = 'The workspace is closed on the selected day.';
@@ -785,8 +820,8 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
 
       const startMin = tToM(formData.booking_start_time);
       const endMin = tToM(formData.booking_end_time);
-      
-      const isStartValid = shifts.some(s => {
+
+      const isStartValid = shifts.some((s) => {
         const oM = tToM(s.open);
         const cM = tToM(s.close);
         const overnight = cM < oM;
@@ -794,7 +829,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
         return startMin >= oM && startMin <= cM;
       });
 
-      const isEndValid = shifts.some(s => {
+      const isEndValid = shifts.some((s) => {
         const oM = tToM(s.open);
         const cM = tToM(s.close);
         const overnight = cM < oM;
@@ -810,7 +845,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
       }
     }
 
-    const todayStr = new Date().toISOString().split('T')[0];
+    const todayStr = toISODate(new Date());
     if (!isExtension && formData.booking_start_date === todayStr) {
       const now = new Date();
       const bookingStart = new Date(
@@ -852,13 +887,13 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
       ];
       const daySchedule = displayWorkspace?.weeklyAvailability?.[dayNames[endDay.getDay()]];
       if (daySchedule) {
-        const dShifts =
-          (daySchedule.shifts && daySchedule.shifts.length > 0
+        const dShifts = (
+          daySchedule.shifts && daySchedule.shifts.length > 0
             ? daySchedule.shifts
             : daySchedule.open && daySchedule.close
-            ? [{ open: daySchedule.open, close: daySchedule.close }]
-            : []
-          ).filter((s) => s.open && s.close);
+              ? [{ open: daySchedule.open, close: daySchedule.close }]
+              : []
+        ).filter((s) => s.open && s.close);
 
         if (daySchedule.status === 'Closed' || dShifts.length === 0) {
           newErrors.booking_end_time = `Workspace is closed on ${dayNames[endDay.getDay()]}`;
@@ -868,7 +903,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
             return h * 60 + m;
           };
           const endMin = tToM(formData.booking_end_time);
-          const isEndValid = dShifts.some(s => {
+          const isEndValid = dShifts.some((s) => {
             const oM = tToM(s.open);
             const cM = tToM(s.close);
             const overnight = cM < oM;
@@ -877,7 +912,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
           });
 
           if (!isEndValid) {
-             newErrors.booking_end_time = 'Extended end time is outside operating hours.';
+            newErrors.booking_end_time = 'Extended end time is outside operating hours.';
           }
         }
       }
@@ -887,7 +922,10 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
       const [hStr, mStr] = formData.booking_start_time.split(':');
       const h = Number(hStr);
       const m = Number(mStr);
-      if (startTimeConstraints.disabledHours?.has(h) || startTimeConstraints.disabledMinutes?.(h)?.has(m)) {
+      if (
+        startTimeConstraints.disabledHours?.has(h) ||
+        startTimeConstraints.disabledMinutes?.(h)?.has(m)
+      ) {
         newErrors.booking_start_time = 'This time slot is unavailable. Please select another time.';
       }
     }
@@ -896,7 +934,10 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
       const [hStr, mStr] = formData.booking_end_time.split(':');
       const h = Number(hStr);
       const m = Number(mStr);
-      if (endTimeConstraints.disabledHours?.has(h) || endTimeConstraints.disabledMinutes?.(h)?.has(m)) {
+      if (
+        endTimeConstraints.disabledHours?.has(h) ||
+        endTimeConstraints.disabledMinutes?.(h)?.has(m)
+      ) {
         newErrors.booking_end_time = 'This time slot is unavailable. Please select another time.';
       }
     }
@@ -967,19 +1008,23 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
       try {
         const latestData = await refetchAvailableTables().unwrap();
         const tables = latestData?.availableTables || latestData?.data?.availableTables || [];
-        const currentSelectedTableIds = Array.isArray(formData.table_no) ? formData.table_no : [formData.table_no];
-        
-        const areTablesAvailable = currentSelectedTableIds.every(id => 
-          tables.some(t => t._id === id)
+        const currentSelectedTableIds = Array.isArray(formData.table_no)
+          ? formData.table_no
+          : [formData.table_no];
+
+        const areTablesAvailable = currentSelectedTableIds.every((id) =>
+          tables.some((t) => t._id === id),
         );
-        
+
         if (!areTablesAvailable && currentSelectedTableIds.length > 0) {
-          toastService.error("The selected table was just booked by someone else. Please choose another table.");
+          toastService.error(
+            'The selected table was just booked by someone else. Please choose another table.',
+          );
           setFormData((prev) => ({ ...prev, table_no: [] }));
           return;
         }
       } catch (err) {
-        console.warn("Could not verify table availability", err);
+        console.warn('Could not verify table availability', err);
       }
     }
 
@@ -1009,7 +1054,10 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
         promo_code: promoCode, // Include promo code
       };
 
-      const diffMs = isExtension ? (new Date(`${formData.booking_end_date}T${formData.booking_end_time}`) - new Date(`${toISODate(prefilledData.booking_end_date)}T${prefilledData.booking_end_time}`)) : 0;
+      const diffMs = isExtension
+        ? new Date(`${formData.booking_end_date}T${formData.booking_end_time}`) -
+          new Date(`${toISODate(prefilledData.booking_end_date)}T${prefilledData.booking_end_time}`)
+        : 0;
       const extendedHours = isExtension ? Math.ceil(diffMs / (1000 * 60 * 60)) : 0;
 
       const { order, transactionId, finalAmount } = await createPaymentOrder({
@@ -1064,50 +1112,52 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
           total_price: baseAmount,
         };
 
-          const result = await verifyPaymentAndCreateBooking({
-            orderId: order.id,
-            paymentId: 'CREDIT_ONLY',
-            signature: 'N/A',
-            transactionId,
-            bookingData: payload,
-          }).unwrap();
+        const result = await verifyPaymentAndCreateBooking({
+          orderId: order.id,
+          paymentId: 'CREDIT_ONLY',
+          signature: 'N/A',
+          transactionId,
+          bookingData: payload,
+        }).unwrap();
 
-          if (result.success) {
-            // Call check-in with the selected visibility status
-            try {
-              await checkIn({
-                entityId: formData.entity_id,
-                bookingId: result.booking?._id || result.bookingId,
-                isActive: isVisibilityEnabled,
-              }).unwrap();
-            } catch (checkInErr) {
-              console.error('Failed to auto check-in:', checkInErr);
-            }
-
-            setBookingConfirmed(true);
-            setTransactionHistory((prev) => [result.transaction, ...prev]);
-            dispatch(clearBookingDraft());
-
-            if (result.booking?.requires_food_order || result.requires_food_order) {
-              setStep(3);
-              dispatch(
-                setPendingFoodOrderBooking({
-                  bookingId: result.booking?._id || result.bookingId,
-                  entityId: formData.entity_id,
-                }),
-              );
-              toastService.success('Booking confirmed! Please proceed to menu.');
-            } else {
-              toastService.success('Booking confirmed with credits!');
-              navigate('/booking/my-bookings');
-              onClose?.();
-            }
+        if (result.success) {
+          // Call check-in with the selected visibility status
+          try {
+            await checkIn({
+              entityId: formData.entity_id,
+              bookingId: result.booking?._id || result.bookingId,
+              isActive: isVisibilityEnabled,
+            }).unwrap();
+          } catch (checkInErr) {
+            console.error('Failed to auto check-in:', checkInErr);
           }
+
+          setBookingConfirmed(true);
+          setTransactionHistory((prev) => [result.transaction, ...prev]);
+          dispatch(clearBookingDraft());
+
+          if (result.booking?.requires_food_order || result.requires_food_order) {
+            setStep(3);
+            dispatch(
+              setPendingFoodOrderBooking({
+                bookingId: result.booking?._id || result.bookingId,
+                entityId: formData.entity_id,
+              }),
+            );
+            toastService.success('Booking confirmed! Please proceed to menu.');
+          } else {
+            toastService.success('Booking confirmed with credits!');
+            navigate('/booking/my-bookings');
+            onClose?.();
+          }
+        }
         return;
       }
       const scriptLoaded = await loadRazorpayScript('https://checkout.razorpay.com/v1/checkout.js');
       if (!scriptLoaded) {
-        return toastService.error('Payment gateway blocked by browser privacy settings. Please disable Advanced Tracking Protection or your ad-blocker temporarily to pay.');
+        return toastService.error(
+          'Payment gateway blocked by browser privacy settings. Please disable Advanced Tracking Protection or your ad-blocker temporarily to pay.',
+        );
       }
 
       const options = {
@@ -1122,11 +1172,84 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
           email: currentUser?.email,
           contact: currentUser?.contact_no,
         },
-        theme: { color: '#10B981' },
+        handler: async function (response) {
+          try {
+            if (isExtension) {
+              const callbackRes = await fetch(`${import.meta.env.VITE_API_BASE_URL}/payment/razorpay-callback?redirect_url=${encodeURIComponent(window.location.origin + '/booking/my-bookings')}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: new URLSearchParams({
+                  razorpay_payment_id: response.razorpay_payment_id,
+                  razorpay_order_id: response.razorpay_order_id,
+                  razorpay_signature: response.razorpay_signature,
+                })
+              });
+              
+              if (callbackRes.ok || callbackRes.redirected) {
+                toastService.success('Booking extended successfully!');
+                onClose?.();
+                return;
+              } else {
+                toastService.error('Failed to verify extension payment.');
+                return;
+              }
+            }
 
-        callback_url: `${import.meta.env.VITE_API_BASE_URL}/payment/razorpay-callback?redirect_url=${encodeURIComponent(window.location.origin + '/booking/my-bookings')}`,
-        redirect: true,
+            const payload = {
+              ...enrichedFormData,
+              payment_id: response.razorpay_payment_id,
+              payment_status: 'PAID',
+              points_redeemed: pointsToRedeem,
+              paid_amount: amountToPay,
+              total_price: baseAmount,
+            };
 
+            const result = await verifyPaymentAndCreateBooking({
+              orderId: order.id,
+              paymentId: response.razorpay_payment_id,
+              signature: response.razorpay_signature,
+              transactionId,
+              bookingData: payload,
+            }).unwrap();
+
+            if (result.success) {
+              try {
+                await checkIn({
+                  entityId: formData.entity_id,
+                  bookingId: result.booking?._id || result.bookingId,
+                  isActive: isVisibilityEnabled,
+                }).unwrap();
+              } catch (checkInErr) {
+                console.error('Failed to auto check-in:', checkInErr);
+              }
+
+              setBookingConfirmed(true);
+              setTransactionHistory((prev) => [result.transaction, ...prev]);
+              dispatch(clearBookingDraft());
+
+              if (result.booking?.requires_food_order || result.requires_food_order) {
+                setStep(3);
+                dispatch(
+                  setPendingFoodOrderBooking({
+                    bookingId: result.booking?._id || result.bookingId,
+                    entityId: formData.entity_id,
+                  }),
+                );
+                toastService.success('Booking confirmed! Please proceed to menu.');
+              } else {
+                toastService.success('Booking confirmed successfully!');
+                navigate('/booking/my-bookings');
+                onClose?.();
+              }
+            }
+          } catch (err) {
+            console.error('Payment verification error:', err);
+            toastService.error('Payment verification failed.');
+          } finally {
+            setIsPaymentInProgress(false);
+            setIsSubmitting(false);
+          }
+        },
         modal: {
           ondismiss: () => {
             setIsSubmitting(false);
@@ -1154,24 +1277,28 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
   const handleSubmit = async () => {
     if (isSubmitting) return;
     if (!validateForm()) return;
-    
+
     if (!isExtension && !isReschedule) {
       try {
         const latestData = await refetchAvailableTables().unwrap();
         const tables = latestData?.availableTables || latestData?.data?.availableTables || [];
-        const currentSelectedTableIds = Array.isArray(formData.table_no) ? formData.table_no : [formData.table_no];
-        
-        const areTablesAvailable = currentSelectedTableIds.every(id => 
-          tables.some(t => t._id === id)
+        const currentSelectedTableIds = Array.isArray(formData.table_no)
+          ? formData.table_no
+          : [formData.table_no];
+
+        const areTablesAvailable = currentSelectedTableIds.every((id) =>
+          tables.some((t) => t._id === id),
         );
-        
+
         if (!areTablesAvailable && currentSelectedTableIds.length > 0) {
-          toastService.error("The selected table was just booked by someone else. Please choose another table.");
+          toastService.error(
+            'The selected table was just booked by someone else. Please choose another table.',
+          );
           setFormData((prev) => ({ ...prev, table_no: [] }));
           return;
         }
       } catch (err) {
-        console.warn("Could not verify table availability", err);
+        console.warn('Could not verify table availability', err);
       }
     }
 
@@ -1187,10 +1314,10 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
 
         await rescheduleBooking({
           bookingId: prefilledData.bookingId,
-          bookingData: { 
+          bookingData: {
             ...formData,
             starts_at,
-            ends_at
+            ends_at,
           },
         }).unwrap();
         // toastService.success('Rescheduled successfully!');
@@ -1314,22 +1441,22 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
         </div>
 
         {/* Scrollable form content */}
-        <div ref={scrollRef} className="flex-1 overflow-y-auto p-6 space-y-8 md:mb-0 mb-10">
+        <div ref={scrollRef} className="flex-1 overflow-y-auto p-4 md:p-6 space-y-4 md:mb-0 mb-10">
           {!bookingConfirmed ? (
             <div className="flex flex-col md:flex-row gap-8">
               {/* Step 1: Booking Details Form */}
-              <div className={`flex-1 space-y-5 ${step === 1 ? 'block' : 'hidden md:block'}`}>
-                  {isReschedule && (
-                    <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 text-sm text-blue-700">
-                      <p className="font-medium">📅 Rescheduling</p>
-                      <p className="text-xs mt-1">
-                        You can change the date and start time. Duration, seats, and table will
-                        remain the same.
-                      </p>
-                    </div>
-                  )}
-                  {/* Booking Name Selection - Removed as per requirement */}
-                  {/* <div className="flex gap-3">
+              <div className={`flex-1 space-y-4 ${step === 1 ? 'block' : 'hidden md:block'}`}>
+                {isReschedule && (
+                  <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 text-sm text-blue-700">
+                    <p className="font-medium">📅 Rescheduling</p>
+                    <p className="text-xs mt-1">
+                      You can change the date and start time. Duration, seats, and table will remain
+                      the same.
+                    </p>
+                  </div>
+                )}
+                {/* Booking Name Selection - Removed as per requirement */}
+                {/* <div className="flex gap-3">
                     {['Individual', 'Team'].map((name) => (
                       <Button
                         key={name}
@@ -1350,33 +1477,8 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                     )}
                   </div> */}
 
-                  {/* Booking Type Selection */}
-                  <div className="space-y-2">
-                    <label className=" font-medium">Booking Type</label>
-                    <div className="grid grid-cols-3 gap-3">
-                      {['Day', 'Weekly', 'Monthly'].map((type) => (
-                        <Button
-                          key={type}
-                          type="button"
-                          disabled={isExtension || isReschedule}
-                          onClick={() => setFormData((d) => ({ ...d, booking_type: type }))}
-                          className={`py-1 rounded-lg font-medium transition ${
-                            formData.booking_type === type
-                              ? 'bg-[#0d9488] text-white'
-                              : 'bg-white border-2 border-gray-100 text-gray-600'
-                          }`}
-                          title={type}
-                        >
-                          {type}
-                        </Button>
-                      ))}
-                    </div>
-                    {errors.booking_type && (
-                      <p className="text-red-500 text-sm">{errors.booking_type}</p>
-                    )}
-                  </div>
-
-                  {/* Date Selection */}
+                {/* Date Selection */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <label className="text-[#0d9488] font-medium">Start Date</label>
                     <div
@@ -1391,7 +1493,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                           setErrors((prev) => ({ ...prev, booking_start_date: undefined }));
                         }}
                         disabled={isExtension}
-                        minDate={new Date().toISOString().split('T')[0]}
+                        minDate={toISODate(new Date())}
                         className="w-full"
                         theme="light"
                       />
@@ -1406,10 +1508,6 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                     <div
                       className={`border-2 rounded-lg ${
                         errors.booking_end_date ? 'border-[var(--color-red)]' : 'border-gray-100'
-                      } ${
-                        formData.booking_type === 'Weekly' || formData.booking_type === 'Monthly'
-                          ? 'bg-gray-50 cursor-not-allowed'
-                          : ''
                       }`}
                     >
                       <CommonDatePicker
@@ -1418,34 +1516,48 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                           setFormData((prev) => ({ ...prev, booking_end_date: val }));
                           setErrors((prev) => ({ ...prev, booking_end_date: undefined }));
                         }}
-                        disabled={isExtension && formData.booking_type === 'Weekly'}
+                        disabled={isExtension}
                         minDate={
-                          formData.booking_start_date || new Date().toISOString().split('T')[0]
+                          formData.booking_start_date || toISODate(new Date())
                         }
                         className="w-full"
                         theme="light"
                       />
                     </div>
                   </div>
+                </div>
 
-                  {/* Time Selection */}
+                {/* Time Selection */}
 
-                  <div className="space-y-3">
-                    {isSubscribed ? (
-                      <>
-                        <label className="text-[#0d9488] font-medium">Working Hours</label>
-                        <div className="text-sm text-gray-500">
-                        {['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'].map((day) => {
+                <div className="space-y-3">
+                  {isSubscribed ? (
+                    <details className="group border border-gray-100 rounded-lg">
+                      <summary className="flex items-center justify-between p-2 cursor-pointer text-[#0d9488] font-medium hover:bg-gray-50 rounded-lg select-none list-none [&::-webkit-details-marker]:hidden">
+                        <span className="text-sm">View Working Hours</span>
+                        <span className="text-lg leading-none transition-transform group-open:rotate-180">
+                          ▾
+                        </span>
+                      </summary>
+                      <div className="text-sm text-gray-500 p-3 pt-2 border-t border-gray-100 space-y-1">
+                        {[
+                          'Monday',
+                          'Tuesday',
+                          'Wednesday',
+                          'Thursday',
+                          'Friday',
+                          'Saturday',
+                          'Sunday',
+                        ].map((day) => {
                           const availability = displayWorkspace?.weeklyAvailability?.[day];
                           if (!availability) return null;
 
-                          const shifts =
-                            (availability.shifts && availability.shifts.length > 0
+                          const shifts = (
+                            availability.shifts && availability.shifts.length > 0
                               ? availability.shifts
                               : availability.open && availability.close
-                              ? [{ open: availability.open, close: availability.close }]
-                              : []
-                            ).filter((s) => s.open && s.close);
+                                ? [{ open: availability.open, close: availability.close }]
+                                : []
+                          ).filter((s) => s.open && s.close);
 
                           return (
                             <div key={day} className="flex justify-between items-start">
@@ -1464,36 +1576,45 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                             </div>
                           );
                         })}
-                        </div>
-                      </>
-                    ) : (
-                      <div className="flex flex-col items-center justify-center p-4 border-2 border-dashed border-gray-200 rounded-xl bg-gray-50 text-center">
-                        <div className="bg-white p-2 rounded-full mb-2 shadow-sm border border-gray-100">
-                          <MdLock className="w-6 h-6 text-gray-400" />
-                        </div>
-                        <h4 className="font-semibold text-gray-800 text-sm mb-1">Working Hours Locked</h4>
-                        <p className="text-xs text-gray-500 mb-3">
-                          Subscribe to view venue working hours.
-                        </p>
-                        <Button
-                          onClick={() => {
-                            onClose?.();
-                            navigate('/booking/subscription');
-                          }}
-                          className="bg-[#0d9488] text-white px-4 py-1.5 rounded-lg font-medium text-xs"
-                        >
-                          View Plans
-                        </Button>
                       </div>
-                    )}
+                    </details>
+                  ) : (
+                    <div className="flex flex-col sm:flex-row items-center justify-between p-4 border-2 border-dashed border-gray-200 rounded-xl bg-gray-50 text-left gap-4">
+                      <div className="flex items-center gap-3">
+                        <div className="bg-white p-2 rounded-full shadow-sm border border-gray-100">
+                          <MdLock className="w-5 h-5 text-gray-400" />
+                        </div>
+                        <div>
+                          <h4 className="font-semibold text-gray-800 text-sm mb-0">
+                            Working Hours Locked{' '}
+                            <span className="hidden sm:inline text-gray-400 mx-1">–</span>{' '}
+                            <span className="text-gray-500 font-normal text-xs sm:text-sm">
+                              Subscribe to view venue working hours.
+                            </span>
+                          </h4>
+                        </div>
+                      </div>
+                      <Button
+                        onClick={() => {
+                          onClose?.();
+                          navigate('/booking/subscription');
+                        }}
+                        className="bg-[#0d9488] text-white px-4 py-1.5 rounded-lg font-medium text-xs whitespace-nowrap"
+                      >
+                        View Plans
+                      </Button>
+                    </div>
+                  )}
 
-
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     {/* Start Time */}
                     <div className="space-y-1">
                       <label className="text-sm font-medium text-gray-700">Start Time</label>
                       <div
                         className={`border-2 rounded-lg px-3 py-2 ${
-                          errors.booking_start_time ? 'border-[var(--color-red)]' : 'border-gray-100'
+                          errors.booking_start_time
+                            ? 'border-[var(--color-red)]'
+                            : 'border-gray-100'
                         }`}
                       >
                         <CommonTimePicker
@@ -1509,7 +1630,11 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                               }
                               return updates;
                             });
-                            setErrors((prev) => ({ ...prev, booking_start_time: undefined, booking_end_time: undefined }));
+                            setErrors((prev) => ({
+                              ...prev,
+                              booking_start_time: undefined,
+                              booking_end_time: undefined,
+                            }));
                           }}
                           disabled={isExtension}
                           className="w-full"
@@ -1522,7 +1647,8 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                       </div>
                       {startTimeConstraints.closedDay && (
                         <p className="text-red-500 text-xs mt-1 font-medium bg-red-50 p-1.5 rounded-md border border-red-100">
-                          No available time slots for the selected date. Please choose a different date.
+                          No available time slots for the selected date. Please choose a different
+                          date.
                         </p>
                       )}
                       {errors.booking_start_time && (
@@ -1544,7 +1670,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                                 const newH = Math.floor(newMin / 60) % 24;
                                 const newM = newMin % 60;
                                 const newTime = `${String(newH).padStart(2, '0')}:${String(newM).padStart(2, '0')}`;
-                                
+
                                 setFormData((prev) => {
                                   const updates = { ...prev, booking_start_time: newTime };
                                   if (!prev.booking_end_time && !isReschedule) {
@@ -1556,12 +1682,12 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                               }}
                               className="bg-gray-100 hover:bg-gray-200 text-gray-700 px-2 py-1 rounded text-xs font-medium transition-colors"
                             >
-                              {offset > 0 ? '+' : '-'}{Math.abs(offset) === 60 ? '1h' : '30m'}
+                              {offset > 0 ? '+' : '-'}
+                              {Math.abs(offset) === 60 ? '1h' : '30m'}
                             </Button>
                           ))}
                         </div>
                       )}
-
                     </div>
 
                     {/* End Time */}
@@ -1590,7 +1716,8 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                       </div>
                       {endTimeConstraints.closedDay && (
                         <p className="text-red-500 text-xs mt-1 font-medium bg-red-50 p-1.5 rounded-md border border-red-100">
-                          No available time slots for the selected date. Please choose a different date.
+                          No available time slots for the selected date. Please choose a different
+                          date.
                         </p>
                       )}
                       {errors.booking_end_time && (
@@ -1618,55 +1745,56 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                               }}
                               className="bg-gray-100 hover:bg-gray-200 text-gray-700 px-2 py-1 rounded text-xs font-medium transition-colors"
                             >
-                              {offset > 0 ? '+' : '-'}{Math.abs(offset) === 60 ? '1h' : '30m'}
+                              {offset > 0 ? '+' : '-'}
+                              {Math.abs(offset) === 60 ? '1h' : '30m'}
                             </Button>
                           ))}
                         </div>
                       )}
                     </div>
                   </div>
+                </div>
 
+                {/* Quick Extend Buttons (Only for Extension) */}
+                {isExtension && (
+                  <div className="space-y-2">
+                    <label className="text-[#0d9488] font-medium">Quick Extend</label>
+                    <div className="flex gap-2">
+                      {[30, 60, 120].map((minutes) => (
+                        <Button
+                          key={minutes}
+                          type="button"
+                          onClick={() => {
+                            const currentEnd = new Date(
+                              `${formData.booking_end_date}T${formData.booking_end_time}`,
+                            );
+                            const newEnd = new Date(currentEnd.getTime() + minutes * 60000);
 
-                  {/* Quick Extend Buttons (Only for Extension) */}
-                  {isExtension && (
-                    <div className="space-y-2">
-                      <label className="text-[#0d9488] font-medium">Quick Extend</label>
-                      <div className="flex gap-2">
-                        {[30, 60, 120].map((minutes) => (
-                          <Button
-                            key={minutes}
-                            type="button"
-                            onClick={() => {
-                              const currentEnd = new Date(
-                                `${formData.booking_end_date}T${formData.booking_end_time}`,
-                              );
-                              const newEnd = new Date(currentEnd.getTime() + minutes * 60000);
+                            // Format new date and time using local time components to avoid timezone shifts
+                            const year = newEnd.getFullYear();
+                            const month = String(newEnd.getMonth() + 1).padStart(2, '0');
+                            const day = String(newEnd.getDate()).padStart(2, '0');
+                            const newDateStr = `${year}-${month}-${day}`;
 
-                              // Format new date and time using local time components to avoid timezone shifts
-                              const year = newEnd.getFullYear();
-                              const month = String(newEnd.getMonth() + 1).padStart(2, '0');
-                              const day = String(newEnd.getDate()).padStart(2, '0');
-                              const newDateStr = `${year}-${month}-${day}`;
+                            const newTimeStr = newEnd.toTimeString().slice(0, 5);
 
-                              const newTimeStr = newEnd.toTimeString().slice(0, 5);
-
-                              setFormData((prev) => ({
-                                ...prev,
-                                booking_end_date: newDateStr,
-                                booking_end_time: newTimeStr,
-                              }));
-                            }}
-                            className="flex-1 bg-teal-50 text-[#0d9488] border border-teal-200 py-2 rounded-lg text-sm hover:bg-teal-100 transition"
-                          >
-                            +{minutes >= 60 ? `${minutes / 60}h` : `${minutes}m`}
-                          </Button>
-                        ))}
-                      </div>
+                            setFormData((prev) => ({
+                              ...prev,
+                              booking_end_date: newDateStr,
+                              booking_end_time: newTimeStr,
+                            }));
+                          }}
+                          className="flex-1 bg-teal-50 text-[#0d9488] border border-teal-200 py-2 rounded-lg text-sm hover:bg-teal-100 transition"
+                        >
+                          +{minutes >= 60 ? `${minutes / 60}h` : `${minutes}m`}
+                        </Button>
+                      ))}
                     </div>
-                  )}
+                  </div>
+                )}
 
-                  {/* Duration Type Selection */}
-                  {/* <div className="space-y-2">
+                {/* Duration Type Selection */}
+                {/* <div className="space-y-2">
                     <label className="text-[#0d9488] font-medium">Duration Type</label>
                     <div className="grid grid-cols-3 gap-2">
                       {['hourly', 'daily', 'monthly'].map((type) => (
@@ -1688,6 +1816,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                     )}
                   </div> */}
 
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {/* Number of Guests Input */}
                   <div className={`space-y-2 ${isReschedule ? 'opacity-60' : ''}`}>
                     <label className="text-[#0d9488] font-medium">Number of Seats</label>
@@ -1710,25 +1839,6 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                     )}
                     {errors.no_of_guests && (
                       <p className="text-red-500 text-sm">{errors.no_of_guests}</p>
-                    )}
-                  </div>
-
-                  {/* Booking Purpose Input */}
-                  <div className={`space-y-2 ${isReschedule ? 'opacity-60' : ''}`}>
-                    <label className="text-[#0d9488] font-medium">Booking Purpose <span className="text-gray-400 font-normal text-sm">(Optional)</span></label>
-                    <textarea
-                      name="booking_purpose"
-                      value={formData.booking_purpose}
-                      onChange={handleChange}
-                      rows="3"
-                      disabled={isReschedule || isExtension}
-                      placeholder="e.g., Team meeting, client presentation, individual work"
-                      className={`w-full p-3 border-2 rounded-lg focus:outline-none ${
-                        errors.booking_purpose ? 'border-[var(--color-red)]' : 'border-gray-100'
-                      } ${isReschedule || isExtension ? 'cursor-not-allowed bg-gray-50' : ''}`}
-                    ></textarea>
-                    {errors.booking_purpose && (
-                      <p className="text-red-500 text-sm">{errors.booking_purpose}</p>
                     )}
                   </div>
 
@@ -1772,9 +1882,13 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                                     : 'bg-white border-gray-100 text-gray-600 hover:border-[#0f766e] py-1.5'
                               }`}
                             >
-                              <span>Table {table.table_no} ({table.occupancy})</span>
+                              <span>
+                                Table {table.table_no} ({table.occupancy})
+                              </span>
                               {table.spaceType?.name && (
-                                <span className={`text-[10px] ${isSelected ? 'text-teal-50' : 'text-gray-400'}`}>
+                                <span
+                                  className={`text-[10px] ${isSelected ? 'text-teal-50' : 'text-gray-400'}`}
+                                >
                                   {table.spaceType.name}
                                 </span>
                               )}
@@ -1803,431 +1917,507 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                     )}
                     {errors.table_no && <p className="text-red-500 text-sm">{errors.table_no}</p>}
                   </div>
-
-                  {/* Community Visibility Toggle */}
-                  <div className="bg-emerald-50 border border-emerald-100 rounded-xl p-4 flex items-center justify-between shadow-sm">
-                    <div className="flex-1 pr-4">
-                      <p className="text-sm font-semibold text-gray-800">Community Visibility</p>
-                      <p className="text-xs text-gray-500 mt-1">
-                        Show me to other professionals at this venue today.
-                      </p>
-                    </div>
-                    <div 
-                      className="relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-primary"
-                      onClick={() => setIsVisibilityEnabled(!isVisibilityEnabled)}
-                    >
-                      <input
-                        type="checkbox"
-                        className="sr-only"
-                        checked={isVisibilityEnabled}
-                        readOnly
-                      />
-                      <span
-                        className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${
-                          isVisibilityEnabled ? 'translate-x-5' : 'translate-x-0'
-                        }`}
-                        style={{ backgroundColor: isVisibilityEnabled ? '#10B981' : '#ccc' }}
-                      ></span>
-                    </div>
-                  </div>
-
-                  {/* Subscription Info Banner — Step 1 */}
-                  {priceData?.subscriptionInfo?.isActive && (
-                    <div className="bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-200 rounded-xl p-3">
-                      <div className="flex items-start gap-2">
-                        <span className="text-lg mt-0.5">☀️</span>
-                        <div className="text-sm w-full">
-                          <p>
-                            Your <strong>{priceData.subscriptionInfo.planName}</strong> includes{' '}
-                            {priceData.subscriptionInfo.totalQuotaHours} free hours.
-                            {priceData.subscriptionInfo.endDate && (
-                              <span className="text-gray-500">
-                                {' '}
-                                Valid until{' '}
-                                {new Date(priceData.subscriptionInfo.endDate).toLocaleDateString(
-                                  'en-IN',
-                                  { day: '2-digit', month: 'short', year: 'numeric' },
-                                )}
-                                .
-                              </span>
-                            )}
-                          </p>
-                          <div className="mt-2 font-medium text-emerald-800 flex flex-col gap-0.5 bg-white/50 p-2 rounded-lg border border-emerald-100">
-                            <div className="flex justify-between">
-                              <span>Available Quota:</span>
-                              <span>{priceData.subscriptionInfo.remainingHours} hrs</span>
-                            </div>
-                            {priceData.subscriptionInfo.hoursToDebit > 0 && (
-                              <div className="flex justify-between text-emerald-700">
-                                <span>This Booking Uses:</span>
-                                <span>-{priceData.subscriptionInfo.hoursToDebit} hrs</span>
-                              </div>
-                            )}
-                          </div>
-                          {priceData.subscriptionInfo.excessHoursCharged > 0 && (
-                            <p className="text-amber-600 mt-1.5 text-xs">
-                              {priceData.subscriptionInfo.excessHoursCharged} hours beyond your
-                              remaining quota are charged. (Limit:{' '}
-                              {priceData.subscriptionInfo.coveredGuests} guests)
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  )}
-                  {/* Booking Policies & Nuances */}
-                  <div className="bg-blue-50/50 border border-blue-100 rounded-xl p-4 text-xs space-y-3 mt-4 mb-4">
-                    <h4 className="font-semibold text-blue-800 text-sm flex items-center gap-1.5">
-                      <Icon name="MdInfoOutline" className="w-4 h-4" /> Good to Know
-                    </h4>
-                    <ul className="list-disc pl-4 space-y-2 text-blue-900/80">
-                      <li>
-                        <strong>Dynamic Pricing:</strong> Under 3 hours = ₹149/hr. 3-5 hours = ₹49/hr. Flat 6 hours = ₹250!
-                      </li>
-                      <li>
-                        <strong>Cashback Rules:</strong> 3+ hours earn 100% cashback in points. Under 3 hours earn 50 points/hr.
-                      </li>
-                      <li>
-                        <strong>Guest Limits:</strong> Subscriptions cover up to 2 guests. Extra guests are charged standard rates.
-                      </li>
-                    </ul>
-                  </div>
-
-                  {/* Next Step Button */}
-                  <div className="flex justify-center pt-2 md:hidden">
-                    <Button
-                      type="button"
-                      onClick={nextStep}
-                      disabled={isLoading}
-                      className="bg-[#0d9488] text-white font-semibold py-1.5 rounded-lg w-full transition disabled:opacity-60 shadow-lg"
-                      title="Next"
-                    >
-                      {isLoading ? 'Processing...' : userId ? 'Next' : 'Sign In to Book'}
-                    </Button>
-                  </div>
                 </div>
 
-              {/* Step 2: Booking Summary & Payment with Credit Points */}
-              <div className={`flex-1 ${step === 2 ? 'block' : 'hidden md:block'} overflow-y-auto pr-1`}>
-                 {showAllPromosScreen ? (
-                    <div className="space-y-4 animate-fadeIn">
-                       <div className="flex items-center gap-3 mb-4 pb-3 border-b border-gray-100">
-                          <button 
-                             onClick={() => setShowAllPromosScreen(false)} 
-                             className="p-1.5 hover:bg-gray-100 rounded-full transition-colors"
-                          >
-                             <MdArrowBack className="w-5 h-5 text-gray-700" />
-                          </button>
-                          <h3 className="font-semibold text-lg text-gray-800">Available Offers</h3>
-                       </div>
-                       
-                       <div className="space-y-3">
-                          {availablePromos.map(promo => (
-                             <VoucherCard
-                               key={promo._id}
-                               promo={promo}
-                               compact={true}
-                               showActions={true}
-                               onClaim={(p) => {
-                                 setPromoCode(p.code);
-                                 setDraftPromoCode(p.code);
-                                 setPromoError('');
-                                 setShowAllPromosScreen(false);
-                               }}
-                             />
-                          ))}
-                       </div>
-                    </div>
-                 ) : (
-                    <div className="space-y-4">
-                       <h3 className="font-semibold text-lg text-center">Booking Summary & Payment</h3>
-
-                       <div className="grid grid-cols-1 gap-4">
-                    {[
-                      ['Booking Type', formData.booking_type],
-                      ['Booking Name', formData.booking_name],
-                      ['Seats', formData.no_of_guests],
-                      [
-                        'Duration',
-                        `${calculateDurationInHours(
-                          formData.booking_start_date,
-                          formData.booking_end_date,
-                          formData.booking_start_time,
-                          formData.booking_end_time,
-                          formData.booking_type,
-                          displayWorkspace?.weeklyAvailability,
-                        )} Hours`,
-                      ],
-                      [
-                        'Chargeable Duration',
-                        formData.booking_type === 'Day'
-                          ? `${Math.ceil((new Date(formData.booking_end_date) - new Date(formData.booking_start_date)) / (1000 * 60 * 60 * 24) + 1)} Day(s)`
-                          : formData.booking_type === 'Weekly'
-                            ? '1 Week'
-                            : formData.booking_type === 'Monthly'
-                              ? '1 Month'
-                              : `${Math.ceil((new Date(`${formData.booking_end_date}T${formData.booking_end_time}`) - new Date(`${formData.booking_start_date}T${formData.booking_start_time}`)) / (1000 * 60 * 60))} Hours`,
-                      ],
-                      [
-                        'Date & Time',
-                        formData.booking_start_date === formData.booking_end_date
-                          ? `${formatToDDMMYY(formData.booking_start_date)} | ${formatTo12Hour(formData.booking_start_time)} - ${formatTo12Hour(formData.booking_end_time)}`
-                          : `${formatToDDMMYY(formData.booking_start_date)} ${formatTo12Hour(formData.booking_start_time)} - ${formatToDDMMYY(formData.booking_end_date)} ${formatTo12Hour(formData.booking_end_time)}`,
-                      ],
-                    ].map(([label, value]) => (
-                      <InputCard key={label} label={label}>
-                        <p>{value}</p>
-                      </InputCard>
-                    ))}
-                  </div>
-
-                  {/* Promo Code Section */}
-                  {!isReschedule && (
-                    <div className="border border-gray-100 rounded-xl p-4">
-                      <div className="flex items-center justify-between mb-3">
-                        <h4 className="font-semibold text-[#0d9488]">Promo Code</h4>
-                      </div>
-
-                      <PromoCodeInput
-                        value={draftPromoCode}
-                        onChange={(val) => {
-                          setDraftPromoCode(val);
-                          if (promoError) setPromoError('');
-                        }}
-                        onApply={() => setPromoCode(draftPromoCode)}
-                        onRemove={() => {
-                          setPromoCode('');
-                          setDraftPromoCode('');
-                          setPromoApplied(null);
-                          setPromoError('');
-                        }}
-                        error={promoError}
-                        appliedPromo={promoApplied}
-                        isLoading={isCalculatingPrice}
-                      />
-
-                      {!promoApplied && availablePromos.length > 0 && bestPromo && (
-                        <div className="mt-4">
-                          <p className="text-sm font-semibold text-gray-700 mb-2">Best Offer For You</p>
-                          <VoucherCard
-                            promo={bestPromo}
-                            compact={true}
-                            showActions={true}
-                            onClaim={(p) => {
-                              setPromoCode(p.code);
-                              setDraftPromoCode(p.code);
-                              setPromoError('');
-                            }}
-                          />
-                          
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setShowAllPromosScreen(true);
-                              if (scrollRef.current) {
-                                scrollRef.current.scrollTo({ top: 0, behavior: 'smooth' });
-                              }
-                            }}
-                            className="mt-3 text-[#0d9488] text-sm font-semibold hover:underline flex items-center gap-1"
-                          >
-                            View more offers
-                          </button>
-                        </div>
+                {/* Advanced Options */}
+                <details className="group border border-gray-100 rounded-lg">
+                  <summary className="flex items-center justify-between p-3 cursor-pointer text-gray-700 font-medium hover:bg-gray-50 rounded-lg select-none list-none [&::-webkit-details-marker]:hidden">
+                    <span className="text-sm">Advanced Options (Optional)</span>
+                    <span className="text-lg leading-none transition-transform group-open:rotate-180">
+                      ▾
+                    </span>
+                  </summary>
+                  <div className="p-4 border-t border-gray-100 space-y-4">
+                    {/* Booking Purpose Input */}
+                    <div className={`space-y-2 ${isReschedule ? 'opacity-60' : ''}`}>
+                      <label className="text-[#0d9488] font-medium">
+                        Booking Purpose{' '}
+                        <span className="text-gray-400 font-normal text-sm">(Optional)</span>
+                      </label>
+                      <textarea
+                        name="booking_purpose"
+                        value={formData.booking_purpose}
+                        onChange={handleChange}
+                        rows="3"
+                        disabled={isReschedule || isExtension}
+                        placeholder="e.g., Team meeting, client presentation, individual work"
+                        className={`w-full p-3 border-2 rounded-lg focus:outline-none ${
+                          errors.booking_purpose ? 'border-[var(--color-red)]' : 'border-gray-100'
+                        } ${isReschedule || isExtension ? 'cursor-not-allowed bg-gray-50' : ''}`}
+                      ></textarea>
+                      {errors.booking_purpose && (
+                        <p className="text-red-500 text-sm">{errors.booking_purpose}</p>
                       )}
                     </div>
-                  )}
 
-                  {/* Credit Points Redemption Section */}
-                  {userCreditPoints > 0 && baseAmount > 0 && (
-                    <div className="bg-blue-50 border border-primary rounded-xl p-4">
-                      <div className="flex items-center justify-between mb-3">
-                        <div>
-                          <h4 className="font-semibold text-[#0d9488]">
-                            Credit Points Available
-                          </h4>
-                          <p className="text-[#0d9488] text-sm">
-                            You have {userCreditPoints} points (₹{userCreditPoints})
-                          </p>
-                        </div>
-                        <Button
-                          type="button"
-                          onClick={() => {
-                            setUseCreditPoints(!useCreditPoints);
-                            if (!useCreditPoints) {
-                              setCreditPointsToUse(Math.min(userCreditPoints, baseAmount));
-                            } else {
-                              setCreditPointsToUse(0);
-                            }
-                          }}
-                          className={`px-4 py-2 rounded-lg font-medium transition ${
-                            useCreditPoints
-                              ? 'bg-[#0d9488] text-white'
-                              : 'bg-white border border-primary text-[#0d9488]'
-                          }`}
-                          title={useCreditPoints ? 'Using Credits' : 'Use Credits'}
-                        >
-                          {useCreditPoints ? 'Using Credits' : 'Use Credits'}
-                        </Button>
+                    {/* Community Visibility Toggle */}
+                    <div className="bg-emerald-50 border border-emerald-100 rounded-xl p-4 flex items-center justify-between shadow-sm">
+                      <div className="flex-1 pr-4">
+                        <p className="text-sm font-semibold text-gray-800">Community Visibility</p>
+                        <p className="text-xs text-gray-500 mt-1">
+                          Show me to other professionals at this venue today.
+                        </p>
                       </div>
+                      <div
+                        className="relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-primary"
+                        onClick={() => setIsVisibilityEnabled(!isVisibilityEnabled)}
+                      >
+                        <input
+                          type="checkbox"
+                          className="sr-only"
+                          checked={isVisibilityEnabled}
+                          readOnly
+                        />
+                        <span
+                          className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${
+                            isVisibilityEnabled ? 'translate-x-5' : 'translate-x-0'
+                          }`}
+                          style={{ backgroundColor: isVisibilityEnabled ? '#10B981' : '#ccc' }}
+                        ></span>
+                      </div>
+                    </div>
+                  </div>
+                </details>
 
-                      {useCreditPoints && (
-                        <div className="mt-3 space-y-3">
-                          <div className="flex items-center justify-between">
-                            <label className="text-sm font-medium text-gray-600">Points to use:</label>
-                            <Button
-                              type="button"
-                              onClick={handleUseAllCreditPoints}
-                              className="text-xs bg-blue-100 text-[#0d9488] px-2 py-1 rounded hover:bg-blue-200 transition"
-                              title="Use Max"
-                            >
-                              Use Max
-                            </Button>
+                {/* Subscription Info Banner — Step 1 */}
+                {priceData?.subscriptionInfo?.isActive && (
+                  <div className="bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-200 rounded-xl p-3">
+                    <div className="flex items-start gap-2">
+                      <span className="text-lg mt-0.5">☀️</span>
+                      <div className="text-sm w-full">
+                        <p>
+                          Your <strong>{priceData.subscriptionInfo.planName}</strong> includes{' '}
+                          {priceData.subscriptionInfo.totalQuotaHours} free hours.
+                          {priceData.subscriptionInfo.endDate && (
+                            <span className="text-gray-500">
+                              {' '}
+                              Valid until{' '}
+                              {new Date(priceData.subscriptionInfo.endDate).toLocaleDateString(
+                                'en-IN',
+                                { day: '2-digit', month: 'short', year: 'numeric' },
+                              )}
+                              .
+                            </span>
+                          )}
+                        </p>
+                        <div className="mt-2 font-medium text-emerald-800 flex flex-col gap-0.5 bg-white/50 p-2 rounded-lg border border-emerald-100">
+                          <div className="flex justify-between">
+                            <span>Available Quota:</span>
+                            <span>{priceData.subscriptionInfo.remainingHours} hrs</span>
                           </div>
+                          {priceData.subscriptionInfo.hoursToDebit > 0 && (
+                            <div className="flex justify-between text-emerald-700">
+                              <span>This Booking Uses:</span>
+                              <span>-{priceData.subscriptionInfo.hoursToDebit} hrs</span>
+                            </div>
+                          )}
+                        </div>
+                        {priceData.subscriptionInfo.excessHoursCharged > 0 && (
+                          <p className="text-amber-600 mt-1.5 text-xs">
+                            {priceData.subscriptionInfo.excessHoursCharged} hours beyond your
+                            remaining quota are charged. (Limit:{' '}
+                            {priceData.subscriptionInfo.coveredGuests} guests)
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                )}
+                {/* Booking Policies & Nuances */}
+                <div className="bg-blue-50/50 border border-blue-100 rounded-xl p-4 text-xs space-y-3 mt-4 mb-4">
+                  <h4 className="font-semibold text-blue-800 text-sm flex items-center gap-1.5">
+                    <Icon name="MdInfoOutline" className="w-4 h-4" /> Good to Know
+                  </h4>
+                  <ul className="list-disc pl-4 space-y-2 text-blue-900/80">
+                    <li>
+                      <strong>Dynamic Pricing:</strong> Under 3 hours = ₹149/hr. 3-5 hours = ₹49/hr.
+                      Flat 6 hours = ₹250!
+                    </li>
+                    <li>
+                      <strong>Cashback Rules:</strong> 3+ hours earn 100% cashback in points. Under
+                      3 hours earn 50 points/hr.
+                    </li>
+                    <li>
+                      <strong>Guest Limits:</strong> Subscriptions cover up to 2 guests. Extra
+                      guests are charged standard rates.
+                    </li>
+                  </ul>
+                </div>
 
-                          <div className="flex items-center space-x-3">
-                            <input
-                              type="range"
-                              min="0"
-                              max={Math.min(userCreditPoints, baseAmount)}
-                              value={creditPointsToUse}
-                              onChange={handleCreditPointsChange}
-                              className="flex-1 h-2 bg-blue-200 rounded-lg appearance-none cursor-pointer"
+                {/* Next Step Button */}
+                <div className="flex justify-center pt-2 md:hidden">
+                  <Button
+                    type="button"
+                    onClick={nextStep}
+                    disabled={isLoading}
+                    className="bg-[#0d9488] text-white font-semibold py-1.5 rounded-lg w-full transition disabled:opacity-60 shadow-lg"
+                    title="Next"
+                  >
+                    {isLoading ? 'Processing...' : userId ? 'Next' : 'Sign In to Book'}
+                  </Button>
+                </div>
+              </div>
+
+              {/* Step 2: Booking Summary & Payment with Credit Points */}
+              <div
+                className={`flex-1 ${step === 2 ? 'block' : 'hidden md:block'} overflow-y-auto pr-1`}
+              >
+                {showAllPromosScreen ? (
+                  <div className="space-y-4 animate-fadeIn">
+                    <div className="flex items-center gap-3 mb-4 pb-3 border-b border-gray-100">
+                      <button
+                        onClick={() => setShowAllPromosScreen(false)}
+                        className="p-1.5 hover:bg-gray-100 rounded-full transition-colors"
+                      >
+                        <MdArrowBack className="w-5 h-5 text-gray-700" />
+                      </button>
+                      <h3 className="font-semibold text-lg text-gray-800">Available Offers</h3>
+                    </div>
+
+                    <div className="space-y-3">
+                      {availablePromos.map((promo) => (
+                        <VoucherCard
+                          key={promo._id}
+                          promo={promo}
+                          compact={true}
+                          showActions={true}
+                          onClaim={(p) => {
+                            setPromoCode(p.code);
+                            setDraftPromoCode(p.code);
+                            setPromoError('');
+                            setShowAllPromosScreen(false);
+                          }}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    <h3 className="font-semibold text-lg text-center">Booking Summary & Payment</h3>
+
+                    <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-[0_2px_12px_rgba(0,0,0,0.04)] relative overflow-hidden">
+                      <div className="absolute top-0 left-0 w-1 h-full bg-gradient-to-b from-teal-400 to-emerald-500 rounded-l-2xl"></div>
+                      <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-5 text-sm pl-2">
+                        {[
+                          ['Seats', formData.no_of_guests],
+                          [
+                            'Duration',
+                            `${calculateDurationInHours(
+                              formData.booking_start_date,
+                              formData.booking_end_date,
+                              formData.booking_start_time,
+                              formData.booking_end_time,
+                              formData.booking_type,
+                              displayWorkspace?.weeklyAvailability,
+                            )} Hours`,
+                          ],
+                          [
+                            'Chargeable Duration',
+                            formData.booking_type === 'Day'
+                              ? `${Math.ceil((new Date(formData.booking_end_date) - new Date(formData.booking_start_date)) / (1000 * 60 * 60 * 24) + 1)} Day(s)`
+                              : formData.booking_type === 'Weekly'
+                                ? '1 Week'
+                                : formData.booking_type === 'Monthly'
+                                  ? '1 Month'
+                                  : `${Math.ceil((new Date(`${formData.booking_end_date}T${formData.booking_end_time}`) - new Date(`${formData.booking_start_date}T${formData.booking_start_time}`)) / (1000 * 60 * 60))} Hours`,
+                          ],
+                          [
+                            'Date & Time',
+                            formData.booking_start_date === formData.booking_end_date
+                              ? `${formatToDDMMYY(formData.booking_start_date)} | ${formatTo12Hour(formData.booking_start_time)} - ${formatTo12Hour(formData.booking_end_time)}`
+                              : `${formatToDDMMYY(formData.booking_start_date)} ${formatTo12Hour(formData.booking_start_time)} - ${formatToDDMMYY(formData.booking_end_date)} ${formatTo12Hour(formData.booking_end_time)}`,
+                          ],
+                        ].map(([label, value]) => (
+                          <div key={label} className="flex flex-col">
+                            <dt className="text-gray-400 text-[11px] uppercase tracking-wider font-bold mb-1">
+                              {label}
+                            </dt>
+                            <dd className="font-bold text-gray-800 text-[15px] leading-tight">
+                              {value}
+                            </dd>
+                          </div>
+                        ))}
+                      </dl>
+                    </div>
+
+                    {/* Promo Code Section */}
+                    {!isReschedule && (
+                      <div className="border border-gray-100 rounded-xl p-4">
+                        <div className="flex items-center justify-between mb-3">
+                          <h4 className="font-semibold text-[#0d9488]">Promo Code</h4>
+                        </div>
+
+                        <PromoCodeInput
+                          value={draftPromoCode}
+                          onChange={(val) => {
+                            setDraftPromoCode(val);
+                            if (promoError) setPromoError('');
+                          }}
+                          onApply={() => setPromoCode(draftPromoCode)}
+                          onRemove={() => {
+                            setPromoCode('');
+                            setDraftPromoCode('');
+                            setPromoApplied(null);
+                            setPromoError('');
+                          }}
+                          error={promoError}
+                          appliedPromo={promoApplied}
+                          isLoading={isCalculatingPrice}
+                        />
+
+                        {!promoApplied && availablePromos.length > 0 && bestPromo && (
+                          <div className="mt-4">
+                            <p className="text-sm font-semibold text-gray-700 mb-2">
+                              Best Offer For You
+                            </p>
+                            <VoucherCard
+                              promo={bestPromo}
+                              compact={true}
+                              showActions={true}
+                              showImageToggle={true}
+                              onClaim={(p) => {
+                                setPromoCode(p.code);
+                                setDraftPromoCode(p.code);
+                                setPromoError('');
+                              }}
                             />
-                            <div className="w-20">
+
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setShowAllPromosScreen(true);
+                                if (scrollRef.current) {
+                                  scrollRef.current.scrollTo({ top: 0, behavior: 'smooth' });
+                                }
+                              }}
+                              className="mt-3 text-[#0d9488] text-sm font-semibold hover:underline flex items-center gap-1"
+                            >
+                              View more offers
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    {/* Credit Points Redemption Section */}
+                    {userCreditPoints > 0 && baseAmount > 0 && (
+                      <div className="bg-blue-50 border border-primary rounded-xl p-4">
+                        <div className="flex items-center justify-between mb-3">
+                          <div>
+                            <h4 className="font-semibold text-[#0d9488]">
+                              Credit Points Available
+                            </h4>
+                            <p className="text-[#0d9488] text-sm">
+                              You have {userCreditPoints} points (₹{userCreditPoints})
+                            </p>
+                          </div>
+                          <Button
+                            type="button"
+                            onClick={() => {
+                              setUseCreditPoints(!useCreditPoints);
+                              if (!useCreditPoints) {
+                                setCreditPointsToUse(Math.min(userCreditPoints, baseAmount));
+                              } else {
+                                setCreditPointsToUse(0);
+                              }
+                            }}
+                            className={`px-4 py-2 rounded-lg font-medium transition ${
+                              useCreditPoints
+                                ? 'bg-[#0d9488] text-white'
+                                : 'bg-white border border-primary text-[#0d9488]'
+                            }`}
+                            title={useCreditPoints ? 'Using Credits' : 'Use Credits'}
+                          >
+                            {useCreditPoints ? 'Using Credits' : 'Use Credits'}
+                          </Button>
+                        </div>
+
+                        {useCreditPoints && (
+                          <div className="mt-3 space-y-3">
+                            <div className="flex items-center justify-between">
+                              <label className="text-sm font-medium text-gray-600">
+                                Points to use:
+                              </label>
+                              <Button
+                                type="button"
+                                onClick={handleUseAllCreditPoints}
+                                className="text-xs bg-blue-100 text-[#0d9488] px-2 py-1 rounded hover:bg-blue-200 transition"
+                                title="Use Max"
+                              >
+                                Use Max
+                              </Button>
+                            </div>
+
+                            <div className="flex items-center space-x-3">
                               <input
-                                type="number"
+                                type="range"
                                 min="0"
                                 max={Math.min(userCreditPoints, baseAmount)}
                                 value={creditPointsToUse}
                                 onChange={handleCreditPointsChange}
-                                className="w-full p-2 border border-gray-100 rounded text-center text-sm"
+                                className="flex-1 h-2 bg-blue-200 rounded-lg appearance-none cursor-pointer"
                               />
+                              <div className="w-20">
+                                <input
+                                  type="number"
+                                  min="0"
+                                  max={Math.min(userCreditPoints, baseAmount)}
+                                  value={creditPointsToUse}
+                                  onChange={handleCreditPointsChange}
+                                  className="w-full p-2 border border-gray-100 rounded text-center text-sm"
+                                />
+                              </div>
+                            </div>
+
+                            <div className="flex justify-between text-sm pt-2 border-t border-blue-200">
+                              <span className="text-gray-600">Points value:</span>
+                              <span className="font-semibold">₹{creditPointsToUse}</span>
                             </div>
                           </div>
-
-                          <div className="flex justify-between text-sm pt-2 border-t border-blue-200">
-                            <span className="text-gray-600">Points value:</span>
-                            <span className="font-semibold">₹{creditPointsToUse}</span>
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  )}
-
-                  {/* Bill Details (Receipt Style) */}
-                  <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden mt-6">
-                    <div className="bg-gray-50 px-4 py-3 border-b border-gray-100 flex items-center justify-between">
-                      <h4 className="font-semibold text-gray-800">Bill Details</h4>
-                      <span className="text-xs bg-gray-200 text-gray-700 px-2 py-0.5 rounded-md font-medium">Receipt</span>
-                    </div>
-                    
-                    <div className="p-4 space-y-3 text-sm">
-                      <div className="flex justify-between items-start">
-                        <div className="text-gray-600">
-                          Base Booking Fare
-                          {priceData?.payableHours > 0 && formData.booking_type === 'Day' && (
-                            <div className="text-xs text-gray-400 mt-0.5">
-                              {priceData.payableHours} hours × ₹{Math.round((priceData.originalAmount || baseAmount) / priceData.payableHours)}/hr avg
-                            </div>
-                          )}
-                        </div>
-                        <span className="font-medium text-gray-800">₹{isReschedule ? 0 : (priceData?.originalAmount || baseAmount)}</span>
-                      </div>
-
-                      {promoApplied && (
-                        <div className="flex justify-between items-center text-emerald-600">
-                          <span className="flex items-center gap-1"><Icon name="MdLocalOffer" className="w-4 h-4" /> Promo Discount</span>
-                          <span>-₹{promoApplied.discount_amount}</span>
-                        </div>
-                      )}
-
-                      {priceData?.subscriptionInfo?.savedAmount > 0 && (
-                        <div className="flex justify-between items-center text-emerald-600">
-                          <span className="flex items-center gap-1"><Icon name="MdCardMembership" className="w-4 h-4" /> Subscription Savings</span>
-                          <span>-₹{priceData.subscriptionInfo.savedAmount}</span>
-                        </div>
-                      )}
-
-                      {useCreditPoints && creditPointsToUse > 0 && (
-                        <div className="flex justify-between items-center text-blue-600">
-                          <span className="flex items-center gap-1"><Icon name="MdGeneratingTokens" className="w-4 h-4" /> Credit Points</span>
-                          <span>-₹{creditPointsToUse}</span>
-                        </div>
-                      )}
-
-                      {/* Dashed line */}
-                      <div className="border-t border-dashed border-gray-200 my-2"></div>
-
-                      <div className="flex justify-between items-center font-bold text-gray-900 text-lg">
-                        <span>To Pay</span>
-                        <span>₹{isReschedule ? 0 : payableAmount}</span>
-                      </div>
-                    </div>
-
-                    {/* Swiggy/Zomato style Total Savings Banner */}
-                    {(promoApplied || priceData?.subscriptionInfo?.savedAmount > 0 || (useCreditPoints && creditPointsToUse > 0)) && !isReschedule && (
-                      <div className="bg-emerald-50 px-4 py-2.5 border-t border-emerald-100 flex items-center justify-center gap-2">
-                        <span className="text-emerald-700 font-semibold text-sm">
-                          🎉 You saved ₹{(promoApplied?.discount_amount || 0) + (priceData?.subscriptionInfo?.savedAmount || 0) + (useCreditPoints ? creditPointsToUse : 0)} on this booking!
-                        </span>
+                        )}
                       </div>
                     )}
-                  </div>
 
-                  {/* Points Earned Banner */}
-                  {calculatedPointsEarned > 0 && payableAmount > 0 && !isReschedule && (
-                    <div className="bg-gradient-to-r from-teal-50 to-emerald-50 border border-emerald-200 rounded-xl p-4 flex items-center justify-between shadow-sm mt-2">
-                      <div className="flex items-start gap-3">
-                        <div className="bg-white p-2 rounded-full shadow-sm">
-                          <span className="text-xl">💰</span>
+                    {/* Bill Details (Receipt Style) */}
+                    <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden mt-6">
+                      <div className="bg-gray-50 px-4 py-3 border-b border-gray-100 flex items-center justify-between">
+                        <h4 className="font-semibold text-gray-800">Bill Details</h4>
+                        <span className="text-xs bg-gray-200 text-gray-700 px-2 py-0.5 rounded-md font-medium">
+                          Receipt
+                        </span>
+                      </div>
+
+                      <div className="p-4 space-y-3 text-sm">
+                        <div className="flex justify-between items-start">
+                          <div className="text-gray-600">
+                            Base Booking Fare
+                            {priceData?.payableHours > 0 && formData.booking_type === 'Day' && (
+                              <div className="text-xs text-gray-400 mt-0.5">
+                                {priceData.payableHours} hours × ₹
+                                {Math.round(
+                                  (priceData.originalAmount || baseAmount) / priceData.payableHours,
+                                )}
+                                /hr avg
+                              </div>
+                            )}
+                          </div>
+                          <span className="font-medium text-gray-800">
+                            ₹{isReschedule ? 0 : priceData?.originalAmount || baseAmount}
+                          </span>
                         </div>
-                        <div>
-                          <p className="font-semibold text-emerald-800 text-sm">Earn Cashback!</p>
-                          <p className="text-xs text-emerald-600 mt-1">
-                            You will get <span className="font-bold">{calculatedPointsEarned} credit points</span> (worth ₹{calculatedPointsEarned}) back after this booking.
-                          </p>
+
+                        {promoApplied && (
+                          <div className="flex justify-between items-center text-emerald-600">
+                            <span className="flex items-center gap-1">
+                              <Icon name="MdLocalOffer" className="w-4 h-4" /> Promo Discount
+                            </span>
+                            <span>-₹{promoApplied.discount_amount}</span>
+                          </div>
+                        )}
+
+                        {priceData?.subscriptionInfo?.savedAmount > 0 && (
+                          <div className="flex justify-between items-center text-emerald-600">
+                            <span className="flex items-center gap-1">
+                              <Icon name="MdCardMembership" className="w-4 h-4" /> Subscription
+                              Savings
+                            </span>
+                            <span>-₹{priceData.subscriptionInfo.savedAmount}</span>
+                          </div>
+                        )}
+
+                        {useCreditPoints && creditPointsToUse > 0 && (
+                          <div className="flex justify-between items-center text-blue-600">
+                            <span className="flex items-center gap-1">
+                              <Icon name="MdGeneratingTokens" className="w-4 h-4" /> Credit Points
+                            </span>
+                            <span>-₹{creditPointsToUse}</span>
+                          </div>
+                        )}
+
+                        {/* Dashed line */}
+                        <div className="border-t border-dashed border-gray-200 my-2"></div>
+
+                        <div className="flex justify-between items-center font-bold text-gray-900 text-lg">
+                          <span>To Pay</span>
+                          <span>₹{isReschedule ? 0 : payableAmount}</span>
                         </div>
                       </div>
+
+                      {/* Swiggy/Zomato style Total Savings Banner */}
+                      {(promoApplied ||
+                        priceData?.subscriptionInfo?.savedAmount > 0 ||
+                        (useCreditPoints && creditPointsToUse > 0)) &&
+                        !isReschedule && (
+                          <div className="bg-emerald-50 px-4 py-2.5 border-t border-emerald-100 flex items-center justify-center gap-2">
+                            <span className="text-emerald-700 font-semibold text-sm">
+                              🎉 You saved ₹
+                              {(promoApplied?.discount_amount || 0) +
+                                (priceData?.subscriptionInfo?.savedAmount || 0) +
+                                (useCreditPoints ? creditPointsToUse : 0)}{' '}
+                              on this booking!
+                            </span>
+                          </div>
+                        )}
                     </div>
-                  )}
-                  {/* Payment Method */}
-                  <div className="mt-4">
-                    <InputCard label="Payment Method">
-                      <div className="w-full border rounded p-2 bg-gray-50">
-                        {isCalculatingPrice
-                          ? 'Calculating...'
-                          : payableAmount === 0
-                            ? promoApplied
-                              ? 'Promotional Offer'
-                              : baseAmount === 0
-                                ? 'Covered by Subscription'
-                                : 'Paid with Credit Points'
-                            : 'Razorpay'}
-                      </div>
-                    </InputCard>
-                  </div>
 
-                  {/* Navigation Buttons */}
-                  <div className="flex justify-end mt-4">
-                    <Button
-                      type="button"
-                      onClick={handleSubmit}
-                      disabled={isSubmitting || isLoading || isPaymentInProgress || !!promoError}
-                      className="bg-[#0d9488] text-white py-1.5 px-4 rounded-lg transition disabled:opacity-60 w-full"
-                      title={payableAmount === 0 ? 'Confirm Booking' : 'Pay Now'}
-                    >
-                      {isPaymentInProgress
-                        ? 'Processing Payment...'
-                        : isSubmitting || isLoading
-                          ? 'Processing...'
-                          : isReschedule
-                            ? 'Confirm Reschedule'
+                    {/* Points Earned Banner */}
+                    {calculatedPointsEarned > 0 && payableAmount > 0 && !isReschedule && (
+                      <div className="bg-gradient-to-r from-teal-50 to-emerald-50 border border-emerald-200 rounded-xl p-4 flex items-center justify-between shadow-sm mt-2">
+                        <div className="flex items-start gap-3">
+                          <div className="bg-white p-2 rounded-full shadow-sm">
+                            <span className="text-xl">💰</span>
+                          </div>
+                          <div>
+                            <p className="font-semibold text-emerald-800 text-sm">Earn Cashback!</p>
+                            <p className="text-xs text-emerald-600 mt-1">
+                              You will get{' '}
+                              <span className="font-bold">
+                                {calculatedPointsEarned} credit points
+                              </span>{' '}
+                              (worth ₹{calculatedPointsEarned}) back after this booking.
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                    {/* Payment Method */}
+                    <div className="mt-4">
+                      <InputCard label="Payment Method">
+                        <div className="w-full border rounded p-2 bg-gray-50">
+                          {isCalculatingPrice
+                            ? 'Calculating...'
                             : payableAmount === 0
-                              ? 'Confirm Booking'
-                              : 'Pay Now'}
-                    </Button>
+                              ? promoApplied
+                                ? 'Promotional Offer'
+                                : baseAmount === 0
+                                  ? 'Covered by Subscription'
+                                  : 'Paid with Credit Points'
+                              : 'Razorpay'}
+                        </div>
+                      </InputCard>
+                    </div>
+
+                    {/* Navigation Buttons */}
+                    <div className="flex justify-end mt-4">
+                      <Button
+                        type="button"
+                        onClick={handleSubmit}
+                        disabled={isSubmitting || isLoading || isPaymentInProgress || !!promoError}
+                        className="bg-[#0d9488] text-white py-1.5 px-4 rounded-lg transition disabled:opacity-60 w-full"
+                        title={payableAmount === 0 ? 'Confirm Booking' : 'Pay Now'}
+                      >
+                        {isPaymentInProgress
+                          ? 'Processing Payment...'
+                          : isSubmitting || isLoading
+                            ? 'Processing...'
+                            : isReschedule
+                              ? 'Confirm Reschedule'
+                              : payableAmount === 0
+                                ? 'Confirm Booking'
+                                : 'Pay Now'}
+                      </Button>
+                    </div>
                   </div>
-                </div>
                 )}
               </div>
             </div>
@@ -2240,7 +2430,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
               <p className="text-gray-600">
                 Your seat at <span className="font-semibold">{workspace?.name}</span> is reserved.
               </p>
-              
+
               <div className="p-6 bg-amber-50 rounded-2xl border border-amber-200 shadow-sm">
                 <div className="w-12 h-12 bg-amber-100 text-amber-600 rounded-full flex items-center justify-center mx-auto mb-3">
                   <Icon name="MdRestaurantMenu" className="w-6 h-6" />
@@ -2248,7 +2438,8 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                 <h3 className="font-bold text-amber-900">Mandatory F&B Order Required</h3>
                 <p className="text-sm text-amber-700 mt-2">
                   This venue requires a minimum food and beverage spend of{' '}
-                  <span className="font-bold text-lg">₹{workspace?.minimumFoodSpend || 0}</span> to validate your booking.
+                  <span className="font-bold text-lg">₹{workspace?.minimumFoodSpend || 0}</span> to
+                  validate your booking.
                 </p>
               </div>
 
@@ -2256,11 +2447,13 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                 <Button
                   type="button"
                   onClick={() => {
-                    dispatch(openFoodModal({
-                      bookingId: transactionHistory[0]?.bookingId || prefilledData?.bookingId,
-                      entityId: formData.entity_id,
-                      entityName: workspace?.name
-                    }));
+                    dispatch(
+                      openFoodModal({
+                        bookingId: transactionHistory[0]?.bookingId || prefilledData?.bookingId,
+                        entityId: formData.entity_id,
+                        entityName: workspace?.name,
+                      }),
+                    );
                     onClose?.();
                   }}
                   className="w-full bg-[#0d9488] text-white py-4 rounded-2xl font-bold text-lg shadow-xl hover:shadow-2xl transition-all flex items-center justify-center gap-2"
@@ -2268,7 +2461,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                   <Icon name="MdRestaurantMenu" className="w-5 h-5" />
                   Browse Menu & Order Now
                 </Button>
-                
+
                 <button
                   type="button"
                   onClick={() => {

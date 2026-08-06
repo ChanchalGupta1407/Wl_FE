@@ -261,17 +261,17 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
       title: 'Finance',
       icon: <Icon name="WalletWhite" className={iconClass} />,
       subMenus: [
-        { title: 'Plans', path: '/admin/plans' },
         { title: 'Promo-Codes', path: '/admin/promo-codes' },
-        { title: 'Subscriptions', path: '/admin/subscriptions' },
         { title: 'Bookings', path: '/admin/bookings' },
         { title: 'Transactions', path: '/admin/transactions' },
+        { title: 'Commission Engine', path: '/admin/commission' },
       ]
     },
     {
       title: 'Admin Tools',
       icon: <Icon name="MasterData" className={iconClass} />,
       subMenus: [
+        { title: 'Master Plan', path: '/admin/master-plan' },
         { title: 'Master Data', path: '/admin/master-data' },
         { title: 'Referrals', path: '/admin/referral-management' },
         { title: 'Networking', path: '/admin/networking' },
@@ -344,7 +344,7 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
               <img 
                 src={WLLogo} 
                 alt="WL" 
-                className="w-8 h-8 rounded-lg shadow-sm transition-all duration-200 group-hover:opacity-0 group-hover:scale-75 cursor-pointer" 
+                className="w-10 h-10 rounded-lg shadow-sm transition-all duration-200 group-hover:opacity-0 group-hover:scale-75 cursor-pointer" 
               />
             </Link>
             {/* Show Toggle Button on hover when collapsed */}
@@ -359,8 +359,8 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
         ) : (
           <>
             <Link to="/" className="flex items-center gap-2.5 cursor-pointer">
-              <img src={WLLogo} alt="WL" className="w-8 h-8 rounded-lg shadow-sm" />
-              <span className="text-lg font-bold whitespace-nowrap tracking-tight">WorkLeisure</span>
+              <img src={WLLogo} alt="WL" className="w-10 h-10 rounded-lg shadow-sm" />
+              <span className="text-xl font-bold whitespace-nowrap tracking-tight">WorkLeisure</span>
             </Link>
             <button
               onClick={toggleSidebar}
@@ -377,7 +377,7 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
       {!collapsed && user && (
         <div className="mx-3 mb-3 px-3 py-2.5 rounded-xl bg-white/10 border border-white/15 flex-shrink-0">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-full bg-white flex items-center justify-center flex-shrink-0 shadow-sm overflow-hidden">
+            <div className="w-11 h-11 rounded-full bg-white flex items-center justify-center flex-shrink-0 shadow-sm overflow-hidden">
               {userAvatar ? (
                 <img
                   src={userAvatar}
@@ -401,7 +401,7 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
       )}
       {collapsed && user && (
         <div className="flex justify-center mb-3 flex-shrink-0">
-          <div className="w-9 h-9 rounded-full bg-white flex items-center justify-center shadow-sm overflow-hidden">
+          <div className="w-11 h-11 rounded-full bg-white flex items-center justify-center shadow-sm overflow-hidden">
             {userAvatar ? (
               <img
                 src={userAvatar}

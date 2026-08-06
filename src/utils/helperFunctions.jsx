@@ -189,10 +189,20 @@ export const getCurrentDate = () => {
   return `${year}-${month}-${day}`;
 };
 
+export const toLocalISODate = (dateInput) => {
+  if (!dateInput) return '';
+  const d = new Date(dateInput);
+  if (isNaN(d.getTime())) return '';
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+};
+
 export const getOneWeekAgoDate = () => {
   const date = new Date();
   date.setDate(date.getDate() - 7);
-  return date.toISOString().split('T')[0];
+  return toLocalISODate(date);
 };
 
 export const handleTimeOut = () => {

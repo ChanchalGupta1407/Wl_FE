@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   FaFilter,
   FaStar,
@@ -110,17 +110,13 @@ const Feedback = () => {
     const emptyStars = 5 - fullStars - (halfStar ? 1 : 0);
 
     return (
-      <div className="flex items-center">
+      <div className="flex items-center gap-0.5">
         {[...Array(fullStars)].map((_, i) => (
-          <span key={`full-${i}`} className="text-[#0d9488]">
-            ★
-          </span>
+          <FaStar key={`full-${i}`} className="text-amber-400 w-5 h-5 md:w-6 md:h-6" />
         ))}
-        {halfStar && <span className="text-[#0d9488]">☆</span>}
+        {halfStar && <FaStar key="half" className="text-amber-400 opacity-50 w-5 h-5 md:w-6 md:h-6" />}
         {[...Array(emptyStars)].map((_, i) => (
-          <span key={`empty-${i}`} className="text-gray-600">
-            ★
-          </span>
+          <FaStar key={`empty-${i}`} className="text-gray-200 w-5 h-5 md:w-6 md:h-6" />
         ))}
       </div>
     );
@@ -169,25 +165,30 @@ const Feedback = () => {
   return (
     <div>
       <DashboardHeader title="Feedback Management" />
-      <div className="p-2 md:px-4 md:py-4 md:mt-0 mt-4">
+      <div className="p-2 md:px-4 md:py-4 md:mt-0 mt-4 max-w-7xl mx-auto">
         {/* Search and Filters */}
-        <div className="bg-white rounded-xl shadow-sm p-4 md:p-6 mb-6">
-          <div className="flex flex-col lg:flex-row gap-4">
-            <div className="flex-1 relative">
-              <Icon name="Search" className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 md:w-5 md:h-5 text-gray-400" />
+        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4 md:p-6 mb-6">
+          <div className="flex flex-col lg:flex-row gap-4 items-center">
+            <div className="flex-1 relative w-full">
+              <Icon name="Search" className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 md:w-6 md:h-6 text-teal-600" />
               <input
                 type="text"
-                placeholder="Search by name or venue..."
+                placeholder="Search feedback..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-10 pr-3 md:pr-4 py-2 md:py-2.5 lg:py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[var(--focus-color)] focus:border-transparent text-xs md:text-sm lg:text-base"
+                className="w-full pl-10 pr-3 md:pr-4 py-2.5 md:py-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500 bg-gray-50 focus:bg-white text-sm md:text-base transition-colors"
               />
             </div>
             <button
               onClick={() => setShowFilters(!showFilters)}
-              className="flex items-center gap-2 px-3 py-2 md:px-4 md:py-2 lg:py-3 border border-gray-300 rounded-lg  hover:bg-[var(--bg-hover)] transition-colors text-xs md:text-sm lg:text-base"
+              className={`flex items-center justify-center gap-2 px-4 py-2.5 md:py-3 border rounded-lg transition-colors text-sm md:text-base font-medium w-full lg:w-auto ${
+                showFilters || ratingFilter || categoryFilter || userTypeFilter 
+                ? 'bg-teal-50 text-teal-700 border-teal-200' 
+                : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-50'
+              }`}
             >
-              <FaFilter className="w-3 h-3 md:w-3.5 md:h-3.5" /> Filters
+              <FaFilter className="w-4 h-4 md:w-5 md:h-5" /> 
+              {ratingFilter || categoryFilter || userTypeFilter ? 'Filters Applied' : 'Filters'}
             </button>
           </div>
 
@@ -294,12 +295,15 @@ const Feedback = () => {
 
         {/* Feedback List or No Feedback Message */}
         {feedbacks.length === 0 ? (
-          <div className="text-center p-6">
-            <h2 className="text-xl font-semibold text-gray-600 mb-2">No Feedback Yet</h2>
-            <p className="text-gray-600">You don't have any feedback yet. Check back later!</p>
+          <div className="text-center p-8 bg-white rounded-xl shadow-sm border border-gray-100">
+            <div className="w-24 h-24 mx-auto bg-gray-50 rounded-full flex items-center justify-center mb-4">
+              <FaComments className="w-12 h-12 text-gray-400" />
+            </div>
+            <h2 className="text-xl font-semibold text-gray-800 mb-2">No Feedback Yet</h2>
+            <p className="text-gray-500">You don't have any feedback yet. Check back later!</p>
           </div>
         ) : (
-          <div className="space-y-4">
+          <div className="grid gap-4 md:gap-6">
             {feedbacks.map((feedback) => (
               <motion.div
                 key={feedback.id}
@@ -307,55 +311,64 @@ const Feedback = () => {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -20 }}
                 transition={{ duration: 0.3 }}
-                className="bg-white rounded-xl shadow-sm overflow-hidden hover:shadow-md transition-shadow"
+                className={`bg-white rounded-xl shadow-sm hover:shadow-md transition-all duration-300 border border-gray-100 overflow-hidden relative group border-l-4 ${
+                  feedback.category === 'positive' 
+                    ? 'border-l-green-500' 
+                    : feedback.category === 'negative' 
+                    ? 'border-l-red-500' 
+                    : 'border-l-yellow-400'
+                }`}
               >
                 <div className="p-4 md:p-6">
                   <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
                     <div className="flex-1">
-                      <div className="flex items-center gap-2 md:gap-3 mb-2">
-                        <div className="w-8 h-8 md:w-10 md:h-10 rounded-full bg-gray-50 flex items-center justify-center text-gray-600 flex-shrink-0">
-                          <FaUser className="w-4 h-4 md:w-5 md:h-5" />
+                      <div className="flex items-center gap-3 md:gap-4 mb-3">
+                        <div className="w-12 h-12 md:w-14 md:h-14 rounded-full bg-teal-50 border border-teal-100 flex items-center justify-center text-teal-600 flex-shrink-0 shadow-sm">
+                          <FaUser className="w-6 h-6 md:w-8 md:h-8" />
                         </div>
                         <div className="min-w-0">
-                          <h2 className="font-medium text-sm md:text-base truncate">
+                          <h2 className="font-semibold text-gray-800 text-sm md:text-base flex items-center flex-wrap gap-2">
                             {feedback.userName}
-                            <span className="ml-1 md:ml-2 text-xs px-1.5 py-0.5 md:px-2 md:py-1 bg-gray-50 text-gray-600 rounded-full">
+                            <span className="text-[10px] md:text-xs px-2 py-0.5 bg-gray-100 text-gray-600 font-medium rounded-full uppercase tracking-wider">
                               {feedback.userType === 'customer' ? 'Customer' : 'Partner'}
                             </span>
                           </h2>
-                          <div className="flex items-center gap-1">
+                          <div className="flex items-center gap-1.5 mt-0.5">
                             {getRatingStars(feedback.avgRating)}
-                            <span className="text-sm text-[#0d9488] ml-1">
+                            <span className="text-sm font-semibold text-teal-700">
                               {feedback.avgRating.toFixed(1)}
                             </span>
                           </div>
                         </div>
                       </div>
-                      <p className="text-gray-600 mt-2">{feedback.feedback}</p>
-                      <div className="mt-3 flex flex-wrap gap-2">
+                      <p className="text-gray-700 mt-2 text-sm md:text-base leading-relaxed bg-gray-50/50 p-3 rounded-lg border border-gray-50">
+                        {feedback.feedback}
+                      </p>
+                      <div className="mt-4 flex flex-wrap gap-2 items-center">
                         <span
-                          className={`inline-flex items-center gap-0.5 md:gap-1 px-2 md:px-2.5 py-0.5 rounded-full text-xs font-medium ${getCategoryColor(feedback.category)}`}
+                          className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold border ${getCategoryColor(feedback.category)}`}
                         >
-                          <span className="w-3 h-3 md:w-3.5 md:h-3.5 flex items-center justify-center">{getCategoryIcon(feedback.category)}</span>
-                          <span className="hidden md:inline">{feedback.category.charAt(0).toUpperCase() + feedback.category.slice(1)}</span>
-                          <span className="inline md:hidden">{feedback.category.charAt(0).toUpperCase()}</span>
+                          <span className="w-3.5 h-3.5 flex items-center justify-center">{getCategoryIcon(feedback.category)}</span>
+                          <span>{feedback.category.charAt(0).toUpperCase() + feedback.category.slice(1)}</span>
                         </span>
-                        <span className="inline-flex items-center gap-0.5 md:gap-1 px-2 md:px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-50 text-gray-600">
-                          <FaCalendarAlt className="w-3 h-3" />
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-gray-100 text-gray-700 border border-gray-200">
+                          <FaCalendarAlt className="w-3.5 h-3.5 text-gray-500" />
                           <span className="hidden md:inline">{feedback.date}</span>
                           <span className="inline md:hidden text-xs">{feedback.date?.split('-').slice(1).join('/')}</span>
                         </span>
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-50 text-gray-600">
-                          {feedback.venue}
-                        </span>
+                        {feedback.venue && (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium bg-teal-50 text-teal-700 border border-teal-100">
+                            {feedback.venue}
+                          </span>
+                        )}
                       </div>
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center mt-3 md:mt-0">
                       <button
                         onClick={() => handleViewFeedback(feedback)}
-                        className="flex items-center gap-1 px-2 py-1 md:px-3 md:py-1.5 text-xs md:text-sm text-[#0d9488] transition-colors duration-200 hover:text-[#13c2b3] bg-[var(--text-[#ccfbf1])] hover:bg-[var(--text-[#ccfbf1])] rounded-md transition-colors flex-shrink-0"
+                        className="flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-teal-700 bg-teal-50 hover:bg-teal-100 border border-teal-200 rounded-lg transition-colors w-full md:w-auto justify-center group-hover:bg-teal-600 group-hover:text-white group-hover:border-teal-600"
                       >
-                        <FaEye className="w-3 h-3 md:w-3.5 md:h-3.5" /> <span>View</span>
+                        <FaEye className="w-4 h-4" /> <span>View Details</span>
                       </button>
                     </div>
                   </div>
@@ -404,22 +417,22 @@ const Feedback = () => {
 
                         <div className="mt-4">
                           <div className="bg-gray-50 p-4 rounded-lg">
-                              <div className="flex items-center gap-2 md:gap-3 mb-3">
-                              <div className="w-10 h-10 md:w-12 md:h-12 rounded-full bg-gray-50 flex items-center justify-center text-gray-600 flex-shrink-0">
-                                <FaUser className="w-5 h-5 md:w-6 md:h-6" />
+                              <div className="flex items-center gap-3 md:gap-4 mb-3">
+                              <div className="w-12 h-12 md:w-14 md:h-14 rounded-full bg-teal-50 border border-teal-100 flex items-center justify-center text-teal-600 flex-shrink-0 shadow-sm">
+                                <FaUser className="w-6 h-6 md:w-8 md:h-8" />
                               </div>
                               <div className="min-w-0">
-                                <h4 className="font-medium text-sm md:text-base truncate">
+                                <h4 className="font-semibold text-gray-800 text-sm md:text-base flex items-center flex-wrap gap-2">
                                   {selectedFeedback.userName}
-                                  <span className="ml-1 md:ml-2 text-xs px-1.5 py-0.5 md:px-2 md:py-1 bg-gray-50 text-gray-600 rounded-full">
+                                  <span className="text-[10px] md:text-xs px-2 py-0.5 bg-gray-100 text-gray-600 font-medium rounded-full uppercase tracking-wider">
                                     {selectedFeedback.userType === 'customer'
                                       ? 'Customer'
                                       : 'Partner'}
                                   </span>
                                 </h4>
-                                <div className="flex items-center gap-1">
+                                <div className="flex items-center gap-1.5 mt-0.5">
                                   {getRatingStars(selectedFeedback.avgRating)}
-                                  <span className="text-sm text-[#0d9488] ml-1">
+                                  <span className="text-sm font-semibold text-teal-700">
                                     {selectedFeedback.avgRating.toFixed(1)}
                                   </span>
                                 </div>

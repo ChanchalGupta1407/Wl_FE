@@ -1,5 +1,6 @@
-﻿import React, { useState } from 'react';
+import React, { useState } from 'react';
 import BasicDatePicker from '../../../components/DatePicker';
+import { toLocalISODate } from '../../../utils/helperFunctions';
 import BookingCard from './BookingCard';
 import { useFilterByDateForEntityQuery } from '@/store/services/entityManagerApi';
 import DashboardHeader from '../../../components/DashboardHeader';
@@ -64,7 +65,7 @@ const AllBookings = ({ handleSeeBookings }) => {
   const totalPages = Math.ceil(totalBookings / bookingsPerPage);
 
   const handleFromDate = (date) => {
-    const formattedDate = date.toISOString().split('T')[0];
+    const formattedDate = toLocalISODate(date);
     setBookingStartDate(formattedDate);
     if (booking_end_date && new Date(booking_end_date) < date) {
       setBookingEndDate('');
@@ -73,7 +74,7 @@ const AllBookings = ({ handleSeeBookings }) => {
   };
 
   const handleToDate = (date) => {
-    const formattedDate = date.toISOString().split('T')[0];
+    const formattedDate = toLocalISODate(date);
     setBookingEndDate(formattedDate);
     setCurrentPage(1);
   };
@@ -109,10 +110,10 @@ const AllBookings = ({ handleSeeBookings }) => {
     <>
       <DashboardHeader title="All Bookings" />
 
-      <div className="min-h-screen px-4 py-6 sm:px-6 lg:px-4">
+      <div className="min-h-screen px-4 py-4 sm:px-6 lg:px-4">
         <div className="mx-auto max-w-7xl">
           {/* Filters */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
           {/* From Date */}
           <div className="flex flex-col">
             <span className="font-bold mb-1">From</span>
@@ -171,14 +172,14 @@ const AllBookings = ({ handleSeeBookings }) => {
         </div>
 
         {/* Results Count */}
-        <div className="mb-4 text-gray-600">
+        <div className="mb-3 text-sm text-gray-600">
           Showing {currentBookings.length} of {totalBookings} bookings
         </div>
 
         {/* Booking Cards */}
-        <div className="bg-white rounded-xl border shadow-lg p-6 sm:p-8">
+        <div className="bg-white rounded-xl border shadow-sm p-4 sm:p-6">
           {currentBookings.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4">
               {currentBookings.map((booking) => (
                 <BookingCard key={booking._id} booking={booking} />
               ))}

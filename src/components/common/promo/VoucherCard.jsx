@@ -25,8 +25,10 @@ export default function VoucherCard({
   onViewDetails,
   showActions = true,
   compact = false,
+  showImageToggle = false,
 }) {
   const [copied, setCopied] = useState(false);
+  const [isImageVisible, setIsImageVisible] = useState(!showImageToggle);
 
   const discountLabel = getDiscountLabel(
     promo.discount_type,
@@ -34,8 +36,7 @@ export default function VoucherCard({
     promo.free_hours_value,
   );
 
-  const isExpired =
-    promo.valid_until && new Date(promo.valid_until) < new Date();
+  const isExpired = promo.valid_until && new Date(promo.valid_until) < new Date();
 
   const validUntilText = promo.valid_until
     ? `Valid until ${new Date(promo.valid_until).toLocaleDateString('en-IN', {
@@ -64,7 +65,7 @@ export default function VoucherCard({
         ${isExpired ? 'opacity-60' : 'hover:scale-[1.01]'}`}
     >
       {/* Top bar / image */}
-      {promo.voucher_image || promo.voucher_image_url ? (
+      {(promo.voucher_image || promo.voucher_image_url) && isImageVisible ? (
         <div className={`w-full overflow-hidden bg-gray-50 ${compact ? 'h-24' : 'h-32'}`}>
           <img
             src={promo.voucher_image || promo.voucher_image_url}
@@ -81,10 +82,28 @@ export default function VoucherCard({
       <div className={`flex-grow ${compact ? 'p-3' : 'p-4'}`}>
         {/* Header row */}
         <div className="flex items-start justify-between gap-2 mb-2">
-          <div className="min-w-0">
-            <h3 className={`font-bold text-gray-800 truncate ${compact ? 'text-sm' : 'text-base'}`}>
-              {promo.code}
-            </h3>
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-2">
+              <h3
+                className={`font-bold text-gray-800 truncate ${compact ? 'text-sm' : 'text-base'}`}
+              >
+                {promo.code}
+              </h3>
+              {showImageToggle && (promo.voucher_image || promo.voucher_image_url) && (
+                <button
+                  type="button"
+                  onClick={() => setIsImageVisible(!isImageVisible)}
+                  className="text-gray-400 hover:text-teal-600 transition-colors"
+                  aria-label="Toggle Image"
+                  title="Toggle Image"
+                >
+                  <Icon
+                    name={isImageVisible ? 'EyeOffOutline' : 'EyeOutLIneWhite'}
+                    className="w-4 h-4 text-current drop-shadow-none"
+                  />
+                </button>
+              )}
+            </div>
             {entityName && (
               <p className="text-[10px] text-gray-400 font-medium truncate">{entityName}</p>
             )}
@@ -140,7 +159,9 @@ export default function VoucherCard({
 
       {/* Code bar + actions */}
       <div className="bg-teal-600 px-3 py-2 flex items-center justify-between gap-2">
-        <span className={`font-mono text-white tracking-wider truncate font-bold ${compact ? 'text-[10px]' : 'text-xs'}`}>
+        <span
+          className={`font-mono text-white tracking-wider truncate font-bold ${compact ? 'text-[10px]' : 'text-xs'}`}
+        >
           {promo.code}
         </span>
 
@@ -193,4 +214,5 @@ VoucherCard.propTypes = {
   onViewDetails: PropTypes.func,
   showActions: PropTypes.bool,
   compact: PropTypes.bool,
+  showImageToggle: PropTypes.bool,
 };

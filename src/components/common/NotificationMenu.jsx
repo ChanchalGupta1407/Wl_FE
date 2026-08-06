@@ -28,6 +28,7 @@ const NOTIFICATION_TYPES = {
   CREDIT_EXPIRY: 'CREDIT_EXPIRY',
   USER_REGISTER: 'USER_REGISTER',
   BOOKING_REMINDER: 'BOOKING_REMINDER',
+  CALL_WAITER: 'CALL_WAITER',
   MESSAGE: 'message', // from chat
 };
 
@@ -83,6 +84,10 @@ const NotificationMenu = () => {
         if (role === 'professional') return '/booking/my-bookings';
         if (role === 'entity_manager') return '/entity-manager/all-bookings';
         if (role === 'organisation') return '/org/dashboard';
+        break;
+
+      case NOTIFICATION_TYPES.CALL_WAITER:
+        if (role === 'entity_manager') return '/entity-manager/all-bookings';
         break;
 
       case NOTIFICATION_TYPES.USER_REGISTER:
@@ -177,6 +182,8 @@ const NotificationMenu = () => {
       case NOTIFICATION_TYPES.USER_REGISTER:
       case NOTIFICATION_TYPES.PROFILE:
         return 'User';
+      case NOTIFICATION_TYPES.CALL_WAITER:
+        return 'BellGrey';
       case NOTIFICATION_TYPES.PURCHASE:
         return 'Wallet';
       case NOTIFICATION_TYPES.MESSAGE:

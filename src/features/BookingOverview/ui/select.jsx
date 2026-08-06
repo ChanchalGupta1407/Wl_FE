@@ -130,12 +130,14 @@ const SelectTrigger = React.forwardRef(({ className = '', disabled, children, ..
   const legacyStyle = `
     flex h-10 w-full md:w-56 items-center justify-between
     border border-primary rounded-lg bg-white px-6 text-xs md:text-sm
+    focus:bg-white active:bg-white
   `;
 
   const modernStyle = `
     mt-1 w-full px-3 py-2 flex justify-between items-center
-    border border-primary rounded-lg text-xs md:text-sm
+    border border-primary rounded-lg bg-white text-xs md:text-sm
     hover:border-[var(--color-primary)]
+    focus:bg-white active:bg-white
   `;
 
   return (

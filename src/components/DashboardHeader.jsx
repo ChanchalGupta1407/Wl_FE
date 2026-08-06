@@ -117,9 +117,10 @@ const DashboardHeader = ({ title, backPath }) => {
   };
 
   // Derive user initials for avatar
-  const initials = authUser?.name
+  const initials = (authUser?.name && typeof authUser.name === 'string' && authUser.name.trim().length > 0)
     ? authUser.name
-        .split(' ')
+        .trim()
+        .split(/\s+/)
         .slice(0, 2)
         .map((n) => n[0])
         .join('')

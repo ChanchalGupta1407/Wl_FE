@@ -319,7 +319,7 @@ const SharedMenuManagement = ({ variant = 'entity' }) => {
           <div className="max-w-[1600px] mx-auto flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div className="flex items-center gap-5">
               <div className="p-4 bg-[#0d9488]/10 text-[#0d9488] rounded-2xl">
-                <MdRestaurantMenu className="text-4xl" />
+                <MdRestaurantMenu className="text-5xl" />
               </div>
               <div>
                 <h1 className="text-2xl sm:text-3xl font-bold text-slate-800 tracking-tight">
@@ -514,7 +514,7 @@ const SharedMenuManagement = ({ variant = 'entity' }) => {
           {filteredItems.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-20 bg-white rounded-xl border border-slate-200 border-dashed">
               <div className="p-6 bg-slate-50 rounded-full mb-4">
-                <MdRestaurantMenu className="text-4xl text-slate-300" />
+                <MdRestaurantMenu className="text-6xl text-slate-300" />
               </div>
               <p className="font-semibold text-slate-500">No menu items found</p>
               <p className="text-sm text-slate-400 mt-1">
@@ -562,7 +562,7 @@ const SharedMenuManagement = ({ variant = 'entity' }) => {
                           />
                         ) : (
                           <div className="w-full h-full flex items-center justify-center">
-                            <MdRestaurantMenu className="text-4xl text-slate-200" />
+                            <MdRestaurantMenu className="text-6xl text-slate-200" />
                           </div>
                         )}
 

@@ -466,6 +466,38 @@ export const entityManagerApi = api.injectEndpoints({
       }),
       invalidatesTags: (result, error, entityId) => [{ type: 'Entity', id: entityId }],
     }),
+    updateOnboardingFee: builder.mutation({
+      query: ({ entityId, amount }) => ({
+        url: `/admin/entity/${entityId}/onboarding-fee`,
+        method: 'PUT',
+        body: { amount },
+      }),
+      invalidatesTags: (result, error, { entityId }) => [{ type: 'Entity', id: entityId }],
+    }),
+    generateOnboardingPaymentLink: builder.mutation({
+      query: (entityId) => ({
+        url: `/admin/entity/${entityId}/onboarding-payment/link`,
+        method: 'POST',
+      }),
+    }),
+
+    getOnboardingPaymentDetailsViaToken: builder.query({
+      query: (token) => `/pay-onboarding/details?token=${token}`,
+    }),
+    createOnboardingOrderViaToken: builder.mutation({
+      query: (token) => ({
+        url: `/pay-onboarding/order`,
+        method: 'POST',
+        body: { token },
+      }),
+    }),
+    verifyOnboardingPaymentViaToken: builder.mutation({
+      query: (data) => ({
+        url: `/pay-onboarding/verify`,
+        method: 'POST',
+        body: data,
+      }),
+    }),
 
     generateEntityQRCode: builder.query({
       query: (entityId) => `/entities/${entityId}/qrcode`,
@@ -527,6 +559,11 @@ export const {
   useCreateOnboardingPaymentOrderMutation,
   useVerifyOnboardingPaymentMutation,
   useWaiveOnboardingPaymentMutation,
+  useUpdateOnboardingFeeMutation,
+  useGenerateOnboardingPaymentLinkMutation,
+  useGetOnboardingPaymentDetailsViaTokenQuery,
+  useCreateOnboardingOrderViaTokenMutation,
+  useVerifyOnboardingPaymentViaTokenMutation,
   useGenerateEntityQRCodeQuery,
   useDownloadEntityQRCodeMutation, // Export the new hook
   useGetAvailableTablesQuery,

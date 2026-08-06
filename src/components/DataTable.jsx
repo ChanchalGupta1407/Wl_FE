@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import FilterComponent from './FilterComponent';
 import TablePagination from './Pagination';
 import DataTableRow from './DataTableRow.jsx';
+import * as XLSX from 'xlsx';
 
 const DataTable = ({
   columns,
@@ -23,15 +24,48 @@ const DataTable = ({
 
   const [openRowId, setOpenRowId] = useState(null);
 
+  const exportToExcel = () => {
+    if (!data || data.length === 0) return;
+
+    // Create a new workbook
+    const wb = XLSX.utils.book_new();
+
+    // Map data to match column labels
+    const exportData = data.map((row) => {
+      const rowData = {};
+      columns.forEach((col) => {
+        // Handle complex accessor if it's a function (we might not be able to easily extract value if it returns JSX, but try)
+        // If col.key is available we use it. If col.render is used, we fallback to col.key.
+        let val = row[col.key];
+        // If val is an object or array, try to stringify
+        if (typeof val === 'object' && val !== null) {
+            val = JSON.stringify(val);
+        }
+        rowData[col.label] = val !== undefined && val !== null ? val : '';
+      });
+      return rowData;
+    });
+
+    const ws = XLSX.utils.json_to_sheet(exportData);
+    XLSX.utils.book_append_sheet(wb, ws, 'Data');
+    XLSX.writeFile(wb, 'table_export.xlsx');
+  };
+
   return (
     <>
       <div className="w-full">
-        <div className="justify-between items-center pb-3 w-full h-fit">
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center pb-3 w-full h-fit gap-3">
           <FilterComponent
             filters={filters}
             onApply={onApplyFilters}
             onReset={onResetFilters}
           />
+          {/* <button
+            onClick={exportToExcel}
+            className="flex items-center gap-2 px-4 py-2 bg-[#0d9488] text-white rounded hover:bg-[#0f766e] transition-colors text-sm font-medium"
+          >
+            Export to Excel
+          </button> */}
         </div>
 
         <div className="w-full overflow-x-hidden md:overflow-x-auto rounded-lg border-0 md:border md:border-gray-100 md:shadow-sm animate-fade-in custom-scrollbar">
@@ -44,7 +78,7 @@ const DataTable = ({
                   </th>
                 ))}
                 {actions && actions.length > 0 && (
-                  <th className="py-3 px-20 text-center">Actions</th>
+                  <th className="py-3 px-6 text-center">Actions</th>
                 )}
               </tr>
             </thead>

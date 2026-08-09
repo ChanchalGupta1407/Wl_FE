@@ -47,7 +47,7 @@ const getApprovalGroup = (event) => {
   return getEventDateStatus(event) === 'past'
     ? 'past'
     : String(event.status || '') === 'Approved' ||
-      String(event.venueApprovalStatus || 'Pending') === 'Approved'
+        String(event.venueApprovalStatus || 'Pending') === 'Approved'
       ? 'active'
       : 'pending';
 };
@@ -176,7 +176,7 @@ const EntityEvent = () => {
                 <p className="text-xs sm:text-sm font-semibold uppercase tracking-[0.2em] text-white/80">
                   Venue Event Console
                 </p>
-                <h1 className="mt-2 text-xl md:text-2xl sm:text-3xl font-bold">Entity Events</h1>
+                <h1 className="mt-2 text-xl sm:text-2xl md:text-3xl font-bold">Entity Events</h1>
                 <p className="mt-2 max-w-2xl text-xs sm:text-sm text-white/85">
                   Track entity-hosted events separately from outside host requests that need venue
                   review.
@@ -185,7 +185,7 @@ const EntityEvent = () => {
               <Button
                 type="button"
                 onClick={() => navigate('/entity-manager/events/create')}
-                className="w-full sm:w-auto rounded-2xl !bg-white px-4 sm:px-5 md:py-2 py-1 sm:py-3 text-xs sm:text-base font-semibold !text-[#0d9488] hover:bg-slate-100"
+                className="w-full sm:w-auto rounded-2xl !bg-white px-4 sm:px-5 py-2 text-xs sm:text-base font-semibold !text-[#0d9488] hover:bg-slate-100"
               >
                 + Create Event
               </Button>
@@ -238,16 +238,22 @@ const EntityEvent = () => {
 
               {isHostedEventsLoading ? (
                 <div className="rounded-[28px] border border-dashed border-slate-300 bg-white px-4 sm:px-6 py-10 sm:py-14 text-center">
-                  <h2 className="text-lg sm:text-xl font-bold text-slate-900">Loading hosted events...</h2>
+                  <h2 className="text-lg sm:text-xl font-bold text-slate-900">
+                    Loading hosted events...
+                  </h2>
                 </div>
               ) : isHostedEventsError ? (
                 <div className="rounded-[28px] border border-dashed border-slate-300 bg-white px-4 sm:px-6 py-10 sm:py-14 text-center">
-                  <h2 className="text-lg sm:text-xl font-bold text-slate-900">Failed to load hosted events</h2>
-                  <p className="mt-2 text-xs sm:text-sm text-slate-500">Please refresh and try again.</p>
+                  <h2 className="text-lg sm:text-xl font-bold text-slate-900">
+                    Failed to load hosted events
+                  </h2>
+                  <p className="mt-2 text-xs sm:text-sm text-slate-500">
+                    Please refresh and try again.
+                  </p>
                 </div>
               ) : filteredHostedEvents.length > 0 ? (
                 <div className="grid gap-5 sm:grid-cols-1 md:grid-cols-2">
-                  {filteredHostedEvents.map((event) => (
+                  {filteredHostedEvents.map((event) =>
                     (() => {
                       const schedule = getEventSchedule(event);
 
@@ -264,7 +270,9 @@ const EntityEvent = () => {
                               <h3 className="mt-2 text-lg sm:text-xl font-bold text-slate-900 line-clamp-2">
                                 {event.title}
                               </h3>
-                              <p className="mt-2 text-xs sm:text-sm text-slate-500 line-clamp-2">{event.tagline}</p>
+                              <p className="mt-2 text-xs sm:text-sm text-slate-500 line-clamp-2">
+                                {event.tagline}
+                              </p>
                             </div>
                             <span className="rounded-full bg-[#f8fffe] px-2 sm:px-3 py-1 text-[10px] sm:text-xs font-semibold text-[#0d9488] whitespace-nowrap">
                               {getEventDisplayStatus(event)}
@@ -322,7 +330,11 @@ const EntityEvent = () => {
                                 type="button"
                                 onClick={() =>
                                   navigate(`/entity-manager/events/create?eventId=${event._id}`, {
-                                    state: { editEvent: event, isEditMode: true, eventId: event._id },
+                                    state: {
+                                      editEvent: event,
+                                      isEditMode: true,
+                                      eventId: event._id,
+                                    },
                                   })
                                 }
                                 className="w-full sm:w-auto rounded-2xl bg-[#0d9488] px-4 sm:px-5 py-2 text-xs sm:text-base text-white hover:bg-[#0f766e]"
@@ -333,12 +345,14 @@ const EntityEvent = () => {
                           </div>
                         </article>
                       );
-                    })()
-                  ))}
+                    })(),
+                  )}
                 </div>
               ) : (
                 <div className="rounded-[28px] border border-dashed border-slate-300 bg-white px-4 sm:px-6 py-10 sm:py-14 text-center">
-                  <h2 className="text-lg sm:text-xl font-bold text-slate-900">No entity-hosted events here</h2>
+                  <h2 className="text-lg sm:text-xl font-bold text-slate-900">
+                    No entity-hosted events here
+                  </h2>
                   <p className="mt-2 text-xs sm:text-sm text-slate-500">
                     There are no {activeFilter} entity-hosted events right now.
                   </p>
@@ -368,14 +382,18 @@ const EntityEvent = () => {
 
               {isApprovalEventsLoading ? (
                 <div className="rounded-[28px] border border-dashed border-slate-300 bg-white px-4 sm:px-6 py-10 sm:py-14 text-center">
-                  <h2 className="text-lg sm:text-xl font-bold text-slate-900">Loading venue approvals...</h2>
+                  <h2 className="text-lg sm:text-xl font-bold text-slate-900">
+                    Loading venue approvals...
+                  </h2>
                 </div>
               ) : isApprovalEventsError ? (
                 <div className="rounded-[28px] border border-dashed border-slate-300 bg-white px-4 sm:px-6 py-10 sm:py-14 text-center">
                   <h2 className="text-lg sm:text-xl font-bold text-slate-900">
                     Failed to load venue approvals
                   </h2>
-                  <p className="mt-2 text-xs sm:text-sm text-slate-500">Please refresh and try again.</p>
+                  <p className="mt-2 text-xs sm:text-sm text-slate-500">
+                    Please refresh and try again.
+                  </p>
                 </div>
               ) : filteredApprovalEvents.length > 0 ? (
                 <div className="grid gap-5 sm:grid-cols-1 md:grid-cols-2">
@@ -398,20 +416,23 @@ const EntityEvent = () => {
                             <p className="text-[10px] sm:text-xs font-semibold uppercase tracking-[0.18em] text-[#0d9488]">
                               External Host Request
                             </p>
-                            <h3 className="mt-2 text-lg sm:text-xl font-bold text-slate-900 line-clamp-2">{event.title}</h3>
+                            <h3 className="mt-2 text-lg sm:text-xl font-bold text-slate-900 line-clamp-2">
+                              {event.title}
+                            </h3>
                             <p className="mt-2 text-xs sm:text-sm text-slate-500 line-clamp-2">
                               Submitted by {event.hostName} for {event.venueName}
                             </p>
                           </div>
                           <span
-                            className={`rounded-full px-2 sm:px-3 py-1 text-[10px] sm:text-xs font-semibold whitespace-nowrap ${isVenueApproved
+                            className={`rounded-full px-2 sm:px-3 py-1 text-[10px] sm:text-xs font-semibold whitespace-nowrap ${
+                              isVenueApproved
                                 ? 'bg-emerald-100 text-emerald-700'
                                 : isVenueRejected
                                   ? 'bg-red-100 text-red-700'
                                   : isAdminApproved
-                                    ? 'bg-blue-100 text-[#0d9488]'
+                                    ? 'bg-blue-100 text-blue-700'
                                     : 'bg-amber-100 text-amber-700'
-                              }`}
+                            }`}
                           >
                             {isVenueApproved
                               ? 'Venue Approved'
@@ -444,11 +465,15 @@ const EntityEvent = () => {
                           </div>
                           <div>
                             <p className="text-xs sm:text-sm text-slate-500">Capacity</p>
-                            <p className="mt-1 text-sm sm:text-base font-semibold text-slate-900">{event.capacity}</p>
+                            <p className="mt-1 text-sm sm:text-base font-semibold text-slate-900">
+                              {event.capacity}
+                            </p>
                           </div>
                           <div className="sm:col-span-2">
                             <p className="text-xs sm:text-sm text-slate-500">Description</p>
-                            <p className="mt-1 text-xs sm:text-base text-slate-700">{event.description}</p>
+                            <p className="mt-1 text-xs sm:text-base text-slate-700">
+                              {event.description}
+                            </p>
                           </div>
                           <div className="sm:col-span-2">
                             <p className="text-xs sm:text-sm text-slate-500">Admin notes</p>

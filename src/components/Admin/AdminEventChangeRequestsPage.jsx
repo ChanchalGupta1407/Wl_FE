@@ -185,19 +185,17 @@ const AdminEventChangeRequestsPage = () => {
           <Button
             type="button"
             onClick={() => navigate('/admin/all-events', { replace: true })}
-            className="rounded-lg border border-[#0d9488]/20 bg-[#0d9488] px-2a py-2 text-white shadow-sm"
+            className="rounded-lg border border-[#0d9488]/20 bg-[#0d9488] px-4 py-2 text-white shadow-sm"
           >
             <Icon name="ArrrowLeftWhite" className="w-8 h-8 " /> Back To All Events
           </Button>
-          
-            
         </div>
 
         <section className="overflow-hidden rounded-lg bg-[#0d9488] text-white shadow-[0_20px_60px_rgba(13,148,136,0.25)]">
           <div className="flex flex-col gap-4 px-6 py-6 md:flex-row md:items-end md:justify-between">
             <div>
               <h1 className="text-2xl font-bold">Pending Change Requests</h1>
-              <p className="mt-1 text-sm text-white/85">
+              <p className="mt-1 text-sm text-white">
                 Review all event change requests directly and switch tabs to see which role
                 submitted them.
               </p>
@@ -364,7 +362,9 @@ const AdminEventChangeRequestsPage = () => {
                         </td>
                         <td className="px-5 py-2">
                           <button
-                            type="closeButton"
+                            type="button"
+                            aria-label={`View change request for ${event.title || 'event'}`}
+                            className="inline-flex h-11 w-11 items-center justify-center rounded-xl transition-colors hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0d9488]"
                             onClick={() =>
                               navigate(`/admin/events/detail?eventId=${event._id}`, {
                                 state: {
@@ -397,9 +397,12 @@ const AdminEventChangeRequestsPage = () => {
 
         {totalCount > REQUESTS_PER_PAGE && (
           <div className="mt-4 flex justify-center">
+            {/* Prop names must match TablePagination's contract (`page`/`totalCount`) — passing
+                `currentPage`/`totalItems` left totalCount at its 0 default, so totalPages computed
+                to 1 and both Prev and Next stayed disabled past the first page. */}
             <TablePagination
-              currentPage={currentPage}
-              totalItems={totalCount}
+              page={currentPage}
+              totalCount={totalCount}
               itemsPerPage={REQUESTS_PER_PAGE}
               onPageChange={setCurrentPage}
             />

@@ -25,7 +25,18 @@ export const useEventPayment = () => {
     });
   };
 
-  const createPaymentOrder = async (eventId, bookedSeats, couponCode = '', payableAmount = null, ticketCategory = '') => {
+  /**
+   * Creates the Razorpay order. The amount is computed server-side from the event, seat count
+   * and ticket tier — it is deliberately not sent from here, so a tampered or merely stale
+   * client total cannot influence what is charged.
+   */
+  const createPaymentOrder = async ({
+    eventId,
+    bookedSeats,
+    couponCode = '',
+    ticketCategory = '',
+    ticketTierId = null,
+  }) => {
     setError(null);
     try {
       const response = await createPaymentOrderApi({
@@ -33,8 +44,7 @@ export const useEventPayment = () => {
         bookedSeats,
         couponCode,
         ticketCategory,
-        amount: payableAmount,
-        currency: 'INR',
+        ticketTierId,
       }).unwrap();
 
       return response;

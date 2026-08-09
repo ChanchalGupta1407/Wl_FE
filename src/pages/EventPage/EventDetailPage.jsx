@@ -18,6 +18,7 @@ import toastService from '../../utils/toastService';
 import { useUploadFileMutation } from '../../store/services/api';
 import { useGetAllEntityDataMutation } from '../../store/services/bookingApi';
 import EventAuthModal from './EventAuthModal';
+import TierPerksList from './components/TierPerksList';
 import { EVENT_FORM_CATEGORY_OPTIONS } from './eventConstants';
 import {
   formatCategoryLabel,
@@ -25,8 +26,11 @@ import {
   formatPrice,
   formatDate,
   formatTimeRange,
+  getCouponDiscountLabel,
+  getCouponExpiryDateTime,
   getEventDateStatus,
   getEventSchedule,
+  isCouponRedeemable,
   parseParticipantFaq,
 } from './eventPageUtils';
 import {
@@ -88,20 +92,6 @@ const formatCouponExpiryDate = (dateTimeStr) => {
   return `${dateStr} at ${timeStr}`;
 };
 
-const getCouponExpiryDateTime = (coupon) => {
-  if (!coupon) return null;
-  // Handle new API format with valid_until
-  if (coupon.valid_until) return coupon.valid_until;
-  // Handle legacy format with expiryDateTime
-  if (coupon.expiryDateTime) return coupon.expiryDateTime;
-  // Handle legacy format with expiryDate and expiryTime
-  if (coupon.expiryDate) {
-    if (coupon.expiryDate.includes('T')) return coupon.expiryDate;
-    const timeStr = coupon.expiryTime || '23:59';
-    return `${coupon.expiryDate}T${timeStr}:00`;
-  }
-  return null;
-};
 const categoryOptions = EVENT_FORM_CATEGORY_OPTIONS.map((item) => ({
   label: item,
   value: item,
@@ -494,12 +484,7 @@ const getAddressDetails = (source = {}) => {
     fullAddress,
     city: address.city || '',
     state: address.state || '',
-    postalCode:
-      address.pincode ||
-      address.postalCode ||
-      address.zipCode ||
-      address.postcode ||
-      '',
+    postalCode: address.pincode || address.postalCode || address.zipCode || address.postcode || '',
   };
 };
 
@@ -551,17 +536,21 @@ const EventDetailPage = ({ role = 'professional' }) => {
     [eventType, isAdminView, location.state, role],
   );
 
-  const { data: fetchedEventResponse, isLoading: isFetchedEventLoading, refetch: refetchEvent } = useGetEventByIdQuery(
-    resolvedEventId,
-    {
-      skip: !resolvedEventId || isAdminView,
-    },
-  );
+  const {
+    data: fetchedEventResponse,
+    isLoading: isFetchedEventLoading,
+    refetch: refetchEvent,
+  } = useGetEventByIdQuery(resolvedEventId, {
+    skip: !resolvedEventId || isAdminView,
+  });
 
-  const { data: fetchedAdminEventResponse, isLoading: isFetchedAdminEventLoading, refetch: refetchAdminEvent } =
-    useGetAdminEventByIdQuery(resolvedEventId, {
-      skip: !resolvedEventId || !isAdminView,
-    });
+  const {
+    data: fetchedAdminEventResponse,
+    isLoading: isFetchedAdminEventLoading,
+    refetch: refetchAdminEvent,
+  } = useGetAdminEventByIdQuery(resolvedEventId, {
+    skip: !resolvedEventId || !isAdminView,
+  });
 
   const { data: professionalProfileResponse } = useGetCurrentUserDetailsQuery(undefined, {
     skip: !isAuthenticated || currentUserRole !== 'professional',
@@ -569,7 +558,7 @@ const EventDetailPage = ({ role = 'professional' }) => {
   const [getAllEntities, { data: allEntitiesResponse }] = useGetAllEntityDataMutation();
   const [exportRegistrations, { isLoading: isExporting }] = useExportRegistrationsMutation();
   const [broadcastEvent, { isLoading: isBroadcasting }] = useBroadcastEventMutation();
-  
+
   const [exportStartDate, setExportStartDate] = useState('');
   const [exportEndDate, setExportEndDate] = useState('');
   const [inviteEmailsText, setInviteEmailsText] = useState('');
@@ -591,9 +580,16 @@ const EventDetailPage = ({ role = 'professional' }) => {
   const [revokeEventInvite] = useRevokeEventInviteMutation();
   const [acceptEventInvite] = useAcceptEventInviteMutation();
   const [requestEventInvite, { isLoading: isRequestingInvite }] = useRequestEventInviteMutation();
-  const [rejectEventInviteRequest, { isLoading: isRejectingInvite }] = useRejectEventInviteRequestMutation();
-  const { data: invitesResponse, refetch: refetchInvites } = useGetEventInvitesQuery({ eventId: resolvedEventId }, { skip: !resolvedEventId || (!isAdminView && !isHostedView) || event?.visibility !== 'invite_only' });
-  
+  const [rejectEventInviteRequest, { isLoading: isRejectingInvite }] =
+    useRejectEventInviteRequestMutation();
+  const { data: invitesResponse, refetch: refetchInvites } = useGetEventInvitesQuery(
+    { eventId: resolvedEventId },
+    {
+      skip:
+        !resolvedEventId || (!isAdminView && !isHostedView) || event?.visibility !== 'invite_only',
+    },
+  );
+
   const [rejectInviteModalId, setRejectInviteModalId] = useState(null);
   const [inviteAdminNote, setInviteAdminNote] = useState('');
 
@@ -611,7 +607,9 @@ const EventDetailPage = ({ role = 'professional' }) => {
 
           // Show appropriate toast based on auto-registration result
           if (response?.data?.autoRegistered) {
-            toastService.success('🎉 You\'re registered! Check your email for your confirmation with QR pass.');
+            toastService.success(
+              "🎉 You're registered! Check your email for your confirmation with QR pass.",
+            );
           } else {
             toastService.success('Invitation accepted! You can now register for this event.');
           }
@@ -627,7 +625,15 @@ const EventDetailPage = ({ role = 'professional' }) => {
           }
         });
     }
-  }, [inviteToken, resolvedEventId, acceptEventInvite, navigate, searchParams, isAdminView, dispatch]);
+  }, [
+    inviteToken,
+    resolvedEventId,
+    acceptEventInvite,
+    navigate,
+    searchParams,
+    isAdminView,
+    dispatch,
+  ]);
 
   const rolePaths = {
     create:
@@ -645,7 +651,7 @@ const EventDetailPage = ({ role = 'professional' }) => {
   const [uploadFile, { isLoading: isUploadingChangeImages }] = useUploadFileMutation();
   const [addEventHighlights, { isLoading: isAddingHighlights }] = useAddEventHighlightsMutation();
   const [highlightFiles, setHighlightFiles] = useState([]);
-  
+
   const selectedChangeSections = Array.isArray(changeRequestForm.sections)
     ? changeRequestForm.sections
     : [];
@@ -654,7 +660,6 @@ const EventDetailPage = ({ role = 'professional' }) => {
     const date = new Date();
     return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
   }, []);
-
 
   const schedule = useMemo(() => getEventSchedule(event || {}), [event]);
   const participantFaq = useMemo(
@@ -778,12 +783,12 @@ const EventDetailPage = ({ role = 'professional' }) => {
   }
 
   const attendeeRecord = (event.attendees || []).find(
-    (attendee) => String(attendee.userId) === String(userId) || String(attendee.userId?._id) === String(userId),
+    (attendee) =>
+      String(attendee.userId) === String(userId) || String(attendee.userId?._id) === String(userId),
   );
   const hasReservedEvent = Boolean(attendeeRecord);
   const isJoinedView =
-    !isHostedView &&
-    (eventType === 'joined' || attendeeRecord?.joinedStatus === 'Confirmed');
+    !isHostedView && (eventType === 'joined' || attendeeRecord?.joinedStatus === 'Confirmed');
   const isProfessionalUser = currentUserRole === 'professional';
   const shouldShowRegistrationCta = !isAdminView && !isHostedView;
   const shouldBlockCreatorJoin = isAuthenticated && isEventCreator && !isAdminView;
@@ -796,17 +801,15 @@ const EventDetailPage = ({ role = 'professional' }) => {
     ? isAdminEventEditable(event)
     : isEditableHostedEvent(event) && isHostedView;
   const canViewFullCouponDetails = isAdminView || isHostedView || isEventCreator;
-  const visibleCoupons = (event.coupons || []).filter((coupon) => {
-    if (canViewFullCouponDetails) return true;
-    const expiryDateTime = getCouponExpiryDateTime(coupon);
-    const isExpired = Boolean(
-      expiryDateTime &&
-      new Date(expiryDateTime) < new Date()
-    );
-    return coupon.isActive && !isExpired && !coupon.isHidden;
-  });
+  const visibleCoupons = (event.coupons || []).filter(
+    (coupon) => canViewFullCouponDetails || isCouponRedeemable(coupon),
+  );
   const canRequestChange =
-    isHostedView && String(event.status || '').trim().toLowerCase() === 'approved' && !isPastEvent;
+    isHostedView &&
+    String(event.status || '')
+      .trim()
+      .toLowerCase() === 'approved' &&
+    !isPastEvent;
   const hasPendingChangeRequest = event.changeRequest?.status === 'pending';
   const hasVisibleChangeRequest =
     event.changeRequest?.status === 'pending' || event.changeRequest?.status === 'completed';
@@ -956,9 +959,7 @@ const EventDetailPage = ({ role = 'professional' }) => {
       if (event?.userInvite?.status === 'rejected') return 'Interest Rejected';
       return isRequestingInvite ? 'Submitting...' : 'Show Interest';
     }
-    return isAuthenticated && currentUserRole === 'professional'
-      ? 'Join Now'
-      : 'Register / Book';
+    return isAuthenticated && currentUserRole === 'professional' ? 'Join Now' : 'Register / Book';
   })();
 
   const handleRegister = async () => {
@@ -983,7 +984,7 @@ const EventDetailPage = ({ role = 'professional' }) => {
         toastService.error('Your interest has been rejected by the host.');
         return;
       }
-      
+
       try {
         await requestEventInvite({ eventId: event._id, userNote: '' }).unwrap();
         toastService.success('Interest expressed successfully!');
@@ -1023,8 +1024,7 @@ const EventDetailPage = ({ role = 'professional' }) => {
       navigate(fallbackBackPath, {
         replace: true,
         state: {
-          activeTab:
-            location.state?.activeTab || (eventType === 'joined' ? 'joined' : 'hosted'),
+          activeTab: location.state?.activeTab || (eventType === 'joined' ? 'joined' : 'hosted'),
           hostedFilter: location.state?.hostedFilter,
           joinedFilter: location.state?.joinedFilter,
         },
@@ -1060,7 +1060,7 @@ const EventDetailPage = ({ role = 'professional' }) => {
   };
 
   const handleRemoveHighlightFile = (indexToRemove) => {
-    setHighlightFiles(prev => prev.filter((_, index) => index !== indexToRemove));
+    setHighlightFiles((prev) => prev.filter((_, index) => index !== indexToRemove));
   };
 
   const handleExportRegistrations = async () => {
@@ -1068,7 +1068,7 @@ const EventDetailPage = ({ role = 'professional' }) => {
       const payload = { eventId: event._id };
       if (exportStartDate) payload.startDate = exportStartDate;
       if (exportEndDate) payload.endDate = exportEndDate;
-      
+
       const blob = await exportRegistrations(payload).unwrap();
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -1086,10 +1086,13 @@ const EventDetailPage = ({ role = 'professional' }) => {
 
   const handleSendInvites = async () => {
     if (!inviteEmailsText.trim()) return;
-    
-    const emails = inviteEmailsText.split(/[,\n]/).map(e => e.trim()).filter(Boolean);
+
+    const emails = inviteEmailsText
+      .split(/[,\n]/)
+      .map((e) => e.trim())
+      .filter(Boolean);
     if (!emails.length) return;
-    
+
     try {
       await sendEventInvites({ eventId: event._id, emails }).unwrap();
       toastService.success('Invitations sent successfully');
@@ -1122,7 +1125,11 @@ const EventDetailPage = ({ role = 'professional' }) => {
   const handleRejectInviteRequestSubmit = async () => {
     if (!rejectInviteModalId) return;
     try {
-      await rejectEventInviteRequest({ eventId: event._id, inviteId: rejectInviteModalId, adminNote: inviteAdminNote }).unwrap();
+      await rejectEventInviteRequest({
+        eventId: event._id,
+        inviteId: rejectInviteModalId,
+        adminNote: inviteAdminNote,
+      }).unwrap();
       toastService.success('Invite request rejected');
       setRejectInviteModalId(null);
       setInviteAdminNote('');
@@ -1254,13 +1261,13 @@ const EventDetailPage = ({ role = 'professional' }) => {
                   className={`h-full w-full object-cover ${isPastEvent ? 'grayscale-[50%]' : ''}`}
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/20 to-transparent" />
-                
+
                 {isPastEvent && (
                   <div className="absolute left-0 top-0 w-full bg-slate-900/80 px-4 py-2 text-center text-sm font-semibold tracking-widest text-white backdrop-blur-sm">
                     THIS EVENT HAS ALREADY ENDED
                   </div>
                 )}
-                
+
                 <div className="absolute inset-x-0 bottom-0 p-6 text-white">
                   <div className="mb-3 flex flex-wrap gap-2">
                     <span className="rounded-full bg-white/90 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-900">
@@ -1268,19 +1275,25 @@ const EventDetailPage = ({ role = 'professional' }) => {
                     </span>
                     <span
                       className={`rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-wider ${
-                        isPastEvent ? 'bg-slate-200 text-slate-700' : statusClasses[eventStatus] || 'bg-white/90 text-slate-900'
+                        isPastEvent
+                          ? 'bg-slate-200 text-slate-700'
+                          : statusClasses[eventStatus] || 'bg-white/90 text-slate-900'
                       }`}
                     >
                       {isPastEvent ? 'Past Event' : eventStatus}
                     </span>
                   </div>
-                  <h1 className="max-w-3xl text-xl font-bold md:text-3xl lg:text-4xl leading-tight">{event.title}</h1>
+                  <h1 className="max-w-3xl text-xl font-bold md:text-3xl lg:text-4xl leading-tight">
+                    {event.title}
+                  </h1>
                   <p className="mt-2 max-w-2xl text-xs font-medium text-white/90 md:text-sm lg:text-base">
                     {event.tagline}
                   </p>
                 </div>
                 {eventImages.length > 1 && (
-                  <div className="absolute inset-x-0 top-0 flex gap-2 overflow-x-auto p-4 no-scrollbar">
+                  <div
+                    className={`absolute inset-x-0 ${isPastEvent ? 'top-10' : 'top-0'} flex gap-2 overflow-x-auto p-4 no-scrollbar`}
+                  >
                     {eventImages.map((imageUrl, index) => (
                       <button
                         key={`${event._id}-image-${index + 1}`}
@@ -1308,13 +1321,18 @@ const EventDetailPage = ({ role = 'professional' }) => {
                   <div className="space-y-6">
                     <div className="grid grid-cols-2 gap-4 border-b border-slate-100 pb-5">
                       <div>
-                        <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400"> Limited Seats Left</p>
+                        <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-600">
+                          {' '}
+                          Limited Seats Left
+                        </p>
                         {/* <p className="mt-1 text-xl font-extrabold text-slate-900">
-                          {event.remainingSeats} <span className="text-sm font-medium text-slate-400">/ {event.capacity}</span>
+                          {event.remainingSeats} <span className="text-sm font-medium text-slate-600">/ {event.capacity}</span>
                         </p> */}
                       </div>
                       <div className="text-right">
-                        <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">Ticket Price</p>
+                        <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-600">
+                          Ticket Price
+                        </p>
                         <p className="mt-1 text-xl font-extrabold text-[#0d9488]">
                           {formatPrice(event)}
                         </p>
@@ -1327,8 +1345,12 @@ const EventDetailPage = ({ role = 'professional' }) => {
                           <Icon name="CalenderIcon" className="h-12 w-12 text-[#0d9488]" />
                         </div>
                         <div>
-                          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Date</p>
-                          <p className="text-sm font-semibold text-slate-700">{formatDate(schedule.date)}</p>
+                          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-600">
+                            Date
+                          </p>
+                          <p className="text-sm font-semibold text-slate-700">
+                            {formatDate(schedule.date)}
+                          </p>
                         </div>
                       </div>
                       <div className="flex items-center gap-3">
@@ -1336,8 +1358,12 @@ const EventDetailPage = ({ role = 'professional' }) => {
                           <Icon name="Clock" className="h-12 w-12 text-[#0d9488]" />
                         </div>
                         <div>
-                          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Time</p>
-                          <p className="text-sm font-semibold text-slate-700">{formatTimeRange(schedule.startTime, schedule.endTime)}</p>
+                          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-600">
+                            Time
+                          </p>
+                          <p className="text-sm font-semibold text-slate-700">
+                            {formatTimeRange(schedule.startTime, schedule.endTime)}
+                          </p>
                         </div>
                       </div>
                       <div className="flex items-start gap-3">
@@ -1345,8 +1371,12 @@ const EventDetailPage = ({ role = 'professional' }) => {
                           <Icon name="MapPin" className="h-14 w-14 text-[#0d9488]" />
                         </div>
                         <div>
-                          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Venue</p>
-                          <p className="text-sm font-semibold text-slate-700 leading-tight">{event.venueName}</p>
+                          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-600">
+                            Venue
+                          </p>
+                          <p className="text-sm font-semibold text-slate-700 leading-tight">
+                            {event.venueName}
+                          </p>
                         </div>
                       </div>
                       <div className="flex items-center gap-3">
@@ -1354,7 +1384,9 @@ const EventDetailPage = ({ role = 'professional' }) => {
                           <Icon name="User" className="h-12 w-12 text-[#0d9488]" />
                         </div>
                         <div>
-                          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Hosted By</p>
+                          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-600">
+                            Hosted By
+                          </p>
                           {/* <p className="text-sm font-semibold text-slate-700">{event.hostName}</p> */}
                           <p className="text-sm font-semibold text-slate-700">WorkLeisure</p>
                         </div>
@@ -1389,8 +1421,10 @@ const EventDetailPage = ({ role = 'professional' }) => {
                         <div className="mt-4 rounded-2xl border border-amber-200 bg-white p-4">
                           <div className="flex items-center justify-between gap-3">
                             <div>
-                              <p className="font-semibold text-slate-900">Requested Change Details</p>
-                              <p className="mt-1 text-xs uppercase tracking-[0.16em] text-slate-400">
+                              <p className="font-semibold text-slate-900">
+                                Requested Change Details
+                              </p>
+                              <p className="mt-1 text-xs uppercase tracking-[0.16em] text-slate-600">
                                 User Updated Details
                               </p>
                             </div>
@@ -1404,7 +1438,7 @@ const EventDetailPage = ({ role = 'professional' }) => {
                               {hasPendingChangeRequest ? 'Pending Admin Review' : 'Updated'}
                             </span>
                           </div>
-                          {/* <p className="mt-4 text-xs font-medium uppercase tracking-[0.14em] text-slate-400">
+                          {/* <p className="mt-4 text-xs font-medium uppercase tracking-[0.14em] text-slate-600">
                             Requested Fields
                           </p> */}
                           {requestedChangeFields.length ? (
@@ -1436,7 +1470,7 @@ const EventDetailPage = ({ role = 'professional' }) => {
                           {Array.isArray(event.changeRequest?.images) &&
                             event.changeRequest.images.length > 0 && (
                               <>
-                                <p className="mt-3 text-xs font-medium uppercase tracking-[0.14em] text-slate-400">
+                                <p className="mt-3 text-xs font-medium uppercase tracking-[0.14em] text-slate-600">
                                   Requested Images
                                 </p>
                                 <div className="mt-2 grid gap-2 sm:grid-cols-2">
@@ -1526,8 +1560,17 @@ const EventDetailPage = ({ role = 'professional' }) => {
                       </p>
                     )}
 
+                    {/*
+                      This whole form lives inside the 0.7fr sidebar of the hero row, so its usable
+                      width is well under 300px even on a wide desktop. Do NOT reintroduce `md:`
+                      grid columns anywhere below: those breakpoints key off the VIEWPORT, not this
+                      container, so they fire at ~768px and force tracks wider than the card —
+                      which spilled the coupon/offer fields out over the hero image.
+                      Use container-independent single-column layouts here, or move the form into
+                      the full-width section further down the page.
+                    */}
                     {showChangeRequestForm && canRequestChange && (
-                      <div className="rounded-3xl border border-[#0d9488]/15 bg-gradient-to-br from-[#f8fffe] to-white p-5 shadow-sm">
+                      <div className="min-w-0 rounded-3xl border border-[#0d9488]/15 bg-gradient-to-br from-[#f8fffe] to-white p-5 shadow-sm">
                         <p className="text-sm font-semibold text-slate-900">Request Event Change</p>
                         <p className="mt-1 text-xs leading-6 text-slate-500">
                           Choose the part you want to update, then fill only those fields. Admin
@@ -1546,10 +1589,14 @@ const EventDetailPage = ({ role = 'professional' }) => {
                                       ? prev.sections
                                       : [];
                                     if (currentSections.includes(section)) {
-                                      const nextRequestedFields = { ...(prev.requestedFields || {}) };
-                                      (CHANGE_REQUEST_SECTION_FIELDS[section] || []).forEach((field) => {
-                                        delete nextRequestedFields[field.key];
-                                      });
+                                      const nextRequestedFields = {
+                                        ...(prev.requestedFields || {}),
+                                      };
+                                      (CHANGE_REQUEST_SECTION_FIELDS[section] || []).forEach(
+                                        (field) => {
+                                          delete nextRequestedFields[field.key];
+                                        },
+                                      );
                                       return {
                                         ...prev,
                                         sections: currentSections.filter((s) => s !== section),
@@ -1584,9 +1631,9 @@ const EventDetailPage = ({ role = 'professional' }) => {
                             >
                               <p className="text-sm font-semibold text-slate-900">{section}</p>
                               {section === 'Venue' && (
-                                <div className="mt-3 grid gap-4 md:grid-cols-2">
+                                <div className="mt-3 grid gap-4">
                                   <div className="md:col-span-1">
-                                    <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">
+                                    <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-slate-600">
                                       Venue
                                     </label>
                                     <Select
@@ -1612,11 +1659,13 @@ const EventDetailPage = ({ role = 'professional' }) => {
                                   {(changeRequestForm.requestedFields?.venueSelection ||
                                     'direct-entry') === 'partner-venue' ? (
                                     <div className="md:col-span-1">
-                                      <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">
+                                      <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-slate-600">
                                         Partner Venue
                                       </label>
                                       <Select
-                                        value={changeRequestForm.requestedFields?.venueId || undefined}
+                                        value={
+                                          changeRequestForm.requestedFields?.venueId || undefined
+                                        }
                                         onValueChange={handleRequestPartnerVenuePick}
                                         variant="modern"
                                       >
@@ -1647,7 +1696,9 @@ const EventDetailPage = ({ role = 'professional' }) => {
                                     changeRequestForm.requestedFields?.enableCoupons || 'No';
                                   if (
                                     field.key === 'customCategory' &&
-                                    !(Array.isArray(changeRequestForm.requestedFields?.categorySelection)
+                                    !(Array.isArray(
+                                      changeRequestForm.requestedFields?.categorySelection,
+                                    )
                                       ? changeRequestForm.requestedFields.categorySelection.includes(
                                           CATEGORY_OTHER_OPTION,
                                         )
@@ -1656,7 +1707,11 @@ const EventDetailPage = ({ role = 'professional' }) => {
                                     return null;
                                   }
 
-                                  if (section === 'Price / Offers' && field.key === 'price' && pricingType !== 'Paid') {
+                                  if (
+                                    section === 'Price / Offers' &&
+                                    field.key === 'price' &&
+                                    pricingType !== 'Paid'
+                                  ) {
                                     return null;
                                   }
                                   if (
@@ -1665,17 +1720,14 @@ const EventDetailPage = ({ role = 'professional' }) => {
                                   ) {
                                     return null;
                                   }
-                                  if (
-                                    section === 'Price / Offers' &&
-                                    field.key === 'coupons'
-                                  ) {
+                                  if (section === 'Price / Offers' && field.key === 'coupons') {
                                     return null;
                                   }
 
                                   if (field.type === 'category-select') {
                                     return (
                                       <div key={field.key}>
-                                        <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">
+                                        <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-slate-600">
                                           {field.label}
                                         </label>
                                         <Select
@@ -1702,7 +1754,8 @@ const EventDetailPage = ({ role = 'professional' }) => {
                                             ].map((category) => {
                                               const isSelected = (
                                                 Array.isArray(
-                                                  changeRequestForm.requestedFields?.categorySelection,
+                                                  changeRequestForm.requestedFields
+                                                    ?.categorySelection,
                                                 )
                                                   ? changeRequestForm.requestedFields
                                                       .categorySelection
@@ -1747,7 +1800,7 @@ const EventDetailPage = ({ role = 'professional' }) => {
                                   if (field.type === 'textarea') {
                                     return (
                                       <div key={field.key}>
-                                        <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">
+                                        <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-slate-600">
                                           {field.label}
                                         </label>
                                         <textarea
@@ -1766,7 +1819,7 @@ const EventDetailPage = ({ role = 'professional' }) => {
                                   if (field.type === 'date-picker') {
                                     return (
                                       <div key={field.key}>
-                                        <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">
+                                        <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-slate-600">
                                           {field.label}
                                         </label>
                                         <div className="w-full rounded-2xl border border-slate-200 bg-white px-2 py-1 outline-none transition focus-within:border-[#0d9488] focus-within:ring-4 focus-within:ring-[#0d9488]/15">
@@ -1786,7 +1839,7 @@ const EventDetailPage = ({ role = 'professional' }) => {
                                   if (field.type === 'time-picker') {
                                     return (
                                       <div key={field.key}>
-                                        <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">
+                                        <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-slate-600">
                                           {field.label}
                                         </label>
                                         <div className={pickerWrapperClass}>
@@ -1808,7 +1861,7 @@ const EventDetailPage = ({ role = 'professional' }) => {
                                   if (field.type === 'select') {
                                     return (
                                       <div key={field.key}>
-                                        <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">
+                                        <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-slate-600">
                                           {field.label}
                                         </label>
                                         <Select
@@ -1848,10 +1901,10 @@ const EventDetailPage = ({ role = 'professional' }) => {
                                           {offerTiers.map((tier, index) => (
                                             <div
                                               key={`request-offer-tier-${index + 1}`}
-                                              className="grid gap-3 md:grid-cols-[1fr_1fr_auto]"
+                                              className="grid gap-3"
                                             >
                                               <div>
-                                                <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">
+                                                <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-slate-600">
                                                   Number of People
                                                 </label>
                                                 <input
@@ -1871,7 +1924,7 @@ const EventDetailPage = ({ role = 'professional' }) => {
                                                 />
                                               </div>
                                               <div>
-                                                <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">
+                                                <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-slate-600">
                                                   Price Per Person
                                                 </label>
                                                 <input
@@ -1924,7 +1977,10 @@ const EventDetailPage = ({ role = 'professional' }) => {
                                     return (
                                       <div key={field.key} className="space-y-4">
                                         {coupons.map((coupon, index) => (
-                                          <div key={`request-coupon-${index + 1}`} className={cardClass}>
+                                          <div
+                                            key={`request-coupon-${index + 1}`}
+                                            className={cardClass}
+                                          >
                                             <div className="mb-4 flex items-center justify-between">
                                               <h3 className="text-sm font-semibold text-slate-800">
                                                 Coupon {index + 1}
@@ -1939,31 +1995,46 @@ const EventDetailPage = ({ role = 'professional' }) => {
                                                 </button>
                                               )}
                                             </div>
-                                            <div className="grid gap-4 md:grid-cols-2">
+                                            <div className="grid gap-4">
                                               <div className="md:col-span-2">
-                                                <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">
+                                                <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-slate-600">
                                                   Coupon Code
                                                 </label>
                                                 <input
                                                   type="text"
                                                   value={coupon.code}
                                                   onChange={(e) =>
-                                                    updateRequestedCoupon(index, 'code', e.target.value)
+                                                    updateRequestedCoupon(
+                                                      index,
+                                                      'code',
+                                                      e.target.value,
+                                                    )
                                                   }
                                                   placeholder="E.g. INDULGE100"
                                                   className={inputClass}
                                                 />
                                               </div>
                                               <div>
-                                                <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">
+                                                <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-slate-600">
                                                   Discount Type
                                                 </label>
                                                 <Select
                                                   value={coupon.discountType}
                                                   onValueChange={(value) => {
-                                                    updateRequestedCoupon(index, 'discountType', value);
-                                                    if (value === 'Percentage' && Number(coupon.discountValue || 0) > 100) {
-                                                      updateRequestedCoupon(index, 'discountValue', '100');
+                                                    updateRequestedCoupon(
+                                                      index,
+                                                      'discountType',
+                                                      value,
+                                                    );
+                                                    if (
+                                                      value === 'Percentage' &&
+                                                      Number(coupon.discountValue || 0) > 100
+                                                    ) {
+                                                      updateRequestedCoupon(
+                                                        index,
+                                                        'discountValue',
+                                                        '100',
+                                                      );
                                                     }
                                                   }}
                                                   variant="modern"
@@ -1972,35 +2043,51 @@ const EventDetailPage = ({ role = 'professional' }) => {
                                                     <SelectValue placeholder="Select type" />
                                                   </SelectTrigger>
                                                   <SelectContent>
-                                                    <SelectItem value="Percentage">Percentage</SelectItem>
+                                                    <SelectItem value="Percentage">
+                                                      Percentage
+                                                    </SelectItem>
                                                     <SelectItem value="Value">Value</SelectItem>
                                                   </SelectContent>
                                                 </Select>
                                               </div>
                                               <div>
-                                                <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">
+                                                <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-slate-600">
                                                   Discount Value
                                                 </label>
                                                 <input
                                                   type="number"
                                                   min="0"
-                                                  max={coupon.discountType === 'Value' ? undefined : 100}
+                                                  max={
+                                                    coupon.discountType === 'Value'
+                                                      ? undefined
+                                                      : 100
+                                                  }
                                                   value={coupon.discountValue}
                                                   onChange={(e) => {
                                                     let val = e.target.value;
-                                                    if (coupon.discountType === 'Percentage' && Number(val) > 100) {
+                                                    if (
+                                                      coupon.discountType === 'Percentage' &&
+                                                      Number(val) > 100
+                                                    ) {
                                                       val = '100';
                                                     }
-                                                    updateRequestedCoupon(index, 'discountValue', val);
+                                                    updateRequestedCoupon(
+                                                      index,
+                                                      'discountValue',
+                                                      val,
+                                                    );
                                                   }}
                                                   className={inputClass}
                                                 />
-                                                {coupon.discountType === 'Percentage' && Number(coupon.discountValue) > 100 && (
-                                                  <p className="mt-1 text-xs text-red-500">Cannot exceed 100%</p>
-                                                )}
+                                                {coupon.discountType === 'Percentage' &&
+                                                  Number(coupon.discountValue) > 100 && (
+                                                    <p className="mt-1 text-xs text-red-500">
+                                                      Cannot exceed 100%
+                                                    </p>
+                                                  )}
                                               </div>
                                               <div>
-                                                <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">
+                                                <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-slate-600">
                                                   Max Total Uses
                                                 </label>
                                                 <input
@@ -2018,7 +2105,7 @@ const EventDetailPage = ({ role = 'professional' }) => {
                                                 />
                                               </div>
                                               <div>
-                                                <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">
+                                                <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-slate-600">
                                                   Max Uses Per User
                                                 </label>
                                                 <input
@@ -2036,7 +2123,7 @@ const EventDetailPage = ({ role = 'professional' }) => {
                                                 />
                                               </div>
                                               <div className="md:col-span-2">
-                                                <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">
+                                                <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-slate-600">
                                                   Expiry Date & Time
                                                 </label>
                                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -2045,7 +2132,8 @@ const EventDetailPage = ({ role = 'professional' }) => {
                                                       value={coupon.expiryDate || null}
                                                       minDate={today}
                                                       maxDate={
-                                                        changeRequestForm.requestedFields?.date || null
+                                                        changeRequestForm.requestedFields?.date ||
+                                                        null
                                                       }
                                                       theme="light"
                                                       onChange={(value) =>
@@ -2106,7 +2194,7 @@ const EventDetailPage = ({ role = 'professional' }) => {
 
                                   return (
                                     <div key={field.key}>
-                                      <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">
+                                      <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-slate-600">
                                         {field.label}
                                       </label>
                                       <input
@@ -2124,23 +2212,26 @@ const EventDetailPage = ({ role = 'professional' }) => {
                               </div>
                               {section === 'Price / Offers' &&
                                 changeRequestForm.requestedFields?.pricingType === 'Paid' &&
-                                changeRequestForm.requestedFields?.enableGroupingOffers === 'Yes' && (
+                                changeRequestForm.requestedFields?.enableGroupingOffers ===
+                                  'Yes' && (
                                   <div className="mt-4">
-                                    <p className="mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">
+                                    <p className="mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-slate-600">
                                       Grouping Offer Details
                                     </p>
                                     <div className={cardClass}>
                                       <div className="space-y-4">
-                                        {(Array.isArray(changeRequestForm.requestedFields?.offerTiers)
+                                        {(Array.isArray(
+                                          changeRequestForm.requestedFields?.offerTiers,
+                                        )
                                           ? changeRequestForm.requestedFields.offerTiers
                                           : DEFAULT_REQUEST_OFFER_TIERS
                                         ).map((tier, index) => (
                                           <div
                                             key={`request-offer-tier-extra-${index + 1}`}
-                                            className="grid gap-3 md:grid-cols-[1fr_1fr_auto]"
+                                            className="grid gap-3"
                                           >
                                             <div>
-                                              <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">
+                                              <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-slate-600">
                                                 Number of People
                                               </label>
                                               <input
@@ -2150,13 +2241,17 @@ const EventDetailPage = ({ role = 'professional' }) => {
                                                 placeholder="Minimum 2"
                                                 value={tier.people}
                                                 onChange={(e) =>
-                                                  updateRequestedOfferTier(index, 'people', e.target.value)
+                                                  updateRequestedOfferTier(
+                                                    index,
+                                                    'people',
+                                                    e.target.value,
+                                                  )
                                                 }
                                                 className={inputClass}
                                               />
                                             </div>
                                             <div>
-                                              <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">
+                                              <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-slate-600">
                                                 Price Per Person
                                               </label>
                                               <input
@@ -2165,7 +2260,11 @@ const EventDetailPage = ({ role = 'professional' }) => {
                                                 placeholder="Enter price"
                                                 value={tier.price}
                                                 onChange={(e) =>
-                                                  updateRequestedOfferTier(index, 'price', e.target.value)
+                                                  updateRequestedOfferTier(
+                                                    index,
+                                                    'price',
+                                                    e.target.value,
+                                                  )
                                                 }
                                                 className={inputClass}
                                               />
@@ -2198,7 +2297,7 @@ const EventDetailPage = ({ role = 'professional' }) => {
                                 changeRequestForm.requestedFields?.pricingType === 'Paid' &&
                                 changeRequestForm.requestedFields?.enableCoupons === 'Yes' && (
                                   <div className="mt-4">
-                                    <p className="mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">
+                                    <p className="mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-slate-600">
                                       Coupon Details
                                     </p>
                                     <div className="space-y-4">
@@ -2206,7 +2305,10 @@ const EventDetailPage = ({ role = 'professional' }) => {
                                         ? changeRequestForm.requestedFields.coupons
                                         : DEFAULT_REQUEST_COUPONS
                                       ).map((coupon, index) => (
-                                        <div key={`request-coupon-extra-${index + 1}`} className={cardClass}>
+                                        <div
+                                          key={`request-coupon-extra-${index + 1}`}
+                                          className={cardClass}
+                                        >
                                           <div className="mb-4 flex items-center justify-between">
                                             <h3 className="text-sm font-semibold text-slate-800">
                                               Coupon {index + 1}
@@ -2221,31 +2323,46 @@ const EventDetailPage = ({ role = 'professional' }) => {
                                               </button>
                                             )}
                                           </div>
-                                          <div className="grid gap-4 md:grid-cols-2">
+                                          <div className="grid gap-4">
                                             <div className="md:col-span-2">
-                                              <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">
+                                              <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-slate-600">
                                                 Coupon Code
                                               </label>
                                               <input
                                                 type="text"
                                                 value={coupon.code}
                                                 onChange={(e) =>
-                                                  updateRequestedCoupon(index, 'code', e.target.value)
+                                                  updateRequestedCoupon(
+                                                    index,
+                                                    'code',
+                                                    e.target.value,
+                                                  )
                                                 }
                                                 placeholder="E.g. INDULGE100"
                                                 className={inputClass}
                                               />
                                             </div>
                                             <div>
-                                              <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">
+                                              <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-slate-600">
                                                 Discount Type
                                               </label>
                                               <Select
                                                 value={coupon.discountType}
                                                 onValueChange={(value) => {
-                                                  updateRequestedCoupon(index, 'discountType', value);
-                                                  if (value === 'Percentage' && Number(coupon.discountValue || 0) > 100) {
-                                                    updateRequestedCoupon(index, 'discountValue', '100');
+                                                  updateRequestedCoupon(
+                                                    index,
+                                                    'discountType',
+                                                    value,
+                                                  );
+                                                  if (
+                                                    value === 'Percentage' &&
+                                                    Number(coupon.discountValue || 0) > 100
+                                                  ) {
+                                                    updateRequestedCoupon(
+                                                      index,
+                                                      'discountValue',
+                                                      '100',
+                                                    );
                                                   }
                                                 }}
                                                 variant="modern"
@@ -2254,32 +2371,46 @@ const EventDetailPage = ({ role = 'professional' }) => {
                                                   <SelectValue placeholder="Select type" />
                                                 </SelectTrigger>
                                                 <SelectContent>
-                                                  <SelectItem value="Percentage">Percentage</SelectItem>
+                                                  <SelectItem value="Percentage">
+                                                    Percentage
+                                                  </SelectItem>
                                                   <SelectItem value="Value">Value</SelectItem>
                                                 </SelectContent>
                                               </Select>
                                             </div>
                                             <div>
-                                              <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">
+                                              <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-slate-600">
                                                 Discount Value
                                               </label>
                                               <input
                                                 type="number"
                                                 min="0"
-                                                max={coupon.discountType === 'Value' ? undefined : 100}
+                                                max={
+                                                  coupon.discountType === 'Value' ? undefined : 100
+                                                }
                                                 value={coupon.discountValue}
                                                 onChange={(e) => {
                                                   let val = e.target.value;
-                                                  if (coupon.discountType === 'Percentage' && Number(val) > 100) {
+                                                  if (
+                                                    coupon.discountType === 'Percentage' &&
+                                                    Number(val) > 100
+                                                  ) {
                                                     val = '100';
                                                   }
-                                                  updateRequestedCoupon(index, 'discountValue', val);
+                                                  updateRequestedCoupon(
+                                                    index,
+                                                    'discountValue',
+                                                    val,
+                                                  );
                                                 }}
                                                 className={inputClass}
                                               />
-                                              {coupon.discountType === 'Percentage' && Number(coupon.discountValue) > 100 && (
-                                                <p className="mt-1 text-xs text-red-500">Cannot exceed 100%</p>
-                                              )}
+                                              {coupon.discountType === 'Percentage' &&
+                                                Number(coupon.discountValue) > 100 && (
+                                                  <p className="mt-1 text-xs text-red-500">
+                                                    Cannot exceed 100%
+                                                  </p>
+                                                )}
                                             </div>
                                           </div>
                                         </div>
@@ -2397,9 +2528,67 @@ const EventDetailPage = ({ role = 'professional' }) => {
                       Ticketing & Offers
                     </h2>
                     <div className="mt-5 space-y-5">
-                      {event.groupingOffers?.length && event.visibility !== 'invite_only' ? (
+                      {/* `ticketTiers` is the source of truth once a host uses the tier editor —
+                          `groupingOffers` is always [] at that point (CreateEvent.jsx), so it must
+                          be checked first or every tiered event falls through to "No grouping
+                          offers added." even though it has real tiers/offers. */}
+                      {event.ticketTiers?.length > 0 && event.visibility !== 'invite_only' ? (
                         <div>
-                          <p className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Grouping offers</p>
+                          <p className="text-xs font-bold uppercase tracking-wider text-slate-600 mb-3">
+                            Ticket categories
+                          </p>
+                          <div className="grid gap-3 sm:grid-cols-2">
+                            {event.ticketTiers.map((tier) => {
+                              const tierOffers = (
+                                Array.isArray(tier.groupingOffers) ? tier.groupingOffers : []
+                              )
+                                .slice()
+                                .sort((a, b) => Number(a.people || 0) - Number(b.people || 0));
+
+                              return (
+                                <div
+                                  key={tier._id || tier.categoryName}
+                                  className="rounded-xl border border-slate-100 bg-slate-50/50 p-4 transition-hover hover:border-[#0d9488]/20"
+                                >
+                                  <div className="flex items-center justify-between">
+                                    <span className="font-bold text-slate-900">
+                                      {tier.categoryName}
+                                    </span>
+                                    <span className="text-[#0d9488] font-bold">
+                                      {formatCurrency(tier.price)}
+                                    </span>
+                                  </div>
+                                  {(tier.description || tier.perks?.length > 0) && (
+                                    <div className="mt-2">
+                                      <TierPerksList
+                                        description={tier.description}
+                                        perks={tier.perks}
+                                      />
+                                    </div>
+                                  )}
+                                  {tierOffers.length > 0 && (
+                                    <ul className="mt-2 space-y-0.5">
+                                      {tierOffers.map((offer, offerIndex) => (
+                                        <li
+                                          key={`${tier._id || tier.categoryName}-offer-${offerIndex}`}
+                                          className="text-xs font-medium text-[#0d9488]"
+                                        >
+                                          {offer.people}+ people: {formatCurrency(offer.price)}
+                                          /seat
+                                        </li>
+                                      ))}
+                                    </ul>
+                                  )}
+                                </div>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      ) : event.groupingOffers?.length && event.visibility !== 'invite_only' ? (
+                        <div>
+                          <p className="text-xs font-bold uppercase tracking-wider text-slate-600 mb-3">
+                            Grouping offers
+                          </p>
                           <div className="grid gap-3 sm:grid-cols-2">
                             {event.groupingOffers.map((offer) => (
                               <div
@@ -2407,8 +2596,13 @@ const EventDetailPage = ({ role = 'professional' }) => {
                                 className="rounded-xl border border-slate-100 bg-slate-50/50 p-4 transition-hover hover:border-[#0d9488]/20"
                               >
                                 <div className="flex items-center justify-between">
-                                  <span className="font-bold text-slate-900">{offer.people} Seats</span>
-                                  <span className="text-[#0d9488] font-bold">{formatCurrency(offer.price)} <span className="text-[10px] text-slate-400">/pp</span></span>
+                                  <span className="font-bold text-slate-900">
+                                    {offer.people} Seats
+                                  </span>
+                                  <span className="text-[#0d9488] font-bold">
+                                    {formatCurrency(offer.price)}{' '}
+                                    <span className="text-[10px] text-slate-600">/pp</span>
+                                  </span>
                                 </div>
                               </div>
                             ))}
@@ -2420,15 +2614,16 @@ const EventDetailPage = ({ role = 'professional' }) => {
 
                       {visibleCoupons.length ? (
                         <div className="border-t border-slate-50 pt-5">
-                          <p className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Available coupons</p>
+                          <p className="text-xs font-bold uppercase tracking-wider text-slate-600 mb-3">
+                            Available coupons
+                          </p>
                           <div className="grid gap-3">
                             {visibleCoupons.map((coupon) => {
                               const expiryDateTime = getCouponExpiryDateTime(coupon);
                               const isExpired = Boolean(
-                                expiryDateTime &&
-                                new Date(expiryDateTime) < new Date()
+                                expiryDateTime && new Date(expiryDateTime) < new Date(),
                               );
-                              
+
                               return (
                                 <div
                                   key={coupon.id || coupon.code}
@@ -2441,40 +2636,57 @@ const EventDetailPage = ({ role = 'professional' }) => {
                                       </div>
                                       <div className="flex gap-1">
                                         {isExpired && (
-                                          <span className="rounded-full bg-red-50 px-2 py-0.5 text-[10px] font-bold text-red-500">Expired</span>
+                                          <span className="rounded-full bg-red-50 px-2 py-0.5 text-[10px] font-bold text-red-500">
+                                            Expired
+                                          </span>
                                         )}
                                         {!coupon.isActive && (
-                                          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-500">Inactive</span>
+                                          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-500">
+                                            Inactive
+                                          </span>
                                         )}
                                         {coupon.isHidden && (
-                                          <span className="rounded-full bg-purple-50 px-2 py-0.5 text-[10px] font-bold text-purple-600">Hidden</span>
+                                          <span className="rounded-full bg-purple-50 px-2 py-0.5 text-[10px] font-bold text-purple-600">
+                                            Hidden
+                                          </span>
                                         )}
                                       </div>
                                     </div>
                                     <p className="text-sm font-bold text-slate-900">
-                                      {coupon.discountType === 'Percentage'
-                                        ? `${coupon.discountValue}% OFF`
-                                        : `${formatCurrency(coupon.discountValue)} OFF`}
+                                      {getCouponDiscountLabel(coupon)}
                                     </p>
                                   </div>
-                                  
+
                                   {canViewFullCouponDetails ? (
                                     <div className="mt-4 grid grid-cols-2 gap-y-3 border-t border-slate-50 pt-3 text-[11px]">
                                       <div>
-                                        <p className="font-bold uppercase tracking-wider text-slate-400">Expiry</p>
-                                        <p className="mt-0.5 font-semibold text-slate-600">{getCouponExpiryDateTime(coupon) ? formatCouponExpiryDate(getCouponExpiryDateTime(coupon)) : 'No expiry'}</p>
+                                        <p className="font-bold uppercase tracking-wider text-slate-600">
+                                          Expiry
+                                        </p>
+                                        <p className="mt-0.5 font-semibold text-slate-600">
+                                          {getCouponExpiryDateTime(coupon)
+                                            ? formatCouponExpiryDate(
+                                                getCouponExpiryDateTime(coupon),
+                                              )
+                                            : 'No expiry'}
+                                        </p>
                                       </div>
                                       <div>
-                                        <p className="font-bold uppercase tracking-wider text-slate-400">Max Uses</p>
-                                        <p className="mt-0.5 font-semibold text-slate-600">{coupon.maxTotalUses ?? 'Unlimited'}</p>
+                                        <p className="font-bold uppercase tracking-wider text-slate-600">
+                                          Max Uses
+                                        </p>
+                                        <p className="mt-0.5 font-semibold text-slate-600">
+                                          {coupon.maxTotalUses ?? 'Unlimited'}
+                                        </p>
                                       </div>
                                     </div>
+                                  ) : getCouponExpiryDateTime(coupon) ? (
+                                    <p className="mt-2 text-sm text-slate-500">
+                                      Valid until{' '}
+                                      {formatCouponExpiryDate(getCouponExpiryDateTime(coupon))}
+                                    </p>
                                   ) : (
-                                    getCouponExpiryDateTime(coupon) ? (
-                                      <p className="mt-2 text-sm text-slate-500">Valid until {formatCouponExpiryDate(getCouponExpiryDateTime(coupon))}</p>
-                                    ) : (
-                                      <p className="mt-2 text-sm text-slate-500">No expiry</p>
-                                    )
+                                    <p className="mt-2 text-sm text-slate-500">No expiry</p>
                                   )}
                                 </div>
                               );
@@ -2524,7 +2736,9 @@ const EventDetailPage = ({ role = 'professional' }) => {
                           key={`${event._id || 'faq'}-${index + 1}`}
                           className="rounded-xl border border-slate-50 bg-slate-50/30 p-4"
                         >
-                          <p className="text-xs font-bold text-[#0d9488] uppercase tracking-wider mb-1">Q{index + 1}</p>
+                          <p className="text-xs font-bold text-[#0d9488] uppercase tracking-wider mb-1">
+                            Q{index + 1}
+                          </p>
                           <p className="text-sm font-bold text-slate-900 mb-3">{item.question}</p>
                           <div className="h-px bg-slate-100 mb-3" />
                           <p className="text-xs leading-relaxed text-slate-600">{item.answer}</p>
@@ -2533,10 +2747,18 @@ const EventDetailPage = ({ role = 'professional' }) => {
                       {participantFaq.length > INITIAL_FAQ_VISIBLE_COUNT && (
                         <button
                           type="button"
-                          onClick={() => setVisibleFaqCount(prev => prev >= participantFaq.length ? INITIAL_FAQ_VISIBLE_COUNT : participantFaq.length)}
-                          className="w-full rounded-xl border border-slate-200 py-2 text-[10px] font-bold uppercase tracking-widest text-slate-400 hover:bg-slate-50 hover:text-slate-600 transition-colors"
+                          onClick={() =>
+                            setVisibleFaqCount((prev) =>
+                              prev >= participantFaq.length
+                                ? INITIAL_FAQ_VISIBLE_COUNT
+                                : participantFaq.length,
+                            )
+                          }
+                          className="w-full rounded-xl border border-slate-200 py-2 text-[10px] font-bold uppercase tracking-widest text-slate-600 hover:bg-slate-50 hover:text-slate-600 transition-colors"
                         >
-                          {visibleFaqCount >= participantFaq.length ? 'Show Less' : `+ ${participantFaq.length - visibleFaqCount} More Questions`}
+                          {visibleFaqCount >= participantFaq.length
+                            ? 'Show Less'
+                            : `+ ${participantFaq.length - visibleFaqCount} More Questions`}
                         </button>
                       )}
                     </div>
@@ -2552,10 +2774,9 @@ const EventDetailPage = ({ role = 'professional' }) => {
                       Admin Actions
                     </h2>
                     <div className="space-y-6">
-                      
                       {/* Attendees List Section */}
                       <div className="rounded-xl border border-slate-100 bg-slate-50/50 p-4">
-                        <button 
+                        <button
                           onClick={() => setShowAttendees(!showAttendees)}
                           className="flex w-full items-center justify-between text-sm font-bold text-slate-800"
                         >
@@ -2563,9 +2784,12 @@ const EventDetailPage = ({ role = 'professional' }) => {
                             <Icon name="User" className="h-4 w-4 text-[#0d9488]" />
                             Registered Attendees ({event.attendees?.length || 0})
                           </div>
-                          <Icon name={showAttendees ? "ChevronUp" : "ChevronDown"} className="h-4 w-4 text-slate-500" />
+                          <Icon
+                            name={showAttendees ? 'ChevronUp' : 'ChevronDown'}
+                            className="h-4 w-4 text-slate-500"
+                          />
                         </button>
-                        
+
                         {showAttendees && (
                           <div className="mt-4 max-h-[300px] overflow-y-auto rounded-lg border border-slate-200 bg-white">
                             {event.attendees?.length > 0 ? (
@@ -2579,14 +2803,23 @@ const EventDetailPage = ({ role = 'professional' }) => {
                                 </thead>
                                 <tbody className="divide-y divide-slate-100">
                                   {event.attendees.map((attendee) => (
-                                    <tr key={attendee._id} className="hover:bg-slate-50/50 transition-colors">
+                                    <tr
+                                      key={attendee._id}
+                                      className="hover:bg-slate-50/50 transition-colors"
+                                    >
                                       <td className="px-4 py-3">
-                                        <p className="font-semibold text-slate-800">{attendee.userId?.name || 'Unknown User'}</p>
-                                        <p className="text-[10px] text-slate-500">{attendee.userId?.email || '-'}</p>
+                                        <p className="font-semibold text-slate-800">
+                                          {attendee.userId?.name || 'Unknown User'}
+                                        </p>
+                                        <p className="text-[10px] text-slate-500">
+                                          {attendee.userId?.email || '-'}
+                                        </p>
                                       </td>
                                       <td className="px-4 py-3">
                                         <div className="flex flex-col gap-1">
-                                          <span className={`inline-flex w-max rounded-full px-2 py-0.5 text-[10px] font-bold ${attendee.joinedStatus === 'Confirmed' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-700'}`}>
+                                          <span
+                                            className={`inline-flex w-max rounded-full px-2 py-0.5 text-[10px] font-bold ${attendee.joinedStatus === 'Confirmed' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-700'}`}
+                                          >
                                             {attendee.joinedStatus}
                                           </span>
                                           {attendee.checkedIn && (
@@ -2597,8 +2830,14 @@ const EventDetailPage = ({ role = 'professional' }) => {
                                         </div>
                                       </td>
                                       <td className="px-4 py-3 text-right">
-                                        <p className="font-semibold text-slate-800">{attendee.totalAmount > 0 ? formatCurrency(attendee.totalAmount) : 'Free'}</p>
-                                        <p className="text-[10px] text-slate-500">{attendee.paymentStatus}</p>
+                                        <p className="font-semibold text-slate-800">
+                                          {attendee.totalAmount > 0
+                                            ? formatCurrency(attendee.totalAmount)
+                                            : 'Free'}
+                                        </p>
+                                        <p className="text-[10px] text-slate-500">
+                                          {attendee.paymentStatus}
+                                        </p>
                                       </td>
                                     </tr>
                                   ))}
@@ -2621,7 +2860,9 @@ const EventDetailPage = ({ role = 'professional' }) => {
                         </div>
                         <div className="grid grid-cols-2 gap-3 mb-3">
                           <div>
-                            <label className="mb-1.5 block text-[10px] font-bold uppercase tracking-wider text-slate-500">From Date</label>
+                            <label className="mb-1.5 block text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                              From Date
+                            </label>
                             <input
                               type="date"
                               value={exportStartDate}
@@ -2630,7 +2871,9 @@ const EventDetailPage = ({ role = 'professional' }) => {
                             />
                           </div>
                           <div>
-                            <label className="mb-1.5 block text-[10px] font-bold uppercase tracking-wider text-slate-500">To Date</label>
+                            <label className="mb-1.5 block text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                              To Date
+                            </label>
                             <input
                               type="date"
                               value={exportEndDate}
@@ -2654,14 +2897,20 @@ const EventDetailPage = ({ role = 'professional' }) => {
                           <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2">
                               <Icon name="Mail" className="h-4 w-4 text-[#0d9488]" />
-                              <h3 className="text-sm font-bold text-[#0f766e]">Invite Management</h3>
+                              <h3 className="text-sm font-bold text-[#0f766e]">
+                                Invite Management
+                              </h3>
                             </div>
-                            <span className="rounded-full bg-[#0d9488] px-2.5 py-0.5 text-[10px] font-bold text-white uppercase tracking-wider">Invite Only Event</span>
+                            <span className="rounded-full bg-[#0d9488] px-2.5 py-0.5 text-[10px] font-bold text-white uppercase tracking-wider">
+                              Invite Only Event
+                            </span>
                           </div>
-                          
+
                           <div className="space-y-3">
                             <div>
-                              <label className="mb-1.5 block text-[10px] font-bold uppercase tracking-wider text-slate-500">Send New Invites</label>
+                              <label className="mb-1.5 block text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                                Send New Invites
+                              </label>
                               <textarea
                                 value={inviteEmailsText}
                                 onChange={(e) => setInviteEmailsText(e.target.value)}
@@ -2678,86 +2927,143 @@ const EventDetailPage = ({ role = 'professional' }) => {
                             </Button>
                           </div>
 
-                          {invitesResponse?.data?.filter(i => i.status === 'requested').length > 0 && (
+                          {invitesResponse?.data?.filter((i) => i.status === 'requested').length >
+                            0 && (
                             <div className="mt-4 pt-4 border-t border-[#0d9488]/10">
-                              <h4 className="mb-3 text-[10px] font-bold uppercase tracking-wider text-slate-500">Invite Requests ({invitesResponse.data.filter(i => i.status === 'requested').length})</h4>
+                              <h4 className="mb-3 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                                Invite Requests (
+                                {
+                                  invitesResponse.data.filter((i) => i.status === 'requested')
+                                    .length
+                                }
+                                )
+                              </h4>
                               <div className="max-h-[250px] overflow-y-auto space-y-2">
-                                {invitesResponse.data.filter(i => i.status === 'requested').map(invite => (
-                                  <div key={invite._id} className="flex items-center justify-between rounded-lg border border-slate-100 bg-white p-2.5 shadow-sm">
-                                    <div className="min-w-0 flex-1 mr-3">
-                                      <p className="truncate text-xs font-semibold text-slate-800">{invite.email}</p>
-                                      {invite.userNote && (
-                                        <p className="text-[10px] text-slate-500 italic mt-0.5 break-all">"{invite.userNote}"</p>
-                                      )}
-                                      <div className="mt-0.5 flex gap-2">
-                                        <span className="inline-flex items-center rounded-full px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider bg-blue-100 text-blue-700">
-                                          Requested
-                                        </span>
+                                {invitesResponse.data
+                                  .filter((i) => i.status === 'requested')
+                                  .map((invite) => (
+                                    <div
+                                      key={invite._id}
+                                      className="flex items-center justify-between rounded-lg border border-slate-100 bg-white p-2.5 shadow-sm"
+                                    >
+                                      <div className="min-w-0 flex-1 mr-3">
+                                        <p className="truncate text-xs font-semibold text-slate-800">
+                                          {invite.email}
+                                        </p>
+                                        {invite.userNote && (
+                                          <p className="text-[10px] text-slate-500 italic mt-0.5 break-all">
+                                            "{invite.userNote}"
+                                          </p>
+                                        )}
+                                        <div className="mt-0.5 flex gap-2">
+                                          <span className="inline-flex items-center rounded-full px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider bg-blue-100 text-blue-700">
+                                            Requested
+                                          </span>
+                                        </div>
+                                      </div>
+                                      <div className="flex items-center gap-2">
+                                        <button
+                                          onClick={() =>
+                                            sendEventInvites({
+                                              eventId: event._id,
+                                              emails: [invite.email],
+                                            })
+                                              .unwrap()
+                                              .then(() => {
+                                                toastService.success('Invite approved and sent!');
+                                                refetchInvites();
+                                              })
+                                              .catch((err) =>
+                                                toastService.error(
+                                                  err?.data?.message || 'Failed to approve invite',
+                                                ),
+                                              )
+                                          }
+                                          disabled={isSendingInvites}
+                                          className="shrink-0 flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 transition-colors disabled:opacity-50"
+                                          title="Accept Request"
+                                        >
+                                          <Icon name="Checkmark" className="h-3.5 w-3.5" />
+                                          Accept
+                                        </button>
+                                        <button
+                                          onClick={() => setRejectInviteModalId(invite._id)}
+                                          className="shrink-0 flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-bold text-white bg-red-500 hover:bg-red-600 transition-colors"
+                                          title="Reject Request"
+                                        >
+                                          <Icon name="Close" className="h-3.5 w-3.5" />
+                                          Reject
+                                        </button>
                                       </div>
                                     </div>
-                                    <div className="flex items-center gap-2">
-                                      <button
-                                        onClick={() => sendEventInvites({ eventId: event._id, emails: [invite.email] }).unwrap().then(() => { toastService.success('Invite approved and sent!'); refetchInvites(); }).catch((err) => toastService.error(err?.data?.message || 'Failed to approve invite'))}
-                                        disabled={isSendingInvites}
-                                        className="shrink-0 flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 transition-colors disabled:opacity-50"
-                                        title="Accept Request"
-                                      >
-                                        <Icon name="Checkmark" className="h-3.5 w-3.5" />
-                                        Accept
-                                      </button>
-                                      <button
-                                        onClick={() => setRejectInviteModalId(invite._id)}
-                                        className="shrink-0 flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-bold text-white bg-red-500 hover:bg-red-600 transition-colors"
-                                        title="Reject Request"
-                                      >
-                                        <Icon name="Close" className="h-3.5 w-3.5" />
-                                        Reject
-                                      </button>
-                                    </div>
-                                  </div>
-                                ))}
+                                  ))}
                               </div>
                             </div>
                           )}
 
-                          {invitesResponse?.data?.filter(i => i.status !== 'requested').length > 0 && (
+                          {invitesResponse?.data?.filter((i) => i.status !== 'requested').length >
+                            0 && (
                             <div className="mt-4 pt-4 border-t border-[#0d9488]/10">
-                              <h4 className="mb-3 text-[10px] font-bold uppercase tracking-wider text-slate-500">Sent Invitations ({invitesResponse.data.filter(i => i.status !== 'requested').length})</h4>
+                              <h4 className="mb-3 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                                Sent Invitations (
+                                {
+                                  invitesResponse.data.filter((i) => i.status !== 'requested')
+                                    .length
+                                }
+                                )
+                              </h4>
                               <div className="max-h-[250px] overflow-y-auto space-y-2">
-                                {invitesResponse.data.filter(i => i.status !== 'requested').map(invite => (
-                                  <div key={invite._id} className="flex items-center justify-between rounded-lg border border-slate-100 bg-white p-2.5 shadow-sm">
-                                    <div className="min-w-0 flex-1 mr-3">
-                                      <p className="truncate text-xs font-semibold text-slate-800">{invite.email}</p>
-                                      {invite.adminNote && (
-                                        <p className="text-[10px] text-slate-500 italic mt-0.5">Note: {invite.adminNote}</p>
-                                      )}
-                                      <div className="mt-0.5 flex gap-2">
-                                        <span className={`inline-flex items-center rounded-full px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider
-                                          ${invite.status === 'accepted' ? 'bg-emerald-100 text-emerald-700' : 
-                                            invite.status === 'pending' ? 'bg-amber-100 text-amber-700' : 
-                                            invite.status === 'revoked' ? 'bg-slate-100 text-slate-600' : 'bg-red-100 text-red-700'}`}
-                                        >
-                                          {invite.status}
-                                        </span>
+                                {invitesResponse.data
+                                  .filter((i) => i.status !== 'requested')
+                                  .map((invite) => (
+                                    <div
+                                      key={invite._id}
+                                      className="flex items-center justify-between rounded-lg border border-slate-100 bg-white p-2.5 shadow-sm"
+                                    >
+                                      <div className="min-w-0 flex-1 mr-3">
+                                        <p className="truncate text-xs font-semibold text-slate-800">
+                                          {invite.email}
+                                        </p>
+                                        {invite.adminNote && (
+                                          <p className="text-[10px] text-slate-500 italic mt-0.5">
+                                            Note: {invite.adminNote}
+                                          </p>
+                                        )}
+                                        <div className="mt-0.5 flex gap-2">
+                                          <span
+                                            className={`inline-flex items-center rounded-full px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider
+                                          ${
+                                            invite.status === 'accepted'
+                                              ? 'bg-emerald-100 text-emerald-700'
+                                              : invite.status === 'pending'
+                                                ? 'bg-amber-100 text-amber-700'
+                                                : invite.status === 'revoked'
+                                                  ? 'bg-slate-100 text-slate-600'
+                                                  : 'bg-red-100 text-red-700'
+                                          }`}
+                                          >
+                                            {invite.status}
+                                          </span>
+                                        </div>
                                       </div>
+                                      {(invite.status === 'pending' ||
+                                        invite.status === 'accepted') && (
+                                        <button
+                                          onClick={() => handleRevokeInvite(invite._id)}
+                                          className="shrink-0 rounded p-1.5 text-slate-600 hover:bg-red-50 hover:text-red-500 transition-colors"
+                                          title="Revoke Invite"
+                                        >
+                                          <Icon name="Close" className="h-3 w-3" />
+                                        </button>
+                                      )}
                                     </div>
-                                    {(invite.status === 'pending' || invite.status === 'accepted') && (
-                                      <button
-                                        onClick={() => handleRevokeInvite(invite._id)}
-                                        className="shrink-0 rounded p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-500 transition-colors"
-                                        title="Revoke Invite"
-                                      >
-                                        <Icon name="Close" className="h-3 w-3" />
-                                      </button>
-                                    )}
-                                  </div>
-                                ))}
+                                  ))}
                               </div>
                             </div>
                           )}
                         </div>
                       )}
-                      
+
                       {event.allowBroadcast && !isPastEvent && (
                         <Button
                           onClick={handleBroadcastEvent}
@@ -2771,7 +3077,6 @@ const EventDetailPage = ({ role = 'professional' }) => {
                     </div>
                   </section>
                 )}
-
               </div>
 
               {/* Right Column - Rules, FAQ, and Info (Span 1) */}
@@ -2783,42 +3088,66 @@ const EventDetailPage = ({ role = 'professional' }) => {
                   </h2>
                   <div className="grid grid-cols-1 gap-4">
                     <div className="flex justify-between items-center rounded-xl bg-slate-50/50 p-3">
-                      <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Status</span>
-                      <span className={`rounded-full px-3 py-1 text-[10px] font-bold uppercase ${statusClasses[event.status] || 'bg-slate-200 text-slate-700'}`}>
+                      <span className="text-xs font-bold uppercase tracking-wider text-slate-600">
+                        Status
+                      </span>
+                      <span
+                        className={`rounded-full px-3 py-1 text-[10px] font-bold uppercase ${statusClasses[event.status] || 'bg-slate-200 text-slate-700'}`}
+                      >
                         {event.status || 'Pending'}
                       </span>
                     </div>
                     <div className="space-y-3 px-1">
                       <div>
-                        <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Pricing Type</p>
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-slate-600">
+                          Pricing Type
+                        </p>
                         <p className="text-sm font-semibold text-slate-700">{event.pricingType}</p>
                       </div>
                       <div>
-                        <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Full Address</p>
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-slate-600">
+                          Full Address
+                        </p>
                         <p className="text-sm font-semibold text-slate-700 leading-relaxed">
                           {event.location?.fullAddress || event.venueAddress || '-'}
                         </p>
                       </div>
-                    <div className="grid grid-cols-2 gap-3">
-                      <div>
-                        <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">City</p>
-                        <p className="text-sm font-semibold text-slate-700">{event.location?.city || '-'}</p>
+                      <div className="grid grid-cols-2 gap-3">
+                        <div>
+                          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-600">
+                            City
+                          </p>
+                          <p className="text-sm font-semibold text-slate-700">
+                            {event.location?.city || '-'}
+                          </p>
+                        </div>
+                        <div>
+                          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-600">
+                            State
+                          </p>
+                          <p className="text-sm font-semibold text-slate-700">
+                            {event.location?.state || '-'}
+                          </p>
+                        </div>
                       </div>
-                      <div>
-                        <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">State</p>
-                        <p className="text-sm font-semibold text-slate-700">{event.location?.state || '-'}</p>
+                      <div className="grid grid-cols-2 gap-3">
+                        <div>
+                          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-600">
+                            Postal Code
+                          </p>
+                          <p className="text-sm font-semibold text-slate-700">
+                            {event.location?.postalCode || '-'}
+                          </p>
+                        </div>
+                        <div>
+                          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-600">
+                            Location
+                          </p>
+                          <p className="text-sm font-semibold text-slate-700">
+                            {event.location?.search || '-'}
+                          </p>
+                        </div>
                       </div>
-                    </div>
-                    <div className="grid grid-cols-2 gap-3">
-                      <div>
-                        <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Postal Code</p>
-                        <p className="text-sm font-semibold text-slate-700">{event.location?.postalCode || '-'}</p>
-                      </div>
-                      <div>
-                        <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Location</p>
-                        <p className="text-sm font-semibold text-slate-700">{event.location?.search || '-'}</p>
-                      </div>
-                    </div>
                     </div>
                   </div>
                 </section>
@@ -2835,13 +3164,14 @@ const EventDetailPage = ({ role = 'professional' }) => {
                   </div>
                 </section>
 
-                {((event.highlights && event.highlights.length > 0) || ((isHostedView || isAdminView) && getEventDateStatus(event) === 'past')) && (
+                {((event.highlights && event.highlights.length > 0) ||
+                  ((isHostedView || isAdminView) && getEventDateStatus(event) === 'past')) && (
                   <section className="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm">
                     <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2 mb-5">
                       <div className="w-1.5 h-6 bg-[#0d9488] rounded-full" />
                       Highlights
                     </h2>
-                    
+
                     {event.highlights && event.highlights.length > 0 && (
                       <div className="grid grid-cols-2 gap-3 mb-4">
                         {event.highlights.map((imageUrl, index) => (
@@ -2862,18 +3192,22 @@ const EventDetailPage = ({ role = 'professional' }) => {
                     )}
 
                     {(isHostedView || isAdminView) && getEventDateStatus(event) === 'past' && (
-                      <div className={`mt-4 ${event.highlights?.length ? 'border-t border-slate-50 pt-4' : ''}`}>
+                      <div
+                        className={`mt-4 ${event.highlights?.length ? 'border-t border-slate-50 pt-4' : ''}`}
+                      >
                         <label className="flex flex-col items-center justify-center w-full h-24 border-2 border-slate-100 border-dashed rounded-xl cursor-pointer bg-slate-50/50 hover:bg-slate-50 transition-colors">
                           <div className="flex flex-col items-center justify-center">
                             <Icon name="Plus" className="w-5 h-5 text-slate-300 mb-1" />
-                            <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Add Highlights</p>
+                            <p className="text-[10px] text-slate-600 font-bold uppercase tracking-wider">
+                              Add Highlights
+                            </p>
                           </div>
-                          <input 
-                            type="file" 
-                            className="hidden" 
-                            multiple 
+                          <input
+                            type="file"
+                            className="hidden"
+                            multiple
                             accept="image/*"
-                            onChange={handleHighlightFilesSelect} 
+                            onChange={handleHighlightFilesSelect}
                           />
                         </label>
 
@@ -2881,8 +3215,15 @@ const EventDetailPage = ({ role = 'professional' }) => {
                           <div className="mt-4 space-y-3">
                             <div className="grid grid-cols-4 gap-2">
                               {highlightFiles.map((file, index) => (
-                                <div key={index} className="relative group rounded-lg overflow-hidden aspect-square border border-slate-100">
-                                  <img src={file.preview} alt="Preview" className="w-full h-full object-cover" />
+                                <div
+                                  key={index}
+                                  className="relative group rounded-lg overflow-hidden aspect-square border border-slate-100"
+                                >
+                                  <img
+                                    src={file.preview}
+                                    alt="Preview"
+                                    className="w-full h-full object-cover"
+                                  />
                                   <button
                                     type="button"
                                     onClick={() => handleRemoveHighlightFile(index)}
@@ -2893,8 +3234,8 @@ const EventDetailPage = ({ role = 'professional' }) => {
                                 </div>
                               ))}
                             </div>
-                            
-                            <Button 
+
+                            <Button
                               onClick={handleUploadHighlights}
                               disabled={isAddingHighlights || isUploadingChangeImages}
                               className="w-full rounded-xl bg-[#0d9488] text-white text-[10px] font-bold uppercase tracking-widest py-2"
@@ -2907,8 +3248,6 @@ const EventDetailPage = ({ role = 'professional' }) => {
                     )}
                   </section>
                 )}
-
-
               </div>
             </div>
           </section>
@@ -2920,10 +3259,14 @@ const EventDetailPage = ({ role = 'professional' }) => {
             <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl animate-in zoom-in-95 duration-200">
               <div className="mb-6">
                 <h3 className="text-xl font-bold text-red-600">Reject Invite Request</h3>
-                <p className="text-sm text-slate-500 mt-1">You are about to reject this invite request. You can optionally provide a reason.</p>
+                <p className="text-sm text-slate-500 mt-1">
+                  You are about to reject this invite request. You can optionally provide a reason.
+                </p>
               </div>
               <div className="mb-6">
-                <label className="block text-sm font-medium text-slate-700 mb-2">Rejection Reason (Optional)</label>
+                <label className="block text-sm font-medium text-slate-700 mb-2">
+                  Rejection Reason (Optional)
+                </label>
                 <textarea
                   value={inviteAdminNote}
                   onChange={(e) => setInviteAdminNote(e.target.value)}
@@ -2931,7 +3274,7 @@ const EventDetailPage = ({ role = 'professional' }) => {
                   className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500 min-h-[100px] resize-y transition-all"
                   maxLength={500}
                 />
-                <div className="text-right mt-1 text-xs text-slate-400">
+                <div className="text-right mt-1 text-xs text-slate-600">
                   {inviteAdminNote.length}/500
                 </div>
               </div>

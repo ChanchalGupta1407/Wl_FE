@@ -19,6 +19,7 @@ const BookingCard = React.memo(function BookingCard({
   handleRescheduleBooking,
   onFinishBooking,
   handleCallWaiter,
+  callingWaiterFor,
   userRole,
 }) {
   const bookingType = getBookingType(b);
@@ -375,12 +376,12 @@ const BookingCard = React.memo(function BookingCard({
           {bookingType === 'active' && handleCallWaiter && (
             <div className="flex flex-wrap items-center justify-end gap-2 w-full mt-1">
               <Button
-                size="sm"
                 variant="outline"
-                className="text-xs border-[#0d9488] text-[#0d9488] hover:bg-teal-50 flex-1 sm:flex-none"
+                disabled={callingWaiterFor === b._id}
+                className="min-h-[44px] px-4 text-sm border-[#0d9488] text-[#0d9488] hover:bg-teal-50 flex-1 sm:flex-none disabled:opacity-60 disabled:cursor-not-allowed"
                 onClick={() => handleCallWaiter(b._id)}
               >
-                🙋‍♂️ Call Waiter
+                {callingWaiterFor === b._id ? 'Calling…' : '🙋 Call Waiter'}
               </Button>
             </div>
           )}

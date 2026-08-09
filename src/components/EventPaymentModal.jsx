@@ -4,6 +4,7 @@ import { FiX, FiCreditCard, FiLock, FiShield, FiCheck } from 'react-icons/fi';
 import { Button } from '../features/BookingOverview/ui/button';
 import { useEventPayment } from '../hooks/useEventPayment';
 import { formatCurrency } from '../pages/EventPage/eventPageUtils';
+import useModalDismiss from '../hooks/useModalDismiss';
 
 const EventPaymentModal = ({
   event,
@@ -15,6 +16,7 @@ const EventPaymentModal = ({
   selectedPaymentMethod,
   user,
   ticketCategory,
+  ticketTierId,
   onSuccess,
   onCancel,
   onRemoveCoupon,
@@ -32,6 +34,9 @@ const EventPaymentModal = ({
   const [processing, setProcessing] = useState(false);
   const [paymentStep, setPaymentStep] = useState('confirm'); // confirm, processing, success
 
+  // Called before the early return so the hook order stays stable across renders.
+  const panelRef = useModalDismiss(isOpen && paymentStep === 'confirm', () => onCancel());
+
   if (!isOpen) return null;
 
   const totalAmount =
@@ -45,13 +50,25 @@ const EventPaymentModal = ({
       setPaymentStep('processing');
 
       // Step 1: Create payment order (amount is computed securely on backend)
-      const orderData = await createPaymentOrder(
-        event._id,
+      const orderData = await createPaymentOrder({
+        eventId: event._id,
         bookedSeats,
         couponCode,
-        totalAmount,
-        ticketCategory
-      );
+        ticketCategory,
+        ticketTierId,
+      });
+
+      // The server is the authority on price. If its total differs from what the user just
+      // reviewed, never open the gateway — the user must not be charged an amount they did not
+      // see. Sending them back to re-confirm is the only safe outcome.
+      if (Number(orderData.finalAmount) !== Number(totalAmount)) {
+        setProcessing(false);
+        setPaymentStep('confirm');
+        onCancel(
+          `The price for this booking is now ${formatCurrency(orderData.finalAmount)}. Please review and confirm again.`,
+        );
+        return;
+      }
 
       // If free event or amount is 0
       if (orderData.finalAmount === 0) {
@@ -173,10 +190,12 @@ const EventPaymentModal = ({
         </div>
       </div>
       <div>
-        <h3 className="text-lg font-semibold text-white mb-2">
+        {/* This step renders inside the white modal card — white text made the only instruction
+            about finishing in the Razorpay window invisible. Matches the success step's colours. */}
+        <h3 className="text-lg font-semibold text-slate-900 mb-2">
           {isFreeEvent ? 'Confirming Registration...' : 'Processing Payment...'}
         </h3>
-        <p className="text-white">
+        <p className="text-slate-600">
           {isFreeEvent
             ? 'Please wait while we confirm your seat.'
             : 'Please complete the payment in the Razorpay window.'}
@@ -202,14 +221,21 @@ const EventPaymentModal = ({
   return (
     <div className="fixed inset-0 bg-black/40 backdrop-blur-sm  flex items-center justify-center z-50 p-4">
       <motion.div
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="event-payment-modal-title"
+        tabIndex={-1}
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
         exit={{ opacity: 0, scale: 0.95 }}
-        className="bg-white rounded-lg max-w-md w-full max-h-[110vh] overflow-hidden border border-primary shadow-lg "
+        // max-h was 110vh with overflow-hidden, so on a short viewport the confirm button sat
+        // below the fold with no way to scroll to it.
+        className="bg-white rounded-lg max-w-md w-full max-h-[90vh] overflow-y-auto border border-primary shadow-lg"
       >
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-5 border-b border-slate-200">
-          <h2 className="text-xl font-semibold text-black">
+          <h2 id="event-payment-modal-title" className="text-xl font-semibold text-black">
             {paymentStep === 'confirm' &&
               (isFreeEvent ? 'Confirm Registration' : 'Complete Payment')}
             {paymentStep === 'processing' && 'Processing...'}
@@ -217,9 +243,11 @@ const EventPaymentModal = ({
           </h2>
           {paymentStep === 'confirm' && (
             <Button
+              type="button"
               variant="closeButton"
               size="sm"
-              onClick={onCancel}
+              aria-label="Close payment"
+              onClick={() => onCancel()}
               disabled={processing}
               className="transition-colors"
             >
@@ -239,7 +267,7 @@ const EventPaymentModal = ({
         {paymentStep === 'confirm' && (
           <div className="flex gap-3 p-3 border-t border-slate-200">
             <Button
-              onClick={onCancel}
+              onClick={() => onCancel()}
               disabled={processing}
               variant="outline"
               className="flex-1 border-primary "

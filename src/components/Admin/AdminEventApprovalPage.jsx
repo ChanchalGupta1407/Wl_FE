@@ -5,6 +5,7 @@ import AdminPortalHeader from '../AdminPortalHeader';
 import TablePagination from '../Pagination';
 import { Button } from '../../features/BookingOverview/ui/button';
 import toastService from '../../utils/toastService';
+import ConfirmationModal from '../common/ConfirmationModal';
 import {
   formatCategoryLabel,
   formatDate,
@@ -37,6 +38,9 @@ const AdminEventApprovalPage = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const currentPath = `${location.pathname}${location.search}`;
   const [notesById, setNotesById] = useState({});
+  // Rejection is edit-locking and irreversible from this screen, and the red Reject button sits
+  // a few pixels from Approve in a row that wraps on narrow viewports.
+  const [pendingRejection, setPendingRejection] = useState(null);
   const adminQueryParams = useMemo(
     () => ({
       status: 'Pending Approval',
@@ -163,7 +167,7 @@ const AdminEventApprovalPage = () => {
           <div className="flex flex-col gap-4 px-6 py-6 md:flex-row md:items-center md:justify-between">
             <div>
               <h1 className="text-2xl font-bold">Pending Event Approvals</h1>
-              <p className="mt-1 text-sm text-white/85">
+              <p className="mt-1 text-sm text-white">
                 Review host submissions, update notes, and control when events become public.
               </p>
               <div className="rounded-lg bg-[#0d9488] border border-white text-white px-3 py-1 text-center flex gap-3 items-center w-28 mt-3">
@@ -387,9 +391,9 @@ const AdminEventApprovalPage = () => {
                       </Button>
                       <Button
                         type="button"
-                        onClick={() => handleReview(event._id, 'Rejected')}
+                        onClick={() => setPendingRejection(event)}
                         disabled={isPastEvent || isApproving || isRejecting}
-                        className="rounded-lg bg-red-600 px-4 py-2 text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+                        className="ml-auto rounded-lg bg-red-600 px-4 py-2 text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         <span className="inline-flex items-center gap-2">
                           <FaXmark className="h-4 w-4" />
@@ -432,6 +436,20 @@ const AdminEventApprovalPage = () => {
           </div>
         )}
       </div>
+
+      <ConfirmationModal
+        isOpen={Boolean(pendingRejection)}
+        onClose={() => setPendingRejection(null)}
+        onConfirm={() => {
+          const target = pendingRejection;
+          setPendingRejection(null);
+          if (target) handleReview(target._id, 'Rejected');
+        }}
+        title="Reject this event?"
+        message={`"${pendingRejection?.title || 'This event'}" will be rejected and the host will no longer be able to edit it. This cannot be undone from here.`}
+        confirmButtonText="Reject Event"
+        confirmButtonClass="bg-red-600 hover:bg-red-700"
+      />
     </div>
   );
 };

@@ -1,16 +1,17 @@
 import React, { useRef } from 'react';
 import { IoChevronBack, IoChevronForward } from 'react-icons/io5';
 
-const ScrollableTabs = ({ 
-  items, 
-  activeItem, 
+const ScrollableTabs = ({
+  items,
+  activeItem,
   onItemClick,
   getLabel = (item) => item,
   getKey = (item) => item,
   getButtonClassName,
   getButtonStyle,
   scrollAmount = 200,
-  containerClassName = "relative flex items-center flex-1 min-w-0"
+  containerClassName = 'relative flex items-center flex-1 min-w-0',
+  showScrollButtons = true,
 }) => {
   const scrollRef = useRef(null);
 
@@ -28,24 +29,26 @@ const ScrollableTabs = ({
 
   return (
     <div className={containerClassName}>
-      <button
-        onClick={scrollLeft}
-        className="absolute left-0 z-10 p-1.5 m-1 bg-white rounded-full shadow-md text-gray-600 hover:text-[#20B08E] hover:bg-gray-50 border border-gray-100 transition-all focus:outline-none hidden sm:flex"
-        aria-label="Scroll left"
-      >
-        <IoChevronBack size={18} />
-      </button>
+      {showScrollButtons && (
+        <button
+          onClick={scrollLeft}
+          className="absolute left-0 z-10 p-1.5 m-1 bg-white rounded-full shadow-md text-gray-600 hover:text-[#20B08E] hover:bg-gray-50 border border-gray-100 transition-all focus:outline-none hidden sm:flex"
+          aria-label="Scroll left"
+        >
+          <IoChevronBack size={18} />
+        </button>
+      )}
 
-      <div 
+      <div
         ref={scrollRef}
-        className="flex gap-2 overflow-x-auto pb-2 sm:px-8 scrollbar-hide w-full scroll-smooth items-center"
+        className={`flex gap-2 overflow-x-auto pb-2 scrollbar-hide w-full scroll-smooth items-center ${showScrollButtons ? 'sm:px-8' : ''}`}
       >
         {items.map((item) => (
           <button
             key={getKey(item)}
             onClick={() => onItemClick(item)}
             className={
-              getButtonClassName 
+              getButtonClassName
                 ? getButtonClassName(item, activeItem === item)
                 : `px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg whitespace-nowrap transition-all duration-300 ${
                     activeItem === item
@@ -60,13 +63,15 @@ const ScrollableTabs = ({
         ))}
       </div>
 
-      <button
-        onClick={scrollRight}
-        className="absolute right-0 z-10 p-1.5 m-1 bg-white rounded-full shadow-md text-gray-600 hover:text-[#20B08E] hover:bg-gray-50 border border-gray-100 transition-all focus:outline-none hidden sm:flex"
-        aria-label="Scroll right"
-      >
-        <IoChevronForward size={18} />
-      </button>
+      {showScrollButtons && (
+        <button
+          onClick={scrollRight}
+          className="absolute right-0 z-10 p-1.5 m-1 bg-white rounded-full shadow-md text-gray-600 hover:text-[#20B08E] hover:bg-gray-50 border border-gray-100 transition-all focus:outline-none hidden sm:flex"
+          aria-label="Scroll right"
+        >
+          <IoChevronForward size={18} />
+        </button>
+      )}
     </div>
   );
 };

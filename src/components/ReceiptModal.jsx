@@ -1,5 +1,6 @@
 import React, { useRef } from 'react';
 import html2canvas from 'html2canvas';
+import { jsPDF } from 'jspdf';
 import { Button } from '../features/BookingOverview/ui/button';
 import Icon from './Icon/Icon';
 import WL_Logo from 'src/assets/WL_Logo.webp';
@@ -19,11 +20,31 @@ const ReceiptModal = ({ booking, onClose }) => {
         windowWidth: receiptRef.current.scrollWidth, // Capture full width
         windowHeight: receiptRef.current.scrollHeight, // Capture full height
       });
+      const imgData = canvas.toDataURL('image/png');
 
-      const image = canvas.toDataURL('image/png');
-      downloadBase64File(image, `Receipt_${booking._id || 'booking'}.png`);
+      // Embed the captured receipt image into a real PDF page (scaled to A4 width,
+      // paginated if it's taller than one page) instead of downloading a bare PNG.
+      const pdf = new jsPDF('p', 'pt', 'a4');
+      const pageWidth = pdf.internal.pageSize.getWidth();
+      const pageHeight = pdf.internal.pageSize.getHeight();
+      const imgWidth = pageWidth;
+      const imgHeight = (canvas.height * imgWidth) / canvas.width;
+
+      let heightLeft = imgHeight;
+      let position = 0;
+      pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+      heightLeft -= pageHeight;
+
+      while (heightLeft > 0) {
+        position -= pageHeight;
+        pdf.addPage();
+        pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+        heightLeft -= pageHeight;
+      }
+
+      downloadBase64File(pdf.output('datauristring'), `Receipt_${booking._id || 'booking'}.pdf`);
     } catch (error) {
-      console.error('Error generating receipt image:', error);
+      console.error('Error generating receipt PDF:', error);
     }
   };
 

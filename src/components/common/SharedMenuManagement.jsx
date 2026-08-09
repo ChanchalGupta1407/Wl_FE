@@ -454,6 +454,7 @@ const SharedMenuManagement = ({ variant = 'entity' }) => {
                     }`
                   }
                   getButtonStyle={(ft, isActive) => (isActive && ft !== 'all' ? { backgroundColor: FOOD_TYPE_COLORS[ft] || '#0d9488' } : {})}
+                  showScrollButtons={false}
                 />
               </div>
               </div>

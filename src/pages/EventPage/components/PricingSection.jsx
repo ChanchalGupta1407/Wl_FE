@@ -5,18 +5,24 @@ import {
   SelectTrigger,
   SelectValue,
 } from '../../../features/BookingOverview/ui/select';
+import { labelClass, selectTriggerClass } from './formTokens';
 
-const selectTriggerClass =
-  'w-full rounded-2xl border !border-slate-200 bg-white px-4 py-3 text-slate-900 outline-none transition hover:border-[#0d9488] focus:border-[#0d9488] focus:ring-4 focus:ring-[#0d9488]/15';
-
-const PricingSection = ({ pricingType, price, onPricingTypeChange, onPriceChange, inputClass, hideBasePrice }) => (
+const PricingSection = ({
+  pricingType,
+  price,
+  onPricingTypeChange,
+  onPriceChange,
+  inputClass,
+  hideBasePrice,
+}) => (
   <>
     <div>
-      <span className="mb-2 block text-sm font-semibold text-slate-700">
+      <span id="event-pricing-type-label" className={labelClass}>
         Pricing Type <span className="text-red-500">*</span>
       </span>
       <Select value={pricingType} onValueChange={onPricingTypeChange} variant="modern">
-        <SelectTrigger className={selectTriggerClass}>
+        {/* The visible label is a <span>, so point the trigger at it for assistive tech. */}
+        <SelectTrigger className={selectTriggerClass} aria-labelledby="event-pricing-type-label">
           <SelectValue placeholder="Select pricing type" />
         </SelectTrigger>
         <SelectContent>
@@ -28,7 +34,7 @@ const PricingSection = ({ pricingType, price, onPricingTypeChange, onPriceChange
 
     {!hideBasePrice && (
       <div>
-        <label htmlFor="event-price" className="mb-2 block text-sm font-semibold text-slate-700">
+        <label htmlFor="event-price" className={labelClass}>
           Price {pricingType === 'Paid' && <span className="text-red-500">*</span>}
         </label>
         <input
@@ -45,7 +51,9 @@ const PricingSection = ({ pricingType, price, onPricingTypeChange, onPriceChange
           className={`${inputClass} ${pricingType === 'Free' ? 'cursor-not-allowed bg-slate-100' : ''}`}
         />
         {Number(price) > 0 && (
-          <p className="mt-1 text-xs text-slate-500">All offers & discounts must be ≤ ₹{price}</p>
+          <p className="mt-1 text-xs text-slate-500">
+            Group offer prices must be ≤ ₹{price} per seat. Coupons apply to the booking total.
+          </p>
         )}
       </div>
     )}

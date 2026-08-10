@@ -16,8 +16,18 @@ import { formatTo12Hour, checkIsOpenNow } from '../../utils/timeUtils';
 import { getEventDateStatus } from '../../pages/EventPage/eventPageUtils';
 import { useGetEntityMenuQuery } from '@/store/services/foodOrderApi';
 import { openFoodModal } from '@/store/slices/foodOrderSlice';
+import { openGatingModal } from '@/store/slices/uiSlice';
 import { useGetConfirmedBookingsForEntityQuery, useCallWaiterMutation } from '@/store/services/bookingApi';
-import { MdRestaurantMenu, MdLock } from 'react-icons/md';
+import {
+  MdRestaurantMenu,
+  MdLock,
+  MdDashboard,
+  MdRoomService,
+  MdAccessTime,
+  MdGroups,
+  MdStarRate,
+  MdEvent,
+} from 'react-icons/md';
 import Loading from '../../components/Loading';
 import UpcomingEventsSection from '../../pages/EventPage/UpcomingEventsSection';
 import NetworkingTab from '../Community/NetworkingTab';
@@ -250,8 +260,12 @@ const WorkspaceDetailPage = () => {
     }
   }, [peopleData]);
 
+  // Polled: `isActive` is stamped by the server at fetch time, so without this the Call Waiter
+  // card never appears for the normal "arrive early, sit down, wait for the slot" path.
   const { data: confirmedBookingsData } = useGetConfirmedBookingsForEntityQuery(id, {
     skip: !id || !isAuthenticated,
+    pollingInterval: 60000,
+    refetchOnMountOrArgChange: true,
   });
   const { data: subscriptionData } = useGetSubscriptionStatusQuery(undefined, {
     skip: !isAuthenticated,
@@ -265,13 +279,13 @@ const WorkspaceDetailPage = () => {
   const hasActiveSubscription = subscriptionData?.data?.status === 'active';
   const canAccessNetworking = hasActiveBooking || hasActiveSubscription;
   
-  const [callWaiterMutation] = useCallWaiterMutation();
-  
+  const [callWaiterMutation, { isLoading: isCallingWaiter }] = useCallWaiterMutation();
+
   const handleCallWaiter = async () => {
-    if (!activeBooking) return;
+    if (!activeBooking || isCallingWaiter) return;
     try {
       await callWaiterMutation(activeBooking._id).unwrap();
-      toastService.success('Waiter called successfully!');
+      toastService.success('Waiter notified — someone will be with you shortly.');
     } catch (err) {
       toastService.error(err?.data?.message || 'Failed to call waiter. Please try again.');
     }
@@ -581,26 +595,33 @@ const WorkspaceDetailPage = () => {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2">
             <Tabs value={activeTab} onValueChange={setActiveTab}>
-              <TabsList className="w-full flex flex-wrap justify-start items-center gap-2 px-2 py-2 bg-transparent border-b border-slate-100/80">
-                <TabsTrigger value="overview" className="min-w-max rounded-lg">
+              <TabsList variant="solid">
+                <TabsTrigger variant="solid" value="overview" className="min-w-max">
+                  <MdDashboard className="w-4 h-4" />
                   Overview
                 </TabsTrigger>
-                <TabsTrigger value="amenities" className="min-w-max rounded-lg">
+                <TabsTrigger variant="solid" value="amenities" className="min-w-max">
+                  <MdRoomService className="w-4 h-4" />
                   Amenities
                 </TabsTrigger>
-                <TabsTrigger value="hours" className="min-w-max rounded-lg">
+                <TabsTrigger variant="solid" value="hours" className="min-w-max">
+                  <MdAccessTime className="w-4 h-4" />
                   Hours
                 </TabsTrigger>
-                <TabsTrigger value="menu" className="min-w-max rounded-lg">
+                <TabsTrigger variant="solid" value="menu" className="min-w-max">
+                  <MdRestaurantMenu className="w-4 h-4" />
                   Menu
                 </TabsTrigger>
-                <TabsTrigger value="networking" className="min-w-max rounded-lg">
+                <TabsTrigger variant="solid" value="networking" className="min-w-max">
+                  <MdGroups className="w-4 h-4" />
                   Networking
                 </TabsTrigger>
-                <TabsTrigger value="reviews" className="min-w-max rounded-lg">
+                <TabsTrigger variant="solid" value="reviews" className="min-w-max">
+                  <MdStarRate className="w-4 h-4" />
                   Reviews
                 </TabsTrigger>
-                <TabsTrigger value="events" className="min-w-max rounded-lg">
+                <TabsTrigger variant="solid" value="events" className="min-w-max">
+                  <MdEvent className="w-4 h-4" />
                   Events
                 </TabsTrigger>
               </TabsList>
@@ -945,9 +966,10 @@ const WorkspaceDetailPage = () => {
                   </p>
                   <Button
                     onClick={handleCallWaiter}
-                    className="w-full bg-[#0d9488] text-white py-2 text-sm sm:text-base font-semibold rounded-lg shadow hover:opacity-90"
+                    disabled={isCallingWaiter}
+                    className="w-full min-h-[44px] bg-[#0d9488] text-white py-2 text-sm sm:text-base font-semibold rounded-lg shadow hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed"
                   >
-                    🙋‍♂️ Call Waiter
+                    {isCallingWaiter ? 'Calling…' : '🙋 Call Waiter'}
                   </Button>
                 </CardContent>
               </Card>

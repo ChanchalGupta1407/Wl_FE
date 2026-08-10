@@ -14,7 +14,6 @@ const CouponManager = ({
   enableCoupons,
   onToggle,
   coupons,
-  price,
   eventDate,
   onUpdateCoupon,
   onAddCoupon,
@@ -43,6 +42,13 @@ const CouponManager = ({
         <div className="space-y-4">
           {coupons.map((coupon, index) => {
             const isExpired = Boolean(coupon.expiryDate && coupon.expiryDate < today);
+            const isFlat = coupon.discountType === 'Value';
+            const discountValue = Number(coupon.discountValue);
+            const hasInvalidValue =
+              Boolean(String(coupon.discountValue ?? '').trim()) &&
+              (!Number.isInteger(discountValue) ||
+                discountValue < 1 ||
+                (!isFlat && discountValue > 100));
 
             return (
               <div
@@ -54,15 +60,17 @@ const CouponManager = ({
                     Coupon {index + 1}{' '}
                     {isExpired && <span className="text-red-500 text-xs ml-2">(Expired)</span>}
                   </h3>
-                  {index > 0 && (
-                    <button
-                      type="button"
-                      onClick={() => onRemoveCoupon(index)}
-                      className="text-sm font-medium text-red-500"
-                    >
-                      Remove
-                    </button>
-                  )}
+                  {/* Removable at any index, including the first: an expired coupon disables every
+                      field on its own card, so gating Remove behind `index > 0` left an expired
+                      first coupon impossible to either fix or delete. Stays enabled when expired —
+                      that is precisely when it is needed. */}
+                  <button
+                    type="button"
+                    onClick={() => onRemoveCoupon(index)}
+                    className="inline-flex min-h-[44px] items-center rounded-lg px-3 py-2 text-sm font-medium text-red-500 transition-colors hover:bg-red-50 hover:text-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400"
+                  >
+                    Remove<span className="sr-only"> coupon {index + 1}</span>
+                  </button>
                 </div>
 
                 <div className="grid gap-4 md:grid-cols-2">
@@ -91,12 +99,9 @@ const CouponManager = ({
                     <Select
                       value={coupon.discountType}
                       disabled={isExpired}
-                      onValueChange={(value) => {
-                        onUpdateCoupon(index, 'discountType', value);
-                        if (value === 'Percentage' && Number(coupon.discountValue || 0) > 100) {
-                          onUpdateCoupon(index, 'discountValue', '100');
-                        }
-                      }}
+                      // The parent re-clamps discountValue for the new type, so switching to
+                      // Percentage already caps an over-100 value here.
+                      onValueChange={(value) => onUpdateCoupon(index, 'discountType', value)}
                       variant="modern"
                     >
                       <SelectTrigger
@@ -116,34 +121,33 @@ const CouponManager = ({
                       htmlFor={`coupon-discount-value-${index}`}
                       className="mb-2 block text-sm font-medium text-slate-700"
                     >
-                      Discount Value
+                      Discount Value {isFlat ? '(₹)' : '(%)'}
                     </label>
                     <input
                       id={`coupon-discount-value-${index}`}
                       type="number"
-                      min="0"
-                      max={coupon.discountType === 'Value' ? undefined : 100}
+                      min="1"
+                      step="1"
+                      max={isFlat ? undefined : 100}
                       value={coupon.discountValue}
                       disabled={isExpired}
-                      onChange={(e) => {
-                        let val = e.target.value;
-
-                        if (coupon.discountType === 'Percentage' && Number(val) > 100) {
-                          val = '100';
-                        }
-
-                        onUpdateCoupon(index, 'discountValue', val);
-                      }}
+                      onChange={(e) => onUpdateCoupon(index, 'discountValue', e.target.value)}
                       onKeyDown={(e) => {
-                        if (e.key === '-' || e.key === 'e') e.preventDefault();
+                        if (e.key === '-' || e.key === 'e' || e.key === '.') e.preventDefault();
                       }}
                       className={`${inputClass} ${isExpired ? 'bg-slate-100 cursor-not-allowed opacity-70' : ''}`}
                     />
-                    {coupon.discountType === 'Percentage'
-                      ? Number(coupon.discountValue) > 100 && (
-                          <p className="mt-1 text-xs text-red-500">Cannot exceed 100%</p>
-                        )
-                      : null}
+                    <p className="mt-1 text-xs text-slate-500">
+                      {isFlat
+                        ? `₹${coupon.discountValue || 0} off the booking total, capped at the amount payable`
+                        : `${coupon.discountValue || 0}% off the booking total`}
+                    </p>
+                    {hasInvalidValue && (
+                      <p className="mt-1 text-xs text-red-500">
+                        Enter a whole number of at least {isFlat ? '₹1' : '1%'}
+                        {isFlat ? '' : ' and at most 100%'}
+                      </p>
+                    )}
                   </div>
 
                   <div>
@@ -188,7 +192,7 @@ const CouponManager = ({
                     <span className="mb-2 block text-sm font-medium text-slate-700">
                       Expiry Date & Time (Optional)
                     </span>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                       <div className="rounded-2xl border border-slate-200 bg-white px-2 py-1 outline-none transition focus-within:border-[#0d9488] focus-within:ring-4 focus-within:ring-[#0d9488]/15">
                         <CommonDatePicker
                           key={coupon.expiryDate || `empty-${index}`}

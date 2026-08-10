@@ -13,6 +13,7 @@ import {
   getEventSchedule,
   parseParticipantFaq,
 } from './eventPageUtils';
+import TierPerksList from './components/TierPerksList';
 
 const INITIAL_FAQ_VISIBLE_COUNT = 4;
 
@@ -24,8 +25,8 @@ const EventSubmitted = ({ role = 'professional' }) => {
 
   const dispatch = useDispatch();
 
-  const { data: fetchedEventResponse, isLoading } = useGetEventByIdQuery(eventId, { 
-    skip: !eventId
+  const { data: fetchedEventResponse, isLoading } = useGetEventByIdQuery(eventId, {
+    skip: !eventId,
   });
   const fetchedEvent = fetchedEventResponse?.data || fetchedEventResponse;
   const eventData = fetchedEvent || location.state?.eventData;
@@ -58,7 +59,7 @@ const EventSubmitted = ({ role = 'professional' }) => {
             if (draftData) {
               Object.assign(draftData, payload.event);
             }
-          })
+          }),
         );
       }
     };
@@ -111,7 +112,7 @@ const EventSubmitted = ({ role = 'professional' }) => {
       icon: <path d="M20 6 9 17l-5-5" />,
       headerBg: 'bg-[#0d9488]',
     },
-    'Approved': {
+    Approved: {
       label: 'Event Approved',
       title: 'Your event is live!',
       desc: 'Your event has been approved and is now visible to the public.',
@@ -120,24 +121,38 @@ const EventSubmitted = ({ role = 'professional' }) => {
       icon: <path d="M20 6 9 17l-5-5" />,
       headerBg: 'bg-green-600',
     },
-    'Rejected': {
+    Rejected: {
       label: 'Event Rejected',
       title: 'Your event was not approved',
       desc: 'Please review the guidelines or contact support for more details.',
       color: 'text-red-600',
       next: 'Review our event guidelines and create a new event, or contact support for clarification.',
-      icon: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />,
+      icon: (
+        <path
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth="2"
+          d="M6 18L18 6M6 6l12 12"
+        />
+      ),
       headerBg: 'bg-red-600',
     },
-    'Cancelled': {
+    Cancelled: {
       label: 'Event Cancelled',
       title: 'Your event has been cancelled',
       desc: 'This event will no longer be visible to the public.',
       color: 'text-gray-600',
       next: 'You can create a new event if needed.',
-      icon: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />,
+      icon: (
+        <path
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth="2"
+          d="M6 18L18 6M6 6l12 12"
+        />
+      ),
       headerBg: 'bg-gray-600',
-    }
+    },
   };
   const currentConfig = config[status] || config['Pending Approval'];
 
@@ -160,7 +175,9 @@ const EventSubmitted = ({ role = 'professional' }) => {
         </div>
 
         <section className="overflow-hidden rounded-[30px] border border-slate-200 bg-white shadow-sm">
-          <div className={`${currentConfig.headerBg} px-6 py-8 text-center text-white transition-colors duration-500`}>
+          <div
+            className={`${currentConfig.headerBg} px-6 py-8 text-center text-white transition-colors duration-500`}
+          >
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-white/15">
               <svg
                 className="h-7 w-7"
@@ -177,12 +194,8 @@ const EventSubmitted = ({ role = 'professional' }) => {
             <p className="mt-4 text-sm font-semibold uppercase tracking-[0.2em] text-white/75">
               {currentConfig.label}
             </p>
-            <h1 className="mt-2 md:text-3xl text-xl font-bold">
-              {currentConfig.title}
-            </h1>
-            <p className="mx-auto mt-2 max-w-2xl text-sm text-white/85">
-              {currentConfig.desc}
-            </p>
+            <h1 className="mt-2 md:text-3xl text-xl font-bold">{currentConfig.title}</h1>
+            <p className="mx-auto mt-2 max-w-2xl text-sm text-white">{currentConfig.desc}</p>
           </div>
 
           <div className="grid gap-6 p-6 lg:grid-cols-[1fr_0.85fr]">
@@ -324,8 +337,56 @@ const EventSubmitted = ({ role = 'professional' }) => {
                     <p className="mt-2 text-sm text-slate-700">
                       Base price: {formatCurrency(eventData?.price)}
                     </p>
-                    <p className="mt-3 text-sm font-medium text-slate-500">Grouping offers</p>
-                    {eventData?.groupingOffers?.length ? (
+                    <p className="mt-3 text-sm font-medium text-slate-500">
+                      {eventData?.ticketTiers?.length > 0 ? 'Ticket categories' : 'Grouping offers'}
+                    </p>
+                    {/* `ticketTiers` is the source of truth once the tier editor is used —
+                        `groupingOffers` is always [] at that point, so it must be checked first. */}
+                    {eventData?.ticketTiers?.length > 0 ? (
+                      <div className="mt-2 grid gap-2">
+                        {eventData.ticketTiers.map((tier) => {
+                          const tierOffers = (
+                            Array.isArray(tier.groupingOffers) ? tier.groupingOffers : []
+                          )
+                            .slice()
+                            .sort((a, b) => Number(a.people || 0) - Number(b.people || 0));
+
+                          return (
+                            <div
+                              key={tier._id || tier.categoryName}
+                              className="rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700"
+                            >
+                              <div className="flex items-center justify-between">
+                                <span className="font-semibold text-slate-900">
+                                  {tier.categoryName}
+                                </span>
+                                <span className="font-semibold">{formatCurrency(tier.price)}</span>
+                              </div>
+                              {(tier.description || tier.perks?.length > 0) && (
+                                <div className="mt-2">
+                                  <TierPerksList
+                                    description={tier.description}
+                                    perks={tier.perks}
+                                  />
+                                </div>
+                              )}
+                              {tierOffers.length > 0 && (
+                                <ul className="mt-2 space-y-0.5">
+                                  {tierOffers.map((offer, offerIndex) => (
+                                    <li
+                                      key={`${tier._id || tier.categoryName}-offer-${offerIndex}`}
+                                      className="text-xs font-medium text-[#0d9488]"
+                                    >
+                                      {offer.people}+ people: {formatCurrency(offer.price)}/seat
+                                    </li>
+                                  ))}
+                                </ul>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    ) : eventData?.groupingOffers?.length ? (
                       <div className="mt-2 grid gap-2">
                         {eventData.groupingOffers.map((offer) => (
                           <div
@@ -359,16 +420,15 @@ const EventSubmitted = ({ role = 'professional' }) => {
                                 let dtString = coupon.valid_until || coupon.expiryDateTime;
                                 if (!dtString && coupon.expiryDate) {
                                   if (coupon.expiryDate.includes('T')) dtString = coupon.expiryDate;
-                                  else dtString = `${coupon.expiryDate}T${coupon.expiryTime || '23:59'}:00`;
+                                  else
+                                    dtString = `${coupon.expiryDate}T${coupon.expiryTime || '23:59'}:00`;
                                 }
                                 return dtString ? (
                                   <p className="text-xs text-slate-500 font-medium">
                                     Valid until {formatDate(dtString)}
                                   </p>
                                 ) : (
-                                  <p className="text-xs text-slate-500 font-medium">
-                                    No expiry
-                                  </p>
+                                  <p className="text-xs text-slate-500 font-medium">No expiry</p>
                                 );
                               })()}
                             </div>
@@ -398,9 +458,7 @@ const EventSubmitted = ({ role = 'professional' }) => {
                   </div>
                   <div className="rounded-2xl bg-white p-4">
                     <p className="font-semibold text-slate-900">Next step</p>
-                    <p className="mt-1">
-                      {currentConfig.next}
-                    </p>
+                    <p className="mt-1">{currentConfig.next}</p>
                   </div>
                 </div>
               </section>
@@ -420,7 +478,9 @@ const EventSubmitted = ({ role = 'professional' }) => {
                 <Button
                   type="button"
                   onClick={() => navigate(rolePaths.create)}
-                  className="rounded-2xl border border-slate-300 bg-[#0d9488] px-6 py-3 text-slate-700"
+                  variant="tealOutline"
+                  size="touch"
+                  className="rounded-2xl"
                 >
                   Create Another Event
                 </Button>

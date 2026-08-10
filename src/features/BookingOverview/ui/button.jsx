@@ -37,13 +37,16 @@ const Button = React.forwardRef(
 
     const sizes = {
       default: 'h-10 py-1 px-4',
-      md:'h-10 py-2 px-4',
+      md: 'h-10 py-2 px-4',
       sm: 'h-9 px-3 rounded-md',
       lg: 'h-11 px-8 rounded-md',
       icon: 'h-10 w-10',
       homeButton: 'h-8 py-0.5 px-4',
       card: 'h-11 md:h-9 px-4 rounded-lg text-sm font-semibold',
-      button: 'py-1,',
+      // Meets the 44px minimum touch target and grows with its content. `default` pins h-10, which
+      // silently overrides any py-* written at the call site — use this for primary actions on
+      // touch surfaces instead of changing `default`, which would resize every button in the app.
+      touch: 'min-h-[44px] h-auto py-2.5 px-5',
     };
 
     const variantClass = variants[variant] || variants.default;

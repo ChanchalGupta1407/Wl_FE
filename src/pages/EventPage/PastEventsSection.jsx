@@ -93,7 +93,7 @@ const PastEventsSection = ({ events, compact }) => {
                         {formatCategoryLabel(event.category)}
                       </span>
                       <h3 className="mt-3 text-2xl font-bold md:text-3xl">{event.title}</h3>
-                      <p className="mt-3 max-w-2xl text-sm leading-6 text-white/85">
+                      <p className="mt-3 max-w-2xl text-sm leading-6 text-white">
                         {event.tagline || event.description}
                       </p>
                     </div>

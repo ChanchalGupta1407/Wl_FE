@@ -3,9 +3,10 @@ import { api } from './api'; // Import the main API service
 const injectedRtkApi = api.injectEndpoints({
   endpoints: (builder) => ({
     getAllPlans: builder.query({
-      query: ({ page = 1, limit = 10, userType = '' } = {}) => {
+      query: ({ page = 1, limit = 10, userType = '', search = '' } = {}) => {
         let url = `/admin/plans?page=${page}&limit=${limit}`;
-        if (userType) url += `&userType=${userType}`;
+        if (userType) url += `&userType=${encodeURIComponent(userType)}`;
+        if (search.trim()) url += `&search=${encodeURIComponent(search.trim())}`;
         return url;
       },
       providesTags: ['Plan'],

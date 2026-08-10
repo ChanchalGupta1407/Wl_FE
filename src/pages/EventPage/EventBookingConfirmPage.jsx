@@ -3,7 +3,15 @@ import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { Button } from '../../features/BookingOverview/ui/button';
 import toastService from '../../utils/toastService';
-import { formatCurrency, formatDate, formatTimeRange, getEventSchedule } from './eventPageUtils';
+import {
+  formatCurrency,
+  formatDate,
+  formatTimeRange,
+  getCouponDiscountAmount,
+  getCouponExpiryDateTime,
+  getEventSchedule,
+  isCouponRedeemable,
+} from './eventPageUtils';
 import {
   useCalculateEventPriceMutation,
   useGetEventByIdQuery,
@@ -13,6 +21,7 @@ import { useGetCurrentUserDetailsQuery } from '../../store/services/userApi';
 import EventPaymentModal from '../../components/EventPaymentModal';
 import PromoCodeInput from '../../components/common/promo/PromoCodeInput';
 import VoucherCard from '../../components/common/promo/VoucherCard';
+import TierPerksList from './components/TierPerksList';
 
 const EventBookingConfirmPage = () => {
   const PRICE_API_UNAVAILABLE_KEY = 'event_price_api_unavailable_v1';
@@ -37,7 +46,10 @@ const EventBookingConfirmPage = () => {
     });
   const profileUser = professionalProfileResponse?.data?.user || null;
 
-  const event = useMemo(() => eventResponse?.data || (eventResponse?._id ? eventResponse : null), [eventResponse]);
+  const event = useMemo(
+    () => eventResponse?.data || (eventResponse?._id ? eventResponse : null),
+    [eventResponse],
+  );
   const schedule = useMemo(() => getEventSchedule(event || {}), [event]);
   const backTarget = event?._id ? `/events/${event._id}` : '/events';
   const backState = event?._id
@@ -112,7 +124,7 @@ const EventBookingConfirmPage = () => {
       return;
     }
 
-    // Profile completion check removed as per requirements, 
+    // Profile completion check removed as per requirements,
     // users can join events without completing their profile.
   }, [
     backState,
@@ -131,32 +143,33 @@ const EventBookingConfirmPage = () => {
     }
   }, [event, ticketCategory]);
 
-  const activeTier = event?.ticketTiers?.find(t => t.categoryName === ticketCategory) || null;
+  const activeTier = event?.ticketTiers?.find((t) => t.categoryName === ticketCategory) || null;
+  // Sent alongside the name so the server resolves by stable identity; the name remains the
+  // fallback for events whose tiers predate ids.
+  const ticketTierId = activeTier?._id || null;
   const isFreeEvent = (event?.pricingType || 'Free') === 'Free';
   const isFull = Number(event?.remainingSeats || 0) <= 0;
   const appliedCouponCode = appliedCoupon?.code || '';
-  
-  const groupingOffers = event?.visibility === 'invite_only' ? [] : [
-    ...(activeTier ? activeTier.groupingOffers : event?.groupingOffers || [])
-  ].sort((a, b) => Number(a.people) - Number(b.people));
+
+  const groupingOffers =
+    event?.visibility === 'invite_only'
+      ? []
+      : [...((activeTier ? activeTier.groupingOffers : event?.groupingOffers) || [])].sort(
+          (a, b) => Number(a.people) - Number(b.people),
+        );
 
   const bestOffer = groupingOffers
     .filter((offer) => selectedSeats >= Number(offer.people || 0))
     .sort((a, b) => Number(b.people || 0) - Number(a.people || 0))[0];
-    
+
   const basePrice = activeTier ? Number(activeTier.price || 0) : Number(event?.price || 0);
   const localSeatPrice = isFreeEvent ? 0 : bestOffer ? Number(bestOffer.price || 0) : basePrice;
   const localSubtotal = selectedSeats * localSeatPrice;
-  const localCouponDiscount = (() => {
-    if (!appliedCoupon || isFreeEvent) return 0;
-    if (appliedCoupon.discountType === 'Percentage') {
-      return Math.min(
-        localSubtotal,
-        Math.round((localSubtotal * Number(appliedCoupon.discountValue || 0)) / 100),
-      );
-    }
-    return Math.min(localSubtotal, Number(appliedCoupon.discountValue || 0));
-  })();
+  // `appliedCoupon` can be either the event's own camelCase coupon or the raw PromoCode document
+  // returned by the price endpoint — getCouponDiscountAmount reads both shapes.
+  const localCouponDiscount = isFreeEvent
+    ? 0
+    : getCouponDiscountAmount(appliedCoupon, localSubtotal);
   const localFinalAmount = Math.max(localSubtotal - localCouponDiscount, 0);
 
   useEffect(() => {
@@ -184,9 +197,10 @@ const EventBookingConfirmPage = () => {
           bookedSeats: selectedSeats,
           couponCode: appliedCouponCode,
           ticketCategory,
+          ticketTierId,
         }).unwrap();
         if (!isCancelled) {
-          setServerPricing(response?.success ? (response.data || response) : null);
+          setServerPricing(response?.success ? response.data || response : null);
         }
       } catch (_error) {
         if (_error?.status === 404 || _error?.originalStatus === 404) {
@@ -213,41 +227,24 @@ const EventBookingConfirmPage = () => {
     appliedCouponCode,
     isPriceApiUnavailable,
     ticketCategory,
+    ticketTierId,
   ]);
 
   const effectivePrice = Number(serverPricing?.seatPrice ?? localSeatPrice);
   const subtotal = Number(serverPricing?.subtotal ?? localSubtotal);
   const couponDiscount = Number(serverPricing?.couponDiscount ?? localCouponDiscount);
-  const totalAmount = Number(serverPricing?.amount ?? serverPricing?.finalAmount ?? localFinalAmount);
+  const totalAmount = Number(
+    serverPricing?.amount ?? serverPricing?.finalAmount ?? localFinalAmount,
+  );
   const appliedGroupOfferPeople = Number(
     serverPricing?.groupOfferPeople ?? (bestOffer?.people || 0),
   );
   const hasAppliedGroupOffer = !isFreeEvent && appliedGroupOfferPeople > 0;
 
-  const getCouponExpiryDateTime = (coupon) => {
-    if (!coupon) return null;
-    if (coupon.valid_until) return coupon.valid_until;
-    if (coupon.expiryDateTime) return coupon.expiryDateTime;
-    if (coupon.expiryDate) {
-      if (coupon.expiryDate.includes('T')) return coupon.expiryDate;
-      const timeStr = coupon.expiryTime || '23:59';
-      return `${coupon.expiryDate}T${timeStr}:00`;
-    }
-    return null;
-  };
-
-  const visibleCoupons = useMemo(() => {
-    if (!event?.coupons) return [];
-    return event.coupons.filter((coupon) => {
-      if (coupon.isHidden) return false;
-      const expiryDateTime = getCouponExpiryDateTime(coupon);
-      const isExpired = Boolean(
-        expiryDateTime &&
-        new Date(expiryDateTime) < new Date()
-      );
-      return coupon.isActive && !isExpired;
-    });
-  }, [event?.coupons]);
+  const visibleCoupons = useMemo(
+    () => (event?.coupons || []).filter((coupon) => isCouponRedeemable(coupon)),
+    [event?.coupons],
+  );
 
   if (!event && isEventLoading) {
     return (
@@ -294,39 +291,28 @@ const EventBookingConfirmPage = () => {
         bookedSeats: selectedSeats,
         couponCode: normalizedCode,
         ticketCategory,
+        ticketTierId,
       }).unwrap();
 
-      const pricing = response?.success ? (response.data || response) : null;
+      const pricing = response?.success ? response.data || response : null;
       if (pricing) {
         setServerPricing(pricing);
+        // Hidden coupons are deliberately allowed here — they are redeemable by code even though
+        // they are never listed.
         const matchedCoupon = (event.coupons || []).find((item) => {
-          const isCodeMatch =
-            String(item?.code || '')
-              .trim()
-              .toUpperCase() === normalizedCode;
-          if (!isCodeMatch) return false;
-
-          const isActive = Boolean(item?.isActive);
-          const expiryDateTimeStr = item?.expiryDateTime;
-
-          let isExpired = false;
-          if (expiryDateTimeStr) {
-            // Handle combined string by adding IST offset if missing
-            const val = expiryDateTimeStr.includes('+') ? expiryDateTimeStr : `${expiryDateTimeStr}+05:30`;
-            const expiryDateTime = new Date(val);
-            isExpired = !isNaN(expiryDateTime.getTime()) && expiryDateTime < new Date();
-          }
-
-          return isActive && !isExpired;
+          const itemCode = String(item?.code || '')
+            .trim()
+            .toUpperCase();
+          return itemCode === normalizedCode && isCouponRedeemable({ ...item, isHidden: false });
         });
 
         setAppliedCoupon(
           pricing.couponDetails ||
-          matchedCoupon || {
-            code: normalizedCode,
-            isActive: true,
-            source: 'eventCoupon',
-          },
+            matchedCoupon || {
+              code: normalizedCode,
+              isActive: true,
+              source: 'eventCoupon',
+            },
         );
         toastService.success(`Coupon ${normalizedCode} applied`);
         return;
@@ -354,9 +340,10 @@ const EventBookingConfirmPage = () => {
         bookedSeats: selectedSeats,
         couponCode: '',
         ticketCategory,
+        ticketTierId,
       }).unwrap();
 
-      setServerPricing(response?.success ? (response.data || response) : null);
+      setServerPricing(response?.success ? response.data || response : null);
       toastService.success('Coupon removed');
     } catch {
       setServerPricing(null);
@@ -372,6 +359,7 @@ const EventBookingConfirmPage = () => {
         paymentMethod: 'free',
         couponCode: appliedCouponCode,
         ticketCategory,
+        ticketTierId,
       }).unwrap();
 
       toastService.success(res?.message || 'Seat confirmed for this free event.');
@@ -448,7 +436,7 @@ const EventBookingConfirmPage = () => {
               Registration Review
             </p>
             <h1 className="mt-2 md:text-3xl text-xl font-bold">Confirm Your Booking</h1>
-            <p className="mt-2 max-w-2xl text-sm text-white/85">
+            <p className="mt-2 max-w-2xl text-sm text-white">
               Review seats, offers, payment method, and event details before confirming your spot.
             </p>
           </div>
@@ -501,31 +489,34 @@ const EventBookingConfirmPage = () => {
                         placeholder="Enter coupon code"
                       />
                     </div>
-                    
+
                     {visibleCoupons.length > 0 && (
                       <div className="mt-6 border-t border-slate-100 pt-5">
-                        <p className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Available coupons</p>
+                        <p className="text-xs font-bold uppercase tracking-wider text-slate-600 mb-3">
+                          Available coupons
+                        </p>
                         <div className="grid gap-3">
                           {visibleCoupons.map((coupon) => {
-                            const expiryDateTime = getCouponExpiryDateTime(coupon);
-                            const isExpired = Boolean(
-                              expiryDateTime &&
-                              new Date(expiryDateTime) < new Date()
-                            );
-                            
-                            const isUsable = coupon.isActive && !isExpired && !appliedCoupon;
-                            
+                            // visibleCoupons is already filtered to redeemable coupons.
+                            const isUsable = !appliedCoupon;
+
                             const mappedPromo = {
                               _id: coupon._id || coupon.id || coupon.code,
                               code: coupon.code,
-                              discount_type: coupon.discountType === 'Percentage' ? 'percentage' : 'fixed_amount',
+                              discount_type:
+                                coupon.discountType === 'Percentage'
+                                  ? 'percentage'
+                                  : 'fixed_amount',
                               discount_value: coupon.discountValue,
-                              valid_until: expiryDateTime,
+                              valid_until: getCouponExpiryDateTime(coupon),
                               is_active: coupon.isActive,
                             };
-                            
+
                             return (
-                              <div key={coupon.id || coupon.code} className={!isUsable ? 'opacity-50 pointer-events-none' : ''}>
+                              <div
+                                key={coupon.id || coupon.code}
+                                className={!isUsable ? 'opacity-50 pointer-events-none' : ''}
+                              >
                                 <VoucherCard
                                   promo={mappedPromo}
                                   compact={true}
@@ -563,35 +554,93 @@ const EventBookingConfirmPage = () => {
 
                 {event?.ticketTiers?.length > 0 && (
                   <div className="mt-5 rounded-2xl bg-white p-4">
-                    <p className="text-sm text-slate-500 mb-3">Ticket Category</p>
-                    <div className="flex flex-col gap-2">
-                      {event.ticketTiers.map((tier) => (
-                        <label
-                          key={tier.categoryName}
-                          className={`flex cursor-pointer items-center justify-between rounded-xl border p-3 transition ${
-                            ticketCategory === tier.categoryName
-                              ? 'border-[#0d9488] bg-teal-50/50'
-                              : 'border-slate-200 hover:border-[#0d9488]/30'
-                          }`}
-                        >
-                          <div className="flex items-center gap-3">
-                            <input
-                              type="radio"
-                              name="ticketCategory"
-                              value={tier.categoryName}
-                              checked={ticketCategory === tier.categoryName}
-                              onChange={() => setTicketCategory(tier.categoryName)}
-                              disabled={hasReservedEvent}
-                              className="h-4 w-4 accent-[#0d9488]"
-                            />
-                            <span className="font-medium text-slate-800">{tier.categoryName}</span>
-                          </div>
-                          <span className="text-sm font-semibold text-slate-900">
-                            {formatCurrency(tier.price)}
-                          </span>
-                        </label>
-                      ))}
-                    </div>
+                    {/* A radio group needs a grouping element and a name, or each option is
+                        announced in isolation with no idea what is being chosen. */}
+                    <fieldset className="border-0 p-0">
+                      <legend className="mb-3 text-sm text-slate-500">Ticket Category</legend>
+                      <div className="flex flex-col gap-2">
+                        {event.ticketTiers.map((tier) => {
+                          // Ascending by threshold, so a tier with several group sizes (e.g.
+                          // 4+, 8+, 15+) lists every one of them — showing only the cheapest
+                          // hid every other group size a host had configured.
+                          const tierOffers = (
+                            Array.isArray(tier.groupingOffers) ? tier.groupingOffers : []
+                          )
+                            .slice()
+                            .sort((a, b) => Number(a.people || 0) - Number(b.people || 0));
+
+                          return (
+                            <label
+                              // Keyed on _id where available: two tiers can share a display name,
+                              // which would collide as a React key.
+                              key={tier._id || tier.categoryName}
+                              className={`flex flex-col gap-1 rounded-xl border p-3 transition focus-within:ring-2 focus-within:ring-[#0d9488] focus-within:ring-offset-2 ${
+                                hasReservedEvent
+                                  ? 'cursor-not-allowed opacity-60'
+                                  : 'cursor-pointer hover:border-[#0d9488]/30'
+                              } ${
+                                ticketCategory === tier.categoryName
+                                  ? 'border-[#0d9488] bg-teal-50/50'
+                                  : 'border-slate-200'
+                              }`}
+                            >
+                              <div className="flex items-center justify-between">
+                                <div className="flex items-center gap-3">
+                                  <input
+                                    type="radio"
+                                    name="ticketCategory"
+                                    value={tier.categoryName}
+                                    checked={ticketCategory === tier.categoryName}
+                                    onChange={() => setTicketCategory(tier.categoryName)}
+                                    disabled={hasReservedEvent}
+                                    className="h-4 w-4 accent-[#0d9488]"
+                                  />
+                                  <span className="font-medium text-slate-800">
+                                    {tier.categoryName}
+                                  </span>
+                                </div>
+                                <span className="text-sm font-semibold text-slate-900">
+                                  {formatCurrency(tier.price)}
+                                </span>
+                              </div>
+                              {(tier.description || tier.perks?.length > 0) && (
+                                <div className="pl-7">
+                                  <TierPerksList
+                                    description={tier.description}
+                                    perks={tier.perks}
+                                  />
+                                </div>
+                              )}
+                              {/* Without this, the only way to discover a category has group
+                                  pricing was to have already picked enough seats and watch the
+                                  summary total drop — a savings claim buyers should see before
+                                  they choose seats, not after. Lists every threshold the host
+                                  configured, not just the cheapest. */}
+                              {tierOffers.length > 0 && (
+                                <ul className="pl-7 space-y-0.5">
+                                  {tierOffers.map((offer, offerIndex) => (
+                                    <li
+                                      key={`${tier._id || tier.categoryName}-offer-${offerIndex}`}
+                                      className="text-xs font-medium text-[#0d9488]"
+                                    >
+                                      {offer.people}+ people: {formatCurrency(offer.price)}/seat
+                                      (save{' '}
+                                      {formatCurrency(
+                                        Math.max(
+                                          Number(tier.price || 0) - Number(offer.price || 0),
+                                          0,
+                                        ),
+                                      )}
+                                      /seat)
+                                    </li>
+                                  ))}
+                                </ul>
+                              )}
+                            </label>
+                          );
+                        })}
+                      </div>
+                    </fieldset>
                   </div>
                 )}
 
@@ -602,7 +651,8 @@ const EventBookingConfirmPage = () => {
                       type="button"
                       onClick={() => setSelectedSeats((prev) => Math.max(prev - 1, 1))}
                       disabled={selectedSeats === 1 || hasReservedEvent}
-                      className="h-10 w-10 rounded-xl border border-slate-300 text-lg font-bold disabled:opacity-50"
+                      aria-label="Decrease seats"
+                      className="h-11 w-11 rounded-xl border border-slate-300 text-lg font-bold disabled:opacity-50"
                     >
                       -
                     </button>
@@ -616,8 +666,14 @@ const EventBookingConfirmPage = () => {
                           Math.min(prev + 1, Math.max(Number(event.remainingSeats || 1), 1)),
                         )
                       }
-                      disabled={selectedSeats >= Number(event.remainingSeats || 0) || isFull || event?.visibility === 'invite_only' || hasReservedEvent}
-                      className="h-10 w-10 rounded-xl border border-slate-300 text-lg font-bold disabled:opacity-50"
+                      disabled={
+                        selectedSeats >= Number(event.remainingSeats || 0) ||
+                        isFull ||
+                        event?.visibility === 'invite_only' ||
+                        hasReservedEvent
+                      }
+                      aria-label="Increase seats"
+                      className="h-11 w-11 rounded-xl border border-slate-300 text-lg font-bold disabled:opacity-50"
                     >
                       +
                     </button>
@@ -673,7 +729,9 @@ const EventBookingConfirmPage = () => {
                   onClick={handleContinue}
                   disabled={isFull || hasReservedEvent || (!isFreeEvent && isCalculatingPrice)}
                   className={`mt-5 w-full rounded-2xl px-6 py-3 text-white ${
-                    isFull || hasReservedEvent ? 'cursor-not-allowed bg-slate-300' : 'bg-[#0d9488] hover:bg-[#0f766e]'
+                    isFull || hasReservedEvent
+                      ? 'cursor-not-allowed bg-slate-300'
+                      : 'bg-[#0d9488] hover:bg-[#0f766e]'
                   }`}
                 >
                   {hasReservedEvent
@@ -713,6 +771,7 @@ const EventBookingConfirmPage = () => {
         selectedPaymentMethod={paymentMethod}
         user={paymentUser}
         ticketCategory={ticketCategory}
+        ticketTierId={ticketTierId}
         onSuccess={handlePaymentSuccess}
         onCancel={handlePaymentCancel}
         onRemoveCoupon={handleRemoveCoupon}

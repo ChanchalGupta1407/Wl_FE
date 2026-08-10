@@ -33,19 +33,17 @@ export const EVENT_CITY_OPTIONS = [
 
 export const EVENT_TIME_OPTIONS = ['Any Time', 'Morning', 'Afternoon', 'Evening'];
 
-
-
 export const EVENT_DEFAULT_IMAGE =
   'https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=1200&q=80';
 
 export const EVENT_CATEGORY_IMAGES = {
-  'Networking': '/events/networking.webp',
+  Networking: '/events/networking.webp',
   'Board Games': '/events/board_games.webp',
   'Founder Talk': '/events/founder_talk.webp',
   'Founder Meetup': '/events/founder_meetup.webp',
-  'Workshop': '/events/workshop.webp',
+  Workshop: '/events/workshop.webp',
   'Game Night': '/events/game_night.webp',
-  'Community': '/events/community.webp',
+  Community: '/events/community.webp',
 };
 
 // Event reviews utility functions

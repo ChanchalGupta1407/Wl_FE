@@ -1,5 +1,6 @@
 import { Button } from '../../../features/BookingOverview/ui/button';
-import { FiTrash2, FiPlus } from 'react-icons/fi';
+import { FiTrash2, FiPlus, FiTag } from 'react-icons/fi';
+import { labelClass, helpTextClass } from './formTokens';
 
 const TicketTierManager = ({
   pricingType,
@@ -18,7 +19,7 @@ const TicketTierManager = ({
   const handleAddTier = () => {
     onUpdateTicketTiers([
       ...ticketTiers,
-      { categoryName: '', price: '', groupingOffers: [] }
+      { categoryName: '', price: '', description: '', perks: [], groupingOffers: [] },
     ]);
   };
 
@@ -32,12 +33,35 @@ const TicketTierManager = ({
     onUpdateTicketTiers(updated);
   };
 
+  const handleAddPerk = (tierIndex) => {
+    const updated = [...ticketTiers];
+    const currentPerks = updated[tierIndex].perks || [];
+    updated[tierIndex] = { ...updated[tierIndex], perks: [...currentPerks, ''] };
+    onUpdateTicketTiers(updated);
+  };
+
+  const handleRemovePerk = (tierIndex, perkIndex) => {
+    const updated = [...ticketTiers];
+    const currentPerks = [...(updated[tierIndex].perks || [])];
+    currentPerks.splice(perkIndex, 1);
+    updated[tierIndex] = { ...updated[tierIndex], perks: currentPerks };
+    onUpdateTicketTiers(updated);
+  };
+
+  const handleUpdatePerk = (tierIndex, perkIndex, value) => {
+    const updated = [...ticketTiers];
+    const currentPerks = [...(updated[tierIndex].perks || [])];
+    currentPerks[perkIndex] = value;
+    updated[tierIndex] = { ...updated[tierIndex], perks: currentPerks };
+    onUpdateTicketTiers(updated);
+  };
+
   const handleAddGroupingOffer = (tierIndex) => {
     const updated = [...ticketTiers];
     const currentOffers = updated[tierIndex].groupingOffers || [];
     updated[tierIndex] = {
       ...updated[tierIndex],
-      groupingOffers: [...currentOffers, { people: '2', price: '' }]
+      groupingOffers: [...currentOffers, { people: '2', price: '' }],
     };
     onUpdateTicketTiers(updated);
   };
@@ -60,128 +84,285 @@ const TicketTierManager = ({
 
   return (
     <div className="md:col-span-2 space-y-6">
-      <label className="flex items-center gap-3 text-sm font-semibold text-slate-700">
-        <input
-          type="checkbox"
-          disabled={disabled}
-          checked={enableGroupingOffers}
-          onChange={(e) => onToggleGrouping(e.target.checked)}
-          className="h-4 w-4 accent-[#0d9488]"
-        />
-        Enable Custom Ticket Categories & Grouping Offers
-      </label>
+      <div>
+        <label
+          className={`flex items-center gap-3 text-sm sm:text-base font-semibold ${
+            disabled ? 'cursor-not-allowed text-slate-400' : 'text-slate-700'
+          }`}
+        >
+          <input
+            type="checkbox"
+            disabled={disabled}
+            checked={enableGroupingOffers}
+            onChange={(e) => onToggleGrouping(e.target.checked)}
+            aria-describedby={disabled ? 'tier-toggle-help' : undefined}
+            className="h-5 w-5 shrink-0 accent-[#0d9488] disabled:cursor-not-allowed"
+          />
+          Enable Custom Ticket Categories &amp; Grouping Offers
+        </label>
+        {disabled && (
+          <p id="tier-toggle-help" className="mt-1.5 text-xs text-slate-500">
+            Not available for invite-only events.
+          </p>
+        )}
+      </div>
 
       {enableGroupingOffers && (
         <div className="space-y-6">
-          {ticketTiers.map((tier, tierIndex) => (
-            <div key={`tier-${tierIndex}`} className={cardClass}>
-              <div className="flex justify-between items-center mb-4">
-                <h4 className="font-semibold text-slate-700">Ticket Tier {tierIndex + 1}</h4>
-                {ticketTiers.length > 1 && (
-                  <button
-                    type="button"
-                    onClick={() => handleRemoveTier(tierIndex)}
-                    className="flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-red-500 hover:text-red-700 hover:bg-red-50 rounded-lg transition-colors"
-                  >
-                    <FiTrash2 className="w-4 h-4" />
-                    <span>Delete Tier</span>
-                  </button>
-                )}
-              </div>
-              
-              <div className="grid gap-4 md:grid-cols-2 mb-4">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">Category Name (e.g. VIP, General)</label>
-                  <input
-                    type="text"
-                    placeholder="Category Name"
-                    value={tier.categoryName}
-                    onChange={(e) => handleUpdateTier(tierIndex, 'categoryName', e.target.value)}
-                    className={inputClass}
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">Base Price per seat (₹)</label>
-                  <input
-                    type="number"
-                    min="0"
-                    placeholder="Base Price"
-                    value={tier.price}
-                    onChange={(e) => handleUpdateTier(tierIndex, 'price', e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === '-' || e.key === 'e') e.preventDefault();
-                    }}
-                    className={inputClass}
-                  />
-                </div>
-              </div>
+          {ticketTiers.map((tier, tierIndex) => {
+            const tierName = tier.categoryName?.trim();
+            const tierPrice = Number(tier.price) || 0;
+            const hasBasePrice = tierPrice > 0;
+            const offers = tier.groupingOffers || [];
 
-              <div className="border-t border-slate-100 pt-4 mt-2">
-                <div className="flex items-center justify-between mb-3">
-                  <h5 className="text-sm font-medium text-slate-600">Grouping Offers for {tier.categoryName || `Tier ${tierIndex+1}`}</h5>
+            return (
+              <div key={`tier-${tierIndex}`} className={cardClass}>
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                  {/* Names the tier by what the host actually typed, so the group offers below it
+                      are unambiguously attributable to a category. */}
+                  <span className="inline-flex items-center gap-2 rounded-full bg-[#ccfbf1] px-3 py-1.5 text-sm font-semibold text-[#134e4a]">
+                    <FiTag className="h-4 w-4" aria-hidden="true" />
+                    {tierName || `Ticket Tier ${tierIndex + 1}`}
+                    {hasBasePrice && <span className="font-bold">· ₹{tierPrice}</span>}
+                  </span>
+                  {ticketTiers.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveTier(tierIndex)}
+                      className="inline-flex min-h-[44px] items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-red-500 transition-colors hover:bg-red-50 hover:text-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400"
+                    >
+                      <FiTrash2 className="h-4 w-4" aria-hidden="true" />
+                      <span>
+                        Delete
+                        <span className="sr-only"> ticket tier {tierName || tierIndex + 1}</span>
+                      </span>
+                    </button>
+                  )}
                 </div>
-                
-                <div className="space-y-3">
-                  {(tier.groupingOffers || []).map((offer, offerIndex) => (
-                    <div key={`offer-${tierIndex}-${offerIndex}`} className="grid gap-3 md:grid-cols-[1fr_1fr_auto]">
-                      <div>
+
+                <div className="mb-4 grid gap-4 md:grid-cols-2">
+                  <div>
+                    <label htmlFor={`tier-${tierIndex}-name`} className={labelClass}>
+                      Category Name <span className="text-red-500">*</span>
+                    </label>
+                    <input
+                      id={`tier-${tierIndex}-name`}
+                      type="text"
+                      placeholder="e.g. VIP, General"
+                      value={tier.categoryName}
+                      onChange={(e) => handleUpdateTier(tierIndex, 'categoryName', e.target.value)}
+                      className={inputClass}
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor={`tier-${tierIndex}-price`} className={labelClass}>
+                      Base Price per seat (₹) <span className="text-red-500">*</span>
+                    </label>
+                    <input
+                      id={`tier-${tierIndex}-price`}
+                      type="number"
+                      min="0"
+                      inputMode="numeric"
+                      placeholder="Base Price"
+                      value={tier.price}
+                      onChange={(e) => handleUpdateTier(tierIndex, 'price', e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === '-' || e.key === 'e') e.preventDefault();
+                      }}
+                      className={inputClass}
+                    />
+                  </div>
+                </div>
+
+                <div className="mb-4">
+                  <label htmlFor={`tier-${tierIndex}-description`} className={labelClass}>
+                    Description (optional)
+                  </label>
+                  <textarea
+                    id={`tier-${tierIndex}-description`}
+                    rows={2}
+                    placeholder="e.g. Enjoy a premium standing experience inside the exclusive Fanpit area with a much closer view of the stage and artist."
+                    value={tier.description || ''}
+                    onChange={(e) => handleUpdateTier(tierIndex, 'description', e.target.value)}
+                    className={inputClass}
+                  />
+                </div>
+
+                <div className="mb-4">
+                  <div className="mb-2 flex items-center justify-between">
+                    <span className={labelClass}>What&apos;s included (optional)</span>
+                  </div>
+                  <div className="space-y-2">
+                    {(tier.perks || []).map((perk, perkIndex) => (
+                      <div key={`perk-${tierIndex}-${perkIndex}`} className="flex gap-2">
                         <input
-                          type="number"
-                          min="2"
-                          placeholder="Number of people"
-                          value={offer.people}
-                          onChange={(e) => {
-                            let val = e.target.value;
-                            if (val !== '' && Number(val) < 2) val = '2';
-                            handleUpdateGroupingOffer(tierIndex, offerIndex, 'people', val);
-                          }}
-                          className={inputClass}
+                          type="text"
+                          placeholder="e.g. Entry for 1 Person"
+                          value={perk}
+                          onChange={(e) => handleUpdatePerk(tierIndex, perkIndex, e.target.value)}
+                          className={`flex-1 ${inputClass}`}
                         />
+                        <button
+                          type="button"
+                          onClick={() => handleRemovePerk(tierIndex, perkIndex)}
+                          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-transparent text-red-500 transition-colors hover:bg-red-50 hover:text-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400"
+                        >
+                          <FiTrash2 className="h-4 w-4" aria-hidden="true" />
+                          <span className="sr-only">Remove benefit</span>
+                        </button>
                       </div>
-                      <div>
-                        <input
-                          type="number"
-                          min="0"
-                          max={tier.price || undefined}
-                          placeholder={`Price (≤ ₹${tier.price || 0})`}
-                          value={offer.price}
-                          onChange={(e) => handleUpdateGroupingOffer(tierIndex, offerIndex, 'price', e.target.value)}
-                          className={inputClass}
-                        />
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => handleRemoveGroupingOffer(tierIndex, offerIndex)}
-                        className="flex items-center justify-center h-[42px] w-[42px] rounded-xl border border-transparent text-red-400 hover:text-red-600 hover:bg-red-50 transition-colors"
-                        title="Remove Offer"
-                      >
-                        <FiTrash2 className="w-5 h-5" />
-                      </button>
-                    </div>
-                  ))}
-                  
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => handleAddGroupingOffer(tierIndex)}
-                    className="w-full border-dashed text-[#0d9488] hover:bg-teal-50"
-                  >
-                    <FiPlus className="w-4 h-4 mr-2" />
-                    Add Group Offer
-                  </Button>
+                    ))}
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="touch"
+                      onClick={() => handleAddPerk(tierIndex)}
+                      className="w-full border-dashed text-[#0d9488] hover:bg-teal-50"
+                    >
+                      <FiPlus className="mr-2 h-4 w-4" aria-hidden="true" />
+                      Add Benefit
+                    </Button>
+                  </div>
+                </div>
+
+                {/* Indented rail: makes it visually unambiguous that these offers belong to the
+                    category above, rather than to the event as a whole. */}
+                <div className="mt-2 border-t border-slate-200 pt-4">
+                  <div className="mb-3 flex items-center justify-between">
+                    <h5 className="text-sm font-semibold text-slate-700">
+                      Group offers for {tierName || `Tier ${tierIndex + 1}`}
+                    </h5>
+                  </div>
+
+                  <div className="space-y-4 md:border-l-2 md:border-teal-200 md:pl-4">
+                    {offers.length === 0 && (
+                      <p className={helpTextClass}>
+                        No group offers for {tierName || 'this category'} yet. Add one to give
+                        larger groups a lower price per seat.
+                      </p>
+                    )}
+
+                    {offers.map((offer, offerIndex) => {
+                      const offerPrice = Number(offer.price) || 0;
+                      const saving = hasBasePrice && offerPrice > 0 ? tierPrice - offerPrice : 0;
+
+                      return (
+                        <div
+                          key={`offer-${tierIndex}-${offerIndex}`}
+                          className="rounded-xl border border-slate-200 bg-white p-3"
+                        >
+                          <div className="grid gap-3 md:grid-cols-[1fr_1fr_auto]">
+                            <div>
+                              <label
+                                htmlFor={`tier-${tierIndex}-offer-${offerIndex}-people`}
+                                className="mb-1.5 block text-xs font-semibold text-slate-600"
+                              >
+                                Number of people
+                              </label>
+                              <input
+                                id={`tier-${tierIndex}-offer-${offerIndex}-people`}
+                                type="number"
+                                min="2"
+                                inputMode="numeric"
+                                placeholder="2"
+                                value={offer.people}
+                                // Clamp on blur, never on change: clamping mid-keystroke rewrote a
+                                // leading "1" to "2", making every group size from 10-19 impossible
+                                // to type (and the number spinners are stripped globally).
+                                onChange={(e) =>
+                                  handleUpdateGroupingOffer(
+                                    tierIndex,
+                                    offerIndex,
+                                    'people',
+                                    e.target.value,
+                                  )
+                                }
+                                onBlur={(e) => {
+                                  if (e.target.value !== '' && Number(e.target.value) < 2) {
+                                    handleUpdateGroupingOffer(tierIndex, offerIndex, 'people', '2');
+                                  }
+                                }}
+                                className={inputClass}
+                              />
+                            </div>
+                            <div>
+                              <label
+                                htmlFor={`tier-${tierIndex}-offer-${offerIndex}-price`}
+                                className="mb-1.5 block text-xs font-semibold text-slate-600"
+                              >
+                                Price per seat (₹)
+                              </label>
+                              <input
+                                id={`tier-${tierIndex}-offer-${offerIndex}-price`}
+                                type="number"
+                                min="0"
+                                inputMode="numeric"
+                                max={tier.price || undefined}
+                                placeholder={hasBasePrice ? `Less than ₹${tierPrice}` : 'Price'}
+                                value={offer.price}
+                                onChange={(e) =>
+                                  handleUpdateGroupingOffer(
+                                    tierIndex,
+                                    offerIndex,
+                                    'price',
+                                    e.target.value,
+                                  )
+                                }
+                                className={inputClass}
+                              />
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => handleRemoveGroupingOffer(tierIndex, offerIndex)}
+                              className="flex h-11 w-full items-center justify-center gap-2 self-end rounded-xl border border-transparent text-red-500 transition-colors hover:bg-red-50 hover:text-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400 md:w-11"
+                            >
+                              <FiTrash2 className="h-5 w-5" aria-hidden="true" />
+                              <span className="md:sr-only">Remove offer</span>
+                            </button>
+                          </div>
+
+                          {saving > 0 && (
+                            <p className="mt-2 text-xs font-medium text-[#0d9488]">
+                              Saves ₹{saving} per seat for {offer.people || 2}+ people
+                            </p>
+                          )}
+                        </div>
+                      );
+                    })}
+
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="touch"
+                      disabled={!hasBasePrice}
+                      title={hasBasePrice ? undefined : 'Set a base price for this category first'}
+                      onClick={() => handleAddGroupingOffer(tierIndex)}
+                      className="w-full border-dashed text-[#0d9488] hover:bg-teal-50 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      <FiPlus className="mr-2 h-4 w-4" aria-hidden="true" />
+                      Add Group Offer
+                    </Button>
+                    {!hasBasePrice && (
+                      <p className={helpTextClass}>
+                        Set a base price above before adding group offers — an offer has to be
+                        cheaper than the base price.
+                      </p>
+                    )}
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
 
           <Button
             type="button"
             variant="outline"
+            size="touch"
             onClick={handleAddTier}
             className="w-full border-dashed text-[#0d9488] hover:bg-teal-50"
           >
-            <FiPlus className="w-4 h-4 mr-2" />
-            Add Another Ticket Tier
+            <FiPlus className="mr-2 h-4 w-4" aria-hidden="true" />
+            {ticketTiers.length ? 'Add Another Ticket Tier' : 'Add Your First Ticket Tier'}
           </Button>
         </div>
       )}

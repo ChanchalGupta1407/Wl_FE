@@ -56,7 +56,7 @@ const WorkspaceEventsPage = () => {
                 <h1 className="mt-2 md:text-3xl text-xl font-bold">
                   {workspace?.name?.trim() ? workspace.name : 'Workspace'} Events
                 </h1>
-                <p className="mt-2 max-w-2xl text-sm text-white/85">
+                <p className="mt-2 max-w-2xl text-sm text-white">
                   Browse the same approved event inventory shown on the venue page, now expanded into a
                   full list for easier discovery.
                 </p>

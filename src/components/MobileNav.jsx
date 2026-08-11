@@ -121,7 +121,7 @@ const MobileNav = () => {
         
         return [
           ...baseAdminItems,
-          { title: 'Plans', icon: <Icon name="Plans" className={iconClass} />, path: '/admin/plans' },
+          { title: 'Plans', icon: <Icon name="Plans" className={iconClass} />, path: '/admin/master-plan' },
           { title: 'Promo-Codes', icon: <Icon name="Bookings" className={iconClass} />, path: '/admin/promo-codes' },
           { title: 'Subscriptions', icon: <Icon name="Subscription" className={iconClass} />, path: '/admin/subscriptions' },
           { title: 'Cashout', icon: <Icon name="WalletWhite" className={iconClass} />, path: '/admin/cashout-requests' },

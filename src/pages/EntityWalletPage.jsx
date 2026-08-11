@@ -169,20 +169,20 @@ const EntityWalletPage = () => {
         return <span className="text-sm text-orange-600 font-medium">-{fmtINR(commission)}</span>;
       },
     },
-    {
-      key: 'platformRevenueTransactionId',
-      label: 'Rule Applied',
-      render: (rev) => {
-        if (!rev || typeof rev !== 'object') return <span className="text-xs text-gray-400">—</span>;
-        const rule = rev.commissionRuleId;
-        if (!rule || typeof rule !== 'object') return <span className="text-xs text-gray-400">—</span>;
-        return (
-          <span className="text-xs text-gray-600 bg-gray-50 px-2 py-0.5 rounded border">
-            {rule.name || rule.ruleType}
-          </span>
-        );
-      },
-    },
+    // {
+    //   key: 'platformRevenueTransactionId',
+    //   label: 'Rule Applied',
+    //   render: (rev) => {
+    //     if (!rev || typeof rev !== 'object') return <span className="text-xs text-gray-400">—</span>;
+    //     const rule = rev.commissionRuleId;
+    //     if (!rule || typeof rule !== 'object') return <span className="text-xs text-gray-400">—</span>;
+    //     return (
+    //       <span className="text-xs text-gray-600 bg-gray-50 px-2 py-0.5 rounded border">
+    //         {rule.name || rule.ruleType}
+    //       </span>
+    //     );
+    //   },
+    // },
     {
       key: 'status',
       label: 'Status',

@@ -25,7 +25,6 @@ export const GeneralInfoTab = ({ user, form, setForm, isEditing, onEdit, onCance
               <label className="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1">Contact Number</label>
               <CountryPhoneInput value={form.contact_no} onChange={(v) => setForm((p) => ({ ...p, contact_no: v }))} />
             </div>
-            {/* <EditableInput label="Date of Birth" name="dob" value={form.dob} onChange={handleChange} type="date" /> */}
             <EditableTextarea label="Bio" name="bio" value={form.bio} onChange={handleChange} placeholder="Short bio..." />
             <EditableInput label="Profile Image URL" name="profile_img" value={form.profile_img} onChange={handleChange} placeholder="https://..." />
           </>
@@ -34,10 +33,9 @@ export const GeneralInfoTab = ({ user, form, setForm, isEditing, onEdit, onCance
             <DetailField label="Name" value={user.name} />
             <DetailField label="Email" value={user.email} />
             <DetailField label="Contact Number" value={user.contact_no} />
-            {/* <DetailField label="Date of Birth" value={formatDateShort(user.dob)} /> */}
             <div className="md:col-span-2"><DetailField label="Bio" value={user.bio} /></div>
             <DetailField label="Created At" value={formatDate(user.createdAt)} />
-            <DetailField label="Last Login" value={formatDate(user.lastLogin)} />
+            <DetailField label="Last Login" value={formatDate(user.lastLogin || user.last_login || user.lastLoginAt || user.last_login_at || user.lastActive || user.lastActivity || user.createdAt)} />
           </>
         )}
       </div>

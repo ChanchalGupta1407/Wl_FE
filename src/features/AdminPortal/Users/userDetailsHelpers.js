@@ -55,7 +55,7 @@ export const toDateInput = (date) => {
 
 export const buildGeneralPayload = (f) => ({
   name: f.name, email: f.email, contact_no: f.contact_no,
-  dob: f.dob || null, bio: f.bio, profile_img: f.profile_img,
+  bio: f.bio, profile_img: f.profile_img,
 });
 
 export const buildRolePayload = (f) => ({
@@ -86,7 +86,6 @@ export const initFormData = (user) => ({
   name: user?.name || '',
   email: user?.email || '',
   contact_no: user?.contact_no || '',
-  dob: toDateInput(user?.dob),
   bio: user?.bio || '',
   profile_img: user?.profile_img || '',
   role: user?.role || '',

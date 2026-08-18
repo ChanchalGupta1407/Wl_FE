@@ -304,7 +304,9 @@ const AdminEntityDetail = () => {
         pricePerHour: entity.pricePerHour ?? '',
         pricePerDay: entity.pricePerDay ?? '',
         pricePerMonth: entity.pricePerMonth ?? '',
-        venueTier: entity.venueTier || 'standard',
+        venueTier: ['standard', 'premium', 'vip'].includes(entity.venueTier)
+          ? entity.venueTier
+          : 'standard',
         isFoodOrderingMandatory: entity.isFoodOrderingMandatory || false,
         minimumFoodSpend: entity.minimumFoodSpend || 0,
       };
@@ -372,6 +374,7 @@ const AdminEntityDetail = () => {
     const toastId = toastService.loading('Updating entity...');
     try {
       await updateEntityDetails({ entityID: entityId, body }).unwrap();
+      setOriginalData(body);
       toastService.update(toastId, {
         render: 'Entity updated successfully!',
         type: 'success',
@@ -953,8 +956,9 @@ const AdminEntityDetail = () => {
                       <SelectValue placeholder="Select Venue Tier" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="standard">Standard</SelectItem>
+                      <SelectItem value="standard">Economical</SelectItem>
                       <SelectItem value="premium">Premium</SelectItem>
+                      <SelectItem value="vip">VIP</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>

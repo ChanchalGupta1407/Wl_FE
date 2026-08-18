@@ -17,6 +17,11 @@ export const bookingApi = api.injectEndpoints({
       }),
       provideTags: ['allEntities'],
     }),
+    getWorkspaceCategories: builder.query({
+      query: () => '/entities/workspace-categories',
+      transformResponse: (response) => response?.categories ?? response?.data?.categories ?? [],
+      providesTags: ['WorkspaceCategories'],
+    }),
 
     getEntityDataById: builder.query({
       query: (id) => ({
@@ -214,6 +219,7 @@ export const bookingApi = api.injectEndpoints({
 export const {
   useCalculateBookingPriceMutation,
   useGetAllEntityDataMutation,
+  useGetWorkspaceCategoriesQuery,
   useGetEntityDataByIdQuery,
   useCreateBookingMutation,
   useCreatePaymentOrderMutation,

@@ -28,6 +28,7 @@ import {
 import { openFoodModal } from '@/store/slices/foodOrderSlice';
 import Button from '../../components/common/Button';
 import PromoCodeInput from '../../components/common/promo/PromoCodeInput';
+import { useGetCreditConfigQuery } from '../../store/services/creditConfigApi';
 import VoucherCard from '../../components/common/promo/VoucherCard';
 import { formatTo12Hour } from '../../utils/timeUtils';
 import { getTimeConstraints } from '../../utils/timeConstraints';
@@ -191,11 +192,11 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
   const [transactionHistory, setTransactionHistory] = useState([]);
   const [useCreditPoints, setUseCreditPoints] = useState(false);
   const [creditPointsToUse, setCreditPointsToUse] = useState(0);
-  const [payableAmount, setPayableAmount] = useState(500); // Default amount
   const [promoCode, setPromoCode] = useState('');
   const [draftPromoCode, setDraftPromoCode] = useState('');
   const [promoApplied, setPromoApplied] = useState(null);
   const [promoError, setPromoError] = useState('');
+  const [promoManuallyRemoved, setPromoManuallyRemoved] = useState(false);
   const [showAllPromosScreen, setShowAllPromosScreen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isPaymentInProgress, setIsPaymentInProgress] = useState(false);
@@ -293,10 +294,16 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
 
   const displayWorkspace = isReschedule ? entityData?.data || workspace : workspace;
 
-  const userCreditPoints = creditPointsData?.creditBalance || 0; // Accessing creditBalance
+  const userCreditPoints = creditPointsData?.creditBalance || 0;
+  const userCreditBalanceInInr = creditPointsData?.creditBalanceInINR;
 
   const [calculateBookingPrice, { data: priceData, isLoading: isCalculatingPrice }] =
     useCalculateBookingPriceMutation();
+
+  const { data: creditConfigData } = useGetCreditConfigQuery();
+  const creditConfig = priceData?.creditConfig || creditConfigData || {};
+  const creditValueInr = creditConfig.creditValueInINR;
+  const spendCashbackPercent = creditConfig.spendCashbackPercent;
 
   const availablePromos = useMemo(() => {
     if (!promoCodesData?.data) return [];
@@ -310,9 +317,57 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
         return false; // Skip this promo as it cannot be used with active subscription
       }
 
+      if (promo.special_promo_config?.first_booking_only && priceData?.firstBookingEligible === false) {
+        return false;
+      }
+
       return promo.apply_to_bookings && !promo.is_hidden && !isExpired;
     });
   }, [promoCodesData, priceData]);
+
+  const applyPromo = (code) => {
+    const next = String(code || '').toUpperCase().trim();
+    if (!next) return;
+    setPromoManuallyRemoved(false);
+    setPromoCode(next);
+    setDraftPromoCode(next);
+    setPromoError('');
+  };
+
+  const removePromo = () => {
+    setPromoManuallyRemoved(true);
+    setPromoCode('');
+    setDraftPromoCode('');
+    setPromoApplied(null);
+    setPromoError('');
+  };
+
+  // Auto-apply first-booking-free promo once; user can remove it like any other coupon
+  useEffect(() => {
+    if (isExtension || isReschedule || promoCode || promoManuallyRemoved) return;
+    if (!priceData?.firstBookingEligible) return;
+
+    const fromVisible = availablePromos.find((p) => p.special_promo_config?.first_booking_only);
+    const fromAll = (promoCodesData?.data || []).find(
+      (p) =>
+        p.special_promo_config?.first_booking_only &&
+        p.apply_to_bookings &&
+        p.is_active !== false &&
+        !(p.valid_until && new Date(p.valid_until) < new Date()),
+    );
+    const firstBookingPromo = fromVisible || fromAll;
+    if (firstBookingPromo?.code) {
+      applyPromo(firstBookingPromo.code);
+    }
+  }, [
+    priceData?.firstBookingEligible,
+    availablePromos,
+    promoCodesData,
+    isExtension,
+    isReschedule,
+    promoCode,
+    promoManuallyRemoved,
+  ]);
 
   useEffect(() => {
     // --- Reschedule Duration Logic ---
@@ -398,14 +453,27 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
       ends_at: end.toISOString(),
       promo_code: promoCode || undefined,
       no_of_guests: Number(formData.no_of_guests),
+      pointsToRedeem: useCreditPoints ? creditPointsToUse : 0,
     });
-  }, [formData, userId, calculateBookingPrice, isExtension, promoCode, displayWorkspace]);
+  }, [
+    formData,
+    userId,
+    calculateBookingPrice,
+    isExtension,
+    promoCode,
+    displayWorkspace,
+    useCreditPoints,
+    creditPointsToUse,
+  ]);
 
   const baseAmount = useMemo(() => {
-    if (priceData) {
-      return priceData.payableAmount;
-    }
-    return 0;
+    if (!priceData) return 0;
+    return priceData.payableAmountBeforeCredits ?? priceData.payableAmount ?? 0;
+  }, [priceData]);
+
+  const payableAmount = useMemo(() => {
+    if (!priceData) return 0;
+    return priceData.payableAmount ?? 0;
   }, [priceData]);
 
   const bestPromo = useMemo(() => {
@@ -420,8 +488,12 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
           const hourlyRate =
             priceData?.payableHours > 0
               ? (priceData.originalAmount || baseAmount) / priceData.payableHours
-              : 149;
-          return (promo.free_hours_value || promo.discount_value || 1) * hourlyRate;
+              : priceData?.payableAmount && priceData?.payableHours
+                ? priceData.payableAmount / priceData.payableHours
+                : null;
+          // Preview-only estimate for sorting promos; actual discount is applied by backend
+          const rate = hourlyRate || (baseAmount > 0 ? baseAmount : 149);
+          return (promo.free_hours_value || promo.discount_value || 1) * rate;
         }
         return 0;
       };
@@ -429,26 +501,10 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
     })[0];
   }, [availablePromos, baseAmount, priceData]);
 
-  const calculatedPointsEarned = useMemo(() => {
-    if (!priceData || !payableAmount) return 0;
-    let hours = 0;
-    if (formData.booking_start_date && formData.booking_start_time && formData.booking_end_time) {
-      const start = new Date(`${formData.booking_start_date}T${formData.booking_start_time}`);
-      const end = new Date(
-        `${formData.booking_end_date || formData.booking_start_date}T${formData.booking_end_time}`,
-      );
-      hours = Math.ceil((end - start) / (1000 * 60 * 60));
-    }
-    let pts = hours >= 3 ? Math.floor(payableAmount) : hours * 50;
-    return Math.max(0, Math.min(pts, Math.floor(payableAmount)));
-  }, [
-    priceData,
-    payableAmount,
-    formData.booking_start_date,
-    formData.booking_end_date,
-    formData.booking_start_time,
-    formData.booking_end_time,
-  ]);
+  const calculatedPointsEarned = useMemo(() => priceData?.pointsEarned ?? 0, [priceData]);
+  const earnedCashbackInr = priceData?.cashbackInr;
+
+  const redeemPointsValueInr = priceData?.redeemPointsValueInINR ?? 0;
 
   // Extract promo info from price calculation
   useEffect(() => {
@@ -465,17 +521,6 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
       }
     }
   }, [priceData]);
-
-  // Calculate payable amount when credit points usage changes
-  useEffect(() => {
-    if (useCreditPoints && creditPointsToUse > 0) {
-      const amountAfterCredit = Math.max(0, baseAmount - creditPointsToUse);
-      setPayableAmount(amountAfterCredit);
-    } else {
-      setPayableAmount(baseAmount);
-      setCreditPointsToUse(0);
-    }
-  }, [useCreditPoints, creditPointsToUse, baseAmount]);
 
   const startIso =
     formData.booking_start_date && formData.booking_start_time
@@ -946,16 +991,20 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
     return Object.keys(newErrors).length === 0;
   };
 
+  const maxCreditsUsable = Math.min(
+    userCreditPoints,
+    priceData?.maxCreditsRedeemable ?? userCreditPoints,
+  );
+
   // Handle credit points input change
   const handleCreditPointsChange = (e) => {
-    const value = Math.max(0, Math.min(userCreditPoints, parseInt(e.target.value) || 0));
+    const value = Math.max(0, Math.min(maxCreditsUsable, parseInt(e.target.value) || 0));
     setCreditPointsToUse(value);
   };
 
   // Handle use all credit points
   const handleUseAllCreditPoints = () => {
-    const maxUsable = Math.min(userCreditPoints, baseAmount);
-    setCreditPointsToUse(maxUsable);
+    setCreditPointsToUse(maxCreditsUsable);
   };
   const handleChange = useCallback((e) => {
     const { name, value, options } = e.target;
@@ -1099,7 +1148,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
           return;
         }
 
-        const isPromoFree = promoApplied && baseAmount === 0;
+        const isPromoFree = !!(promoApplied && finalAmount === 0);
         const paymentId = isPromoFree ? 'PROMO_FREE' : 'CREDIT_ONLY';
         const paymentStatus = isPromoFree ? 'waiver_by_promo' : 'paid_with_credits';
 
@@ -1114,7 +1163,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
 
         const result = await verifyPaymentAndCreateBooking({
           orderId: order.id,
-          paymentId: 'CREDIT_ONLY',
+          paymentId,
           signature: 'N/A',
           transactionId,
           bookingData: payload,
@@ -1146,7 +1195,9 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
             );
             toastService.success('Booking confirmed! Please proceed to menu.');
           } else {
-            toastService.success('Booking confirmed with credits!');
+            toastService.success(
+              isPromoFree ? 'Booking confirmed — first booking offer applied!' : 'Booking confirmed with credits!',
+            );
             navigate('/booking/my-bookings');
             onClose?.();
           }
@@ -1360,7 +1411,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
         return;
       }
 
-      const amountToPay = Math.max(0, baseAmount - (useCreditPoints ? creditPointsToUse : 0));
+      const amountToPay = payableAmount;
 
       // Fully paid by credits
       if (useCreditPoints && amountToPay === 0) {
@@ -1409,6 +1460,10 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
     setBookingConfirmed(false);
     setUseCreditPoints(false);
     setCreditPointsToUse(0);
+    setPromoCode('');
+    setDraftPromoCode('');
+    setPromoApplied(null);
+    setPromoManuallyRemoved(false);
     onClose?.();
   };
 
@@ -2034,8 +2089,16 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                       Flat 6 hours = ₹250!
                     </li>
                     <li>
-                      <strong>Cashback Rules:</strong> 3+ hours earn 100% cashback in points. Under
-                      3 hours earn 50 points/hr.
+                      <strong>Cashback Rules:</strong> Earn up to{' '}
+                      <strong>{spendCashbackPercent ?? '—'}%</strong> of your cash spend as credits (random{' '}
+                      {creditConfig.spendCashbackPercentMin ?? 1}–{creditConfig.spendCashbackPercentMax ?? spendCashbackPercent ?? 20}% per
+                      transaction) after your booking is successfully completed. Free bookings, failed payments, and
+                      cancelled bookings do not earn credits. (
+                      {creditConfig.creditRateLabel ||
+                        (creditValueInr != null
+                          ? `1 credit = ₹${Number(creditValueInr).toFixed(2)}`
+                          : 'Loading credit rate…')}
+                      )
                     </li>
                     <li>
                       <strong>Guest Limits:</strong> Subscriptions cover up to 2 guests. Extra
@@ -2082,9 +2145,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                           compact={true}
                           showActions={true}
                           onClaim={(p) => {
-                            setPromoCode(p.code);
-                            setDraftPromoCode(p.code);
-                            setPromoError('');
+                            applyPromo(p.code);
                             setShowAllPromosScreen(false);
                           }}
                         />
@@ -2153,13 +2214,8 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                             setDraftPromoCode(val);
                             if (promoError) setPromoError('');
                           }}
-                          onApply={() => setPromoCode(draftPromoCode)}
-                          onRemove={() => {
-                            setPromoCode('');
-                            setDraftPromoCode('');
-                            setPromoApplied(null);
-                            setPromoError('');
-                          }}
+                          onApply={() => applyPromo(draftPromoCode)}
+                          onRemove={removePromo}
                           error={promoError}
                           appliedPromo={promoApplied}
                           isLoading={isCalculatingPrice}
@@ -2175,11 +2231,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                               compact={true}
                               showActions={true}
                               showImageToggle={true}
-                              onClaim={(p) => {
-                                setPromoCode(p.code);
-                                setDraftPromoCode(p.code);
-                                setPromoError('');
-                              }}
+                              onClaim={(p) => applyPromo(p.code)}
                             />
 
                             <button
@@ -2208,7 +2260,11 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                               Credit Points Available
                             </h4>
                             <p className="text-[#0d9488] text-sm">
-                              You have {userCreditPoints} points (₹{userCreditPoints})
+                              You have {userCreditPoints} points (₹
+                              {userCreditBalanceInInr != null
+                                ? Number(userCreditBalanceInInr).toFixed(2)
+                                : '…'})
+                              )
                             </p>
                           </div>
                           <Button
@@ -2216,7 +2272,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                             onClick={() => {
                               setUseCreditPoints(!useCreditPoints);
                               if (!useCreditPoints) {
-                                setCreditPointsToUse(Math.min(userCreditPoints, baseAmount));
+                                setCreditPointsToUse(maxCreditsUsable);
                               } else {
                                 setCreditPointsToUse(0);
                               }
@@ -2252,7 +2308,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                               <input
                                 type="range"
                                 min="0"
-                                max={Math.min(userCreditPoints, baseAmount)}
+                                max={maxCreditsUsable}
                                 value={creditPointsToUse}
                                 onChange={handleCreditPointsChange}
                                 className="flex-1 h-2 bg-blue-200 rounded-lg appearance-none cursor-pointer"
@@ -2261,7 +2317,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                                 <input
                                   type="number"
                                   min="0"
-                                  max={Math.min(userCreditPoints, baseAmount)}
+                                  max={maxCreditsUsable}
                                   value={creditPointsToUse}
                                   onChange={handleCreditPointsChange}
                                   className="w-full p-2 border border-gray-100 rounded text-center text-sm"
@@ -2271,7 +2327,9 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
 
                             <div className="flex justify-between text-sm pt-2 border-t border-blue-200">
                               <span className="text-gray-600">Points value:</span>
-                              <span className="font-semibold">₹{creditPointsToUse}</span>
+                              <span className="font-semibold">
+                                ₹{redeemPointsValueInr.toFixed(2)}
+                              </span>
                             </div>
                           </div>
                         )}
@@ -2328,9 +2386,12 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                         {useCreditPoints && creditPointsToUse > 0 && (
                           <div className="flex justify-between items-center text-blue-600">
                             <span className="flex items-center gap-1">
-                              <Icon name="MdGeneratingTokens" className="w-4 h-4" /> Credit Points
+                              <Icon name="MdGeneratingTokens" className="w-4 h-4" /> Credit Points (
+                              {creditPointsToUse})
                             </span>
-                            <span>-₹{creditPointsToUse}</span>
+                            <span>
+                              -₹{redeemPointsValueInr.toFixed(2)}
+                            </span>
                           </div>
                         )}
 
@@ -2351,9 +2412,13 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                           <div className="bg-emerald-50 px-4 py-2.5 border-t border-emerald-100 flex items-center justify-center gap-2">
                             <span className="text-emerald-700 font-semibold text-sm">
                               🎉 You saved ₹
-                              {(promoApplied?.discount_amount || 0) +
+                              {(
+                                (promoApplied?.discount_amount || 0) +
                                 (priceData?.subscriptionInfo?.savedAmount || 0) +
-                                (useCreditPoints ? creditPointsToUse : 0)}{' '}
+                                (useCreditPoints
+                                  ? redeemPointsValueInr
+                                  : 0)
+                              ).toFixed(2)}{' '}
                               on this booking!
                             </span>
                           </div>
@@ -2370,11 +2435,13 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                           <div>
                             <p className="font-semibold text-emerald-800 text-sm">Earn Cashback!</p>
                             <p className="text-xs text-emerald-600 mt-1">
-                              You will get{' '}
+                              You can earn up to{' '}
                               <span className="font-bold">
                                 {calculatedPointsEarned} credit points
                               </span>{' '}
-                              (worth ₹{calculatedPointsEarned}) back after this booking.
+                              (worth ₹{earnedCashbackInr != null ? Number(earnedCashbackInr).toFixed(2) : '…'}) —
+                              actual cashback is a random {creditConfig.spendCashbackPercentMin ?? 1}–{creditConfig.spendCashbackPercentMax ?? spendCashbackPercent ?? 20}% of your cash spend
+                              after your booking is successfully completed.
                             </p>
                           </div>
                         </div>

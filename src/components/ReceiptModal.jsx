@@ -5,9 +5,20 @@ import { Button } from '../features/BookingOverview/ui/button';
 import Icon from './Icon/Icon';
 import WL_Logo from 'src/assets/WL_Logo.webp';
 import { downloadBase64File } from '../utils/helperFunctions';
+import { creditsToInrDisplay } from '../utils/creditConfig';
+import { useGetCreditConfigQuery } from '../store/services/creditConfigApi';
 
 const ReceiptModal = ({ booking, onClose }) => {
   const receiptRef = useRef(null);
+  const { data: creditConfig } = useGetCreditConfigQuery();
+
+  const creditValueInr = creditConfig?.creditValueInINR;
+  const redeemValueInr =
+    booking?.redeemPointsValueInINR ??
+    booking?.redeemPointsValue ??
+    (creditValueInr != null && booking?.points_redeemed
+      ? creditsToInrDisplay(booking.points_redeemed, creditValueInr)
+      : null);
 
   const handleDownload = async () => {
     if (!receiptRef.current) return;
@@ -150,8 +161,21 @@ const ReceiptModal = ({ booking, onClose }) => {
               <ReceiptItem label="Total Fare" value={`₹${booking.total_price || 0}`} highlight={!booking.points_redeemed} />
               {booking.points_redeemed > 0 && (
                 <>
-                  <ReceiptItem label="Credits Used" value={`-₹${booking.redeemPointsValueInINR || booking.points_redeemed}`} />
-                  <ReceiptItem label="Amount Paid" value={`₹${(booking.total_price || 0) - (booking.redeemPointsValueInINR || booking.points_redeemed)}`} highlight />
+                  <ReceiptItem
+                    label="Credits Used"
+                    value={`-₹${
+                      redeemValueInr != null ? Number(redeemValueInr).toFixed(2) : '—'
+                    } (${booking.points_redeemed} pts)`}
+                  />
+                  <ReceiptItem
+                    label="Amount Paid"
+                    value={`₹${
+                      redeemValueInr != null
+                        ? ((booking.total_price || 0) - Number(redeemValueInr)).toFixed(2)
+                        : booking.total_price || 0
+                    }`}
+                    highlight
+                  />
                 </>
               )}
               <ReceiptItem

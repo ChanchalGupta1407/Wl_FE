@@ -10,6 +10,30 @@ import { useNavigate } from 'react-router-dom';
 import Icon from '../../components/Icon/Icon';
 import DashboardHeader from '../../components/DashboardHeader';
 import BookingDetailsModal from './BookingDetailsModal';
+import { creditsToInrDisplay } from '../../utils/creditConfig';
+import { useGetCreditConfigQuery } from '../../store/services/creditConfigApi';
+
+const formatDateDDMM = (value) => {
+  if (!value) return 'N/A';
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return 'N/A';
+  const day = String(d.getDate()).padStart(2, '0');
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  const year = d.getFullYear();
+  return `${day}-${month}-${year}`;
+};
+
+/** 12-hour time e.g. 02:30 PM */
+const formatTime12h = (value) => {
+  if (!value) return 'N/A';
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return 'N/A';
+  return d.toLocaleTimeString('en-IN', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: true,
+  });
+};
 
 const getStatusStyles = (status) => {
   switch (status?.toLowerCase()) {
@@ -34,6 +58,7 @@ const getTransactionIcon = (type) => {
 };
 
 const BookingCredits = () => {
+  const { data: creditConfig } = useGetCreditConfigQuery();
   const [activeTab, setActiveTab] = useState('overview'); // overview, payments, credits
   const [isLoading, setIsLoading] = useState(true);
   const [selectedBooking, setSelectedBooking] = useState(null);
@@ -92,6 +117,11 @@ const BookingCredits = () => {
   const activeSub = subscriptionData?.data || null;
 
   const totalAvailablePoints = safeCreditData.creditBalance ?? safeCreditData.totalCreditPoints ?? 0;
+  const creditBalanceInInr =
+    safeCreditData.creditBalanceInINR ??
+    (creditConfig?.creditValueInINR != null
+      ? creditsToInrDisplay(totalAvailablePoints, creditConfig.creditValueInINR)
+      : null);
   const pointsToNextReward = Math.max(0, 100 - (totalAvailablePoints % 100));
   const progressPercentage = Math.min(100, totalAvailablePoints % 100 || 0);
 
@@ -146,8 +176,12 @@ const BookingCredits = () => {
           <div className="relative z-10 mt-6">
             <h2 className="text-teal-100 font-medium text-sm mb-1">Available Wallet Balance</h2>
             <div className="flex items-baseline gap-2">
-              <p className="text-5xl font-extrabold tracking-tight">₹{totalAvailablePoints}</p>
-              <span className="text-teal-100 font-medium text-lg">INR</span>
+              <p className="text-5xl font-extrabold tracking-tight">
+                ₹{creditBalanceInInr != null ? Number(creditBalanceInInr).toFixed(2) : '…'}
+              </p>
+              <span className="text-teal-100 font-medium text-lg">
+                ({totalAvailablePoints} credits)
+              </span>
             </div>
           </div>
         </div>
@@ -205,11 +239,15 @@ const BookingCredits = () => {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div className="bg-gray-50 rounded-xl p-5 border border-gray-100">
             <h3 className="font-bold text-gray-900 mb-2 flex items-center gap-2"><Icon name="Coins" className="w-8 h-8" /> Earn</h3>
-            <p className="text-sm text-gray-600 leading-relaxed">Earn <b>1 point for every ₹1 spent</b> on eligible bookings across our network.</p>
+            <p className="text-sm text-gray-600 leading-relaxed">
+              Earn up to <b>{creditConfig?.spendCashbackPercent ?? '—'}%</b> of your cash spend as credits
+              when a booking
+              or order is successfully completed.
+            </p>
           </div>
           <div className="bg-gray-50 rounded-xl p-5 border border-gray-100">
             <h3 className="font-bold text-gray-900 mb-2 flex items-center gap-2"><Icon name="Wallet" className="w-8 h-8" /> Value</h3>
-            <p className="text-sm text-gray-600 leading-relaxed"><b>1 point equals ₹1</b> in wallet money. Use it directly during your next checkout.</p>
+            <p className="text-sm text-gray-600 leading-relaxed"><b>{creditConfig?.creditRateLabel || 'Loading rate…'}</b>. Use credits directly during your next checkout.</p>
           </div>
           <div className="bg-gray-50 rounded-xl p-5 border border-gray-100">
             <h3 className="font-bold text-gray-900 mb-2 flex items-center gap-2"><Icon name="Clock" className="w-8 h-8" /> Expiry</h3>
@@ -248,7 +286,9 @@ const BookingCredits = () => {
                         {txn.type ? txn.type.replace(/_/g, ' ') : 'Booking Payment'}
                       </p>
                       <div className="flex flex-wrap items-center gap-1 sm:gap-2 text-[11px] sm:text-xs font-medium text-gray-500 mt-1">
-                        <span className="whitespace-nowrap">{new Date(txn.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
+                        <span className="whitespace-nowrap">
+                          {formatDateDDMM(txn.createdAt)} • {formatTime12h(txn.createdAt)}
+                        </span>
                         {displayId && (
                           <>
                             <span className="w-1 h-1 bg-gray-300 rounded-full hidden sm:inline-block"></span>
@@ -308,7 +348,7 @@ const BookingCredits = () => {
                       {item.bookingId?.booking_name || item.remarks || 'Credit Reward'}
                     </p>
                     <p className="text-[11px] sm:text-xs font-medium text-gray-500 mt-1 truncate">
-                      {new Date(item.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })} • {new Date(item.createdAt).toLocaleTimeString('en-IN', {hour: '2-digit', minute:'2-digit'})}
+                      {formatDateDDMM(item.createdAt)} • {formatTime12h(item.createdAt)}
                     </p>
                     {(item.bookingId || (item.sourceId && item.sourceId.booking_type)) && (
                       <button onClick={() => setSelectedBooking(item.bookingId || item.sourceId)} className="text-teal-600 text-[11px] sm:text-xs font-semibold hover:underline mt-1 sm:mt-1.5 inline-block">

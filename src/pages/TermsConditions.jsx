@@ -1,8 +1,10 @@
 import { useNavigate } from 'react-router-dom';
 import Button from '../components/common/Button';
+import { useGetCreditConfigQuery } from '../store/services/creditConfigApi';
 
 const TermsConditions = ({ hideHeader = false }) => {
   const navigate = useNavigate();
+  const { data: creditConfig } = useGetCreditConfigQuery();
   return (
     <div className="font-sans">
       {/* Header Section */}
@@ -342,22 +344,29 @@ const TermsConditions = ({ hideHeader = false }) => {
         <section className="mb-6">
           <h2 className="text-xl font-semibold mb-2 text-teal-500">8. Credit Rewards Programme</h2>
           <p className="text-gray-700 mb-2">
-            Users earn reward points only when paying with real money (not wallet credits or promo
-            codes):
+            Users earn reward credits only when paying with real money (not wallet credits or
+            promo-free bookings), after the booking or order is successfully completed:
           </p>
           <ul className="list-disc list-inside text-gray-700">
             <li>
-              For bookings of <strong>3 or more hours</strong>: Earn{' '}
-              <strong>1 point per ₹1 paid</strong>.
+              Earn up to <strong>{creditConfig?.spendCashbackPercent ?? '—'}%</strong> of eligible cash spend as credit
+              points (random {creditConfig?.spendCashbackPercentMin ?? 1}–{creditConfig?.spendCashbackPercentMax ?? creditConfig?.spendCashbackPercent ?? 20}% applied per transaction).
             </li>
             <li>
-              For bookings <strong>under 3 hours</strong>: Earn{' '}
-              <strong>50 points per hour</strong> (rounded up), capped at the actual cash amount
-              paid.
+              Credits are awarded after successful payment and completion — not on cancelled,
+              failed, or refunded transactions.
             </li>
             <li>
-              No points are awarded if the booking is fully covered by a subscription quota or a
-              100% promo code.
+              <strong>{creditConfig?.creditRateLabel || 'Loading…'}</strong>
+              {creditConfig?.creditValuePaise != null
+                ? ` (${creditConfig.creditValuePaise} paise)`
+                : ''}{' '}
+              when redeemed on
+              future bookings.
+            </li>
+            <li>
+              No points are awarded if the booking is fully covered by a subscription quota, a 100%
+              promo code, or the first-booking-free offer.
             </li>
           </ul>
         </section>

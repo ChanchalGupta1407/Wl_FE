@@ -15,10 +15,12 @@ const Select = ({
   const [isOpen, setIsOpen] = useState(false);
   const [selectedValue, setSelectedValue] = useState(value ?? defaultValue);
   const [selectedLabel, setSelectedLabel] = useState('');
+  const labelsRef = useRef({});
 
   // Allow SelectItem children to register their label on mount
   const registerLabel = useCallback(
     (itemValue, label) => {
+      labelsRef.current[itemValue] = label;
       if (itemValue === (value ?? selectedValue)) {
         setSelectedLabel(label);
       }
@@ -30,11 +32,11 @@ const Select = ({
   const [rect, setRect] = useState(null);
   const triggerRef = useRef(null);
 
-  // Sync controlled value — only clear label if value actually changes
+  // Sync controlled value and restore the matching registered label
   useEffect(() => {
     if (value !== undefined && value !== selectedValue) {
       setSelectedValue(value);
-      setSelectedLabel('');
+      setSelectedLabel(labelsRef.current[value] || '');
     }
   }, [value, selectedValue]);
 
@@ -93,7 +95,10 @@ const Select = ({
     setSelectedValue(newValue);
 
     if (variant === 'modern') {
-      setSelectedLabel(label ?? '');
+      if (label) {
+        labelsRef.current[newValue] = label;
+      }
+      setSelectedLabel(label || labelsRef.current[newValue] || '');
     }
 
     onValueChange?.(newValue);
@@ -195,14 +200,10 @@ const SelectValue = ({ placeholder = 'Select' }) => {
 const SelectContent = ({ className = '', children, ...props }) => {
   const { isOpen, rect, contentRef } = React.useContext(SelectContext);
 
-  // Always render children so SelectItem can register labels on mount.
-  // When closed, render in a hidden container to keep items mounted.
-  if (!isOpen) {
+  // Keep children mounted while closed (or while measuring) so labels can register.
+  // Never return null here — that unmounts items and drops the selected label.
+  if (!isOpen || typeof document === 'undefined' || !rect) {
     return <div className="hidden">{children}</div>;
-  }
-
-  if (typeof document === 'undefined' || !rect) {
-    return null;
   }
 
   return createPortal(
@@ -231,18 +232,25 @@ const SelectContent = ({ className = '', children, ...props }) => {
 const SelectItem = ({ children, value, className = '' }) => {
   const { selectedValue, onValueChange, variant, registerLabel } = React.useContext(SelectContext);
 
+  const labelText =
+    typeof children === 'string'
+      ? children
+      : typeof children === 'number'
+        ? String(children)
+        : null;
+
   // Register display label on mount if this item matches the current value
   useEffect(() => {
-    if (value === selectedValue && typeof children === 'string') {
-      registerLabel(value, children);
+    if (labelText != null) {
+      registerLabel(value, labelText);
     }
-  }, [value, selectedValue, registerLabel, children]);
+  }, [value, selectedValue, registerLabel, labelText]);
 
   const isSelected = selectedValue === value;
 
   const handleSelect = () => {
     if (variant === 'modern') {
-      onValueChange(value, children);
+      onValueChange(value, labelText ?? '');
     } else {
       onValueChange(value);
     }

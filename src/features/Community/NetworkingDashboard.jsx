@@ -46,9 +46,11 @@ const NetworkingDashboard = () => {
   const [blockUser] = useBlockConnectionMutation();
   const [sendConnection] = useSendConnectionRequestMutation();
   const { data: subscriptionData } = useGetSubscriptionStatusQuery();
+  const planCapabilities = subscriptionData?.data?.planCapabilities || {};
   const subscriptionTier = subscriptionData?.data?.plan?.tier ?? 0;
   const hasActiveSubscription = subscriptionData?.data?.status === 'active';
-  const hasTier2PlusSubscription = hasActiveSubscription && subscriptionTier >= 2;
+  const hasNetworkingAccess =
+    planCapabilities.canAccessNetworking || (hasActiveSubscription && subscriptionTier >= 2);
   
   // Fetch bookings to find a venue for global posts
   const { data: userBookings } = useGetUserBookingsQuery({
@@ -339,11 +341,11 @@ const NetworkingDashboard = () => {
               <TabsContent value="feed">
                 <div className="mt-4">
                   <CommunityFeed
-                    canPost={hasTier2PlusSubscription || hasAnyActiveBooking}
+                    canPost={hasNetworkingAccess || hasAnyActiveBooking}
                     mode="global"
                     venueId={activeVenueId}
                   />
-                  {!activeVenueId && hasTier2PlusSubscription && (
+                  {!activeVenueId && hasNetworkingAccess && (
                     <p className="text-[11px] text-slate-400 mt-4 text-center px-6">
                       You are posting to the Global Network. Check-in at a venue to tag your location!
                     </p>

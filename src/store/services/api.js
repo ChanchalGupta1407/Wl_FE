@@ -34,6 +34,8 @@ export const api = createApi({
     'Events',
     'Leads',
     'Campaigns',
+    'CreditConfig',
+    'WorkspaceCategories',
   ],
   endpoints: (builder) => ({
     uploadFile: builder.mutation({

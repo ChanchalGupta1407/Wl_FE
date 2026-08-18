@@ -23,6 +23,7 @@ const DEFAULT_FORM = {
   isGlobal: false,
   isSpecial: false,
   oneTimePerUser: false,
+  firstBookingOnly: false,
   maxBookingHours: '',
   maxGuests: '',
   isHidden: false,
@@ -69,6 +70,7 @@ export default function PromoCodeBuilder({
         isGlobal: initialData.is_global ?? false,
         isSpecial: initialData.special_promo_config?.is_special ?? false,
         oneTimePerUser: initialData.special_promo_config?.one_time_per_user ?? false,
+        firstBookingOnly: initialData.special_promo_config?.first_booking_only ?? false,
         maxBookingHours: initialData.special_promo_config?.max_booking_hours ?? '',
         maxGuests: initialData.special_promo_config?.max_guests ?? '',
         isHidden: initialData.is_hidden ?? false,
@@ -112,10 +114,11 @@ export default function PromoCodeBuilder({
       is_global: !!form.isGlobal,
       is_hidden: !!form.isHidden,
       is_active: mode === 'edit' ? !!form.is_active : true,
-      special_promo_config: form.isSpecial
+      special_promo_config: form.isSpecial || form.firstBookingOnly
         ? {
-            is_special: true,
-            one_time_per_user: !!form.oneTimePerUser,
+            is_special: !!form.isSpecial,
+            one_time_per_user: !!(form.oneTimePerUser || form.firstBookingOnly),
+            first_booking_only: !!form.firstBookingOnly,
             max_booking_hours: form.maxBookingHours ? Number(form.maxBookingHours) : null,
             max_guests: form.maxGuests ? Number(form.maxGuests) : null,
           }
@@ -410,6 +413,36 @@ export default function PromoCodeBuilder({
                       </div>
                     </div>
                   )}
+                </div>
+              </section>
+
+              {/* ── First booking free ── */}
+              <section>
+                <div
+                  className={`p-5 rounded-xl border transition-all duration-300 ${form.firstBookingOnly ? 'bg-emerald-50 border-emerald-200' : 'bg-gray-50 border-gray-100'}`}
+                >
+                  <label className="flex gap-3 items-center cursor-pointer mb-2">
+                    <input
+                      type="checkbox"
+                      name="firstBookingOnly"
+                      checked={!!form.firstBookingOnly}
+                      onChange={handleChange}
+                      className="w-5 h-5 accent-emerald-600 rounded flex-shrink-0"
+                    />
+                    <div>
+                      <span
+                        className={`font-semibold text-sm ${form.firstBookingOnly ? 'text-emerald-800' : 'text-gray-600'}`}
+                      >
+                        First booking free (one-time per user)
+                      </span>
+                      <p
+                        className={`text-xs mt-0.5 ${form.firstBookingOnly ? 'text-emerald-600' : 'text-gray-400'}`}
+                      >
+                        Only users with no prior confirmed booking can use this promo. Eligibility is
+                        validated by the backend.
+                      </p>
+                    </div>
+                  </label>
                 </div>
               </section>
             </form>

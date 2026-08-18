@@ -637,8 +637,8 @@ const FoodOrdersDashboard = () => {
                     </div>
                     {selectedOrder.creditsUsed > 0 && (
                       <div className="flex justify-between text-[11px] font-bold text-amber-400 uppercase tracking-widest">
-                        <span>Credits Redeemed</span>
-                        <span>-₹{selectedOrder.creditsUsed}</span>
+                        <span>Credits Redeemed ({selectedOrder.creditsUsed} pts)</span>
+                        <span>-₹{Math.max(0, (selectedOrder.totalAmount || 0) - (selectedOrder.finalAmount || 0)).toFixed(2)}</span>
                       </div>
                     )}
                     <div className="pt-6 border-t border-white/10 flex justify-between items-end">

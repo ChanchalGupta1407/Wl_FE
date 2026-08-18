@@ -24,8 +24,9 @@ import {
   removeAmenity,
   setNearby,
   setFilters,
-  // clearAllFilters,
+  setWorkspaceCategory,
 } from '../../store/slices/workspaceFilterSlice';
+import { useGetWorkspaceCategoriesQuery } from '../../store/services/bookingApi';
 import { useNavigate } from 'react-router-dom';
 import Icon from '../../components/Icon/Icon';
 import { Label } from './ui/label';
@@ -46,6 +47,14 @@ const WorkspaceFilter = ({
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const canGoBack = useCanGoBack();
+  const { data: workspaceCategories = [], isLoading: isCategoriesLoading } =
+    useGetWorkspaceCategoriesQuery();
+
+  const activeFilterCount =
+    filters.amenities.length +
+    (filters.spaceType ? 1 : 0) +
+    (filters.selectedDate ? 1 : 0) +
+    (filters.workspaceCategory ? 1 : 0);
 
   // ---- Local state for the Sheet (mobile filter panel) ----
   const [localSpaceType, setLocalSpaceType] = useState(filters.spaceType);
@@ -93,43 +102,78 @@ const WorkspaceFilter = ({
     clearFilters();
   };
 
+  const renderCategoryPills = (compact = false) => (
+    <div
+      className={`flex flex-wrap items-center justify-center gap-2 ${compact ? 'py-2 px-4 border-b bg-white' : 'sm:gap-3 mb-6'}`}
+    >
+      <Button
+        type="button"
+        onClick={() => dispatch(setWorkspaceCategory(''))}
+        className={`${compact ? 'px-3 py-1.5 text-xs' : 'px-4 py-2 text-sm'} font-semibold rounded-full border transition-colors ${
+          !filters.workspaceCategory
+            ? 'bg-[#0d9488] text-white border-[#0d9488]'
+            : 'bg-white text-gray-700 border-gray-200 hover:border-[#0d9488] hover:text-[#0d9488]'
+        }`}
+      >
+        All
+      </Button>
+      {!isCategoriesLoading &&
+        workspaceCategories.map((category) => (
+          <Button
+            key={category.id}
+            type="button"
+            onClick={() => dispatch(setWorkspaceCategory(category.id))}
+            title={category.description}
+            className={`${compact ? 'px-3 py-1.5 text-xs' : 'px-4 py-2 text-sm'} font-semibold rounded-full border transition-colors ${
+              filters.workspaceCategory === category.id
+                ? 'bg-[#0d9488] text-white border-[#0d9488]'
+                : 'bg-white text-gray-700 border-gray-200 hover:border-[#0d9488] hover:text-[#0d9488]'
+            }`}
+          >
+            {category.label}
+          </Button>
+        ))}
+    </div>
+  );
+
   // ---- Collapsed View ----
   if (isCollapsed) {
     return (
-      <div className="w-full border-b shadow-sm bg-white py-2 px-4 flex items-center justify-between">
-        <div className="flex items-center gap-4">
-          {canGoBack && (
+      <div className="w-full border-b shadow-sm bg-white">
+        <div className="py-2 px-4 flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            {canGoBack && (
+              <Button
+                className="flex items-center justify-center p-2 rounded-full hover:bg-gray-100 transition-colors"
+                onClick={() => navigate(-1)}
+                title="Back"
+              >
+                <Icon name="LeftArrow" className="w-5 h-5 text-gray-600" />
+              </Button>
+            )}
+            <h2 className="text-sm font-semibold text-[#0d9488]">Find Your Perfect Workspace</h2>
+            {(filters.amenities.length > 0 ||
+              filters.spaceType ||
+              filters.selectedDate ||
+              filters.selectedFrom ||
+              filters.selectedTo ||
+              filters.workspaceCategory) && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-teal-600 text-white text-xs font-semibold px-2.5 py-0.5">
+                {activeFilterCount} filters active
+              </span>
+            )}
+          </div>
+          <div className="relative -right-7 md:-right-5 xl:right-6">
             <Button
-              className="flex items-center justify-center p-2 rounded-full hover:bg-gray-100 transition-colors"
-              onClick={() => navigate(-1)}
-              title="Back"
+              onClick={onToggleCollapse}
+              className="flex items-center gap-1 text-sm text-[#0d9488] font-medium hover:bg-teal-50 px-3 py-1.5 rounded-md transition-colors"
             >
-              <Icon name="LeftArrow" className="w-5 h-5 text-gray-600" />
+              <span>Show Filters</span>
+              <Icon name="ChevronDown" className="w-4 h-4" />
             </Button>
-          )}
-          <h2 className="text-sm font-semibold text-[#0d9488]">Find Your Perfect Workspace</h2>
-          {(filters.amenities.length > 0 ||
-            filters.spaceType ||
-            filters.selectedDate ||
-            filters.selectedFrom ||
-            filters.selectedTo) && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-teal-600 text-white text-xs font-semibold px-2.5 py-0.5">
-              {filters.amenities.length +
-                (filters.spaceType ? 1 : 0) +
-                (filters.selectedDate ? 1 : 0)}{' '}
-              filters active
-            </span>
-          )}
+          </div>
         </div>
-        <div className="relative -right-7 md:-right-5 xl:right-6">
-          <Button
-            onClick={onToggleCollapse}
-            className="flex items-center gap-1 text-sm text-[#0d9488] font-medium hover:bg-teal-50 px-3 py-1.5 rounded-md transition-colors"
-          >
-            <span>Show Filters</span>
-            <Icon name="ChevronDown" className="w-4 h-4" />
-          </Button>
-        </div>
+        {renderCategoryPills(true)}
       </div>
     );
   }
@@ -158,6 +202,9 @@ const WorkspaceFilter = ({
             Find Your Perfect Workspace
           </h1>
         </div>
+
+        {/* Workspace Categories — from backend */}
+        {renderCategoryPills()}
 
         <div className="flex flex-col md:flex-row lg:items-center gap-3 lg:gap-4 w-full">
           {/* City Selector */}
@@ -269,11 +316,10 @@ const WorkspaceFilter = ({
                     filters.spaceType ||
                     filters.selectedDate ||
                     filters.selectedFrom ||
-                    filters.selectedTo) && (
+                    filters.selectedTo ||
+                    filters.workspaceCategory) && (
                     <span className="inline-flex items-center justify-center ml-1 rounded-full bg-teal-600 text-white text-xs font-bold w-5 h-5">
-                      {filters.amenities.length +
-                        (filters.spaceType ? 1 : 0) +
-                        (filters.selectedDate ? 1 : 0)}
+                      {activeFilterCount}
                     </span>
                   )}
                 </Button>

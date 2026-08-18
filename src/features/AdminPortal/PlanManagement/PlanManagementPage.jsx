@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { useGetAllPlansQuery, useDeletePlanMutation } from '../../../store/services/planApi';
+import { useGetAllPlansQuery, useDeletePlanMutation, useSyncDayPassPlansMutation } from '../../../store/services/planApi';
 import Button from '../../../components/common/Button';
 import DataTable from '../../../components/DataTable';
 import Icon from '../../../components/Icon/Icon';
@@ -49,6 +49,8 @@ const PlanManagementPage = ({ isEmbedded = false }) => {
     search: debouncedSearch,
   });
   const [deletePlan] = useDeletePlanMutation();
+  const [syncDayPassPlans, { isLoading: isSyncing }] = useSyncDayPassPlansMutation();
+  const [syncMessage, setSyncMessage] = useState(null);
 
   // RTK Query returns `undefined` data whenever the query args change. Holding on to the last
   // successful response keeps the toolbar (and the focused search input) mounted and stops the
@@ -105,6 +107,19 @@ const PlanManagementPage = ({ isEmbedded = false }) => {
   const handleCancelDelete = () => {
     setIsDeleteModalOpen(false);
     setPlanToDeleteId(null);
+  };
+
+  const handleSyncDayPassPlans = async () => {
+    try {
+      const result = await syncDayPassPlans().unwrap();
+      const summary = (result?.results || [])
+        .map((r) => `${r.name} (${r.action})`)
+        .join(', ');
+      setSyncMessage(`Day Pass plans synced: ${summary || 'done'}. Set prices and activate each plan.`);
+      refetch();
+    } catch (err) {
+      setSyncMessage(err?.data?.message || 'Failed to sync Day Pass plans.');
+    }
   };
 
   const handleViewDetails = (plan) => {
@@ -285,16 +300,32 @@ const PlanManagementPage = ({ isEmbedded = false }) => {
             ) : null}
           </div>
 
-          {/* Add New Plan Button */}
-          <Button
-            textColor="text-white"
-            className="h-11 w-full sm:w-auto sm:self-start md:self-auto md:flex-shrink-0 inline-flex items-center justify-center bg-[#0d9488] whitespace-nowrap px-4 rounded-lg"
-            onClick={() => handleOpenModal()}
-          >
-            <Icon name="PlusWhite" className="w-5 h-5 mr-2" />
-            Add New Plan
-          </Button>
+          {/* Day Pass sync + Add New Plan */}
+          <div className="flex flex-col sm:flex-row gap-2 w-full md:w-auto md:flex-shrink-0">
+            <Button
+              textColor="text-teal-700"
+              className="h-11 w-full sm:w-auto inline-flex items-center justify-center bg-teal-50 border border-teal-200 whitespace-nowrap px-4 rounded-lg"
+              onClick={handleSyncDayPassPlans}
+              disabled={isSyncing}
+            >
+              {isSyncing ? 'Syncing…' : 'Sync Day Pass Plans'}
+            </Button>
+            <Button
+              textColor="text-white"
+              className="h-11 w-full sm:w-auto inline-flex items-center justify-center bg-[#0d9488] whitespace-nowrap px-4 rounded-lg"
+              onClick={() => handleOpenModal()}
+            >
+              <Icon name="PlusWhite" className="w-5 h-5 mr-2" />
+              Add New Plan
+            </Button>
+          </div>
         </div>
+
+        {syncMessage && (
+          <div className="mb-4 rounded-md bg-teal-50 border border-teal-200 p-3 text-sm text-teal-800">
+            {syncMessage}
+          </div>
+        )}
 
         {/* A failed refetch keeps the last good list on screen rather than blanking the page. */}
         {error && displayedData && (

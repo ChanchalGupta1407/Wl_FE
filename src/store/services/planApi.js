@@ -15,6 +15,16 @@ const injectedRtkApi = api.injectEndpoints({
       query: (id) => `/admin/plans/${id}`,
       providesTags: (result, error, id) => [{ type: 'Plan', id }],
     }),
+    getDayPassPlanTemplates: builder.query({
+      query: () => '/admin/plans/templates/day-pass',
+    }),
+    syncDayPassPlans: builder.mutation({
+      query: () => ({
+        url: '/admin/plans/sync-day-pass',
+        method: 'POST',
+      }),
+      invalidatesTags: ['Plan'],
+    }),
     createPlan: builder.mutation({
       query: (newPlan) => ({
         url: '/admin/plans',
@@ -44,6 +54,8 @@ const injectedRtkApi = api.injectEndpoints({
 export const {
   useGetAllPlansQuery,
   useGetPlanByIdQuery,
+  useGetDayPassPlanTemplatesQuery,
+  useSyncDayPassPlansMutation,
   useCreatePlanMutation,
   useUpdatePlanMutation,
   useDeletePlanMutation,

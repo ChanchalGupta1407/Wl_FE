@@ -22,7 +22,17 @@ const RULE_TYPES = ['Global', 'Tier', 'EntitySpecific'];
 const SYSTEM_TYPES = ['Booking', 'FoodOrder', 'QRPayment', 'All'];
 const CALC_TYPES = ['percentage', 'fixed', 'mixed'];
 const BASE_VARS = ['gross_total', 'net_paid', 'post_gateway'];
-const VENUE_TIERS = ['standard', 'premium'];
+const VENUE_TIERS = [
+  { value: 'standard', label: 'Standard' },
+  { value: 'premium', label: 'Premium' },
+  { value: 'vip', label: 'VIP' },
+];
+
+const formatVenueTier = (tier) => {
+  if (!tier) return '';
+  if (tier === 'vip') return 'VIP';
+  return tier.charAt(0).toUpperCase() + tier.slice(1);
+};
 
 const statusPill = (active) =>
   active ? (
@@ -455,7 +465,7 @@ const PlatformRevenueTab = () => {
     {
       label: 'Entity',
       field: 'entityId',
-      render: (e) => <div><div className="text-sm font-medium">{e?.name || 'N/A'}</div><div className="text-xs text-gray-400">{e?.venueTier || ''}</div></div>,
+      render: (e) => <div><div className="text-sm font-medium">{e?.name || 'N/A'}</div><div className="text-xs text-gray-400">{formatVenueTier(e?.venueTier)}</div></div>,
     },
     {
       label: 'Source',
@@ -604,7 +614,7 @@ const AdminCommission = () => {
       label: 'Scope',
       field: 'venueTier',
       render: (tier, row) => {
-        if (row.ruleType === 'Tier') return <span className="text-sm capitalize font-medium text-purple-700">{tier}</span>;
+        if (row.ruleType === 'Tier') return <span className="text-sm font-medium text-purple-700">{formatVenueTier(tier)}</span>;
         if (row.ruleType === 'EntitySpecific') return <span className="text-xs font-mono text-orange-600">{String(row.entityId?._id || row.entityId).slice(-8)}</span>;
         return <span className="text-xs text-gray-400">All Entities</span>;
       },

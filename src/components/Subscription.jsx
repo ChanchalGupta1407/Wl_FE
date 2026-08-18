@@ -21,6 +21,61 @@ import { useGetCurrentUserDetailsQuery } from '@/store/services/userApi';
 import Loading from './Loading';
 import Button from './common/Button';
 
+/** Remaining credit from current plan when upgrading to a higher plan mid-cycle. */
+const isPlanUpgrade = (oldPlan, newPlan) => {
+  if (!oldPlan || !newPlan) return false;
+
+  const oldPrice = Number(oldPlan.planPrice) || 0;
+  const newPrice = Number(newPlan.planPrice) || 0;
+
+  if (newPrice < oldPrice) return false;
+
+  const oldTier = Number(oldPlan.tier) || 1;
+  const newTier = Number(newPlan.tier) || 1;
+
+  if (newTier !== oldTier) return newTier > oldTier;
+
+  return newPrice > oldPrice;
+};
+
+const computeUpgradePricing = (currentSubscription, selectedPlan) => {
+  if (
+    !currentSubscription ||
+    currentSubscription.status !== 'active' ||
+    currentSubscription.cancelled ||
+    !selectedPlan ||
+    selectedPlan._id === currentSubscription.plan?._id
+  ) {
+    return {
+      proratedCredit: 0,
+      effectivePrice: selectedPlan?.planPrice ?? 0,
+      hasProration: false,
+      isUpgrade: false,
+    };
+  }
+
+  const oldPlan = currentSubscription.plan;
+  if (!isPlanUpgrade(oldPlan, selectedPlan)) {
+    return {
+      proratedCredit: 0,
+      effectivePrice: selectedPlan.planPrice,
+      hasProration: false,
+      isUpgrade: false,
+    };
+  }
+
+  // The user explicitly requested NO PRORATION for any plan switch.
+  // "dont make it less for any plan"
+  // Therefore, the effective price is always the full new plan price,
+  // and no prorated credit is ever applied.
+  return { 
+    proratedCredit: 0, 
+    effectivePrice: selectedPlan.planPrice, 
+    hasProration: false, 
+    isUpgrade: true 
+  };
+};
+
 export const PlanCard = ({
   plan,
   hoveredPlan,
@@ -275,6 +330,11 @@ export default function Subscription({ userType }) {
 
   const plans = plansData?.data || [];
   const currentSubscription = statusData?.data;
+  const upgradePricing = computeUpgradePricing(currentSubscription, selectedPlan);
+  const checkoutPrice =
+    upgradePricing.hasProration && selectedPlan
+      ? upgradePricing.effectivePrice
+      : selectedPlan?.planPrice ?? 0;
 
   const location = useLocation();
   const pathname = location.pathname;
@@ -305,7 +365,7 @@ export default function Subscription({ userType }) {
 
     try {
       let response;
-      if (currentSubscription && selectedPlan._id !== currentSubscription.plan._id) {
+      if (currentSubscription && selectedPlan._id !== currentSubscription.plan?._id) {
         response = await changeSubscription({
           subscriptionId: currentSubscription._id,
           newPlanId: selectedPlan._id,
@@ -315,12 +375,16 @@ export default function Subscription({ userType }) {
       }
 
       if (response.data.razorpaySubscription || response.data.razorpayOrder) {
-        const { razorpaySubscription, razorpayOrder, plan, subscription } = response.data;
+        const { razorpaySubscription, razorpayOrder, plan, subscription, proration } =
+          response.data;
         const isOneTime = !!razorpayOrder;
+        const payableAmount = isOneTime
+          ? razorpayOrder.amount / 100
+          : proration?.effectivePrice ?? plan.planPrice;
 
         const options = {
           key: import.meta.env.VITE_RAZORPAY_KEY_ID,
-          amount: Math.round(plan.planPrice * 100), // Prevent floating point errors
+          amount: Math.round(payableAmount * 100),
           currency: 'INR',
           name: plan.name,
           description: plan.description,
@@ -373,6 +437,7 @@ export default function Subscription({ userType }) {
         const rzp = new window.Razorpay(options);
         rzp.open();
       } else {
+        toastService.success('Subscription activated successfully!');
         resetModal();
       }
     } catch (err) {
@@ -931,45 +996,33 @@ export default function Subscription({ userType }) {
                 </div>
 
                 {/* Proration Calculation */}
-                {currentSubscription &&
+                {upgradePricing.hasProration && (
+                    <div className="bg-blue-50 p-4 rounded-xl mb-6 border border-blue-100 text-xs md:text-sm">
+                      <div className="space-y-1">
+                        <div className="flex justify-between text-gray-600">
+                          <span>New plan price:</span>
+                          <span className="font-medium">₹{selectedPlan.planPrice}</span>
+                        </div>
+                        <div className="flex justify-between text-gray-600">
+                          <span>Credit from current plan:</span>
+                          <span className="font-medium">-₹{upgradePricing.proratedCredit}</span>
+                        </div>
+                        <div className="flex justify-between text-blue-900 font-bold pt-2 border-t border-blue-200 mt-2">
+                          <span>Total to pay today:</span>
+                          <span className="text-sm md:text-base">₹{upgradePricing.effectivePrice}</span>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                {!upgradePricing.isUpgrade &&
+                  currentSubscription &&
                   currentSubscription.status === 'active' &&
                   !currentSubscription.cancelled &&
-                  selectedPlan._id !== currentSubscription.plan._id &&
-                  currentSubscription.plan.planPrice > 0 && (
-                    <div className="bg-blue-50 p-4 rounded-xl mb-6 border border-blue-100 text-xs md:text-sm">
-                      {(() => {
-                        const oldPlan = currentSubscription.plan;
-                        const startDate = new Date(currentSubscription.startDate);
-                        const endDate = new Date(currentSubscription.endDate);
-                        const now = new Date();
-
-                        const totalDays = Math.max(
-                          1,
-                          Math.ceil((endDate - startDate) / (1000 * 60 * 60 * 24)),
-                        );
-                        const remainingDays = Math.max(
-                          0,
-                          Math.ceil((endDate - now) / (1000 * 60 * 60 * 24)),
-                        );
-                        const proratedCredit = Math.round(
-                          (oldPlan.planPrice / totalDays) * remainingDays,
-                        );
-                        const newPrice = selectedPlan.planPrice;
-                        const effectivePrice = Math.max(0, newPrice - proratedCredit);
-
-                        return (
-                          <div className="space-y-1">
-                            <div className="flex justify-between text-gray-600">
-                              <span>Credit from current plan:</span>
-                              <span className="font-medium">-₹{proratedCredit}</span>
-                            </div>
-                            <div className="flex justify-between text-blue-900 font-bold pt-2 border-t border-blue-200 mt-2">
-                              <span>Total to pay today:</span>
-                              <span className="text-sm md:text-base">₹{effectivePrice}</span>
-                            </div>
-                          </div>
-                        );
-                      })()}
+                  selectedPlan._id !== currentSubscription.plan._id && (
+                    <div className="bg-amber-50 p-4 rounded-xl mb-6 border border-amber-100 text-xs md:text-sm text-amber-900">
+                      Switching to a lower plan is charged at the full plan price. Remaining value on
+                      your current plan is not refunded.
                     </div>
                   )}
 
@@ -1020,9 +1073,11 @@ export default function Subscription({ userType }) {
                     <>
                       <Icon name="Loading" className="w-4 h-4 md:w-5 md:h-5 animate-spin" /> {isVerifyingPayment ? 'Verifying Payment...' : 'Processing...'}
                     </>
+                  ) : checkoutPrice === 0 ? (
+                    <>Confirm Upgrade <Icon name="RightArrow" className="w-4 h-4 md:w-5 md:h-5" /></>
                   ) : (
                     <>
-                      Confirm & Pay ₹{selectedPlan.planPrice}{' '}
+                      Confirm & Pay ₹{checkoutPrice}{' '}
                       <Icon name="RightArrow" className="w-4 h-4 md:w-5 md:h-5" />
                     </>
                   )}

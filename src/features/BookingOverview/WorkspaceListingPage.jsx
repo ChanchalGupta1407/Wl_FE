@@ -105,6 +105,7 @@ const WorkspaceListingPage = () => {
           priceRange: currentFilters.priceRange,
           nearby: currentFilters.nearby,
           city: currentFilters.selectedCity,
+          workspaceCategory: currentFilters.workspaceCategory || '',
         };
 
         if (currentFilters.nearby && currentUserLocation) {
@@ -147,8 +148,9 @@ const WorkspaceListingPage = () => {
 
   // Effect for filters/search changes
   useEffect(() => {
-    setPage(1); // Reset page immediately on filter/search change
-    
+    setPage(1);
+    setWorkspacesBuffer(undefined);
+
     if (isInitialLoad.current) {
       if (isCityActive) {
         fetchWorkspaces(searchTerm, filters, userLocation, 1, itemPerPage);
@@ -211,10 +213,6 @@ const WorkspaceListingPage = () => {
     }
   }, [error]);
 
-  useEffect(() => {
-    dispatch(clearAllFilters());
-  }, []);
-
   // Refetch function to be used elsewhere if needed
   const refetch = async () => {
     try {
@@ -231,6 +229,7 @@ const WorkspaceListingPage = () => {
         selectedFrom: filters.selectedFrom,
         selectedTo: filters.selectedTo,
         city: filters.selectedCity,
+        workspaceCategory: filters.workspaceCategory || '',
       };
 
       // Add location data if nearby filter is active and we have user location
@@ -346,6 +345,7 @@ const WorkspaceListingPage = () => {
             filters={filters}
             allPromoCodes={allPromoCodes}
             infiniteScroll={true}
+            onClearFilters={handleClearFilters}
           />
           
           {/* Skeletons when fetching more */}

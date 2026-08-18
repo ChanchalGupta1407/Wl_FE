@@ -199,10 +199,24 @@ export const entityManagerApi = api.injectEndpoints({
           if (arg.body.pricePerHour !== undefined) {
             response.data.pricePerHour = arg.body.pricePerHour;
           }
+          // Preserve venue rules fields if API omits them in the update response
+          if (arg.body.venueTier !== undefined) {
+            response.data.venueTier = arg.body.venueTier;
+          }
+          if (arg.body.isFoodOrderingMandatory !== undefined) {
+            response.data.isFoodOrderingMandatory = arg.body.isFoodOrderingMandatory;
+          }
+          if (arg.body.minimumFoodSpend !== undefined) {
+            response.data.minimumFoodSpend = arg.body.minimumFoodSpend;
+          }
         }
         return response;
       },
-      invalidatesTags: ['ResProfile', 'EntityDetails'],
+      invalidatesTags: (result, error, { entityID }) => [
+        'ResProfile',
+        'EntityDetails',
+        { type: 'Entity', id: entityID },
+      ],
     }),
     addEntity: builder.mutation({
       query: (formData) => ({

@@ -12,6 +12,10 @@ import {
 import { MdRestaurantMenu, MdEventAvailable } from 'react-icons/md';
 import toastService from '../utils/toastService';
 import {
+  creditsToInrDisplay,
+} from '../utils/creditConfig';
+import { useCreditRedemptionPreview } from '../store/services/creditConfigApi';
+import {
   closeFoodModal,
   addToCart,
   removeFromCart,
@@ -88,6 +92,29 @@ const FoodOrderModal = () => {
   const { data: creditBalance } = useGetUserCreditBalanceQuery(userId, {
     skip: !userId || !isModalOpen,
   });
+
+  const availableCredits = creditBalance?.creditBalance || 0;
+  const availableCreditsInInr =
+    creditBalance?.creditBalanceInINR ??
+    creditsToInrDisplay(availableCredits, creditBalance?.creditValueInINR);
+
+  const { preview } = useCreditRedemptionPreview({
+    payableAmountInr: cartTotal,
+    creditsRequested: creditsToUse,
+    availableCredits,
+    enabled: isModalOpen && cartTotal > 0,
+  });
+
+  useEffect(() => {
+    if (!preview) return;
+    if (creditsToUse > preview.maxCreditsRedeemable) {
+      setCreditsToUse(preview.maxCreditsRedeemable);
+    }
+  }, [preview, creditsToUse]);
+
+  const maxCreditsUsable = preview?.maxCreditsRedeemable ?? 0;
+  const creditsDiscountInr = preview?.redeemPointsValueInINR ?? 0;
+  const finalAmount = preview?.payableAmount ?? cartTotal;
 
   // Auto-select booking if only one exists, or skip selection step if bookingId is pre-set
   useEffect(() => {
@@ -255,7 +282,7 @@ const FoodOrderModal = () => {
       }));
 
       let paymentMethod = 'razorpay';
-      if (creditsToUse >= cartTotal) paymentMethod = 'credits';
+      if (creditsToUse > 0 && finalAmount <= 0) paymentMethod = 'credits';
       else if (creditsToUse > 0) paymentMethod = 'partial';
 
       const res = await placeOrder({
@@ -352,9 +379,6 @@ const FoodOrderModal = () => {
   };
 
   if (!isModalOpen) return null;
-
-  const availableCredits = creditBalance?.creditBalance || 0;
-  const finalAmount = Math.max(0, cartTotal - creditsToUse);
 
   return (
     <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 backdrop-blur-sm animate-fadeIn">
@@ -750,20 +774,24 @@ const FoodOrderModal = () => {
                     <div className="p-4 rounded-xl bg-amber-50 border border-amber-200">
                       <div className="flex items-center justify-between mb-2">
                         <span className="text-sm font-medium text-amber-800">Use Credits</span>
-                        <span className="text-xs text-amber-600">Balance: ₹{availableCredits}</span>
+                        <span className="text-xs text-amber-600">
+                          Balance: {availableCredits} pts (₹{Number(availableCreditsInInr).toFixed(2)})
+                        </span>
                       </div>
                       <input
                         type="range"
                         min="0"
-                        max={Math.min(availableCredits, cartTotal)}
+                        max={maxCreditsUsable}
                         value={creditsToUse}
                         onChange={(e) => setCreditsToUse(parseInt(e.target.value) || 0)}
                         className="w-full accent-amber-500"
                       />
                       <div className="flex justify-between text-xs text-amber-700 mt-1">
-                        <span>₹0</span>
-                        <span className="font-bold">Using ₹{creditsToUse}</span>
-                        <span>₹{Math.min(availableCredits, cartTotal)}</span>
+                        <span>0 pts</span>
+                        <span className="font-bold">
+                          Using {creditsToUse} pts (₹{creditsDiscountInr.toFixed(2)})
+                        </span>
+                        <span>{maxCreditsUsable} pts</span>
                       </div>
                     </div>
                   )}
@@ -777,7 +805,7 @@ const FoodOrderModal = () => {
                     {creditsToUse > 0 && (
                       <div className="flex justify-between text-sm text-amber-600">
                         <span>Credits Applied</span>
-                        <span>- ₹{creditsToUse}</span>
+                        <span>- ₹{creditsDiscountInr.toFixed(2)}</span>
                       </div>
                     )}
                     <div className="flex justify-between text-lg font-bold text-gray-800">

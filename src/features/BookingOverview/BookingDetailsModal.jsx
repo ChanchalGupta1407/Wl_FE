@@ -2,9 +2,54 @@ import React from 'react';
 import { Button } from '@/features/BookingOverview/ui/button';
 import Icon from '@/components/Icon/Icon';
 import WL_Logo from 'src/assets/WL_Logo.webp';
+import { creditsToInrDisplay } from '@/utils/creditConfig';
+import { useGetCreditConfigQuery } from '@/store/services/creditConfigApi';
+
+/** dd-mm-yyyy */
+const formatDateDDMM = (value) => {
+  if (!value) return 'N/A';
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return 'N/A';
+  const day = String(d.getDate()).padStart(2, '0');
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  const year = d.getFullYear();
+  return `${day}-${month}-${year}`;
+};
+
+/** 12-hour time e.g. 02:30 PM */
+const formatTime12h = (value) => {
+  if (!value) return 'N/A';
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return 'N/A';
+  return d.toLocaleTimeString('en-IN', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: true,
+  });
+};
+
+/** Build a readable venue location from entity.address (populated Address doc). */
+const getVenueLocation = (booking) => {
+  const address = booking?.entity_id?.address;
+  if (!address || typeof address === 'string') return 'N/A';
+  if (address.formattedAddress) return address.formattedAddress;
+  const parts = [address.street, address.city, address.state, address.pincode, address.country].filter(
+    Boolean,
+  );
+  return parts.length ? parts.join(', ') : 'N/A';
+};
 
 const BookingDetailsModal = ({ booking, onClose }) => {
+  const { data: creditConfig } = useGetCreditConfigQuery();
   if (!booking) return null;
+
+  const creditValueInr = creditConfig?.creditValueInINR;
+  const redeemValueInr =
+    booking.redeemPointsValueInINR ??
+    booking.redeemPointsValue ??
+    (creditValueInr != null
+      ? creditsToInrDisplay(booking.points_redeemed, creditValueInr)
+      : null);
 
   return (
     <div className="fixed inset-0 bg-black/50 flex justify-center items-end sm:items-center z-50 sm:py-6 md:py-10 p-4">
@@ -29,21 +74,18 @@ const BookingDetailsModal = ({ booking, onClose }) => {
         <div className="p-4 sm:p-6 space-y-3 sm:space-y-4 text-sm">
           <Section title="Venue Information">
             <DetailLabelValue label="Entity" value={booking.entity_id?.name || 'N/A'} />
-            <DetailLabelValue
-              label="Location"
-              value={booking.entity_id?.address?.formattedAddress || 'N/A'}
-            />
+            <DetailLabelValue label="Location" value={getVenueLocation(booking)} />
           </Section>
 
           <Section title="Booking Information">
             <DetailLabelValue label="Booking ID" value={booking._id} truncate />
             <DetailLabelValue
               label="Date"
-              value={`${new Date(booking.starts_at).toLocaleDateString()} - ${new Date(booking.ends_at).toLocaleDateString()}`}
+              value={`${formatDateDDMM(booking.starts_at)} - ${formatDateDDMM(booking.ends_at)}`}
             />
             <DetailLabelValue
               label="Time"
-              value={`${new Date(booking.starts_at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false })} - ${new Date(booking.ends_at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false })}`}
+              value={`${formatTime12h(booking.starts_at)} - ${formatTime12h(booking.ends_at)}`}
             />
             <DetailLabelValue label="Type" value={booking.booking_type} />
             <DetailLabelValue label="Purpose" value={booking.booking_name} />
@@ -64,11 +106,17 @@ const BookingDetailsModal = ({ booking, onClose }) => {
               <>
                 <DetailLabelValue
                   label="Credits Used"
-                  value={`-₹${booking.redeemPointsValueInINR || booking.points_redeemed}`}
+                  value={`-₹${
+                    redeemValueInr != null ? Number(redeemValueInr).toFixed(2) : '—'
+                  } (${booking.points_redeemed} pts)`}
                 />
                 <DetailLabelValue
                   label="Amount Paid"
-                  value={`₹${(booking.total_price || 0) - (booking.redeemPointsValueInINR || booking.points_redeemed)}`}
+                  value={`₹${
+                    redeemValueInr != null
+                      ? ((booking.total_price || 0) - Number(redeemValueInr)).toFixed(2)
+                      : booking.total_price || 0
+                  }`}
                   highlight
                 />
               </>

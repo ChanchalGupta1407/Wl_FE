@@ -882,10 +882,11 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
         return endMin >= oM && endMin <= cM;
       });
 
-      if (!isStartValid) {
+      if (!isStartValid && !isExtension) {
         newErrors.booking_start_time = 'Selected start time is outside operating hours.';
       }
-      if (!isEndValid) {
+      if (!isEndValid && !isExtension) {
+        // For extensions, the end-time operating hours check is done separately below
         newErrors.booking_end_time = 'Selected end time is outside operating hours.';
       }
     }
@@ -963,7 +964,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
       }
     }
 
-    if (!newErrors.booking_start_time && formData.booking_start_time && startTimeConstraints) {
+    if (!isExtension && !newErrors.booking_start_time && formData.booking_start_time && startTimeConstraints) {
       const [hStr, mStr] = formData.booking_start_time.split(':');
       const h = Number(hStr);
       const m = Number(mStr);

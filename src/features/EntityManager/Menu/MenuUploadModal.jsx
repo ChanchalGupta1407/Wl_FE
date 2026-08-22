@@ -43,9 +43,22 @@ const MenuUploadModal = ({ isOpen, onClose, entityId }) => {
         toastService.error('Please upload a JPEG, PNG, WebP image or PDF');
         return;
       }
+
+      // Check file size before uploading — AWS AI model rejects files above 4.5 MB
+      const MAX_SIZE = 4.5 * 1024 * 1024; // 4.5 MB
+      if (selected.size > MAX_SIZE) {
+        const fileMB = (selected.size / 1024 / 1024).toFixed(1);
+        const fileType = selected.type === 'application/pdf' ? 'PDF' : 'image';
+        toastService.error(
+          `The uploaded file is too large (${fileMB} MB). Please upload a ${fileType} smaller than 4.5 MB. Tip: Try compressing your ${fileType} before uploading.`
+        );
+        return;
+      }
+
       setFile(selected);
     }
   }, []);
+
 
   const handleExtract = async () => {
     if (!file) return;
@@ -63,7 +76,13 @@ const MenuUploadModal = ({ isOpen, onClose, entityId }) => {
       setExtractedItems(items);
       setStep('review');
     } catch (err) {
-      toastService.error(err?.data?.message || 'Failed to extract menu items');
+      // Show the exact error message from the backend if available
+      const msg =
+        err?.data?.message ||
+        err?.data?.error ||
+        err?.message ||
+        'Failed to extract menu items. Please try again.';
+      toastService.error(msg);
     }
   };
 

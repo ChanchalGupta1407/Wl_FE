@@ -363,7 +363,11 @@ export default function Hero({ title, description }) {
                     {dynamicSpaceTypes.map((type) => (
                       <button
                         key={type}
-                        onClick={() => { setSpaceType(type); setTypeDropdownOpen(false); }}
+                        onClick={() => {
+                          setSpaceType(type);
+                          setTypeDropdownOpen(false);
+                          dispatch(setReduxSpaceType(type === 'All Spaces' ? '' : type));
+                        }}
                         className={`w-full px-4 py-3 flex items-center gap-3 hover:bg-white/10 transition-colors text-left ${spaceType === type ? 'bg-white/5 text-teal-300' : 'text-white'}`}
                       >
                         <span className="font-medium">{type}</span>

@@ -44,13 +44,13 @@ const MenuUploadModal = ({ isOpen, onClose, entityId }) => {
         return;
       }
 
-      // Check file size before uploading — AWS AI model rejects files above 4.5 MB
-      const MAX_SIZE = 4.5 * 1024 * 1024; // 4.5 MB
+      // Check file size before uploading — AWS AI model strictly rejects payloads above exactly 4.5 MB (4,500,000 bytes)
+      const MAX_SIZE = 4500000; // Exactly 4.5 MB in decimal
       if (selected.size > MAX_SIZE) {
-        const fileMB = (selected.size / 1024 / 1024).toFixed(1);
+        const fileMB = (selected.size / 1000 / 1000).toFixed(2);
         const fileType = selected.type === 'application/pdf' ? 'PDF' : 'image';
         toastService.error(
-          `The uploaded file is too large (${fileMB} MB). Please upload a ${fileType} smaller than 4.5 MB. Tip: Try compressing your ${fileType} before uploading.`
+          `The uploaded file is too large (${fileMB} MB). Please upload a ${fileType} strictly smaller than 4.5 MB. Tip: Try compressing your ${fileType} before uploading.`
         );
         return;
       }

@@ -3,6 +3,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import Icon from '../../components/Icon/Icon';
 import toastService from '../../utils/toastService';
 import {
+  bookingApi,
   useCreateBookingMutation,
   useCreatePaymentOrderMutation,
   useVerifyPaymentAndCreateBookingMutation,
@@ -1229,16 +1230,19 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
             if (isExtension) {
               const callbackRes = await fetch(`${import.meta.env.VITE_API_BASE_URL}/payment/razorpay-callback?redirect_url=${encodeURIComponent(window.location.origin + '/booking/my-bookings')}`, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                headers: { 
+                  'Content-Type': 'application/x-www-form-urlencoded',
+                  'Accept': 'application/json'
+                },
                 body: new URLSearchParams({
                   razorpay_payment_id: response.razorpay_payment_id,
                   razorpay_order_id: response.razorpay_order_id,
                   razorpay_signature: response.razorpay_signature,
                 })
               });
-              
               if (callbackRes.ok || callbackRes.redirected) {
                 toastService.success('Booking extended successfully!');
+                dispatch(bookingApi.util.invalidateTags(['Transactions', 'Bookings', 'UserBookings', 'ProfessionalDashboard']));
                 onClose?.();
                 return;
               } else {

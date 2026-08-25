@@ -2089,15 +2089,23 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                     <Icon name="MdInfoOutline" className="w-4 h-4" /> Good to Know
                   </h4>
                   <ul className="list-disc pl-4 space-y-2 text-blue-900/80">
-                    <li>
-                      <strong>Dynamic Pricing:</strong> Under 3 hours = ₹149/hr. 3-5 hours = ₹49/hr.
-                      Flat 6 hours = ₹250!
-                    </li>
+                    {Number(workspace?.pricePerHour) === 0 ? (
+                      <li>
+                        <strong>Pricing:</strong> Free.
+                      </li>
+                    ) : workspace?.pricePerHour === 150 || workspace?.pricePerHour === 149 ? (
+                      <li>
+                        <strong>Dynamic Pricing:</strong> Under 3 hours = ₹149/hr. 3-5 hours = ₹49/hr.
+                        Flat 6 hours = ₹250!
+                      </li>
+                    ) : (
+                      <li>
+                        <strong>Pricing:</strong> ₹{workspace?.pricePerHour}/hour.
+                      </li>
+                    )}
                     <li>
                       <strong>Cashback Rules:</strong> Earn up to{' '}
-                      <strong>{spendCashbackPercent ?? '—'}%</strong> of your cash spend as credits (random{' '}
-                      {creditConfig.spendCashbackPercentMin ?? 1}–{creditConfig.spendCashbackPercentMax ?? spendCashbackPercent ?? 20}% per
-                      transaction) after your booking is successfully completed. Free bookings, failed payments, and
+                      <strong>{spendCashbackPercent ?? '—'}%</strong> of your cash spend as credits after your booking is successfully completed. Free bookings, failed payments, and
                       cancelled bookings do not earn credits. (
                       {creditConfig.creditRateLabel ||
                         (creditValueInr != null
@@ -2356,11 +2364,17 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                             Base Booking Fare
                             {priceData?.payableHours > 0 && formData.booking_type === 'Day' && (
                               <div className="text-xs text-gray-400 mt-0.5">
-                                {priceData.payableHours} hours × ₹
-                                {Math.round(
-                                  (priceData.originalAmount || baseAmount) / priceData.payableHours,
+                                {Number(workspace?.pricePerHour) === 0 ? (
+                                  'Free'
+                                ) : (
+                                  <>
+                                    {priceData.payableHours} hours × ₹
+                                    {Math.round(
+                                      (priceData.originalAmount || baseAmount) / priceData.payableHours,
+                                    )}
+                                    /hr avg
+                                  </>
                                 )}
-                                /hr avg
                               </div>
                             )}
                           </div>
@@ -2445,7 +2459,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                                 {calculatedPointsEarned} credit points
                               </span>{' '}
                               (worth ₹{earnedCashbackInr != null ? Number(earnedCashbackInr).toFixed(2) : '…'}) —
-                              actual cashback is a random {creditConfig.spendCashbackPercentMin ?? 1}–{creditConfig.spendCashbackPercentMax ?? spendCashbackPercent ?? 20}% of your cash spend
+                              actual cashback is a random of your cash spend
                               after your booking is successfully completed.
                             </p>
                           </div>

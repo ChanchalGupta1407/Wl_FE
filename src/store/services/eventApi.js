@@ -87,10 +87,17 @@ export const eventApi = api.injectEndpoints({
     }),
 
     registerForEvent: builder.mutation({
-      query: ({ eventId, bookedSeats = 1, paymentMethod = '', couponCode = '' } = {}) => ({
+      query: ({
+        eventId,
+        bookedSeats = 1,
+        paymentMethod = '',
+        couponCode = '',
+        ticketCategory = '',
+        ticketTierId = null,
+      } = {}) => ({
         url: `/events/${eventId}/register`,
         method: 'POST',
-        body: { bookedSeats, paymentMethod, couponCode },
+        body: { bookedSeats, paymentMethod, couponCode, ticketCategory, ticketTierId },
       }),
       invalidatesTags: (result, error, { eventId }) => [
         { type: 'Events', id: eventId },
@@ -240,21 +247,37 @@ export const eventApi = api.injectEndpoints({
       invalidatesTags: ['Events'],
     }),
 
-    // Event Payment - Create payment order for event registration
+    // Event Payment - Quote the price for a seat count / ticket tier / coupon combination.
+    // `ticketCategory` and `ticketTierId` are load-bearing: without them the backend falls back
+    // to ticketTiers[0] and quotes the wrong tier's price.
     calculateEventPrice: builder.mutation({
-      query: ({ eventId, bookedSeats, couponCode = '' }) => ({
+      query: ({
+        eventId,
+        bookedSeats,
+        couponCode = '',
+        ticketCategory = '',
+        ticketTierId = null,
+      }) => ({
         url: '/events/payment/calculate-price',
         method: 'POST',
-        body: { eventId, bookedSeats, couponCode },
+        body: { eventId, bookedSeats, couponCode, ticketCategory, ticketTierId },
       }),
     }),
 
-    // Event Payment - Create payment order for event registration
+    // Event Payment - Create payment order for event registration.
+    // `amount` is deliberately not sent: the server recomputes the price and ignores any
+    // client-supplied total.
     createEventPaymentOrder: builder.mutation({
-      query: ({ eventId, bookedSeats, couponCode = '', amount, currency = 'INR' }) => ({
+      query: ({
+        eventId,
+        bookedSeats,
+        couponCode = '',
+        ticketCategory = '',
+        ticketTierId = null,
+      }) => ({
         url: '/events/payment/create-order',
         method: 'POST',
-        body: { eventId, bookedSeats, couponCode, amount, currency },
+        body: { eventId, bookedSeats, couponCode, ticketCategory, ticketTierId },
       }),
     }),
 

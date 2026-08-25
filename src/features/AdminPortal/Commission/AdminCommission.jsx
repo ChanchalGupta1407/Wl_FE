@@ -22,7 +22,17 @@ const RULE_TYPES = ['Global', 'Tier', 'EntitySpecific'];
 const SYSTEM_TYPES = ['Booking', 'FoodOrder', 'QRPayment', 'All'];
 const CALC_TYPES = ['percentage', 'fixed', 'mixed'];
 const BASE_VARS = ['gross_total', 'net_paid', 'post_gateway'];
-const VENUE_TIERS = ['standard', 'premium'];
+const VENUE_TIERS = [
+  { value: 'standard', label: 'Standard' },
+  { value: 'premium', label: 'Premium' },
+  { value: 'vip', label: 'VIP' },
+];
+
+const formatVenueTier = (tier) => {
+  if (!tier) return '';
+  if (tier === 'vip') return 'VIP';
+  return tier.charAt(0).toUpperCase() + tier.slice(1);
+};
 
 const statusPill = (active) =>
   active ? (
@@ -444,6 +454,7 @@ const PlatformRevenueTab = () => {
   const records = data?.records || [];
   const summary = data?.summary;
   const pagination = data?.pagination;
+  const dailyBreakdown = data?.dailyBreakdown || [];
 
   const columns = [
     {
@@ -454,7 +465,7 @@ const PlatformRevenueTab = () => {
     {
       label: 'Entity',
       field: 'entityId',
-      render: (e) => <div><div className="text-sm font-medium">{e?.name || 'N/A'}</div><div className="text-xs text-gray-400">{e?.venueTier || ''}</div></div>,
+      render: (e) => <div><div className="text-sm font-medium">{e?.name || 'N/A'}</div><div className="text-xs text-gray-400">{formatVenueTier(e?.venueTier)}</div></div>,
     },
     {
       label: 'Source',
@@ -471,7 +482,7 @@ const PlatformRevenueTab = () => {
       field: 'platformCommission',
       render: (v, row) =>
         row.isSubsidyPayment ? (
-          <span className="text-purple-600 text-xs font-medium">Subsidy Out</span>
+          <span className="text-purple-600 text-xs font-medium">No Commission (Subsidy)</span>
         ) : (
           <span className="text-orange-600 font-semibold text-sm">{fmtINR(v)}</span>
         ),
@@ -480,16 +491,6 @@ const PlatformRevenueTab = () => {
       label: 'Entity Payout',
       field: 'entityPayout',
       render: (v) => <span className="text-green-600 font-semibold text-sm">{fmtINR(v)}</span>,
-    },
-    {
-      label: 'Rule',
-      field: 'commissionRuleId',
-      render: (r) =>
-        r?.name ? (
-          <span className="text-xs text-gray-600 bg-gray-50 px-2 py-0.5 rounded border">{r.name}</span>
-        ) : (
-          <span className="text-xs text-gray-400">—</span>
-        ),
     },
   ];
 
@@ -509,6 +510,34 @@ const PlatformRevenueTab = () => {
               <p className={`text-xl ${cls}`}>{value}</p>
             </div>
           ))}
+        </div>
+      )}
+
+      {/* Commission Earned Per Day */}
+      {dailyBreakdown.length > 0 && (
+        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden mb-6">
+          <div className="px-5 py-3 border-b border-gray-100">
+            <h4 className="text-sm font-bold text-gray-700">Commission Earned Per Day</h4>
+            <p className="text-xs text-gray-400">
+              Last {dailyBreakdown.length} days (within current filters)
+            </p>
+          </div>
+          <div className="max-h-72 overflow-y-auto">
+            <table className="min-w-full text-sm">
+              <tbody>
+                {dailyBreakdown.map((d) => (
+                  <tr key={d.date} className="border-b border-gray-50 last:border-0">
+                    <td className="px-5 py-2 text-gray-500 text-xs">
+                      {new Date(d.date).toLocaleDateString('en-GB')}
+                    </td>
+                    <td className="px-5 py-2 text-right text-orange-600 font-semibold">
+                      ₹{d.commissionINR}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
 
@@ -585,7 +614,7 @@ const AdminCommission = () => {
       label: 'Scope',
       field: 'venueTier',
       render: (tier, row) => {
-        if (row.ruleType === 'Tier') return <span className="text-sm capitalize font-medium text-purple-700">{tier}</span>;
+        if (row.ruleType === 'Tier') return <span className="text-sm font-medium text-purple-700">{formatVenueTier(tier)}</span>;
         if (row.ruleType === 'EntitySpecific') return <span className="text-xs font-mono text-orange-600">{String(row.entityId?._id || row.entityId).slice(-8)}</span>;
         return <span className="text-xs text-gray-400">All Entities</span>;
       },

@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState, useRef } from 'react';
 import { clearAllFilters, setSelectedCity, setSpaceType as setReduxSpaceType } from '../store/slices/workspaceFilterSlice';
 import { useDispatch, useSelector } from 'react-redux';
-import { useGetAllEntityDataMutation } from '../store/services/bookingApi';
+import { useGetAllEntityDataMutation, useGetWorkspaceCategoriesQuery } from '../store/services/bookingApi';
 import { useGetActiveServiceLocationsQuery, useGetSpaceTypesQuery } from '../store/services/masterDataApi';
 import { Link, useNavigate } from 'react-router-dom';
 import { HashLink } from 'react-router-hash-link';
@@ -91,6 +91,10 @@ export default function Hero({ title, description }) {
   const selectedCity = useSelector((store) => store?.workspaceFilter?.selectedCity || 'Jaipur');
 
   const [getAllEntities, { data: heroEntitiesData }] = useGetAllEntityDataMutation();
+  const { data: workspaceCategories = [] } = useGetWorkspaceCategoriesQuery();
+  const premiumCategoryId =
+    workspaceCategories.find((c) => c.id === 'premium')?.id || 'premium';
+
   const [heroWorkspacesBuffer, setHeroWorkspacesBuffer] = useState(undefined);
 
   const { data: locationsData } = useGetActiveServiceLocationsQuery();
@@ -158,6 +162,7 @@ export default function Hero({ title, description }) {
           priceRange: currentFilters.priceRange,
           nearby: currentFilters.nearby,
           city: currentFilters.selectedCity,
+          workspaceCategory: premiumCategoryId,
         };
         if (currentFilters.nearby && currentUserLocation) {
           requestBody.lat = currentUserLocation.lat;
@@ -176,7 +181,7 @@ export default function Hero({ title, description }) {
         toastService.error('Error fetching hero workspaces:', err);
       }
     },
-    [getAllEntities]
+    [getAllEntities, premiumCategoryId]
   );
 
   const debouncedFetch = React.useMemo(
@@ -358,7 +363,11 @@ export default function Hero({ title, description }) {
                     {dynamicSpaceTypes.map((type) => (
                       <button
                         key={type}
-                        onClick={() => { setSpaceType(type); setTypeDropdownOpen(false); }}
+                        onClick={() => {
+                          setSpaceType(type);
+                          setTypeDropdownOpen(false);
+                          dispatch(setReduxSpaceType(type === 'All Spaces' ? '' : type));
+                        }}
                         className={`w-full px-4 py-3 flex items-center gap-3 hover:bg-white/10 transition-colors text-left ${spaceType === type ? 'bg-white/5 text-teal-300' : 'text-white'}`}
                       >
                         <span className="font-medium">{type}</span>
@@ -448,7 +457,7 @@ export default function Hero({ title, description }) {
         <div className="animate-in fade-in duration-1000 delay-400 mb-16">
           <div className="flex items-center justify-between mb-5">
             <h2 className="text-xl font-bold text-white">
-              Popular in{' '}
+             Premium Workspace in{' '}
               <span className="text-transparent bg-clip-text bg-[linear-gradient(to_right,#4ade80,#2dd4bf)]">
                 {selectedCity}
               </span>

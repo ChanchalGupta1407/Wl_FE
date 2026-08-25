@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { useGetAllPlansQuery, useDeletePlanMutation } from '../../../store/services/planApi';
+import React, { useEffect, useRef, useState } from 'react';
+import { useGetAllPlansQuery, useDeletePlanMutation, useSyncDayPassPlansMutation } from '../../../store/services/planApi';
 import Button from '../../../components/common/Button';
 import DataTable from '../../../components/DataTable';
 import Icon from '../../../components/Icon/Icon';
@@ -20,26 +20,54 @@ import {
 
 const PlanManagementPage = ({ isEmbedded = false }) => {
   const [page, setPage] = useState(1);
-  const [itemsPerPage, setItemsPerPage] = useState(10);
+  const [itemsPerPage] = useState(10);
   const [search, setSearch] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
   const [userTypeFilter, setUserTypeFilter] = useState('');
+
+  // Debounce the search box so every keystroke doesn't fire a request. The page offset is reset
+  // in the same update as the term itself — a new search over a page-2 offset would ask the API
+  // for rows the filtered result set no longer has, and come back empty.
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(search.trim());
+      setPage(1);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [search]);
 
   const {
     data: plansData,
     error,
     isLoading,
+    isFetching,
     refetch,
-  } = useGetAllPlansQuery({ page, limit: itemsPerPage, userType: userTypeFilter });
+  } = useGetAllPlansQuery({
+    page,
+    limit: itemsPerPage,
+    userType: userTypeFilter,
+    search: debouncedSearch,
+  });
   const [deletePlan] = useDeletePlanMutation();
+  const [syncDayPassPlans, { isLoading: isSyncing }] = useSyncDayPassPlansMutation();
+  const [syncMessage, setSyncMessage] = useState(null);
 
-  const allPlans = plansData?.data || [];
-  const totalPlans = plansData?.totalPlans || 0;
+  // RTK Query returns `undefined` data whenever the query args change. Holding on to the last
+  // successful response keeps the toolbar (and the focused search input) mounted and stops the
+  // table from flashing "No records found" between requests.
+  const lastLoadedRef = useRef(null);
+  if (plansData) lastLoadedRef.current = plansData;
+  const displayedData = plansData ?? lastLoadedRef.current;
 
-  const plans = allPlans.filter(
-    (plan) =>
-      (plan.name && plan.name.toLowerCase().includes(search.toLowerCase())) ||
-      (plan.planId && plan.planId.toLowerCase().includes(search.toLowerCase())),
-  );
+  const plans = displayedData?.data || [];
+  const totalPlans = displayedData?.totalPlans || 0;
+
+  // Deleting the last plan on a page, or narrowing a filter, can leave `page` past the end of
+  // the result set — which the API answers with zero rows. Pull it back to the last real page.
+  const totalPages = Math.max(1, Math.ceil(totalPlans / itemsPerPage));
+  useEffect(() => {
+    if (page > totalPages) setPage(totalPages);
+  }, [page, totalPages]);
 
   const [openModal, setOpenModal] = useState(false);
   const [currentPlan, setCurrentPlan] = useState(null);
@@ -79,6 +107,19 @@ const PlanManagementPage = ({ isEmbedded = false }) => {
   const handleCancelDelete = () => {
     setIsDeleteModalOpen(false);
     setPlanToDeleteId(null);
+  };
+
+  const handleSyncDayPassPlans = async () => {
+    try {
+      const result = await syncDayPassPlans().unwrap();
+      const summary = (result?.results || [])
+        .map((r) => `${r.name} (${r.action})`)
+        .join(', ');
+      setSyncMessage(`Day Pass plans synced: ${summary || 'done'}. Set prices and activate each plan.`);
+      refetch();
+    } catch (err) {
+      setSyncMessage(err?.data?.message || 'Failed to sync Day Pass plans.');
+    }
   };
 
   const handleViewDetails = (plan) => {
@@ -184,11 +225,12 @@ const PlanManagementPage = ({ isEmbedded = false }) => {
     },
   ];
 
-  if (isLoading) return <Loading />;
-  if (error)
+  // Only blank the screen on the very first load — later refetches keep the toolbar on screen.
+  if (isLoading && !displayedData) return <Loading />;
+  if (error && !displayedData)
     return (
       <div className="m-4 rounded-md bg-red-50 border border-red-200 p-3 text-sm text-red-500">
-        Error loading plans: {error.message}
+        Error loading plans: {error?.data?.message || error?.error || 'please try again.'}
       </div>
     );
 
@@ -197,24 +239,28 @@ const PlanManagementPage = ({ isEmbedded = false }) => {
       {!isEmbedded && <AdminPortalHeader title="Plan Management" />}
       <div className={isEmbedded ? "py-4" : "px-6 py-6"}>
 
-        {/* Single row: all filters + actions */}
+        {/* Toolbar. Three slots that keep their own line on mobile and collapse onto a single
+            row from md up. Nothing re-wraps when the Reset button appears or disappears, so the
+            bar does not change shape between "searching" and "search cleared". */}
         <div className="flex flex-col md:flex-row md:items-center gap-3 mb-6 bg-white p-4 rounded-lg shadow-sm">
-
           {/* Searchbar - takes remaining space */}
-          <div className="relative w-full md:flex-1 min-w-0">
-            <Icon name="Search" className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
+          <div className="relative w-full md:flex-1 md:min-w-[10rem]">
+            <Icon
+              name="Search"
+              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400"
+            />
             <input
               type="text"
               placeholder="Search by Name or ID..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"
+              className="h-11 w-full pl-10 pr-4 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
             />
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 w-full md:w-auto">
-            {/* User Type Filter */}
-            <div className="flex-1 sm:flex-none">
+          {/* User Type filter + Reset */}
+          <div className="flex items-center gap-3 w-full md:w-auto md:flex-shrink-0">
+            <div className="flex-1 min-w-0 sm:w-44 sm:flex-none">
               <Select
                 variant="modern"
                 value={userTypeFilter || ''}
@@ -223,7 +269,9 @@ const PlanManagementPage = ({ isEmbedded = false }) => {
                   setPage(1);
                 }}
               >
-                <SelectTrigger className="w-full sm:w-44">
+                {/* !mt-0 cancels the mt-1 baked into the shared trigger, which otherwise drops
+                    the box 4px below the search field and the Reset button. */}
+                <SelectTrigger className="!mt-0 h-11 w-full">
                   <SelectValue placeholder="All User Types" />
                 </SelectTrigger>
                 <SelectContent>
@@ -236,38 +284,68 @@ const PlanManagementPage = ({ isEmbedded = false }) => {
             </div>
 
             {/* Reset Button - only when filter is active */}
-            {isFilterActive && (
+            {isFilterActive ? (
               <button
-                onClick={() => { setSearch(''); setUserTypeFilter(''); setPage(1); }}
-                className="flex-shrink-0 px-4 py-2 text-sm bg-[#0d9488] text-white rounded-lg whitespace-nowrap"
+                onClick={() => {
+                  setSearch('');
+                  // Reset is explicit, so skip the debounce and restore the full list at once.
+                  setDebouncedSearch('');
+                  setUserTypeFilter('');
+                  setPage(1);
+                }}
+                className="h-11 flex-shrink-0 px-4 text-sm bg-[#0d9488] text-white rounded-lg whitespace-nowrap"
               >
                 Reset
               </button>
-            )}
+            ) : null}
+          </div>
 
-            {/* Add New Plan Button */}
+          {/* Day Pass sync + Add New Plan */}
+          <div className="flex flex-col sm:flex-row gap-2 w-full md:w-auto md:flex-shrink-0">
+            <Button
+              textColor="text-teal-700"
+              className="h-11 w-full sm:w-auto inline-flex items-center justify-center bg-teal-50 border border-teal-200 whitespace-nowrap px-4 rounded-lg"
+              onClick={handleSyncDayPassPlans}
+              disabled={isSyncing}
+            >
+              {isSyncing ? 'Syncing…' : 'Sync Day Pass Plans'}
+            </Button>
             <Button
               textColor="text-white"
-              className="flex-shrink-0 flex items-center bg-[#0d9488] whitespace-nowrap px-4"
+              className="h-11 w-full sm:w-auto inline-flex items-center justify-center bg-[#0d9488] whitespace-nowrap px-4 rounded-lg"
               onClick={() => handleOpenModal()}
             >
-              <Icon name="PlusWhite" className="w-6 h-6 mr-2" />
+              <Icon name="PlusWhite" className="w-5 h-5 mr-2" />
               Add New Plan
             </Button>
           </div>
-
         </div>
 
-        <DataTable
-          columns={columns}
-          data={plans}
-          actions={actions}
-          keyField="_id"
-          page={page}
-          itemsPerPage={itemsPerPage}
-          totalCount={totalPlans}
-          onPageChange={(newPage) => setPage(newPage)}
-        />
+        {syncMessage && (
+          <div className="mb-4 rounded-md bg-teal-50 border border-teal-200 p-3 text-sm text-teal-800">
+            {syncMessage}
+          </div>
+        )}
+
+        {/* A failed refetch keeps the last good list on screen rather than blanking the page. */}
+        {error && displayedData && (
+          <div className="mb-4 rounded-md bg-red-50 border border-red-200 p-3 text-sm text-red-500">
+            Could not refresh plans: {error?.data?.message || error?.error || 'please try again.'}
+          </div>
+        )}
+
+        <div className={isFetching ? 'opacity-60 transition-opacity' : 'transition-opacity'}>
+          <DataTable
+            columns={columns}
+            data={plans}
+            actions={actions}
+            keyField="_id"
+            page={page}
+            itemsPerPage={itemsPerPage}
+            totalCount={totalPlans}
+            onPageChange={(newPage) => setPage(newPage)}
+          />
+        </div>
 
         {/* Create/Edit Modal */}
         {openModal && (

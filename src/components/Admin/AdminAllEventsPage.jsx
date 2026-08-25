@@ -142,7 +142,7 @@ const AdminAllEventsPage = () => {
         <section className="overflow-hidden rounded-lg bg-[#0d9488] text-white shadow-[0_20px_60px_rgba(13,148,136,0.25)]">
           <div className="px-6 py-6">
             <h1 className="text-2xl font-bold">All Event Records</h1>
-            <p className="mt-1 text-sm text-white/85">
+            <p className="mt-1 text-sm text-white">
               Review current event records by status, or switch to Past Events for events already
               gone by current date and time.
             </p>
@@ -186,7 +186,11 @@ const AdminAllEventsPage = () => {
               <Button
                 // type="button"
                 onClick={handleResetFilters}
-                className="rounded-lg border border-slate-200 px-4 py-1.5 text-[#0d9488]"
+                // Needs the variant, not a text colour: Button concatenates variant/size/className
+                // without twMerge, so `variants.default`'s teal fill + white text win and this
+                // renders as a solid primary rather than a secondary action.
+                variant="tealOutline"
+                className="rounded-lg px-4"
               >
                 Reset Filters
               </Button>
@@ -251,9 +255,10 @@ const AdminAllEventsPage = () => {
                       className="border-t border-slate-100 hover:bg-slate-50 transition-colors"
                     >
                       <td className="px-5 py-4 font-semibold text-[#0d9488]">
-                        <div
+                        <button
+                          type="button"
                           title={event.title || '-'}
-                          className="max-w-[220px] truncate text-nowrap cursor-pointer hover:underline"
+                          className="max-w-[220px] truncate text-nowrap text-left hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0d9488] focus-visible:ring-offset-1"
                           onClick={() =>
                             navigate(`/admin/events/detail?eventId=${event._id}`, {
                               state: {
@@ -266,7 +271,7 @@ const AdminAllEventsPage = () => {
                           }
                         >
                           {event.title || '-'}
-                        </div>
+                        </button>
                       </td>
                       <td className="px-5 py-4 text-slate-700">
                         <div

@@ -38,7 +38,7 @@ const DataTableRow = ({
   };
 
   const renderIcon = (icon) => {
-    const size = 'h-5 w-5';
+    const size = 'h-8 w-8';
 
     if (typeof icon === 'string') {
       return <Icon name={icon} className={size} />;

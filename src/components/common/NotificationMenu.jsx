@@ -182,8 +182,10 @@ const NotificationMenu = () => {
       case NOTIFICATION_TYPES.USER_REGISTER:
       case NOTIFICATION_TYPES.PROFILE:
         return 'User';
+      // Deliberately not 'BellGrey' — that is the unrecognised-type fallback, which made a
+      // waiter call visually identical to every other notification in the feed.
       case NOTIFICATION_TYPES.CALL_WAITER:
-        return 'BellGrey';
+        return 'Restaurant';
       case NOTIFICATION_TYPES.PURCHASE:
         return 'Wallet';
       case NOTIFICATION_TYPES.MESSAGE:
@@ -379,6 +381,12 @@ const NotificationMenu = () => {
                             >
                               {notification.message}
                             </p>
+                            {notification.type === NOTIFICATION_TYPES.CALL_WAITER &&
+                              getNotificationPayload(notification)?.tableNo && (
+                                <span className="inline-flex items-center rounded-full bg-teal-50 px-2 py-0.5 text-xs font-semibold text-[#0d9488]">
+                                  Table {getNotificationPayload(notification).tableNo}
+                                </span>
+                              )}
                             <p className="text-xs text-light-gray pt-1">
                               {getTimeAgo(notification.createdAt)}
                             </p>

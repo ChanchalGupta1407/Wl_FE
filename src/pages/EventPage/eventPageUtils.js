@@ -84,9 +84,7 @@ export const getEventSchedule = (eventOrDate, maybeStartTime, maybeEndTime) => {
       return {
         startDateTime: normalizedStart,
         endDateTime: normalizedEnd,
-        date: startParts
-          ? `${startParts.year}-${startParts.month}-${startParts.day}`
-          : legacyDate,
+        date: startParts ? `${startParts.year}-${startParts.month}-${startParts.day}` : legacyDate,
         startTime: startParts ? `${startParts.hour}:${startParts.minute}` : legacyStartTime,
         endTime: endParts ? `${endParts.hour}:${endParts.minute}` : legacyEndTime,
       };
@@ -136,32 +134,89 @@ export const formatDate = (dateString) => {
 
 export const formatCurrency = (amount = 0) => `Rs. ${Number(amount || 0)}`;
 
+/* ── Event coupons ─────────────────────────────────────────────────────────────
+ * A coupon reaches the client in one of two shapes:
+ *   - camelCase  (`discountType: 'Percentage' | 'Value'`, `discountValue`) — how the create/update
+ *     form authors them and how `attachPromoCodesToEvents` hands them back on a GET
+ *   - snake_case (`discount_type: 'percentage' | 'fixed_amount'`, `discount_value`) — the raw
+ *     PromoCode document, e.g. the `couponDetails` returned by the calculate-price endpoint
+ * Every helper below accepts either, so callers never have to care which one they are holding.
+ */
+
+const FLAT_DISCOUNT_TYPES = new Set(['Value', 'Flat', 'fixed_amount']);
+
+const getCouponDiscountValue = (coupon) =>
+  Number(coupon?.discountValue ?? coupon?.discount_value ?? 0);
+
+const isFlatCoupon = (coupon) =>
+  FLAT_DISCOUNT_TYPES.has(coupon?.discountType) || FLAT_DISCOUNT_TYPES.has(coupon?.discount_type);
+
+/**
+ * Resolves a coupon's expiry to a parseable datetime string.
+ * A date-only `expiryDate` is combined with `expiryTime` (default end of day) and pinned to IST,
+ * so a coupon valid "until today" stays valid for the whole of today.
+ */
+export const getCouponExpiryDateTime = (coupon) => {
+  if (!coupon) return null;
+  if (coupon.valid_until) return coupon.valid_until;
+  if (coupon.expiryDateTime) return coupon.expiryDateTime;
+  if (coupon.expiryDate) {
+    if (String(coupon.expiryDate).includes('T')) return coupon.expiryDate;
+    return `${coupon.expiryDate}T${coupon.expiryTime || '23:59'}:00+05:30`;
+  }
+  return null;
+};
+
+/** True when a coupon is one a user could actually apply right now. */
+export const isCouponRedeemable = (coupon, now = new Date()) => {
+  if (!coupon) return false;
+  if (coupon.isHidden || coupon.isActive === false) return false;
+
+  const expiry = asValidDate(getCouponExpiryDateTime(coupon));
+  return !expiry || expiry >= now;
+};
+
+/**
+ * The single source of truth for what a coupon takes off an order.
+ * A flat ("Value") coupon comes off the order subtotal — matching the backend's
+ * `applyEventCoupon` — and neither type can ever discount more than the subtotal.
+ */
+export const getCouponDiscountAmount = (coupon, subtotal) => {
+  const orderTotal = Number(subtotal || 0);
+  const discountValue = getCouponDiscountValue(coupon);
+  if (!coupon || orderTotal <= 0 || discountValue <= 0) return 0;
+
+  if (isFlatCoupon(coupon)) {
+    return Math.min(orderTotal, discountValue);
+  }
+
+  const percentage = Math.min(discountValue, 100);
+  return Math.min(orderTotal, Math.round((orderTotal * percentage) / 100));
+};
+
+/** Badge text for a coupon, e.g. "20% OFF" or "Rs. 100 OFF". */
+export const getCouponDiscountLabel = (coupon) => {
+  const discountValue = getCouponDiscountValue(coupon);
+  return isFlatCoupon(coupon)
+    ? `${formatCurrency(discountValue)} OFF`
+    : `${Math.min(discountValue, 100)}% OFF`;
+};
+
 /**
  * Given an event's active, non-expired, non-hidden coupons, compute the lowest
  * effective per-seat price that a user could pay after applying one coupon.
  * Returns null if no valid coupon discount can be computed.
  */
 const getLowestCouponPrice = (basePrice, coupons = []) => {
-  const now = new Date();
   let lowestPrice = null;
 
   for (const coupon of coupons) {
-    // Skip hidden, inactive, or expired coupons
-    if (coupon.isHidden || coupon.isActive === false) continue;
+    if (!isCouponRedeemable(coupon)) continue;
+    if (getCouponDiscountValue(coupon) <= 0) continue;
 
-    const expiryRaw = coupon.expiryDate || coupon.expiryDateTime || coupon.valid_until;
-    if (expiryRaw && new Date(expiryRaw) < now) continue;
-
-    const discountVal = Number(coupon.discountValue || 0);
-    if (discountVal <= 0) continue;
-
-    let effectivePrice;
-    if (coupon.discountType === 'Value' || coupon.discount_type === 'fixed_amount') {
-      effectivePrice = Math.max(0, basePrice - discountVal);
-    } else {
-      // Percentage
-      effectivePrice = Math.max(0, basePrice - Math.round((basePrice * discountVal) / 100));
-    }
+    // Cheapest per-seat outcome is the single-seat order: for a flat coupon the whole discount
+    // lands on that one seat.
+    const effectivePrice = Math.max(0, basePrice - getCouponDiscountAmount(coupon, basePrice));
 
     if (lowestPrice === null || effectivePrice < lowestPrice) {
       lowestPrice = effectivePrice;
@@ -171,38 +226,76 @@ const getLowestCouponPrice = (basePrice, coupons = []) => {
   return lowestPrice;
 };
 
+/**
+ * The lowest per-seat price this event can be booked at, across every ticket tier and that
+ * tier's own group offers. Falls back to the legacy single price/groupingOffers for events
+ * authored before ticketTiers existed.
+ */
+/**
+ * Every price a seat at this event could sell for: each tier's base price plus that tier's own
+ * group-offer prices (or the legacy single price/groupingOffers for pre-tier events). Returning
+ * the whole set — not just the minimum — lets the caller tell "one flat price" apart from
+ * "several prices, here is the cheapest", which need different copy.
+ */
+const getSellablePrices = (event = {}) => {
+  const tiers = Array.isArray(event.ticketTiers) ? event.ticketTiers : [];
+
+  if (tiers.length === 0) {
+    const basePrice = Number(event.price || 0);
+    const legacyOffers = Array.isArray(event.groupingOffers) ? event.groupingOffers : [];
+    const offerPrices = legacyOffers
+      .map((offer) => Number(offer.price || 0))
+      .filter((price) => price > 0);
+    return [basePrice, ...offerPrices];
+  }
+
+  // Once ticketTiers exist, event.price is authoring leftover — the base-price field is hidden
+  // while tiers are enabled (CreateEvent.jsx), so it can be stale or 0. Never mix it in; the
+  // tiers are the only real prices.
+  return tiers.flatMap((tier) => {
+    const tierPrice = Number(tier.price || 0);
+    const offers = Array.isArray(tier.groupingOffers) ? tier.groupingOffers : [];
+    const offerPrices = offers
+      .map((offer) => Number(offer.price || 0))
+      .filter((price) => price > 0);
+    return [tierPrice, ...offerPrices];
+  });
+};
+
+/**
+ * A single event can have several distinct sellable prices — one per tier, plus each tier's own
+ * group offers — so "the price" is really "the cheapest way to book a seat right now". Every
+ * price-displaying surface (browse cards, admin tables, host emails, share text) should read
+ * from here rather than the legacy `event.price`, which is stale for any event authored with
+ * ticket tiers.
+ */
 export const formatPrice = (event = {}) => {
   if ((event.pricingType || 'Free') === 'Free') return 'Free';
 
-  const basePrice = Number(event.price || 0);
+  const tiers = Array.isArray(event.ticketTiers) ? event.ticketTiers : [];
+  const sellablePrices = getSellablePrices(event);
+  const floorPrice = Math.min(...sellablePrices);
+  // The price a buyer sees by default, before picking a cheaper tier or offer — the first tier,
+  // matching the backend's own default-tier resolution.
+  const referencePrice = tiers.length > 0 ? Number(tiers[0].price || 0) : Number(event.price || 0);
 
-  // Determine the floor price from group offers (1-seat baseline stays at basePrice)
-  let floorFromOffers = basePrice;
-  if (event.groupingOffers && event.groupingOffers.length > 0) {
-    const validOfferPrices = event.groupingOffers
-      .map((offer) => Number(offer.price || 0))
-      .filter((price) => price > 0);
-
-    if (validOfferPrices.length > 0) {
-      floorFromOffers = Math.min(basePrice, ...validOfferPrices);
-    }
-  }
-
-  // Compute the best (lowest) coupon-adjusted price from the base seat price
   const activeCoupons = Array.isArray(event.coupons) ? event.coupons : [];
-  const lowestCouponPrice = getLowestCouponPrice(basePrice, activeCoupons);
-
-  // Pick the absolute minimum across offers and coupons
+  const lowestCouponPrice = getLowestCouponPrice(referencePrice, activeCoupons);
   const displayPrice =
-    lowestCouponPrice !== null
-      ? Math.min(floorFromOffers, lowestCouponPrice)
-      : floorFromOffers;
+    lowestCouponPrice !== null ? Math.min(floorPrice, lowestCouponPrice) : floorPrice;
 
-  if (displayPrice < basePrice) {
+  // A distinct HIGHER price anywhere in the sellable set means this is genuinely a range even
+  // when the default choice happens to already be the cheapest one — "Rs. 1555" reads as a flat
+  // price and hides that a pricier VIP tier exists. Comparing only displayPrice < referencePrice
+  // would miss that case.
+  const isRange =
+    sellablePrices.some((price) => price > displayPrice) || displayPrice < referencePrice;
+
+  if (isRange) {
     return `Starting from Rs. ${displayPrice}`;
   }
 
-  return formatCurrency(basePrice);
+  return formatCurrency(referencePrice);
 };
 
 export const formatCategoryLabel = (category) =>
@@ -372,6 +465,4 @@ export const getEventSortTime = (event = {}) => {
 };
 
 export const getDisplayVenueLabel = (event = {}) =>
-  [event.venueName, event.location?.search || event.location?.city]
-    .filter(Boolean)
-    .join(', ');
+  [event.venueName, event.location?.search || event.location?.city].filter(Boolean).join(', ');

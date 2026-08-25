@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useCreatePlanMutation, useUpdatePlanMutation } from '../../../store/services/planApi';
+import { useCreatePlanMutation, useUpdatePlanMutation, useGetDayPassPlanTemplatesQuery } from '../../../store/services/planApi';
 import Icon from '../../../components/Icon/Icon';
 import {
   Select,
@@ -27,9 +27,22 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
     config: {
       isMultiCity: false,
       canAccessPremiumVenues: false,
+      canAccessVipVenues: false,
       waiveMandatoryFood: false,
+      includedCredits: '',
+      maxHours: '',
+      maxCoveredGuests: '',
+      canAccessNetworking: false,
+      canUseCreditsForFnB: false,
+      canAccessMenu: false,
+      canAccessEvents: false,
+      canSeeAvailableHours: false,
+      personalizedMenuRecommendations: false,
     },
   });
+
+  const { data: templateData } = useGetDayPassPlanTemplatesQuery();
+  const dayPassTemplates = templateData?.templates || [];
 
   const [createPlan, { isLoading: isCreating, error: createError }] = useCreatePlanMutation();
   const [updatePlan, { isLoading: isUpdating, error: updateError }] = useUpdatePlanMutation();
@@ -59,10 +72,27 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
         isActive: plan.isActive ?? true,
         isCustomPricing: plan.isCustomPricing || false,
         tier: plan.tier || 1,
-        config: plan.config || {
-          isMultiCity: false,
-          canAccessPremiumVenues: false,
-          waiveMandatoryFood: false,
+        config: {
+          isMultiCity: plan.config?.isMultiCity || false,
+          canAccessPremiumVenues: plan.config?.canAccessPremiumVenues || false,
+          canAccessVipVenues: plan.config?.canAccessVipVenues || false,
+          waiveMandatoryFood: plan.config?.waiveMandatoryFood || false,
+          includedCredits:
+            plan.config?.includedCredits === 0 || plan.config?.includedCredits
+              ? plan.config.includedCredits
+              : '',
+          maxHours:
+            plan.config?.maxHours === 0 || plan.config?.maxHours ? plan.config.maxHours : '',
+          maxCoveredGuests:
+            plan.config?.maxCoveredGuests === 0 || plan.config?.maxCoveredGuests
+              ? plan.config.maxCoveredGuests
+              : '',
+          canAccessNetworking: plan.config?.canAccessNetworking || false,
+          canUseCreditsForFnB: plan.config?.canUseCreditsForFnB || false,
+          canAccessMenu: plan.config?.canAccessMenu || false,
+          canAccessEvents: plan.config?.canAccessEvents || false,
+          canSeeAvailableHours: plan.config?.canSeeAvailableHours || false,
+          personalizedMenuRecommendations: plan.config?.personalizedMenuRecommendations || false,
         },
         razorpay_plan_id: plan.razorpay_plan_id || '',
       });
@@ -114,6 +144,83 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
     }));
   };
 
+  const applyDayPassTemplate = (templateId) => {
+    if (!templateId) return;
+    const template = dayPassTemplates.find((t) => t.id === templateId);
+    if (!template) return;
+
+    setFormData((prev) => ({
+      ...prev,
+      name: template.name,
+      period: template.period || 'day',
+      billingType: template.billingType || 'one_time',
+      userType: template.userType || 'individual',
+      tier: template.tier || 1,
+      description: template.description || '',
+      features: [...(template.features || [])],
+      config: {
+        isMultiCity: false,
+        canAccessPremiumVenues: false,
+        canAccessVipVenues: false,
+        waiveMandatoryFood: false,
+        canAccessNetworking: false,
+        canUseCreditsForFnB: false,
+        canAccessMenu: false,
+        canAccessEvents: false,
+        canSeeAvailableHours: false,
+        personalizedMenuRecommendations: false,
+        ...(template.config || {}),
+        includedCredits:
+          template.config?.includedCredits === 0 || template.config?.includedCredits
+            ? template.config.includedCredits
+            : '',
+        maxHours:
+          template.config?.maxHours === 0 || template.config?.maxHours
+            ? template.config.maxHours
+            : '',
+        maxCoveredGuests:
+          template.config?.maxCoveredGuests === 0 || template.config?.maxCoveredGuests
+            ? template.config.maxCoveredGuests
+            : '',
+      },
+    }));
+  };
+
+  const normalizeConfig = (config, isUpdate = false) => {
+    const toOptionalNumber = (value) => {
+      if (value === '') return null;
+      if (value == null) return null;
+      const parsed = Number(value);
+      return Number.isFinite(parsed) ? parsed : null;
+    };
+
+    const capabilityKeys = [
+      'isMultiCity',
+      'canAccessPremiumVenues',
+      'canAccessVipVenues',
+      'waiveMandatoryFood',
+      'canAccessNetworking',
+      'canUseCreditsForFnB',
+      'canAccessMenu',
+      'canAccessEvents',
+      'canSeeAvailableHours',
+      'personalizedMenuRecommendations',
+    ];
+
+    const normalized = {
+      includedCredits: toOptionalNumber(config.includedCredits),
+      maxHours: toOptionalNumber(config.maxHours),
+      maxCoveredGuests: toOptionalNumber(config.maxCoveredGuests),
+    };
+
+    for (const key of capabilityKeys) {
+      if (config[key] === true) normalized[key] = true;
+      else if (isUpdate && config[key] === false) normalized[key] = null;
+    }
+
+    return normalized;
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     const planData = {
@@ -121,6 +228,7 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
       tier: parseInt(formData.tier, 10),
       planPrice: parseFloat(formData.planPrice), // Replaced minPrice and maxPrice
       features: formData.features.filter((f) => f.trim() !== ''), // Ensure empty features are not sent
+      config: normalizeConfig(formData.config, !!plan),
     };
 
     try {
@@ -377,22 +485,103 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
       </div>
 
       <div className="border-t border-gray-200 pt-4 mt-4">
-        <h3 className="text-lg font-medium text-gray-900 mb-4">Plan Rules & Constraints</h3>
+        <h3 className="text-lg font-medium text-gray-900 mb-2">Plan Rules & Constraints</h3>
+        {dayPassTemplates.length > 0 && (
+          <div className="mb-4">
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Load Day Pass template
+            </label>
+            <Select variant="modern" onValueChange={applyDayPassTemplate}>
+              <SelectTrigger className="bg-white">
+                <SelectValue placeholder="Choose Economical / Premium / VIP template" />
+              </SelectTrigger>
+              <SelectContent>
+                {dayPassTemplates.map((template) => (
+                  <SelectItem key={template.id} value={template.id}>
+                    {template.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <p className="mt-1 text-xs text-gray-500">
+              Loads your exact feature list + backend rules. Premium inherits Economical access;
+              VIP inherits Premium access. Edit price before saving.
+            </p>
+          </div>
+        )}
         
         <div className="mb-4">
+          <label htmlFor="includedCredits" className="block text-sm font-medium text-gray-700">
+            Included Credits (on subscription activation)
+          </label>
+          <input
+            type="number"
+            id="includedCredits"
+            name="includedCredits"
+            min="0"
+            value={formData.config.includedCredits}
+            onChange={handleConfigChange}
+            placeholder="e.g. 150 for Day Pass, 0 for none"
+            className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm"
+          />
+          <p className="mt-1 text-xs text-gray-500">
+            Leave empty to use the default for this period. Set <strong>0</strong> for plans with no
+            signup credits.
+          </p>
+        </div>
+
+        <div className="mb-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label htmlFor="maxHours" className="block text-sm font-medium text-gray-700">
+              Max Covered Hours (per cycle)
+            </label>
+            <input
+              type="number"
+              id="maxHours"
+              name="maxHours"
+              min="0"
+              value={formData.config.maxHours}
+              onChange={handleConfigChange}
+              placeholder="Day=6, Week=30, Month=120"
+              className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm"
+            />
+          </div>
+          <div>
+            <label htmlFor="maxCoveredGuests" className="block text-sm font-medium text-gray-700">
+              Max Covered Guests
+            </label>
+            <input
+              type="number"
+              id="maxCoveredGuests"
+              name="maxCoveredGuests"
+              min="0"
+              value={formData.config.maxCoveredGuests}
+              onChange={handleConfigChange}
+              placeholder="Default: 2"
+              className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm"
+            />
+          </div>
+        </div>
+
+        <div className="mb-4">
           <label htmlFor="tier" className="block text-sm font-medium text-gray-700">
-            Plan Tier (1 = Day, 2 = Pro, 3 = Elite)
+            Plan Tier
           </label>
           <input
             type="number"
             id="tier"
             name="tier"
             min="1"
+            max="3"
             value={formData.tier}
             onChange={handleChange}
             className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm"
             required
           />
+          <p className="mt-1 text-xs text-gray-500">
+            Day Pass: <strong>1</strong> = Economical, <strong>2</strong> = Premium (includes all
+            Economical access), <strong>3</strong> = VIP (includes all Premium access).
+          </p>
         </div>
 
         <div className="flex flex-col space-y-3">
@@ -426,6 +615,20 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
 
           <div className="flex items-center">
             <input
+              id="canAccessVipVenues"
+              name="canAccessVipVenues"
+              type="checkbox"
+              checked={formData.config.canAccessVipVenues}
+              onChange={handleConfigChange}
+              className="h-4 w-4 text-teal-600 focus:ring-teal-500 border-gray-300 rounded"
+            />
+            <label htmlFor="canAccessVipVenues" className="ml-2 block text-sm font-medium text-gray-700">
+              Access VIP Venues
+            </label>
+          </div>
+
+          <div className="flex items-center">
+            <input
               id="waiveMandatoryFood"
               name="waiveMandatoryFood"
               type="checkbox"
@@ -434,7 +637,91 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
               className="h-4 w-4 text-teal-600 focus:ring-teal-500 border-gray-300 rounded"
             />
             <label htmlFor="waiveMandatoryFood" className="ml-2 block text-sm font-medium text-gray-700">
-              Waive Mandatory F&B Orders
+              Waive Mandatory F&B Orders (VIP)
+            </label>
+          </div>
+
+          <div className="flex items-center">
+            <input
+              id="canAccessNetworking"
+              name="canAccessNetworking"
+              type="checkbox"
+              checked={formData.config.canAccessNetworking}
+              onChange={handleConfigChange}
+              className="h-4 w-4 text-teal-600 focus:ring-teal-500 border-gray-300 rounded"
+            />
+            <label htmlFor="canAccessNetworking" className="ml-2 block text-sm font-medium text-gray-700">
+              Networking Hub Access (Premium/VIP)
+            </label>
+          </div>
+
+          <div className="flex items-center">
+            <input
+              id="canUseCreditsForFnB"
+              name="canUseCreditsForFnB"
+              type="checkbox"
+              checked={formData.config.canUseCreditsForFnB}
+              onChange={handleConfigChange}
+              className="h-4 w-4 text-teal-600 focus:ring-teal-500 border-gray-300 rounded"
+            />
+            <label htmlFor="canUseCreditsForFnB" className="ml-2 block text-sm font-medium text-gray-700">
+              Use Credits for F&B Orders (Premium/VIP)
+            </label>
+          </div>
+
+          <div className="flex items-center">
+            <input
+              id="canAccessMenu"
+              name="canAccessMenu"
+              type="checkbox"
+              checked={formData.config.canAccessMenu}
+              onChange={handleConfigChange}
+              className="h-4 w-4 text-teal-600 focus:ring-teal-500 border-gray-300 rounded"
+            />
+            <label htmlFor="canAccessMenu" className="ml-2 block text-sm font-medium text-gray-700">
+              Venue Menu Access (Premium/VIP)
+            </label>
+          </div>
+
+          <div className="flex items-center">
+            <input
+              id="canAccessEvents"
+              name="canAccessEvents"
+              type="checkbox"
+              checked={formData.config.canAccessEvents}
+              onChange={handleConfigChange}
+              className="h-4 w-4 text-teal-600 focus:ring-teal-500 border-gray-300 rounded"
+            />
+            <label htmlFor="canAccessEvents" className="ml-2 block text-sm font-medium text-gray-700">
+              WorkLeisure Events Access (VIP)
+            </label>
+          </div>
+
+          <div className="flex items-center">
+            <input
+              id="canSeeAvailableHours"
+              name="canSeeAvailableHours"
+              type="checkbox"
+              checked={formData.config.canSeeAvailableHours}
+              onChange={handleConfigChange}
+              className="h-4 w-4 text-teal-600 focus:ring-teal-500 border-gray-300 rounded"
+            />
+            <label htmlFor="canSeeAvailableHours" className="ml-2 block text-sm font-medium text-gray-700">
+              Show Available Hours (Economical+)
+            </label>
+          </div>
+
+          <div className="flex items-center">
+            <input
+              id="personalizedMenuRecommendations"
+              name="personalizedMenuRecommendations"
+              type="checkbox"
+              checked={formData.config.personalizedMenuRecommendations}
+              onChange={handleConfigChange}
+              className="h-4 w-4 text-teal-600 focus:ring-teal-500 border-gray-300 rounded"
+            />
+            <label htmlFor="personalizedMenuRecommendations" className="ml-2 block text-sm font-medium text-gray-700">
+              Personalized Menu Recommendations (VIP)
             </label>
           </div>
         </div>

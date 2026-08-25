@@ -1,12 +1,24 @@
 import React, { useRef } from 'react';
 import html2canvas from 'html2canvas';
+import { jsPDF } from 'jspdf';
 import { Button } from '../features/BookingOverview/ui/button';
 import Icon from './Icon/Icon';
 import WL_Logo from 'src/assets/WL_Logo.webp';
 import { downloadBase64File } from '../utils/helperFunctions';
+import { creditsToInrDisplay } from '../utils/creditConfig';
+import { useGetCreditConfigQuery } from '../store/services/creditConfigApi';
 
 const ReceiptModal = ({ booking, onClose }) => {
   const receiptRef = useRef(null);
+  const { data: creditConfig } = useGetCreditConfigQuery();
+
+  const creditValueInr = creditConfig?.creditValueInINR;
+  const redeemValueInr =
+    booking?.redeemPointsValueInINR ??
+    booking?.redeemPointsValue ??
+    (creditValueInr != null && booking?.points_redeemed
+      ? creditsToInrDisplay(booking.points_redeemed, creditValueInr)
+      : null);
 
   const handleDownload = async () => {
     if (!receiptRef.current) return;
@@ -19,11 +31,31 @@ const ReceiptModal = ({ booking, onClose }) => {
         windowWidth: receiptRef.current.scrollWidth, // Capture full width
         windowHeight: receiptRef.current.scrollHeight, // Capture full height
       });
+      const imgData = canvas.toDataURL('image/png');
 
-      const image = canvas.toDataURL('image/png');
-      downloadBase64File(image, `Receipt_${booking._id || 'booking'}.png`);
+      // Embed the captured receipt image into a real PDF page (scaled to A4 width,
+      // paginated if it's taller than one page) instead of downloading a bare PNG.
+      const pdf = new jsPDF('p', 'pt', 'a4');
+      const pageWidth = pdf.internal.pageSize.getWidth();
+      const pageHeight = pdf.internal.pageSize.getHeight();
+      const imgWidth = pageWidth;
+      const imgHeight = (canvas.height * imgWidth) / canvas.width;
+
+      let heightLeft = imgHeight;
+      let position = 0;
+      pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+      heightLeft -= pageHeight;
+
+      while (heightLeft > 0) {
+        position -= pageHeight;
+        pdf.addPage();
+        pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+        heightLeft -= pageHeight;
+      }
+
+      downloadBase64File(pdf.output('datauristring'), `Receipt_${booking._id || 'booking'}.pdf`);
     } catch (error) {
-      console.error('Error generating receipt image:', error);
+      console.error('Error generating receipt PDF:', error);
     }
   };
 
@@ -129,8 +161,21 @@ const ReceiptModal = ({ booking, onClose }) => {
               <ReceiptItem label="Total Fare" value={`₹${booking.total_price || 0}`} highlight={!booking.points_redeemed} />
               {booking.points_redeemed > 0 && (
                 <>
-                  <ReceiptItem label="Credits Used" value={`-₹${booking.redeemPointsValueInINR || booking.points_redeemed}`} />
-                  <ReceiptItem label="Amount Paid" value={`₹${(booking.total_price || 0) - (booking.redeemPointsValueInINR || booking.points_redeemed)}`} highlight />
+                  <ReceiptItem
+                    label="Credits Used"
+                    value={`-₹${
+                      redeemValueInr != null ? Number(redeemValueInr).toFixed(2) : '—'
+                    } (${booking.points_redeemed} pts)`}
+                  />
+                  <ReceiptItem
+                    label="Amount Paid"
+                    value={`₹${
+                      redeemValueInr != null
+                        ? ((booking.total_price || 0) - Number(redeemValueInr)).toFixed(2)
+                        : booking.total_price || 0
+                    }`}
+                    highlight
+                  />
                 </>
               )}
               <ReceiptItem

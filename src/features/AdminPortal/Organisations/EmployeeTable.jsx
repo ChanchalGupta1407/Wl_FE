@@ -1,4 +1,4 @@
-﻿import React, { useState } from 'react';
+import React, { useState } from 'react';
 import DataTable from '../../../components/DataTable';
 import { FaEdit, FaTrash, FaCommentDots, FaEnvelopeOpenText } from 'react-icons/fa';
 import ConfirmationModal from '../../../components/ConfirmationModal';
@@ -95,7 +95,10 @@ const EmployeeTable = ({ employees, onUpdate, onDelete, onChat, onResendVerifica
     {
       label: 'Last Login',
       key: 'lastLogin',
-      render: (lastLogin) => (lastLogin ? new Date(lastLogin).toLocaleString() : 'N/A'),
+      render: (lastLogin, row) => {
+        const date = lastLogin || row?.createdAt;
+        return date ? new Date(date).toLocaleString() : 'N/A';
+      },
     },
   ];
 

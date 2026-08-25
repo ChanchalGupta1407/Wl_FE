@@ -3,9 +3,10 @@ import { api } from './api'; // Import the main API service
 const injectedRtkApi = api.injectEndpoints({
   endpoints: (builder) => ({
     getAllPlans: builder.query({
-      query: ({ page = 1, limit = 10, userType = '' } = {}) => {
+      query: ({ page = 1, limit = 10, userType = '', search = '' } = {}) => {
         let url = `/admin/plans?page=${page}&limit=${limit}`;
-        if (userType) url += `&userType=${userType}`;
+        if (userType) url += `&userType=${encodeURIComponent(userType)}`;
+        if (search.trim()) url += `&search=${encodeURIComponent(search.trim())}`;
         return url;
       },
       providesTags: ['Plan'],
@@ -13,6 +14,16 @@ const injectedRtkApi = api.injectEndpoints({
     getPlanById: builder.query({
       query: (id) => `/admin/plans/${id}`,
       providesTags: (result, error, id) => [{ type: 'Plan', id }],
+    }),
+    getDayPassPlanTemplates: builder.query({
+      query: () => '/admin/plans/templates/day-pass',
+    }),
+    syncDayPassPlans: builder.mutation({
+      query: () => ({
+        url: '/admin/plans/sync-day-pass',
+        method: 'POST',
+      }),
+      invalidatesTags: ['Plan'],
     }),
     createPlan: builder.mutation({
       query: (newPlan) => ({
@@ -43,6 +54,8 @@ const injectedRtkApi = api.injectEndpoints({
 export const {
   useGetAllPlansQuery,
   useGetPlanByIdQuery,
+  useGetDayPassPlanTemplatesQuery,
+  useSyncDayPassPlansMutation,
   useCreatePlanMutation,
   useUpdatePlanMutation,
   useDeletePlanMutation,

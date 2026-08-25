@@ -87,6 +87,7 @@ const MyBooking = () => {
   const [submitFeedbackMutation, { isLoading: isSubmittingFeedback }] = useSubmitFeedbackMutation();
   const [redeemPointsMutation, { isLoading: isRedeemPoint }] = useRedeemPointsMutation();
   const [callWaiterMutation] = useCallWaiterMutation();
+  const [callingWaiterFor, setCallingWaiterFor] = useState(null);
 
   // Booking Type Helper
   const getBookingType = useCallback(
@@ -320,13 +321,19 @@ const MyBooking = () => {
     );
     // In a real scenario, this would navigate to a payment page or open a payment modal
   };
-  
+
   const handleCallWaiter = async (bookingId) => {
+    // Tracked per booking so only the tapped card shows a busy state, and a double-tap
+    // cannot fire a second request while the first is in flight.
+    if (callingWaiterFor) return;
+    setCallingWaiterFor(bookingId);
     try {
       await callWaiterMutation(bookingId).unwrap();
-      toastService.success('Waiter called successfully!');
+      toastService.success('Waiter notified — someone will be with you shortly.');
     } catch (err) {
       toastService.error(err?.data?.message || 'Failed to call waiter. Please try again.');
+    } finally {
+      setCallingWaiterFor(null);
     }
   };
   const handleExtendBooking = (booking, isProfessional, hours) => {
@@ -528,6 +535,7 @@ const MyBooking = () => {
                 handleRescheduleBooking={handleRescheduleBooking}
                 onFinishBooking={setFinishModalBooking}
                 handleCallWaiter={handleCallWaiter}
+                callingWaiterFor={callingWaiterFor}
                 userRole={userRole}
               />
             ))

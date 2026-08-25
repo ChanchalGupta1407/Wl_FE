@@ -7,6 +7,7 @@ import StarRating from '../EntityManager/Feedback/StarRating';
 import WorkspaceAvailability from './WorkspaceAvailability';
 import { useGetPromoCodesByEntityQuery } from '../../store/services/promoCodeApi';
 import { useGetWishlistIdsQuery, useToggleWishlistMutation } from '../../store/services/userApi';
+import { useGetWorkspaceCategoriesQuery } from '../../store/services/bookingApi';
 import NEARBY_CONFIG from '../../config/nearbyConfig';
 import { PromoCodeBadge } from '../../components/common/promo';
 
@@ -52,10 +53,12 @@ const WorkspaceList = ({
   filters,
   allPromoCodes = [],
   infiniteScroll = false,
+  onClearFilters,
 }) => {
   const workspacesToDisplay = filteredWorkspaces;
   const hasResults = workspacesToDisplay.length > 0;
   const navigate = useNavigate();
+  const { data: workspaceCategories = [] } = useGetWorkspaceCategoriesQuery();
   const isAuthenticated = useSelector((s) => s?.auth?.isAuthenticated);
   const { data: wishlistIds = [] } = useGetWishlistIdsQuery(undefined, { skip: !isAuthenticated });
   const [toggleWishlist] = useToggleWishlistMutation();
@@ -69,6 +72,51 @@ const WorkspaceList = ({
     }
     toggleWishlist(entityId);
   };
+
+  const hasActiveFilters = Boolean(
+    filters?.workspaceCategory ||
+      filters?.spaceType ||
+      (filters?.amenities?.length > 0) ||
+      filters?.openNow ||
+      filters?.nearby ||
+      filters?.selectedDate,
+  );
+
+  const selectedCategoryLabel = workspaceCategories.find(
+    (c) => c.id === filters?.workspaceCategory,
+  )?.label;
+
+  const getEmptyState = () => {
+    const cityName = filters?.selectedCity || 'this area';
+
+    if (filters?.nearby) {
+      return {
+        title: 'No nearby workspaces',
+        message: `No workspaces are available within ${NEARBY_CONFIG.DEFAULT_RADIUS_KM} km of your location. Try turning off Nearby or expanding your search.`,
+      };
+    }
+
+    if (filters?.workspaceCategory) {
+      return {
+        title: `No ${selectedCategoryLabel || 'matching'} workspaces`,
+        message: `There are no ${selectedCategoryLabel || filters.workspaceCategory} workspaces in ${cityName} right now. Try another category or view all workspaces.`,
+      };
+    }
+
+    if (hasActiveFilters) {
+      return {
+        title: 'No workspaces found',
+        message: 'No workspaces match your current filters. Try adjusting or clearing them.',
+      };
+    }
+
+    return {
+      title: 'No workspaces available',
+      message: `We don't have workspaces listed in ${cityName} yet. Please check back soon or try another city.`,
+    };
+  };
+
+  const emptyState = getEmptyState();
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-2">
@@ -148,6 +196,19 @@ const WorkspaceList = ({
                   {workspace.isOpenNow && (
                     <span className="absolute top-3 left-3 bg-emerald-500 text-white text-[11px] font-semibold px-2.5 py-1 rounded-full shadow-sm">
                       Open Now
+                    </span>
+                  )}
+                  {workspace.workspaceCategoryLabel && (
+                    <span
+                      className={`absolute bottom-3 left-3 text-[11px] font-semibold px-2.5 py-1 rounded-full shadow-sm ${
+                        workspace.workspaceCategory === 'vip'
+                          ? 'bg-amber-500 text-white'
+                          : workspace.workspaceCategory === 'premium'
+                            ? 'bg-purple-600 text-white'
+                            : 'bg-slate-600 text-white'
+                      }`}
+                    >
+                      {workspace.workspaceCategoryLabel}
                     </span>
                   )}
                 </div>
@@ -293,19 +354,23 @@ const WorkspaceList = ({
             );
           })
         ) : (
-          <div className="col-span-full text-center py-16">
+          <div className="col-span-full text-center py-16 px-4">
             <Icon name="Search" className="w-10 h-10 mx-auto text-gray-300 mb-4" />
 
-            <div className="text-gray-700 text-lg font-semibold mb-1">Coming Soon...</div>
+            <div className="text-gray-700 text-lg font-semibold mb-2">{emptyState.title}</div>
 
-            {filters?.nearby ? (
-              <p className="text-gray-500 text-sm max-w-md mx-auto leading-relaxed">
-                We're rapidly expanding our network. Currently, no workspaces are available within {NEARBY_CONFIG.DEFAULT_RADIUS_KM} km of your location.
-              </p>
-            ) : (
-              <p className="text-gray-500 text-sm max-w-md mx-auto leading-relaxed">
-                We're working hard to bring premium workspaces to this area. In the meantime, try exploring other locations or adjusting your filters.
-              </p>
+            <p className="text-gray-500 text-sm max-w-md mx-auto leading-relaxed mb-6">
+              {emptyState.message}
+            </p>
+
+            {hasActiveFilters && onClearFilters && (
+              <Button
+                variant="outline"
+                className="border-teal-600 text-teal-600 hover:bg-teal-50"
+                onClick={onClearFilters}
+              >
+                Clear filters
+              </Button>
             )}
           </div>
         )}

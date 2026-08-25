@@ -10,6 +10,7 @@ import {
   useDeleteMenuItemMutation,
   useBulkDeleteMenuItemsMutation,
 } from '@services/entityManagerApi';
+import { useGetEntityQuery } from '../../store/services/adminApi';
 import {
   useToggleMenuItemAvailabilityMutation,
   useAiCategorizeItemsMutation,
@@ -66,6 +67,12 @@ const SharedMenuManagement = ({ variant = 'entity' }) => {
   const { data: response, isLoading } = useGetMenuItemsQuery();
   const [deleteMenuItem] = useDeleteMenuItemMutation();
   const [bulkDeleteMenuItems, { isLoading: isBulkDeleting }] = useBulkDeleteMenuItemsMutation();
+
+  // Fetch all entities for the admin entity filter dropdown
+  const { data: allEntitiesData } = useGetEntityQuery(
+    { limit: 1000 },
+    { skip: !isAdmin },
+  );
   const [toggleAvailability] = useToggleMenuItemAvailabilityMutation();
   const [aiCategorize, { isLoading: isCategorizingAI }] = useAiCategorizeItemsMutation();
   const [bulkUpdateCategory, { isLoading: isUpdatingCategory }] = useBulkUpdateCategoryMutation();
@@ -110,6 +117,12 @@ const SharedMenuManagement = ({ variant = 'entity' }) => {
 
   const entities = useMemo(() => {
     if (!isAdmin) return [];
+    // Use the dedicated admin entities API data so ALL entities are listed,
+    // not just those that happen to have menu items in the current page.
+    if (allEntitiesData?.data && Array.isArray(allEntitiesData.data)) {
+      return allEntitiesData.data.map((e) => ({ id: e._id, name: e.name }));
+    }
+    // Fallback: derive from loaded menu items (shows fewer entities)
     const entityMap = {};
     items.forEach((item) => {
       const eid = item.entity?._id || item.entity;
@@ -117,7 +130,7 @@ const SharedMenuManagement = ({ variant = 'entity' }) => {
       if (eid && !entityMap[eid]) entityMap[eid] = ename;
     });
     return Object.entries(entityMap).map(([id, name]) => ({ id, name }));
-  }, [items, isAdmin]);
+  }, [items, isAdmin, allEntitiesData]);
 
   const filteredItems = useMemo(() => {
     return items.filter((item) => {
@@ -454,6 +467,7 @@ const SharedMenuManagement = ({ variant = 'entity' }) => {
                     }`
                   }
                   getButtonStyle={(ft, isActive) => (isActive && ft !== 'all' ? { backgroundColor: FOOD_TYPE_COLORS[ft] || '#0d9488' } : {})}
+                  showScrollButtons={false}
                 />
               </div>
               </div>

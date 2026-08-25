@@ -2,17 +2,19 @@ import React, { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import StatCardAdmin from '../../components/StatCardAdmin';
-import { useGetProfessionalDashboardQuery } from '../../store/services/bookingApi';
+import { useGetProfessionalDashboardQuery, useGetUserCreditBalanceQuery } from '../../store/services/bookingApi';
 import DashboardHeader from '../../components/DashboardHeader';
 import { Card, Text, Metric, Flex } from '@tremor/react';
 import Icon from '../../components/Icon/Icon';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import InsightCard from '../../components/Dashboard/InsightCard';
+import { useGetCreditConfigQuery } from '../../store/services/creditConfigApi';
 
 const BookingDashboardForUser = () => {
   const userId = useSelector((store) => store.auth.user?.id);
+  const { data: creditConfig } = useGetCreditConfigQuery();
+  const { data: creditBalanceData } = useGetUserCreditBalanceQuery(userId, { skip: !userId });
 
-  // 🔹 Fetch professional dashboard data
   const {
     data: professionalDashboardData,
     isLoading: isProfessionalDashboardLoading,
@@ -24,7 +26,8 @@ const BookingDashboardForUser = () => {
   const upcomingBookings = professionalDashboardData?.body?.upcoming_bookings || '0';
   const completedBookings = professionalDashboardData?.body?.completed_bookings || '0';
   const cancelledBookings = professionalDashboardData?.body?.cancelled_bookings || '0';
-  const creditBalance = professionalDashboardData?.body?.total_credit_points || '0'; // Renamed from totalCreditPoints
+  const creditBalance = creditBalanceData?.creditBalance ?? professionalDashboardData?.body?.total_credit_points ?? '0';
+  const creditBalanceInInr = creditBalanceData?.creditBalanceInINR;
   const totalSpent = professionalDashboardData?.body?.total_spent || '0';
   const favoriteWorkspace = professionalDashboardData?.body?.favorite_workspace || null;
 
@@ -84,10 +87,12 @@ const BookingDashboardForUser = () => {
           ? 'Loading...'
           : isProfessionalDashboardError
             ? 'Error'
-            : creditBalance, // Use creditBalance
-        label: 'My Credit Balance', // Updated label
+            : creditBalanceInInr != null
+              ? `${creditBalance} (₹${Number(creditBalanceInInr).toFixed(2)})`
+              : `${creditBalance}`,
+        label: 'My Credit Balance',
         accentColor: 'bg-[#0d9488]',
-        tooltipText: 'Your current unused wallet or reward points balance.',
+        tooltipText: `Your current unused reward credits (${creditConfig?.creditRateLabel || 'see credit rules'}).`,
       },
       {
         iconName: 'WalletWhite',
@@ -108,6 +113,9 @@ const BookingDashboardForUser = () => {
       upcomingBookings,
       completedBookings,
       cancelledBookings,
+      creditBalance,
+      creditBalanceInInr,
+      creditConfig?.creditRateLabel,
       totalSpent,
       isProfessionalDashboardLoading,
       isProfessionalDashboardError,

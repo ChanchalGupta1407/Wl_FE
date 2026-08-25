@@ -12,6 +12,9 @@ const LocationSelector = ({
   disabled = false,
   showLabels = true,
   layout = 'vertical', // 'vertical' or 'horizontal'
+  // Namespaces the generated input ids so the label/select association stays unique when more than
+  // one LocationSelector is mounted on a page.
+  idPrefix = 'location',
 }) => {
   const [countries, setCountries] = useState([]);
   const [states, setStates] = useState([]);
@@ -25,7 +28,7 @@ const LocationSelector = ({
     if (selectedCountry) {
       const countryCode = countries.find((c) => c.name === selectedCountry)?.isoCode;
       if (countryCode) {
-        setStates(locationData.states.filter(s => s.countryCode === countryCode));
+        setStates(locationData.states.filter((s) => s.countryCode === countryCode));
       } else {
         setStates([]);
       }
@@ -40,7 +43,11 @@ const LocationSelector = ({
       const countryCode = countries.find((c) => c.name === selectedCountry)?.isoCode;
       const stateCode = states.find((s) => s.name === selectedState)?.isoCode;
       if (countryCode && stateCode) {
-        setCities(locationData.cities.filter(c => c.countryCode === countryCode && c.stateCode === stateCode));
+        setCities(
+          locationData.cities.filter(
+            (c) => c.countryCode === countryCode && c.stateCode === stateCode,
+          ),
+        );
       } else {
         setCities([]);
       }
@@ -50,20 +57,29 @@ const LocationSelector = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedCountry, selectedState, states]);
 
-  const containerClass = layout === 'horizontal' ? 'flex flex-row gap-4' : 'flex flex-col gap-4';
+  // `grid grid-cols-1` rather than `flex flex-col` so a caller can pass e.g. `sm:grid-cols-3` and
+  // have it win. `layout="horizontal"` is an unconditional flex-row and will crush three selects
+  // side by side at phone widths — prefer a responsive grid class via `className`.
+  const containerClass = layout === 'horizontal' ? 'flex flex-row gap-4' : 'grid grid-cols-1 gap-4';
+  // Matches the Design DNA (teal focus ring, not the stock blue) and holds the 44px touch target.
+  // `text-base` on phones also stops iOS WKWebView from zooming the page on focus.
   const selectBaseClass =
-    'w-full mt-1 p-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 text-sm sm:text-base bg-white disabled:bg-gray-100 disabled:cursor-not-allowed';
-  const labelClass = 'block text-gray-600 text-sm sm:text-base font-medium';
+    'w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 min-h-[44px] text-base sm:text-sm text-slate-900 outline-none transition focus:border-[#0d9488] focus:ring-4 focus:ring-[#0d9488]/15 disabled:bg-slate-100 disabled:cursor-not-allowed';
+  const labelClass = 'mb-2 block text-sm sm:text-base font-semibold text-slate-700';
 
   return (
     <div className={`${containerClass} ${className}`}>
       <div className="flex-1">
         {showLabels && (
-          <label className={labelClass}>
+          <label htmlFor={`${idPrefix}-country`} className={labelClass}>
             Country <span className="text-red-500">*</span>
           </label>
         )}
         <select
+          id={`${idPrefix}-country`}
+          aria-label={showLabels ? undefined : 'Country'}
+          required
+          aria-required="true"
           value={selectedCountry || ''}
           onChange={(e) => onCountryChange(e.target.value)}
           disabled={disabled}
@@ -80,11 +96,15 @@ const LocationSelector = ({
 
       <div className="flex-1">
         {showLabels && (
-          <label className={labelClass}>
+          <label htmlFor={`${idPrefix}-state`} className={labelClass}>
             State <span className="text-red-500">*</span>
           </label>
         )}
         <select
+          id={`${idPrefix}-state`}
+          aria-label={showLabels ? undefined : 'State'}
+          required
+          aria-required="true"
           value={selectedState || ''}
           onChange={(e) => onStateChange(e.target.value)}
           disabled={!selectedCountry || disabled}
@@ -101,11 +121,15 @@ const LocationSelector = ({
 
       <div className="flex-1">
         {showLabels && (
-          <label className={labelClass}>
+          <label htmlFor={`${idPrefix}-city`} className={labelClass}>
             City <span className="text-red-500">*</span>
           </label>
         )}
         <select
+          id={`${idPrefix}-city`}
+          aria-label={showLabels ? undefined : 'City'}
+          required
+          aria-required="true"
           value={selectedCity || ''}
           onChange={(e) => onCityChange(e.target.value)}
           disabled={!selectedState || disabled}

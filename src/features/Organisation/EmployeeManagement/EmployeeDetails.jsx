@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import OrganisationHeader from '../../../components/OrganisationHeader';
 import { FaUser } from 'react-icons/fa';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -94,12 +94,6 @@ const EmployeeDetails = () => {
                   <label className="text-sm mb-1 block px-2">Employee ID</label>
                   <p className="border text-sm border-gray-100 rounded-md px-3 py-2 w-full bg-gray-50">
                     {employee.employeeId}
-                  </p>
-                </div>
-                <div>
-                  <label className="text-sm mb-1 block px-2">DOB</label>
-                  <p className="border text-sm border-gray-100 rounded-md px-3 py-2 w-full bg-gray-50">
-                    {employee.dob ? new Date(employee.dob).toLocaleDateString() : 'N/A'}
                   </p>
                 </div>
                 <div>

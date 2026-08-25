@@ -5,6 +5,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '../../../features/BookingOverview/ui/select';
+import { labelClass } from './formTokens';
 import LocationSelector from '../../../components/common/LocationSelector';
 
 const VenueSelector = ({
@@ -23,7 +24,7 @@ const VenueSelector = ({
 }) => (
   <>
     <div className="md:col-span-1">
-      <span className="mb-2 block text-sm font-semibold text-slate-700">
+      <span className={labelClass}>
         Venue <span className="text-red-500">*</span>
       </span>
       <Select value={venueSelection} onValueChange={onVenueSelectionChange} variant="modern">
@@ -46,7 +47,7 @@ const VenueSelector = ({
 
     {!shouldShowWorkspaceVenueSelector && venueSelection === 'partner-venue' ? (
       <div className="md:col-span-1">
-        <span className="mb-2 block text-sm font-semibold text-slate-700">
+        <span className={labelClass}>
           Partner Venue <span className="text-red-500">*</span>
         </span>
         <Select
@@ -68,10 +69,7 @@ const VenueSelector = ({
       </div>
     ) : (
       <div className="md:col-span-1">
-        <label
-          htmlFor="event-venue-name"
-          className="mb-2 block text-sm font-semibold text-slate-700"
-        >
+        <label htmlFor="event-venue-name" className={labelClass}>
           Venue Name <span className="text-red-500">*</span>
         </label>
         <input
@@ -95,10 +93,7 @@ const VenueSelector = ({
     )}
 
     <div className="md:col-span-1">
-      <label
-        htmlFor="event-location-search"
-        className="mb-2 block text-sm font-semibold text-slate-700"
-      >
+      <label htmlFor="event-location-search" className={labelClass}>
         Location <span className="text-red-500">*</span>
       </label>
       <input
@@ -119,10 +114,7 @@ const VenueSelector = ({
     </div>
 
     <div className="md:col-span-1">
-      <label
-        htmlFor="event-full-address"
-        className="mb-2 block text-sm font-semibold text-slate-700"
-      >
+      <label htmlFor="event-full-address" className={labelClass}>
         Complete Address <span className="text-red-500">*</span>
       </label>
       <input
@@ -142,8 +134,16 @@ const VenueSelector = ({
       />
     </div>
 
-    <div className="md:col-span-1">
+    {/*
+      Spans the full form width: LocationSelector renders three stacked selects inside a single
+      cell, so confining it to one column left Country/State/City in a tall narrow stack with a
+      ragged column of dead space beside it. As a full-width row it lays out as three side-by-side
+      selects from sm: up, and the fields after it pair off cleanly again.
+    */}
+    <div className="md:col-span-2">
       <LocationSelector
+        className="sm:grid-cols-3"
+        idPrefix="event-venue"
         selectedCountry={formData.country}
         selectedState={formData.state}
         selectedCity={formData.city}
@@ -155,10 +155,7 @@ const VenueSelector = ({
     </div>
 
     <div className="md:col-span-1">
-      <label
-        htmlFor="event-postal-code"
-        className="mb-2 block text-sm font-semibold text-slate-700"
-      >
+      <label htmlFor="event-postal-code" className={labelClass}>
         Zip/Postal Code <span className="text-red-500">*</span>
       </label>
       <input
@@ -180,7 +177,7 @@ const VenueSelector = ({
     </div>
 
     <div>
-      <label htmlFor="event-capacity" className="mb-2 block text-sm font-semibold text-slate-700">
+      <label htmlFor="event-capacity" className={labelClass}>
         Available Seats <span className="text-red-500">*</span>
       </label>
       <input

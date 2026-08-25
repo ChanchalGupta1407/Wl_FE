@@ -30,6 +30,7 @@ import CouponManager from './components/CouponManager';
 import EventScheduleFields from './components/EventScheduleFields';
 import PricingSection from './components/PricingSection';
 import TicketTierManager from './components/TicketTierManager';
+import { inputClass, labelClass, cardClass, selectTriggerClass } from './components/formTokens';
 import VenueSelector from './components/VenueSelector';
 import AutofillPanel from '../../dev-tools/AutofillPanel';
 
@@ -63,7 +64,7 @@ export const clampNumericString = (value, { min = 0, max } = {}) => {
   // To allow typing decimals like "5.", we can check if it ends with a dot
   // and handle it carefully, but it's easier to just return the string
   // if it's already within bounds, rather than casting it through Number which strips it.
-  
+
   const boundedValue = Math.min(
     Math.max(numericValue, min),
     typeof max === 'number' ? max : numericValue,
@@ -259,7 +260,9 @@ const buildEventFormState = ({
   state:
     editEvent?.location?.state || (isEntityRole && !isEditMode ? entityPrefill?.state : '') || '',
   country:
-    editEvent?.location?.country || (isEntityRole && !isEditMode ? entityPrefill?.country : '') || 'India',
+    editEvent?.location?.country ||
+    (isEntityRole && !isEditMode ? entityPrefill?.country : '') ||
+    'India',
   postalCode:
     editEvent?.location?.postalCode ||
     (isEntityRole && !isEditMode ? entityPrefill?.postalCode : '') ||
@@ -267,18 +270,34 @@ const buildEventFormState = ({
   price: editEvent?.price ?? '',
   pricingType: editEvent?.pricingType || (editEvent?.price > 0 ? 'Paid' : 'Free'),
   ticketTiers: editEvent?.ticketTiers?.length
-    ? editEvent.ticketTiers.map(tier => ({
+    ? editEvent.ticketTiers.map((tier) => ({
+        // Carried through so an edit updates the existing tier instead of replacing it with a
+        // brand-new subdocument. Registrations reference tiers by this id.
+        _id: tier._id || undefined,
         categoryName: tier.categoryName || 'General',
         price: String(tier.price ?? ''),
+        description: tier.description || '',
+        perks: Array.isArray(tier.perks) ? tier.perks : [],
         groupingOffers: tier.groupingOffers?.length
-          ? tier.groupingOffers.map(offer => ({
+          ? tier.groupingOffers.map((offer) => ({
               people: String(Math.max(Number(offer.people ?? 2), 2)),
-              price: String(Math.min(Number(offer.price ?? 0), Number(tier.price ?? offer.price ?? 0)))
+              price: String(
+                Math.min(Number(offer.price ?? 0), Number(tier.price ?? offer.price ?? 0)),
+              ),
             }))
-          : []
+          : [],
       }))
     : [],
-  enableGroupingOffers: !!editEvent?.groupingOffers?.length,
+  // Must be derived from ticketTiers, NOT the legacy event-level groupingOffers: this form never
+  // sends `groupingOffers` and createEvent hard-writes it to [], so a tiered event always has an
+  // empty legacy array. Seeding from it opened every edit with the tier editor collapsed, and
+  // saving then replaced the whole tier list with a single synthesised 'General' tier priced at
+  // the stale base price.
+  enableGroupingOffers: !!(
+    editEvent?.ticketTiers?.length > 1 ||
+    editEvent?.groupingOffers?.length ||
+    editEvent?.ticketTiers?.some((tier) => tier.groupingOffers?.length)
+  ),
   offerTiers: editEvent?.groupingOffers?.length
     ? editEvent.groupingOffers.map((offer) => ({
         people: String(Math.max(Number(offer.people ?? 2), 2)),
@@ -294,11 +313,13 @@ const buildEventFormState = ({
     ? editEvent.coupons.map((coupon) => ({
         code: coupon.code || '',
         discountType: coupon.discountType || 'Percentage',
+        // Only a percentage has a ceiling (100). A flat discount comes off the whole order, so it
+        // is legitimately allowed to exceed the per-seat price — clamping it to `price` here used
+        // to silently rewrite saved coupons on every edit.
         discountValue: String(
-          Math.min(
-            Number(coupon.discountValue ?? 0),
-            Number(editEvent?.price ?? coupon.discountValue ?? 0),
-          ),
+          coupon.discountType === 'Value' || coupon.discountType === 'Flat'
+            ? Number(coupon.discountValue ?? 0)
+            : Math.min(Number(coupon.discountValue ?? 0), 100),
         ),
         maxTotalUses: String(coupon.maxTotalUses ?? ''),
         maxUsesPerUser: String(coupon.maxUsesPerUser ?? ''),
@@ -314,7 +335,8 @@ const buildEventFormState = ({
           const raw = coupon.expiryDate || coupon.expiryDateTime || coupon.valid_until;
           if (!raw) return '23:59';
           const d = new Date(raw);
-          if (Number.isNaN(d.getTime())) return coupon.expiryTime || (raw.split('T')[1] || '').substring(0, 5) || '23:59';
+          if (Number.isNaN(d.getTime()))
+            return coupon.expiryTime || (raw.split('T')[1] || '').substring(0, 5) || '23:59';
           const parts = getTimeZoneParts(d);
           return `${parts.hour}:${parts.minute}`;
         })(),
@@ -390,6 +412,11 @@ const CreateEvent = ({ role = 'professional' }) => {
   const [updateEvent, { isLoading: isUpdating }] = useUpdateEventMutation();
   const [adminUpdateEvent, { isLoading: isAdminUpdating }] = useAdminUpdateEventMutation();
   const [uploadFile, { isLoading: isUploadingImages }] = useUploadFileMutation();
+
+  // Single in-flight flag for the submit button: it drives the disabled state, aria-busy and the
+  // pending label, so they can never disagree.
+  const isSubmitting =
+    isCreating || isAdminCreating || isUpdating || isAdminUpdating || isUploadingImages;
   const { data: editEventResponse, isLoading: isEditEventLoading } = useGetEventByIdQuery(
     routeEditEventId,
     {
@@ -821,7 +848,6 @@ const CreateEvent = ({ role = 'professional' }) => {
   };
 
   const updateCoupon = (index, field, value) => {
-    const basePrice = Number(formData.price);
     setHasManualEdits(true);
 
     setFormData((prev) => ({
@@ -853,31 +879,37 @@ const CreateEvent = ({ role = 'professional' }) => {
     }));
   };
 
+  const createEmptyCoupon = () => ({
+    code: '',
+    discountType: 'Percentage',
+    discountValue: '',
+    maxTotalUses: '',
+    maxUsesPerUser: '',
+    expiryDate: '',
+    expiryTime: '23:59',
+    isActive: true,
+    isHidden: false,
+  });
+
   const addCoupon = () => {
     setHasManualEdits(true);
     setFormData((prev) => ({
       ...prev,
-      coupons: [
-        ...prev.coupons,
-        {
-          code: '',
-          discountType: 'Percentage',
-          discountValue: '',
-          maxTotalUses: '',
-          maxUsesPerUser: '',
-          expiryDate: '',
-          isActive: true,
-        },
-      ],
+      coupons: [...prev.coupons, createEmptyCoupon()],
     }));
   };
 
   const removeCoupon = (index) => {
     setHasManualEdits(true);
-    setFormData((prev) => ({
-      ...prev,
-      coupons: prev.coupons.filter((_, i) => i !== index),
-    }));
+    setFormData((prev) => {
+      const remaining = prev.coupons.filter((_, i) => i !== index);
+      return {
+        ...prev,
+        // Removing the last coupon while the section is still enabled would leave an empty panel
+        // with no way to add one back, so re-seed a blank row instead.
+        coupons: remaining.length ? remaining : [createEmptyCoupon()],
+      };
+    });
   };
 
   const updateHighlight = (index, value) => {
@@ -1026,6 +1058,9 @@ const CreateEvent = ({ role = 'professional' }) => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
+    // Enter-key submits bypass the button's disabled state, so guard the handler itself.
+    if (isSubmitting) return;
+
     if (!formData.title.trim()) {
       toastService.error('Event title is required');
       return;
@@ -1105,7 +1140,13 @@ const CreateEvent = ({ role = 'professional' }) => {
       return;
     }
 
-    if (formData.pricingType === 'Paid' && (!formData.price || Number(formData.price) <= 0)) {
+    // When ticket tiers are enabled the base-price field is hidden entirely (PricingSection's
+    // hideBasePrice) — pricing then comes from each tier, validated separately below.
+    if (
+      formData.pricingType === 'Paid' &&
+      !formData.enableGroupingOffers &&
+      (!formData.price || Number(formData.price) <= 0)
+    ) {
       toastService.error('Valid price is required for paid events');
       return;
     }
@@ -1132,22 +1173,24 @@ const CreateEvent = ({ role = 'professional' }) => {
     if (formData.enableGroupingOffers) {
       const hasInvalidTier = formData.ticketTiers.some((tier) => {
         if (!tier.categoryName || !tier.price || Number(tier.price) <= 0) return true;
-        
+
         return tier.groupingOffers?.some(
           (offer) =>
             !offer.people ||
             !offer.price ||
             Number(offer.people) < 2 ||
             Number(offer.price) <= 0 ||
-            Number(offer.price) > Number(tier.price)
+            Number(offer.price) > Number(tier.price),
         );
       });
 
       if (hasInvalidTier) {
-        toastService.error('All ticket tiers must have a valid category name, base price > 0, and grouping offers (if any) starting from 2 people with price ≤ base price');
+        toastService.error(
+          'All ticket tiers must have a valid category name, base price > 0, and grouping offers (if any) starting from 2 people with price ≤ base price',
+        );
         return;
       }
-      
+
       const categorySet = new Set();
       for (const tier of formData.ticketTiers) {
         if (categorySet.has(tier.categoryName)) {
@@ -1156,7 +1199,6 @@ const CreateEvent = ({ role = 'professional' }) => {
         }
         categorySet.add(tier.categoryName);
       }
-
     }
 
     // if (formData.enableQuestionnaire && !formData.questionnaire.trim()) {
@@ -1165,22 +1207,43 @@ const CreateEvent = ({ role = 'professional' }) => {
     // }
 
     if (formData.enableCoupons) {
-      const hasInvalidCouponValue = formData.coupons.some((coupon) => {
-        const val = Number(coupon.discountValue || 0);
-        if (coupon.discountType === 'Value') {
-          return false; // No limit since flat discount can apply to multi-ticket subtotals
+      // Each coupon is mirrored into a promo code server-side, which requires a code and a whole
+      // discount value of at least 1. Catch it here so the event isn't rejected after submission.
+      const seenCouponCodes = new Set();
+
+      for (const [index, coupon] of formData.coupons.entries()) {
+        const label = `Coupon ${index + 1}`;
+        const code = coupon.code.trim().toUpperCase();
+        const value = Number(coupon.discountValue);
+        const isFlat = coupon.discountType === 'Value';
+
+        if (!code) {
+          toastService.error(`${label}: please enter a coupon code`);
+          return;
         }
-        // Percentage: must be 1–100
-        return val > 100;
-      });
+
+        if (seenCouponCodes.has(code)) {
+          toastService.error(`${label}: ${code} is used twice — each coupon needs its own code`);
+          return;
+        }
+        seenCouponCodes.add(code);
+
+        if (!Number.isInteger(value) || value < 1) {
+          toastService.error(
+            `${label} (${code}): discount value must be a whole number of at least ${isFlat ? '₹1' : '1%'}`,
+          );
+          return;
+        }
+
+        if (!isFlat && value > 100) {
+          toastService.error(`${label} (${code}): a percentage discount cannot exceed 100%`);
+          return;
+        }
+      }
+
       const hasCouponExpiryAfterEventDate = formData.coupons.some(
         (coupon) => coupon.expiryDate && formData.date && coupon.expiryDate > formData.date,
       );
-
-      if (hasInvalidCouponValue) {
-        toastService.error('Discount value invalid: Flat discount cannot exceed the base price, Percentage discount cannot exceed 100%');
-        return;
-      }
 
       if (hasCouponExpiryAfterEventDate) {
         toastService.error('Coupon expiry date cannot be later than the event date');
@@ -1207,25 +1270,49 @@ const CreateEvent = ({ role = 'professional' }) => {
     const normalizedCapacity = Number(formData.capacity);
     const normalizedPrice = Number(formData.price);
 
-    const normalizedTicketTiers = formData.enableGroupingOffers
-      ? formData.ticketTiers.map((tier) => ({
-          categoryName: tier.categoryName.trim(),
-          price: Number(tier.price),
-          groupingOffers: tier.groupingOffers?.map(offer => ({
-            people: Number(offer.people),
-            price: Number(offer.price),
-          })) || []
-        }))
-      : [{
-          categoryName: 'General',
+    const mapTierForPayload = (tier) => ({
+      // Preserved so the server updates this tier in place; omitted entirely for new tiers.
+      ...(tier._id ? { _id: tier._id } : {}),
+      categoryName: tier.categoryName.trim(),
+      price: Number(tier.price),
+      description: tier.description?.trim() || '',
+      perks: (tier.perks || []).map((perk) => perk.trim()).filter(Boolean),
+      groupingOffers:
+        tier.groupingOffers?.map((offer) => ({
+          people: Number(offer.people),
+          price: Number(offer.price),
+        })) || [],
+    });
+
+    // `ticketTiers` is `$set` wholesale server-side, so what we send here replaces the event's
+    // tiers outright. With the tier editor off the event has simple pricing — one implicit tier
+    // tracking the base-price field — but we must never collapse a genuinely multi-tier event
+    // into it, which is what silently destroyed tiers (and re-priced live events) before.
+    const buildSimpleTier = () => {
+      const [existing] = formData.ticketTiers;
+      return [
+        {
+          ...(existing?._id ? { _id: existing._id } : {}),
+          categoryName: existing?.categoryName?.trim() || 'General',
           price: normalizedPrice,
-          groupingOffers: []
-        }];
+          description: existing?.description || '',
+          perks: existing?.perks || [],
+          groupingOffers: [],
+        },
+      ];
+    };
+
+    const normalizedTicketTiers =
+      formData.enableGroupingOffers || formData.ticketTiers.length > 1
+        ? formData.ticketTiers.map(mapTierForPayload)
+        : buildSimpleTier();
 
     const normalizedCoupons = formData.enableCoupons
       ? formData.coupons.map((coupon, index) => ({
           id: `coupon-${index + 1}`,
-          code: coupon.code.trim(),
+          // Uppercased to match how promo codes are stored and looked up server-side, so the
+          // embedded copy returned by create/update agrees with later GETs.
+          code: coupon.code.trim().toUpperCase(),
           discountType: coupon.discountType,
           discountValue: Number(coupon.discountValue),
           maxTotalUses: Number(coupon.maxTotalUses),
@@ -1368,11 +1455,6 @@ const CreateEvent = ({ role = 'professional' }) => {
     }
   };
 
-  const inputClass =
-    'w-full rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm sm:text-base text-slate-900 outline-none transition focus:border-[#0d9488] focus:ring-4 focus:ring-[#0d9488]/15';
-
-  const cardClass = 'rounded-2xl border border-slate-200 bg-slate-50/70 p-4';
-
   const handlePriceInputChange = (e) => {
     let val = e.target.value;
 
@@ -1395,13 +1477,13 @@ const CreateEvent = ({ role = 'professional' }) => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#e6fffb] via-white to-[#f0fdfa] px-4 py-4 sm:px-2 sm:py-4">
-      <div className="mx-auto max-w-7xl px-2 sm:px-4">
+    <div className="min-h-screen bg-gradient-to-br from-[#e6fffb] via-white to-[#f0fdfa] px-3 py-4 sm:px-6 sm:py-6">
+      <div className="mx-auto max-w-5xl">
         <div className="mb-4">
           <button
             type="button"
             onClick={handleBackNavigation}
-            className="rounded-lg border border-[#0d9488]/20 px-4 py-2 md:py-2 text-sm sm:px-5 sm:py-2.5 sm:text-sm bg-[#0d9488] text-white shadow-sm hover:bg-[#0d9488]/90 focus:outline-none focus:ring-2 focus:ring-[#0d9488]/50 focus:ring-offset-2 transition"
+            className="inline-flex min-h-[44px] items-center rounded-lg border border-[#0d9488]/20 bg-[#0d9488] px-4 py-2.5 text-sm text-white shadow-sm transition hover:bg-[#0d9488]/90 focus:outline-none focus:ring-2 focus:ring-[#0d9488]/50 focus:ring-offset-2 sm:px-5 sm:py-3"
           >
             ← Back
           </button>
@@ -1410,13 +1492,13 @@ const CreateEvent = ({ role = 'professional' }) => {
         <div className="mb-4 overflow-hidden rounded-lg bg-[#0d9488] text-white shadow-[0_20px_60px_rgba(13,148,136,0.25)]">
           <div className="grid gap-5 px-4 py-6 sm:px-6 sm:py-8 md:grid-cols-[1.3fr_0.7fr] md:px-10">
             <div>
-              <p className="mb-2 text-xs sm:text-sm font-semibold uppercase tracking-[0.2em] text-white/80">
+              <p className="mb-2 text-xs sm:text-sm font-semibold uppercase tracking-[0.2em] text-white">
                 WorkLeisure Events
               </p>
               <h1 className="text-2xl sm:text-3xl font-bold md:text-4xl">
                 {isEditMode ? 'Edit Event' : isAdminRole ? 'Create Event' : 'Host an Event'}
               </h1>
-              <p className="mt-3 max-w-2xl text-xs sm:text-sm text-white/85 md:text-base">
+              <p className="mt-3 max-w-2xl text-xs sm:text-sm text-white md:text-base">
                 {isEditMode
                   ? isAdminRole
                     ? 'Update pending event details, schedule, offers, and pricing before final approval.'
@@ -1428,7 +1510,7 @@ const CreateEvent = ({ role = 'professional' }) => {
             </div>
 
             <div className="rounded-2xl bg-white/10 p-4 sm:p-5 backdrop-blur-sm">
-              <p className="text-xs sm:text-sm font-medium text-white/80">Quick checklist</p>
+              <p className="text-xs sm:text-sm font-medium text-white">Quick checklist</p>
               <ul className="mt-3 space-y-2 text-xs sm:text-sm text-white">
                 <li>Event title and tagline</li>
                 <li>Date, timing and location</li>
@@ -1442,8 +1524,13 @@ const CreateEvent = ({ role = 'professional' }) => {
         <div className="overflow-hidden rounded-lg border border-[#99f6e4] bg-white shadow-[0_18px_45px_rgba(15,23,42,0.08)]">
           <form
             onSubmit={handleSubmit}
+            // The app validates in handleSubmit with ordered, field-specific messages. Leaving
+            // native validation on meant the browser interrupted first with its own tooltip on a
+            // different field, and made some of our guards unreachable. min/max/pattern stay as
+            // mobile-keyboard hints only.
+            noValidate
             onWheelCapture={preventNumberFieldWheelChange}
-            className="p-6 md:px-8 md:py-6"
+            className="p-4 sm:p-6 md:px-8 md:py-6"
           >
             <div className="mb-8">
               <h2 className="text-base sm:text-lg font-bold text-slate-900">Event Details</h2>
@@ -1456,10 +1543,7 @@ const CreateEvent = ({ role = 'professional' }) => {
 
             <div className="grid gap-6 md:grid-cols-2">
               <div className="md:col-span-1">
-                <label
-                  htmlFor="event-title"
-                  className="mb-2 block text-sm sm:text-base font-semibold text-slate-700"
-                >
+                <label htmlFor="event-title" className={labelClass}>
                   Event Title <span className="text-red-500">*</span>
                 </label>
                 <input
@@ -1475,10 +1559,7 @@ const CreateEvent = ({ role = 'professional' }) => {
               </div>
 
               <div className="md:col-span-1">
-                <label
-                  htmlFor="event-tagline"
-                  className="mb-2 block text-sm sm:text-base font-semibold text-slate-700"
-                >
+                <label htmlFor="event-tagline" className={labelClass}>
                   Tagline <span className="text-red-500">*</span>
                 </label>
                 <input
@@ -1494,10 +1575,7 @@ const CreateEvent = ({ role = 'professional' }) => {
               </div>
 
               <div className="md:col-span-2">
-                <label
-                  htmlFor="event-description"
-                  className="mb-2 block text-sm sm:text-base font-semibold text-slate-700"
-                >
+                <label htmlFor="event-description" className={labelClass}>
                   Description <span className="text-red-500">*</span>
                 </label>
                 <textarea
@@ -1513,9 +1591,7 @@ const CreateEvent = ({ role = 'professional' }) => {
               </div>
 
               <div className="md:col-span-2">
-                <span className="mb-2 block text-sm sm:text-base font-semibold text-slate-700">
-                  Event Images
-                </span>
+                <span className={labelClass}>Event Images</span>
                 <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-4">
                   <div className="flex flex-wrap items-center gap-3">
                     <label className="inline-flex cursor-pointer items-center rounded-2xl bg-[#0d9488] px-4 py-2 text-sm sm:text-sm font-semibold text-white hover:bg-[#0f766e]">
@@ -1533,14 +1609,20 @@ const CreateEvent = ({ role = 'professional' }) => {
                     </p>
                   </div>
                   <p className="mt-3 text-sm font-medium text-slate-600">
-                    Only image files up to 1 MB are allowed. Recommended aspect ratio is 16:9 for best visibility on the event detail page.
+                    Only image files up to 1 MB are allowed. Recommended aspect ratio is 16:9 for
+                    best visibility on the event detail page.
                   </p>
 
                   {formData.images.length > 0 && (
                     <div className="mt-6">
                       <div className="mb-4">
-                        <p className="text-sm font-semibold text-slate-700">Cover Image Preview (Event Detail Page)</p>
-                        <p className="text-xs text-slate-500 mb-2">This is exactly how your cover image will be cropped on the event page (16:9 ratio).</p>
+                        <p className="text-sm font-semibold text-slate-700">
+                          Cover Image Preview (Event Detail Page)
+                        </p>
+                        <p className="text-xs text-slate-500 mb-2">
+                          This is exactly how your cover image will be cropped on the event page
+                          (16:9 ratio).
+                        </p>
                         <div className="relative w-full overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 aspect-video max-h-[400px]">
                           <img
                             src={formData.images[0]}
@@ -1549,8 +1631,10 @@ const CreateEvent = ({ role = 'professional' }) => {
                           />
                         </div>
                       </div>
-                      
-                      <p className="text-sm font-semibold text-slate-700 mb-2">All Uploaded Images</p>
+
+                      <p className="text-sm font-semibold text-slate-700 mb-2">
+                        All Uploaded Images
+                      </p>
                       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                         {formData.images.map((imageUrl, index) => (
                           <div
@@ -1636,12 +1720,17 @@ const CreateEvent = ({ role = 'professional' }) => {
               />
 
               <div>
-                <span className="mb-2 block text-sm sm:text-base font-semibold text-slate-700">
+                <span className={labelClass}>
                   Event Category <span className="text-red-500">*</span>
                 </span>
 
-                <Select value={formData.category.length > 0 ? "has-values" : ""} onValueChange={handleCategorySelect} closeOnSelect={false} variant="modern">
-                  <SelectTrigger className="w-full rounded-2xl border !border-slate-200 bg-white px-4 py-3 text-sm sm:text-base text-slate-900 outline-none transition hover:border-[#0d9488] focus:border-[#0d9488] focus:ring-4 focus:ring-[#0d9488]/15">
+                <Select
+                  value={formData.category.length > 0 ? 'has-values' : ''}
+                  onValueChange={handleCategorySelect}
+                  closeOnSelect={false}
+                  variant="modern"
+                >
+                  <SelectTrigger className={selectTriggerClass}>
                     <SelectValue
                       placeholder={
                         selectedCategoryLabels.length
@@ -1677,10 +1766,7 @@ const CreateEvent = ({ role = 'professional' }) => {
 
                 {formData.category.includes(CATEGORY_OTHER_OPTION) && (
                   <div className="mt-3">
-                    <label
-                      htmlFor="event-custom-category"
-                      className="mb-2 block text-sm sm:text-base font-medium text-slate-700"
-                    >
+                    <label htmlFor="event-custom-category" className={labelClass}>
                       Other Category <span className="text-red-500">*</span>
                     </label>
                     <input
@@ -1718,10 +1804,7 @@ const CreateEvent = ({ role = 'professional' }) => {
               </div>
 
               <div className="md:col-span-2">
-                <label
-                  htmlFor="event-rules"
-                  className="mb-2 block text-sm sm:text-base font-semibold text-slate-700"
-                >
+                <label htmlFor="event-rules" className={labelClass}>
                   Event Rules
                 </label>
                 <textarea
@@ -1736,19 +1819,19 @@ const CreateEvent = ({ role = 'professional' }) => {
               </div>
 
               <div className="md:col-span-1">
-                <span className="mb-2 block text-sm sm:text-base font-semibold text-slate-700">
-                  Event Visibility
-                </span>
+                <span className={labelClass}>Event Visibility</span>
                 <Select
                   value={formData.visibility}
-                  onValueChange={(value) => setFormData((prev) => ({ 
-                    ...prev, 
-                    visibility: value,
-                    ...(value === 'invite_only' && { enableGroupingOffers: false })
-                  }))}
+                  onValueChange={(value) =>
+                    setFormData((prev) => ({
+                      ...prev,
+                      visibility: value,
+                      ...(value === 'invite_only' && { enableGroupingOffers: false }),
+                    }))
+                  }
                   variant="modern"
                 >
-                  <SelectTrigger className={inputClass}>
+                  <SelectTrigger className={selectTriggerClass}>
                     <SelectValue placeholder="Select visibility" />
                   </SelectTrigger>
                   <SelectContent>
@@ -1759,8 +1842,11 @@ const CreateEvent = ({ role = 'professional' }) => {
                 </Select>
               </div>
 
-              <div className="md:col-span-1 flex items-center">
-                <label className="flex items-center gap-3 text-sm sm:text-base font-semibold text-slate-700 mt-6">
+              <div className="md:col-span-1 flex items-end">
+                {/* mt-6 removed: the parent is a flex row, which centres the *margin box*, so the
+                    margin pushed this label below its row's centre line and stacked with the
+                    grid gap into a double-height break on phones. */}
+                <label className="flex min-h-[44px] items-center gap-3 text-sm sm:text-base font-semibold text-slate-700">
                   <input
                     type="checkbox"
                     checked={formData.allowBroadcast}
@@ -1777,12 +1863,20 @@ const CreateEvent = ({ role = 'professional' }) => {
                 pricingType={formData.pricingType}
                 enableGroupingOffers={formData.enableGroupingOffers}
                 disabled={formData.visibility === 'invite_only'}
-                onToggleGrouping={(checked) =>
+                onToggleGrouping={(checked) => {
+                  // Ticking the box also hides the base Price field, so without seeding a first
+                  // tier the host was left with an empty panel offering to add "Another" tier when
+                  // none existed — and no way to enter a price at all.
+                  setHasManualEdits(true);
                   setFormData((prev) => ({
                     ...prev,
                     enableGroupingOffers: checked,
-                  }))
-                }
+                    ticketTiers:
+                      checked && !prev.ticketTiers.length
+                        ? [{ categoryName: '', price: '', groupingOffers: [] }]
+                        : prev.ticketTiers,
+                  }));
+                }}
                 ticketTiers={formData.ticketTiers}
                 onUpdateTicketTiers={(newTiers) => {
                   setHasManualEdits(true);
@@ -1876,7 +1970,6 @@ const CreateEvent = ({ role = 'professional' }) => {
                   }))
                 }
                 coupons={formData.coupons}
-                price={formData.price}
                 eventDate={formData.date}
                 onUpdateCoupon={updateCoupon}
                 onAddCoupon={addCoupon}
@@ -1890,24 +1983,32 @@ const CreateEvent = ({ role = 'professional' }) => {
             <div className="mt-3 flex flex-col gap-3 pt-2 sm:flex-row sm:justify-end">
               <Button
                 type="button"
+                variant="tealOutline"
+                size="touch"
                 onClick={handleBackNavigation}
-                className="w-full rounded-lg border border-slate-300 px-5 py-2.5 text-sm sm:text-base text-slate-700 shadow-none sm:w-auto"
+                className="w-full rounded-xl text-sm shadow-none sm:w-auto sm:text-base"
               >
                 Cancel
               </Button>
 
               <Button
                 type="submit"
-                disabled={
-                  isCreating ||
-                  isAdminCreating ||
-                  isUpdating ||
-                  isAdminUpdating ||
-                  isUploadingImages
-                }
-                className="w-full rounded-lg bg-[#0d9488] px-5 py-2.5 text-sm sm:text-base font-semibold text-white shadow-[0_10px_25px_rgba(13,148,136,0.28)] hover:bg-[#0f766e] sm:w-auto"
+                size="touch"
+                disabled={isSubmitting}
+                aria-busy={isSubmitting}
+                className="w-full rounded-lg bg-[#0d9488] text-sm sm:text-base font-semibold text-white shadow-[0_10px_25px_rgba(13,148,136,0.28)] hover:bg-[#0f766e] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
               >
-                {isEditMode ? 'Update Event' : isAdminRole ? 'Create Event' : 'Submit For Approval'}
+                {/* Without a distinct in-flight label the only feedback on a slow connection was
+                    the button greying out, which reads as "broken" rather than "working". */}
+                {isSubmitting
+                  ? isUploadingImages
+                    ? 'Uploading images…'
+                    : 'Saving…'
+                  : isEditMode
+                    ? 'Update Event'
+                    : isAdminRole
+                      ? 'Create Event'
+                      : 'Submit For Approval'}
               </Button>
             </div>
           </form>

@@ -311,10 +311,14 @@ const WorkspaceList = ({
                       </div>
 
                       <div className="text-right shrink-0">
-                        {workspace.pricePerHour > 0 ? (
+                        {Number(workspace.pricePerHour) === 0 ? (
+                          <div className="text-[#0d9488] font-bold text-lg leading-tight">
+                            Free
+                          </div>
+                        ) : Number(workspace.pricePerHour) > 0 ? (
                           <>
                             <div className="text-[#0d9488] font-bold text-lg leading-tight">
-                              ₹{workspace.pricePerHour.toLocaleString('en-IN')}
+                              ₹{Number(workspace.pricePerHour).toLocaleString('en-IN')}
                               <span className="text-xs font-normal text-gray-500">/hr</span>
                             </div>
                             <div className="text-[11px] text-gray-400">Starting price</div>

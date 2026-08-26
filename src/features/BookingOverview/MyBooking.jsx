@@ -383,7 +383,7 @@ const MyBooking = () => {
       workspace: {
         entity_id: booking.entity_id?._id || booking.entity_id,
         name: booking.entity_id?.name,
-        pricePerHour: booking.entity_id?.pricePerHour || 150,
+        pricePerHour: booking.entity_id?.pricePerHour !== undefined && booking.entity_id?.pricePerHour !== null ? booking.entity_id.pricePerHour : 150,
         weeklyAvailability: booking.entity_id?.weeklyAvailability,
       },
     });

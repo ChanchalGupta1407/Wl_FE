@@ -981,7 +981,7 @@ const WorkspaceDetailPage = () => {
                 <CardTitle className="mb-1 text-xl">Book This Space</CardTitle>
                 <div className="">
                   <div className="text-xl sm:text-2xl font-bold mb-2">
-                    ₹{workspace.pricePerHour}/hour
+                    {Number(workspace?.pricePerHour) === 0 ? 'Free' : `₹${workspace?.pricePerHour}/hour`}
                   </div>
                 </div>
               </CardHeader>

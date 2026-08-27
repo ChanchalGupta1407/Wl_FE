@@ -277,6 +277,13 @@ const WorkspaceDetailPage = () => {
   const activeBooking = confirmedBookingsData?.bookings?.find(b => b.isActive);
   
   const hasActiveSubscription = subscriptionData?.data?.status === 'active';
+  const activeSubPlan = subscriptionData?.data?.plan;
+  const isSubFoodWaived = Boolean(
+    subscriptionData?.data?.planCapabilities?.waiveMandatoryFood ||
+    activeSubPlan?.config?.waiveMandatoryFood ||
+    activeSubPlan?.tier >= 3 ||
+    Number(activeSubPlan?.planPrice) === 799
+  );
   const canAccessNetworking = hasActiveBooking || hasActiveSubscription;
   
   const [callWaiterMutation, { isLoading: isCallingWaiter }] = useCallWaiterMutation();
@@ -999,6 +1006,38 @@ const WorkspaceDetailPage = () => {
                     </span>
                   </div>
                 </div>
+
+                {/* Subscription Food Order Requirement Notice */}
+                {hasActiveSubscription && (
+                  isSubFoodWaived ? (
+                    <div className="p-2.5 bg-emerald-50 border border-emerald-200 rounded-xl text-xs flex items-center gap-2 text-emerald-800 font-medium shadow-sm">
+                      <span>✨</span>
+                      <span>Food ordering is <strong>not compulsory</strong> for your VIP plan.</span>
+                    </div>
+                  ) : (
+                    <div className="p-3.5 bg-amber-50 border border-amber-300 rounded-2xl text-xs space-y-2 shadow-sm">
+                      <div className="flex items-center justify-between font-bold text-amber-950">
+                        <span className="flex items-center gap-1.5 text-xs">
+                          <span>🍔</span> Food Order Compulsory
+                        </span>
+                        <span className="text-[10px] font-extrabold uppercase bg-amber-200 text-amber-900 px-2 py-0.5 rounded-full border border-amber-300">
+                          Required
+                        </span>
+                      </div>
+                      <p className="text-amber-900 text-[11px] leading-relaxed">
+                        Food ordering is compulsory with your <strong>{activeSubPlan?.name || 'current'}</strong> subscription.
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => dispatch(openFoodModal({ entityId: id, entityName: workspace?.name }))}
+                        className="w-full mt-1 bg-[#0d9488] hover:bg-[#0f766e] text-white font-bold py-2 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow transition-all transform hover:scale-[1.01]"
+                      >
+                        <Icon name="MdRestaurantMenu" className="w-4 h-4" />
+                        Browse Food Menu & Pre-Order
+                      </button>
+                    </div>
+                  )
+                )}
 
                 {/* <div className="space-y-2">
                   <label className="text-[#0d9488] font-medium">Promo Code</label>

@@ -5,6 +5,7 @@ import { openGatingModal } from '@/store/slices/uiSlice';
 
 const ProtectedRoute = ({ allowedRoles }) => {
   const token = useSelector((state) => state.auth.token);
+  const user = useSelector((state) => state.auth.user);
   const dispatch = useDispatch();
   const location = useLocation();
 
@@ -48,6 +49,34 @@ const ProtectedRoute = ({ allowedRoles }) => {
       </div>
     );
   }
+
+  // Check role-based access if allowedRoles are provided
+  if (allowedRoles && allowedRoles.length > 0) {
+    const userRole = user?.role;
+    if (!userRole || !allowedRoles.includes(userRole)) {
+      // User doesn't have the required role
+      return (
+        <div className="flex items-center justify-center h-screen bg-slate-50">
+          <div className="text-center p-8 bg-white rounded-2xl shadow-sm border border-red-100 max-w-md">
+            <div className="w-16 h-16 bg-red-50 rounded-full flex items-center justify-center mx-auto mb-4">
+              <span className="text-red-500 text-2xl">🔒</span>
+            </div>
+            <h2 className="text-xl font-bold text-slate-800 mb-2">Access Denied</h2>
+            <p className="text-slate-500 text-sm mb-6">
+              You do not have permission to view this page. This area is restricted to {allowedRoles.join(' or ')} accounts.
+            </p>
+            <a 
+              href="/" 
+              className="inline-flex items-center justify-center px-6 py-2.5 bg-slate-900 text-white text-sm font-medium rounded-xl hover:bg-slate-800 transition-colors"
+            >
+              Go Back Home
+            </a>
+          </div>
+        </div>
+      );
+    }
+  }
+
 
   return <Outlet />;
 };

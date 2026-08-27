@@ -375,17 +375,17 @@ const router = createBrowserRouter([
               { path: 'events/payment', element: <EventPaymentPage /> },
               { path: 'events/magic-login/:token', element: <EventMagicLoginHandler /> },
               { path: 'events/:eventId', element: <EventDetailPage role="public" /> },
-              { path: 'events/create', element: <CreateEvent /> },
+              {
+                element: <ProtectedRoute />,
+                children: [
+                  { path: 'events/create', element: <CreateEvent /> },
+                  { path: 'my-events', element: <MyEventsPage /> },
+                  { path: 'events/payment', element: <EventPaymentPage /> },
+                  { path: 'event-submitted', element: <EventSubmitted /> },
+                  { path: 'events/confirm-booking', element: <EventBookingConfirmPage /> },
+                ],
+              },
               { path: 'events/detail', element: <EventDetailPage /> },
-              { path: 'my-events', element: <MyEventsPage /> },
-              {
-                path: 'event-submitted',
-                element: <EventSubmitted />,
-              },
-              {
-                path: 'events/confirm-booking',
-                element: <EventBookingConfirmPage />,
-              },
               {
                 path: 'workspace-events',
                 element: <WorkspaceEventsPage />,
@@ -614,6 +614,7 @@ const router = createBrowserRouter([
           },
           {
             path: '/booking',
+            element: <ProtectedRoute allowedRoles={['professional']} />,
             children: [
               // Profile is always accessible (outside the guard)
               { path: 'profile', element: <ProfessionalProfile /> },
@@ -633,6 +634,7 @@ const router = createBrowserRouter([
                   { path: 'subscription', element: <BookingSubscription /> },
                   { path: 'support', element: <MyTickets /> },
                   { path: 'food-orders', element: <MyFoodOrders /> },
+                  { path: 'my-orders', element: <MyFoodOrders /> },
                   { path: 'networking', element: <NetworkingDashboard /> },
                 ],
               },

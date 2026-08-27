@@ -130,6 +130,7 @@ const Profile = () => {
     const initialEntity = {
       name: data?.name || '',
       address: {
+        _id: data?.address?._id || (typeof data?.address === 'string' ? data?.address : undefined),
         street: data?.address?.street || '',
         city: data?.address?.city || '',
         state: data?.address?.state || '',
@@ -148,6 +149,7 @@ const Profile = () => {
     const currentEntity = {
       name: entityData?.name || '',
       address: {
+        _id: entityData?.address?._id || (typeof entityData?.address === 'string' ? entityData?.address : undefined),
         street: entityData?.address?.street || '',
         city: entityData?.address?.city || '',
         state: entityData?.address?.state || '',

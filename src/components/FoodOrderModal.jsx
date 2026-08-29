@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useCallback, useEffect } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
+import { useNavigate } from 'react-router-dom';
 import {
   IoClose,
   IoAdd,
@@ -50,6 +51,7 @@ const FOOD_TYPE_COLORS = {
 
 const FoodOrderModal = () => {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
   const {
     isModalOpen,
     selectedBookingId,
@@ -144,8 +146,10 @@ const FoodOrderModal = () => {
   const [placeOrder, { isLoading: isPlacing }] = usePlaceOrderMutation();
   const [verifyPayment] = useVerifyFoodOrderPaymentMutation();
 
-  const loadRazorpayScript = (src) =>
-    new Promise((resolve) => {
+  const loadRazorpayScript = (src) => {
+    // If Razorpay was loaded globally from index.html, skip dynamic injection
+    if (window.Razorpay) return Promise.resolve(true);
+    return new Promise((resolve) => {
       if (document.querySelector(`script[src="${src}"]`)) return resolve(true);
       const script = document.createElement('script');
       script.src = src;
@@ -153,6 +157,7 @@ const FoodOrderModal = () => {
       script.onerror = () => resolve(false);
       try { document.body.appendChild(script); } catch (e) { console.warn('Script injection blocked by privacy settings', e); }
     });
+  };
 
   const categories = useMemo(() => {
     if (!menuData?.categories) return [];
@@ -313,14 +318,33 @@ const FoodOrderModal = () => {
           name: selectedEntityName || 'WorkLeisure Restaurant',
           description: `Food Order ${res.data.order.orderNumber}`,
           order_id: rpOrder.id,
-          callback_url: `${import.meta.env.VITE_API_BASE_URL}/payment/razorpay-callback?redirect_url=${encodeURIComponent(window.location.href)}`,
-          redirect: true,
           prefill: {
             name: currentUser?.name || '',
             email: currentUser?.email || '',
             contact: currentUser?.contact_no || '',
           },
           theme: { color: '#20B08E' },
+          handler: async function (response) {
+            try {
+              await verifyPayment({
+                razorpay_order_id: response.razorpay_order_id,
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_signature: response.razorpay_signature,
+                foodOrderId: foodOrderId,
+              }).unwrap();
+
+              toastService.success(
+                isScheduledOrder ? 'Scheduled order placed & payment verified! 📅🎉' : 'Order placed successfully! 🎉',
+              );
+              dispatch(resetFoodOrder());
+              navigate('/booking/food-orders');
+            } catch (verifyErr) {
+              console.error('Food order payment verification error:', verifyErr);
+              toastService.error(verifyErr?.data?.message || 'Payment verification failed. Check My Orders.');
+              dispatch(resetFoodOrder());
+              navigate('/booking/food-orders');
+            }
+          },
           modal: {
             ondismiss: () => {
               toastService.info('Payment cancelled. You can retry from your orders.');
@@ -336,6 +360,7 @@ const FoodOrderModal = () => {
           isScheduledOrder ? 'Scheduled order placed! 📅🎉' : 'Order placed successfully! 🎉',
         );
         dispatch(resetFoodOrder());
+        navigate('/booking/food-orders');
       }
     } catch (err) {
       toastService.error(err?.data?.message || 'Failed to place order');
@@ -836,11 +861,11 @@ const FoodOrderModal = () => {
           </div>
         )}
         {step === 'cart' && cartItems.length > 0 && (
-          <div className="px-6 py-4 border-t border-gray-100 bg-white/80 backdrop-blur-md shadow-[0_-4px_12px_rgba(0,0,0,0.05)]">
+          <div className="px-6 py-4 border-t border-gray-100 bg-white/80 backdrop-blur-md shadow-[0_-4px_12px_rgba(0,0,0,0.05)] flex justify-center items-center">
             <button
               onClick={handlePlaceOrder}
               disabled={isPlacing}
-              className="w-full py-4 bg-gradient-to-r from-[#20B08E] to-[#128a6d] text-white font-bold rounded-2xl shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all disabled:opacity-50 disabled:hover:translate-y-0 disabled:hover:shadow-lg"
+              className="w-72 py-3 bg-gradient-to-r from-[#20B08E] to-[#128a6d] text-white font-bold rounded-xl shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all disabled:opacity-50 disabled:hover:translate-y-0 disabled:hover:shadow-lg"
             >
               {isPlacing ? 'Processing...' : `Pay ₹${finalAmount} & Place Order`}
             </button>

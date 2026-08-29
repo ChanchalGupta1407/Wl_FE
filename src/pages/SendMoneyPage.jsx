@@ -16,7 +16,9 @@ import {
 import { useGetCurrentUserDetailsQuery } from '../store/services/userApi';
 
 const loadRazorpayScript = (src) => {
+  if (window.Razorpay) return Promise.resolve(true);
   return new Promise((resolve) => {
+    if (document.querySelector(`script[src="${src}"]`)) return resolve(true);
     const script = document.createElement('script');
     script.src = src;
     script.onload = () => {

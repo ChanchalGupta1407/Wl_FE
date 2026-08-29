@@ -231,10 +231,14 @@ const WorkspaceCard = ({
             </div>
 
             <div className="text-right shrink-0">
-              {workspace.pricePerHour > 0 ? (
+              {Number(workspace.pricePerHour) === 0 ? (
+                <div className="text-teal-700 font-bold text-sm leading-tight">
+                  Free
+                </div>
+              ) : Number(workspace.pricePerHour) > 0 ? (
                 <>
                   <div className="text-teal-700 font-bold text-sm leading-tight">
-                    ₹{workspace.pricePerHour.toLocaleString('en-IN')}
+                    ₹{Number(workspace.pricePerHour).toLocaleString('en-IN')}
                     <span className="text-[10px] font-normal text-gray-500">/hr</span>
                   </div>
                   <div className="text-[10px] text-gray-400 leading-tight">Starting price</div>

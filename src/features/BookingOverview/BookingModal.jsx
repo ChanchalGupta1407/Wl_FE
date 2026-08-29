@@ -46,9 +46,10 @@ const InputCard = React.memo(({ label, children }) => (
   </div>
 ));
 
-// Load Razorpay script dynamically
-const loadRazorpayScript = (src) =>
-  new Promise((resolve) => {
+// Load Razorpay script dynamically (skips if already loaded globally from index.html)
+const loadRazorpayScript = (src) => {
+  if (window.Razorpay) return Promise.resolve(true);
+  return new Promise((resolve) => {
     if (document.querySelector(`script[src="${src}"]`)) return resolve(true);
     const script = document.createElement('script');
     script.src = src;
@@ -60,6 +61,7 @@ const loadRazorpayScript = (src) =>
       console.warn('Script injection blocked by privacy settings', e);
     }
   });
+};
 
 const toISODate = (date) => {
   if (!date) return '';
@@ -280,6 +282,12 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
   const hasActiveSubscription =
     subscriptionData?.data?.status === 'active' || subscriptionData?.data?.active;
   const isSubscribed = activeSubscription?.status === 'active';
+  const isFoodWaived = Boolean(
+    activeSubscription?.planCapabilities?.waiveMandatoryFood ||
+    activeSubscription?.plan?.config?.waiveMandatoryFood ||
+    activeSubscription?.plan?.tier >= 3 ||
+    Number(activeSubscription?.plan?.planPrice) === 799
+  );
 
   const { data: entityData } = useGetEntityDetailsQuery(
     { id: formData.entity_id },
@@ -2083,21 +2091,76 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                     </div>
                   </div>
                 )}
+
+                {/* Food Order Requirement Section for Subscriptions */}
+                {(priceData?.subscriptionInfo?.isActive || hasActiveSubscription) && (
+                  isFoodWaived ? (
+                    <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3 mt-3 flex items-center gap-2.5 text-xs font-semibold text-emerald-800">
+                      <span className="text-base">✨</span>
+                      <span>Food ordering is <strong>not compulsory</strong> for your VIP subscription.</span>
+                    </div>
+                  ) : (
+                    <div className="bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 mt-3 shadow-sm">
+                      <div className="flex items-start gap-3">
+                        <div className="w-10 h-10 bg-amber-100 text-amber-800 rounded-xl flex items-center justify-center flex-shrink-0 font-bold text-xl">
+                          🍔
+                        </div>
+                        <div className="flex-1">
+                          <div className="flex items-center justify-between">
+                            <h4 className="font-bold text-amber-950 text-sm">Food Order Compulsory</h4>
+                            <span className="text-[10px] font-extrabold uppercase bg-amber-200 text-amber-900 px-2.5 py-0.5 rounded-full border border-amber-300">
+                              Required
+                            </span>
+                          </div>
+                          <p className="text-xs text-amber-900 mt-1 leading-relaxed">
+                            Food ordering is <strong>compulsory</strong> for your current subscription plan (
+                            <strong>{priceData?.subscriptionInfo?.planName || activeSubscription?.plan?.name || 'Economical / Premium'}</strong>
+                            ). You must place a food order for your workspace visit.
+                          </p>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              dispatch(
+                                openFoodModal({
+                                  entityId: formData.entity_id,
+                                  entityName: workspace?.name,
+                                }),
+                              )
+                            }
+                            className="mt-3 inline-flex items-center gap-2 bg-[#0d9488] hover:bg-[#0f766e] text-white text-xs font-bold px-4 py-2 rounded-xl shadow-md transition-all transform hover:scale-[1.02]"
+                          >
+                            <Icon name="MdRestaurantMenu" className="w-4 h-4" />
+                            Browse Menu & Order Food
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  )
+                )}
+
                 {/* Booking Policies & Nuances */}
                 <div className="bg-blue-50/50 border border-blue-100 rounded-xl p-4 text-xs space-y-3 mt-4 mb-4">
                   <h4 className="font-semibold text-blue-800 text-sm flex items-center gap-1.5">
                     <Icon name="MdInfoOutline" className="w-4 h-4" /> Good to Know
                   </h4>
                   <ul className="list-disc pl-4 space-y-2 text-blue-900/80">
-                    <li>
-                      <strong>Dynamic Pricing:</strong> Under 3 hours = ₹149/hr. 3-5 hours = ₹49/hr.
-                      Flat 6 hours = ₹250!
-                    </li>
+                    {Number(workspace?.pricePerHour) === 0 ? (
+                      <li>
+                        <strong>Pricing:</strong> Free.
+                      </li>
+                    ) : workspace?.pricePerHour === 150 || workspace?.pricePerHour === 149 ? (
+                      <li>
+                        <strong>Dynamic Pricing:</strong> Under 3 hours = ₹149/hr. 3-5 hours = ₹49/hr.
+                        Flat 6 hours = ₹250!
+                      </li>
+                    ) : (
+                      <li>
+                        <strong>Pricing:</strong> ₹{workspace?.pricePerHour}/hour.
+                      </li>
+                    )}
                     <li>
                       <strong>Cashback Rules:</strong> Earn up to{' '}
-                      <strong>{spendCashbackPercent ?? '—'}%</strong> of your cash spend as credits (random{' '}
-                      {creditConfig.spendCashbackPercentMin ?? 1}–{creditConfig.spendCashbackPercentMax ?? spendCashbackPercent ?? 20}% per
-                      transaction) after your booking is successfully completed. Free bookings, failed payments, and
+                      <strong>{spendCashbackPercent ?? '—'}%</strong> of your cash spend as credits after your booking is successfully completed. Free bookings, failed payments, and
                       cancelled bookings do not earn credits. (
                       {creditConfig.creditRateLabel ||
                         (creditValueInr != null
@@ -2108,6 +2171,12 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                     <li>
                       <strong>Guest Limits:</strong> Subscriptions cover up to 2 guests. Extra
                       guests are charged standard rates.
+                    </li>
+                    <li>
+                      <strong>Food Ordering Policy:</strong>{' '}
+                      {isFoodWaived
+                        ? 'Food ordering is not compulsory for your VIP plan.'
+                        : 'Food ordering is compulsory with your current subscription plan.'}
                     </li>
                   </ul>
                 </div>
@@ -2356,11 +2425,17 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                             Base Booking Fare
                             {priceData?.payableHours > 0 && formData.booking_type === 'Day' && (
                               <div className="text-xs text-gray-400 mt-0.5">
-                                {priceData.payableHours} hours × ₹
-                                {Math.round(
-                                  (priceData.originalAmount || baseAmount) / priceData.payableHours,
+                                {Number(workspace?.pricePerHour) === 0 ? (
+                                  'Free'
+                                ) : (
+                                  <>
+                                    {priceData.payableHours} hours × ₹
+                                    {Math.round(
+                                      (priceData.originalAmount || baseAmount) / priceData.payableHours,
+                                    )}
+                                    /hr avg
+                                  </>
                                 )}
-                                /hr avg
                               </div>
                             )}
                           </div>
@@ -2445,7 +2520,7 @@ const BookingPopup = ({ onClose, workspace, prefilledData }) => {
                                 {calculatedPointsEarned} credit points
                               </span>{' '}
                               (worth ₹{earnedCashbackInr != null ? Number(earnedCashbackInr).toFixed(2) : '…'}) —
-                              actual cashback is a random {creditConfig.spendCashbackPercentMin ?? 1}–{creditConfig.spendCashbackPercentMax ?? spendCashbackPercent ?? 20}% of your cash spend
+                              actual cashback is a random of your cash spend
                               after your booking is successfully completed.
                             </p>
                           </div>

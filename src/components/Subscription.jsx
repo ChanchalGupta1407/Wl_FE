@@ -203,6 +203,27 @@ export const PlanCard = ({
           )}
         </div>
 
+        {/* Food Ordering Requirement Badge */}
+        {(() => {
+          const isFoodWaived =
+            plan.config?.waiveMandatoryFood === true ||
+            plan.tier >= 3 ||
+            Number(plan.planPrice) === 799;
+          return isFoodWaived ? (
+            <div className="mb-6 text-center">
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 bg-emerald-50 px-3.5 py-1.5 rounded-full border border-emerald-200 shadow-sm">
+                <span>✨</span> Food ordering is not compulsory
+              </span>
+            </div>
+          ) : (
+            <div className="mb-6 text-center">
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-800 bg-amber-50 px-3.5 py-1.5 rounded-full border border-amber-200 shadow-sm">
+                <span>🍔</span> Food ordering is compulsory
+              </span>
+            </div>
+          );
+        })()}
+
         {/* Key features */}
         <div className="space-y-4 mb-10 relative z-10">
           {((isFeaturesExpanded ? plan.features : plan?.features?.slice(0, 3)) || []).map(

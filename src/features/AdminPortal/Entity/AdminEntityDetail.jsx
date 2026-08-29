@@ -277,6 +277,7 @@ const AdminEntityDetail = () => {
         email: entity.email || '',
         contact_no: entity.contact_no || '',
         address: {
+          _id: entity.address?._id || (typeof entity.address === 'string' ? entity.address : undefined),
           street: entity.address?.street || '',
           city: entity.address?.city || '',
           state: entity.address?.state || '',
@@ -291,8 +292,8 @@ const AdminEntityDetail = () => {
           : 'Active',
         audit_status: entity.audit_status || '',
         images: entity.images || [],
-        amenities: entity.amenities?.map((a) => ({ amenity: a._id, status: a.status })) || [],
-        spacetypes: entity.spacetypes?.map((s) => ({ spacetype: s._id, status: s.status })) || [],
+        amenities: entity.amenities?.map((a) => ({ amenity: a.amenity?._id || a.amenity || a._id, status: a.status })) || [],
+        spacetypes: entity.spacetypes?.map((s) => ({ spacetype: s.spacetype?._id || s.spacetype || s._id, status: s.status })) || [],
         gst: {
           gstNumber: entity.gst_number || '',
           fileUrl: entity.gst_certificate_url || '',

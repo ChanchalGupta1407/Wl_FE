@@ -35,12 +35,14 @@ const UserCreditHistory = ({ userId }) => {
       label: 'Status',
       render: (status) => (
         <span
-          className={`px-2 py-1 rounded-full text-xs ${
-            status === 'ACTIVE'
+          className={`px-2 py-1 rounded-full text-xs font-semibold ${
+            status === 'ACTIVE' || status === 'RESTORED'
               ? 'bg-green-100 text-green-800'
-              : status === 'EXPIRED'
+              : status === 'REVOKED' || status === 'EXPIRED'
                 ? 'bg-red-100 text-red-800'
-                : 'bg-gray-100 text-gray-800'
+                : status === 'REVERTED'
+                  ? 'bg-orange-100 text-orange-800'
+                  : 'bg-gray-100 text-gray-800'
           }`}
         >
           {status}

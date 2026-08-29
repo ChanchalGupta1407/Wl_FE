@@ -99,11 +99,6 @@ const EntityOnboardingStepper = () => {
     }
   }, [authUser?.isNewUser]);
 
-  // Don't render the stepper if not a new user
-  if (!authUser?.isNewUser) {
-    return <Outlet />;
-  }
-
   const entityData = entityRes?.data;
   const paymentStatus = entityData?.onboardingPayment?.status;
   const stepStatus = getStepStatus(entityData, paymentStatus);
@@ -197,6 +192,11 @@ const EntityOnboardingStepper = () => {
       return () => clearTimeout(timer);
     }
   }, [isOnlyPaymentPending, hasAttemptedAutoOpen]);
+
+  // Don't render the stepper if not a new user
+  if (!authUser?.isNewUser) {
+    return <Outlet />;
+  }
 
   return (
     <>

@@ -125,6 +125,8 @@ export function TableDemo() {
           table_no: tableForm.table_no,
           occupancy: tableForm.occupancy,
           spaceType: tableForm.spaceType || null,
+          description: tableForm.description || '',
+          price: tableForm.price || 0,
         }).unwrap();
         toastService.success('Table updated successfully!');
       } else {
@@ -142,6 +144,8 @@ export function TableDemo() {
               table_no: tableForm.table_no,
               occupancy: tableForm.occupancy,
               spaceType: tableForm.spaceType || null,
+              description: tableForm.description || '',
+              price: tableForm.price || 0,
             },
           ],
           entity_id: entityId,

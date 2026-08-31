@@ -633,7 +633,20 @@ const WorkspaceDetailPage = () => {
                 </TabsTrigger>
               </TabsList>
 
-              <TabsContent value="overview" className="mt-3">
+              <TabsContent value="overview" className="mt-3 space-y-6">
+                {workspace?.description && (
+                  <Card className="py-6">
+                    <CardHeader>
+                      <CardTitle className="text-xl">About Workspace</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="px-6 text-gray-700 whitespace-pre-wrap leading-relaxed">
+                        {workspace.description}
+                      </div>
+                    </CardContent>
+                  </Card>
+                )}
+
                 <Card className="py-6">
                   <CardHeader>
                     <CardTitle className="text-xl">KeyHighlights</CardTitle>

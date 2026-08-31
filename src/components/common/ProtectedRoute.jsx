@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
-import { Outlet, useLocation } from 'react-router-dom';
+import { Outlet, useLocation, Link } from 'react-router-dom';
 import { openGatingModal } from '@/store/slices/uiSlice';
 
 const ProtectedRoute = ({ allowedRoles }) => {
@@ -65,12 +65,12 @@ const ProtectedRoute = ({ allowedRoles }) => {
             <p className="text-slate-500 text-sm mb-6">
               You do not have permission to view this page. This area is restricted to {allowedRoles.join(' or ')} accounts.
             </p>
-            <a 
-              href="/" 
+            <Link 
+              to="/" 
               className="inline-flex items-center justify-center px-6 py-2.5 bg-slate-900 text-white text-sm font-medium rounded-xl hover:bg-slate-800 transition-colors"
             >
               Go Back Home
-            </a>
+            </Link>
           </div>
         </div>
       );

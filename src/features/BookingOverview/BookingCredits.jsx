@@ -254,7 +254,7 @@ const BookingCredits = () => {
           </div>
           <div className="bg-gray-50 rounded-xl p-5 border border-gray-100">
             <h3 className="font-bold text-gray-900 mb-2 flex items-center gap-2"><Icon name="Clock" className="w-8 h-8" /> Expiry</h3>
-            <p className="text-sm text-gray-600 leading-relaxed">Redeem points in-app for future bookings. Points expire <b>7 days</b> after being credited.</p>
+            <p className="text-sm text-gray-600 leading-relaxed">Redeem points in-app for future bookings. Points expire <b>{creditConfig?.creditExpiryDays || 7} days</b> after being credited.</p>
           </div>
         </div>
       </div>

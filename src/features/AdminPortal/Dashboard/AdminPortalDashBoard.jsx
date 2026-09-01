@@ -126,6 +126,7 @@ function AdminPortalDashboard() {
       value: total_customers_visited,
       label: 'Total Users',
       accentColor: 'bg-gradient-to-br from-blue-500 to-indigo-600 shadow-blue-500/30',
+      maskable: true,
       breakdown: [
         { label: 'Professionals', value: total_professional || 0 },
         { label: 'Entity Managers', value: total_entity_manager || 0 },
@@ -139,6 +140,7 @@ function AdminPortalDashboard() {
       value: total_entity_onboarded,
       label: 'Total Entities',
       accentColor: 'bg-gradient-to-br from-sky-400 to-blue-500 shadow-sky-500/30',
+      maskable: true,
       breakdown: [
         { label: 'Active / Deactive', value: `${active_entity || 0} / ${deactive_entity || 0}` },
         { label: 'Pending Audit', value: pending_audit_entities || 0 },
@@ -152,6 +154,7 @@ function AdminPortalDashboard() {
       value: formatRevenue(total_revenue),
       label: 'Total Revenue',
       accentColor: 'bg-gradient-to-br from-orange-400 to-rose-400 shadow-orange-500/30',
+      maskable: true,
       breakdown: [
         { label: 'Bookings', value: formatRevenue(booking_revenue) },
         { label: 'Subscriptions', value: formatRevenue(subscription_revenue) },
@@ -168,6 +171,7 @@ function AdminPortalDashboard() {
       value: total_bookings || 0,
       label: 'Total Bookings',
       accentColor: 'bg-gradient-to-br from-emerald-400 to-teal-500 shadow-emerald-500/30',
+      maskable: true,
       breakdown: [
         { label: 'Pending', value: pending_bookings || 0 },
         { label: 'Confirmed', value: confirmed_bookings || 0 },
@@ -229,7 +233,7 @@ function AdminPortalDashboard() {
     <div className="min-h-screen bg-[#f8fafc] bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-slate-50 relative to-slate-100 pb-12">
       <AdminPortalHeader title="Welcome to AdminPortal" />
       <div className="px-4 py-6 max-w-7xl mx-auto lg:px-8">
-        {/* Refresh Button */}
+        {/* Actions Bar */}
         <div className="flex justify-end mb-4">
           <button
             onClick={handleForceRefresh}
@@ -265,6 +269,7 @@ function AdminPortalDashboard() {
               accentColor={stat.accentColor}
               breakdown={stat.breakdown}
               tooltipText={stat.tooltipText}
+              maskable={stat.maskable}
               animation="both"
               delay={index * 100}
               className="transform hover:-translate-y-1.5 transition-all duration-300"

@@ -114,6 +114,7 @@ const Profile = () => {
         formattedAddress: data?.address?.formattedAddress || '',
       },
       contact_no: data?.contact_no || '',
+      description: data?.description || '',
       email: data?.email || '',
       images: Array.isArray(data?.images) ? data.images : [],
       keyHighlights: unifiedHighlights,
@@ -130,6 +131,7 @@ const Profile = () => {
     const initialEntity = {
       name: data?.name || '',
       address: {
+        _id: data?.address?._id || (typeof data?.address === 'string' ? data?.address : undefined),
         street: data?.address?.street || '',
         city: data?.address?.city || '',
         state: data?.address?.state || '',
@@ -141,6 +143,7 @@ const Profile = () => {
       email: data?.email || '',
       images: Array.isArray(data?.images) ? data.images : [],
       pricePerHour: data?.pricePerHour || '',
+      description: data?.description || '',
       allowEventHosting: !!data?.allowEventHosting,
       // For keyHighlights we do a shallow comparison of lengths to keep it simple, or JSON stringify
     };
@@ -148,6 +151,7 @@ const Profile = () => {
     const currentEntity = {
       name: entityData?.name || '',
       address: {
+        _id: entityData?.address?._id || (typeof entityData?.address === 'string' ? entityData?.address : undefined),
         street: entityData?.address?.street || '',
         city: entityData?.address?.city || '',
         state: entityData?.address?.state || '',
@@ -159,6 +163,7 @@ const Profile = () => {
       email: entityData?.email || '',
       images: Array.isArray(entityData?.images) ? entityData.images : [],
       pricePerHour: entityData?.pricePerHour || '',
+      description: entityData?.description || '',
       allowEventHosting: !!entityData?.allowEventHosting,
     };
     
@@ -519,6 +524,19 @@ const Profile = () => {
                       </p>
                     )}
                   </div>
+                  
+                  <div>
+                    <label className="text-xs md:text-sm font-medium text-gray-600 flex items-center gap-1">Description</label>
+                    <textarea
+                      id="entity_description"
+                      name="entity_description"
+                      value={entityData.description || ''}
+                      onChange={(e) => setEntityData({ ...entityData, description: e.target.value })}
+                      placeholder="Enter a brief description of your restaurant/workspace"
+                      rows="3"
+                      className="mt-1 block w-full p-2.5 text-sm md:text-base md:p-3 border rounded-md shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
+                    />
+                  </div>
                 </div>
                 {/* Contact & Location Card */}
                 <div className="bg-gray-50 border border-gray-100 rounded-xl p-5 space-y-5 shadow-sm">
@@ -618,15 +636,33 @@ const Profile = () => {
                         <input
                           type="text"
                           value={entityData.bankDetails?.accountNumber || ''}
-                          onChange={(e) =>
+                          onChange={(e) => {
+                            const val = e.target.value.replace(/[^0-9]/g, '');
                             setEntityData({
                               ...entityData,
                               bankDetails: {
                                 ...entityData.bankDetails,
-                                accountNumber: e.target.value,
+                                accountNumber: val,
                               },
-                            })
-                          }
+                            });
+                          }}
+                          onKeyDown={(e) => {
+                            // Allow navigation keys, backspace, delete, tab, etc.
+                            if (
+                              [
+                                'Backspace', 'Delete', 'Tab', 'Escape', 'Enter', 
+                                'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'
+                              ].includes(e.key) ||
+                              // Allow Ctrl+A, Ctrl+C, Ctrl+V, Ctrl+X
+                              (e.ctrlKey || e.metaKey)
+                            ) {
+                              return;
+                            }
+                            // Block any non-digit character
+                            if (!/^[0-9]$/.test(e.key)) {
+                              e.preventDefault();
+                            }
+                          }}
                           placeholder="Enter Account Number"
                           className="mt-1 block w-full p-2.5 md:p-3 text-sm md:text-base border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
                         />
@@ -637,12 +673,21 @@ const Profile = () => {
                         <input
                           type="text"
                           value={entityData.bankDetails?.ifsc || ''}
-                          onChange={(e) =>
+                          onChange={(e) => {
+                            let val = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 11);
+                            let filtered = '';
+                            for (let i = 0; i < val.length; i++) {
+                              if (i < 4) {
+                                if (/[A-Z]/.test(val[i])) filtered += val[i];
+                              } else {
+                                if (/[0-9]/.test(val[i])) filtered += val[i];
+                              }
+                            }
                             setEntityData({
                               ...entityData,
-                              bankDetails: { ...entityData.bankDetails, ifsc: e.target.value },
-                            })
-                          }
+                              bankDetails: { ...entityData.bankDetails, ifsc: filtered },
+                            });
+                          }}
                           placeholder="Enter IFSC Code"
                           className="mt-1 block w-full p-2.5 md:p-3 text-sm md:text-base border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)]"
                         />

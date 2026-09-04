@@ -51,9 +51,12 @@ const getStatusStyles = (status) => {
   }
 };
 
-const getTransactionIcon = (type) => {
-  if (type?.toLowerCase().includes('subscription')) return { name: 'Subscription', color: 'text-purple-600', bg: 'bg-purple-100' };
-  if (type?.toLowerCase().includes('event')) return { name: 'EventSpace', color: 'text-blue-600', bg: 'bg-blue-100' };
+const getTransactionIcon = (txn) => {
+  if (txn?.isFoodOrder) return { name: 'Restaurant', color: 'text-orange-600', bg: 'bg-orange-100' };
+  const type = txn?.type || '';
+  if (type.toLowerCase().includes('subscription')) return { name: 'Subscription', color: 'text-purple-600', bg: 'bg-purple-100' };
+  if (type.toLowerCase().includes('event')) return { name: 'EventSpace', color: 'text-blue-600', bg: 'bg-blue-100' };
+  if (type.toLowerCase().includes('refund')) return { name: 'RefreshIcon', color: 'text-blue-600', bg: 'bg-blue-100' };
   return { name: 'Bookings', color: 'text-teal-600', bg: 'bg-teal-100' };
 };
 
@@ -251,7 +254,7 @@ const BookingCredits = () => {
           </div>
           <div className="bg-gray-50 rounded-xl p-5 border border-gray-100">
             <h3 className="font-bold text-gray-900 mb-2 flex items-center gap-2"><Icon name="Clock" className="w-8 h-8" /> Expiry</h3>
-            <p className="text-sm text-gray-600 leading-relaxed">Redeem points in-app for future bookings. Points expire <b>7 days</b> after being credited.</p>
+            <p className="text-sm text-gray-600 leading-relaxed">Redeem points in-app for future bookings. Points expire <b>{creditConfig?.creditExpiryDays || 7} days</b> after being credited.</p>
           </div>
         </div>
       </div>
@@ -261,7 +264,8 @@ const BookingCredits = () => {
   const renderPaymentHistory = () => (
     <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden animate-fadeIn">
       <div className="p-6 border-b border-gray-100 flex justify-between items-center">
-        <h2 className="font-bold text-xl text-gray-800">Payment Transactions</h2>
+        <h2 className="font-bold text-xl text-gray-800">All Payment Transactions</h2>
+        <p className="text-xs text-gray-400 font-medium">Bookings · Food Orders · Subscriptions</p>
       </div>
       
       {isPaymentsFetching && !isPaymentsReFetching ? (
@@ -271,44 +275,82 @@ const BookingCredits = () => {
           <div className="overflow-hidden hide-scrollbar">
             <div className={`w-full divide-y divide-gray-50 transition-opacity duration-300 ${isPaymentsReFetching ? 'opacity-50' : 'opacity-100'}`}>
               {paymentHistoryData.map((txn) => {
-                const iconData = getTransactionIcon(txn.type);
-              const isCreditOnly = txn.paymentId === 'CREDIT_ONLY';
-              const displayId = isCreditOnly ? 'Paid via Credits' : (txn.paymentId ? `ID: ${txn.paymentId}` : null);
-              
-              return (
-                <div key={txn._id} className="p-4 lg:px-6 hover:bg-gray-50/80 transition flex items-center justify-between group">
-                  <div className="flex flex-1 items-center gap-3 sm:gap-4 min-w-0">
-                    <div className={`w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center ${iconData.bg} shrink-0 group-hover:scale-105 transition-transform`}>
-                      <Icon name={iconData.name} className="w-6 h-6 sm:w-8 sm:h-8 opacity-90" />
-                    </div>
-                    <div className="overflow-hidden min-w-0 flex-1">
-                      <p className="font-semibold text-gray-900 capitalize text-sm lg:text-base truncate">
-                        {txn.type ? txn.type.replace(/_/g, ' ') : 'Booking Payment'}
-                      </p>
-                      <div className="flex flex-wrap items-center gap-1 sm:gap-2 text-[11px] sm:text-xs font-medium text-gray-500 mt-1">
-                        <span className="whitespace-nowrap">
-                          {formatDateDDMM(txn.createdAt)} • {formatTime12h(txn.createdAt)}
-                        </span>
-                        {displayId && (
-                          <>
-                            <span className="w-1 h-1 bg-gray-300 rounded-full hidden sm:inline-block"></span>
-                            <span className="font-mono bg-gray-100 px-1.5 py-0.5 rounded text-gray-600 truncate max-w-[90px] sm:max-w-[120px] lg:max-w-[200px]">
-                              {displayId}
+                const iconData = getTransactionIcon(txn);
+                const isFoodOrder = Boolean(txn.isFoodOrder);
+                const isCreditOnly = txn.paymentId === 'CREDIT_ONLY' || txn.paymentMethod === 'credits';
+                const displayId = isCreditOnly ? 'Paid via Credits' : (txn.paymentId ? `ID: ${txn.paymentId}` : null);
+                const isRefunded = txn.status === 'refunded' || txn.paymentStatus === 'REFUNDED' || txn.refundStatus === 'processed';
+
+                // Build display title
+                let displayTitle = txn.type ? txn.type.replace(/_/g, ' ') : 'Payment';
+                if (isFoodOrder) {
+                  const entityName = txn.foodEntity?.name || txn.entity?.name || 'Restaurant';
+                  displayTitle = `Food Order · ${entityName}`;
+                  if (txn.orderNumber) displayTitle += ` · #${txn.orderNumber.split('-').pop()}`;
+                }
+
+                // Refund destination label for food orders
+                let refundLabel = null;
+                if (isFoodOrder && isRefunded) {
+                  refundLabel = txn.refundMode === 'credits'
+                    ? '👛 Refunded to Wallet Credits (Instant)'
+                    : '💳 Refunded to Original Payment Method (5-7 days)';
+                }
+
+                return (
+                  <div key={txn._id} className="p-4 lg:px-6 hover:bg-gray-50/80 transition group">
+                    <div className="flex items-center justify-between">
+                      <div className="flex flex-1 items-center gap-3 sm:gap-4 min-w-0">
+                        <div className={`w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center ${iconData.bg} shrink-0 group-hover:scale-105 transition-transform`}>
+                          <Icon name={iconData.name} className={`w-6 h-6 sm:w-8 sm:h-8 ${iconData.color} opacity-90`} />
+                        </div>
+                        <div className="overflow-hidden min-w-0 flex-1">
+                          <p className="font-semibold text-gray-900 capitalize text-sm lg:text-base truncate">
+                            {displayTitle}
+                          </p>
+                          <div className="flex flex-wrap items-center gap-1 sm:gap-2 text-[11px] sm:text-xs font-medium text-gray-500 mt-1">
+                            <span className="whitespace-nowrap">
+                              {formatDateDDMM(txn.createdAt)} • {formatTime12h(txn.createdAt)}
                             </span>
-                          </>
+                            {displayId && (
+                              <>
+                                <span className="w-1 h-1 bg-gray-300 rounded-full hidden sm:inline-block"></span>
+                                <span className="font-mono bg-gray-100 px-1.5 py-0.5 rounded text-gray-600 truncate max-w-[90px] sm:max-w-[120px] lg:max-w-[200px]">
+                                  {displayId}
+                                </span>
+                              </>
+                            )}
+                            {isFoodOrder && txn.paymentMethod && (
+                              <span className="hidden sm:inline-block bg-orange-50 text-orange-700 px-1.5 py-0.5 rounded text-[10px] font-bold uppercase border border-orange-100">
+                                {txn.paymentMethod === 'credits' ? '👛 Credits' : txn.paymentMethod === 'partial' ? '💳+👛 Partial' : '💳 Online'}
+                              </span>
+                            )}
+                          </div>
+                          {refundLabel && (
+                            <p className="text-[11px] text-teal-700 font-semibold mt-1 bg-teal-50 px-2 py-0.5 rounded-md inline-block border border-teal-100">
+                              {refundLabel}
+                            </p>
+                          )}
+                          {isFoodOrder && txn.cancellationReason && (
+                            <p className="text-[10px] text-gray-400 italic mt-0.5">
+                              Reason: "{txn.cancellationReason}"
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                      <div className="text-right shrink-0 ml-2 sm:ml-4">
+                        <p className="font-bold text-gray-900 text-base sm:text-lg">₹{txn.finalAmount || txn.amount || 0}</p>
+                        {isRefunded && txn.refundAmount > 0 && (
+                          <p className="text-[10px] text-teal-600 font-semibold">↩ ₹{txn.refundAmount} refunded</p>
                         )}
+                        <span className={`inline-block mt-1 px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] uppercase font-bold tracking-wider border ${getStatusStyles(txn.status)}`}>
+                          {txn.status || 'Success'}
+                        </span>
                       </div>
                     </div>
                   </div>
-                  <div className="text-right shrink-0 ml-2 sm:ml-4">
-                    <p className="font-bold text-gray-900 text-base sm:text-lg">₹{txn.finalAmount || txn.amount || 0}</p>
-                    <span className={`inline-block mt-1 px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] uppercase font-bold tracking-wider border ${getStatusStyles(txn.status)}`}>
-                      {txn.status || 'Success'}
-                    </span>
-                  </div>
-                </div>
-              );
-            })}
+                );
+              })}
             </div>
           </div>
           {renderPagination(paymentsPage, paymentTotalPages, setPaymentsPage, isPaymentsReFetching)}
@@ -329,6 +371,7 @@ const BookingCredits = () => {
     <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden animate-fadeIn">
       <div className="p-6 border-b border-gray-100 flex justify-between items-center">
         <h2 className="font-bold text-xl text-gray-800">Credit Point History</h2>
+        <p className="text-xs text-gray-400 font-medium">Earned · Redeemed · Refunded</p>
       </div>
       
       {isHistoryFetching && !isHistoryReFetching ? (
@@ -337,34 +380,68 @@ const BookingCredits = () => {
         <>
           <div className="overflow-hidden hide-scrollbar">
             <div className={`w-full divide-y divide-gray-50 transition-opacity duration-300 ${isHistoryReFetching ? 'opacity-50' : 'opacity-100'}`}>
-              {creditHistoryData.map((item) => (
-                <div key={item._id} className="p-4 lg:px-6 hover:bg-gray-50/80 transition flex items-center justify-between group">
-                <div className="flex flex-1 items-center gap-3 sm:gap-4 min-w-0">
-                  <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center shrink-0 ${item.points > 0 ? 'bg-green-100' : 'bg-red-100'} group-hover:scale-105 transition-transform`}>
-                    <Icon name={item.points > 0 ? 'UpArrow' : 'DownArrow'} className={`w-4 h-4 sm:w-5 sm:h-5 ${item.points > 0 ? 'text-green-600' : 'text-red-600'}`} />
+              {creditHistoryData.map((item) => {
+                const isPositive = item.points > 0;
+                
+                let displayTitle = item.bookingId?.booking_name || item.remarks || 'Credit Transaction';
+                if (item.source === 'CANCELLATION_CREDIT_RESTORE') {
+                  displayTitle = `Restored Redeemed Credits (${item.bookingId?.booking_name || 'Booking'})`;
+                } else if (item.source === 'CANCELLATION_POINTS_REVOKED') {
+                  displayTitle = `Revoked Earned Credits (${item.bookingId?.booking_name || 'Booking'})`;
+                } else if (item.source === 'CANCELLATION_REFUND') {
+                  displayTitle = `Cancellation Refund Credits (${item.bookingId?.booking_name || 'Booking'})`;
+                } else if (item.source === 'BOOKING_DISCOUNT') {
+                  displayTitle = `Redeemed for Booking (${item.bookingId?.booking_name || 'Booking'})`;
+                } else if (item.source === 'BOOKING_PAYMENT') {
+                  displayTitle = `Earned Cashback (${item.bookingId?.booking_name || 'Booking'})`;
+                } else if (item.source === 'FOOD_ORDER_PAYMENT') {
+                  displayTitle = `Earned Cashback · Food Order`;
+                } else if (item.source === 'ADMIN_GRANT' && item.remarks?.includes('cancelled food order')) {
+                  displayTitle = `Food Order Refund · Wallet Credits`;
+                }
+
+                let badgeText = item.status || 'PROCESSED';
+                if (item.source === 'CANCELLATION_CREDIT_RESTORE') badgeText = 'RESTORED';
+                else if (item.source === 'CANCELLATION_POINTS_REVOKED') badgeText = 'REVOKED';
+                else if (item.source === 'CANCELLATION_REFUND') badgeText = 'REFUNDED';
+                else if (item.source === 'BOOKING_DISCOUNT') badgeText = 'REDEEMED';
+                else if (item.source === 'FOOD_ORDER_PAYMENT') badgeText = 'FOOD CASHBACK';
+                else if (item.source === 'ADMIN_GRANT') badgeText = 'FOOD REFUND';
+
+                return (
+                  <div key={item._id} className="p-4 lg:px-6 hover:bg-gray-50/80 transition flex items-center justify-between group">
+                    <div className="flex flex-1 items-center gap-3 sm:gap-4 min-w-0">
+                      <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center shrink-0 ${isPositive ? 'bg-green-100' : 'bg-red-100'} group-hover:scale-105 transition-transform`}>
+                        <Icon name={isPositive ? 'UpArrow' : 'DownArrow'} className={`w-4 h-4 sm:w-5 sm:h-5 ${isPositive ? 'text-green-600' : 'text-red-600'}`} />
+                      </div>
+                      <div className="overflow-hidden min-w-0 flex-1">
+                        <p className="font-semibold text-gray-900 text-sm lg:text-base truncate">
+                          {displayTitle}
+                        </p>
+                        <p className="text-[11px] sm:text-xs font-medium text-gray-500 mt-1 truncate">
+                          {formatDateDDMM(item.createdAt)} • {formatTime12h(item.createdAt)}
+                          {item.remarks && item.remarks !== displayTitle && (
+                            <span className="text-gray-400 block text-[10px] mt-0.5 truncate">{item.remarks}</span>
+                          )}
+                        </p>
+                        {(item.bookingId || (item.sourceId && item.sourceId.booking_type)) && (
+                          <button onClick={() => setSelectedBooking(item.bookingId || item.sourceId)} className="text-teal-600 text-[11px] sm:text-xs font-semibold hover:underline mt-1 sm:mt-1.5 inline-block">
+                            View Source Details
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                    <div className="text-right shrink-0 ml-2 sm:ml-4">
+                      <p className={`font-bold text-base sm:text-lg lg:text-xl ${isPositive ? 'text-green-600' : 'text-red-600'}`}>
+                        {isPositive ? '+' : ''}{item.points}
+                      </p>
+                      <span className={`inline-block mt-1 px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] uppercase font-bold tracking-wider border ${getStatusStyles(badgeText)}`}>
+                        {badgeText}
+                      </span>
+                    </div>
                   </div>
-                  <div className="overflow-hidden min-w-0 flex-1">
-                    <p className="font-semibold text-gray-900 text-sm lg:text-base truncate">
-                      {item.bookingId?.booking_name || item.remarks || 'Credit Reward'}
-                    </p>
-                    <p className="text-[11px] sm:text-xs font-medium text-gray-500 mt-1 truncate">
-                      {formatDateDDMM(item.createdAt)} • {formatTime12h(item.createdAt)}
-                    </p>
-                    {(item.bookingId || (item.sourceId && item.sourceId.booking_type)) && (
-                      <button onClick={() => setSelectedBooking(item.bookingId || item.sourceId)} className="text-teal-600 text-[11px] sm:text-xs font-semibold hover:underline mt-1 sm:mt-1.5 inline-block">
-                        View Source Details
-                      </button>
-                    )}
-                  </div>
-                </div>
-                <div className="text-right shrink-0 ml-2 sm:ml-4">
-                  <p className={`font-bold text-base sm:text-lg lg:text-xl ${item.points > 0 ? 'text-green-600' : 'text-gray-900'}`}>
-                    {item.points > 0 ? '+' : ''}{item.points}
-                  </p>
-                  <p className="text-gray-400 text-[9px] sm:text-[10px] uppercase font-bold tracking-wider mt-1">{item.status || 'Processed'}</p>
-                </div>
-              </div>
-            ))}
+                );
+              })}
             </div>
           </div>
           {renderPagination(creditsPage, creditTotalPages, setCreditsPage, isHistoryReFetching)}
@@ -404,7 +481,7 @@ const BookingCredits = () => {
           <div className="flex overflow-x-auto hide-scrollbar mb-8 bg-white p-1.5 rounded-xl border border-gray-100 shadow-sm w-fit max-w-full">
             {[
               { id: 'overview', label: 'Overview', icon: 'Home' },
-              { id: 'payments', label: 'Payment History', icon: 'Bookings' },
+              { id: 'payments', label: 'All Payments', icon: 'Bookings' },
               { id: 'credits', label: 'Credit History', icon: 'Coins' }
             ].map(tab => (
               <button

@@ -185,6 +185,20 @@ const TableCard = ({ table, zoneName, onEdit, onDelete, onToggleAvailability, is
         </span>
       </div>
 
+      {/* Description */}
+      {table.description && (
+        <div className="mb-2 text-xs text-slate-500">
+          <p className="line-clamp-2 italic">"{table.description}"</p>
+        </div>
+      )}
+
+      {/* Price */}
+      {table.price > 0 && (
+        <div className="mb-3 text-sm font-bold text-slate-700">
+          ₹{table.price.toLocaleString('en-IN')}
+        </div>
+      )}
+
       {/* Zone Badge */}
       {zoneName && zoneName !== '—' && (
         <div className="mb-3">

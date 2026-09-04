@@ -554,70 +554,68 @@ const EventBookingConfirmPage = () => {
 
                 {event?.ticketTiers?.length > 0 && (
                   <div className="mt-5 rounded-2xl bg-white p-4">
-                    {/* A radio group needs a grouping element and a name, or each option is
-                        announced in isolation with no idea what is being chosen. */}
                     <fieldset className="border-0 p-0">
-                      <legend className="mb-3 text-sm text-slate-500">Ticket Category</legend>
-                      <div className="flex flex-col gap-2">
+                      <legend className="mb-4 text-lg font-bold text-slate-900">Ticket Category</legend>
+                      <div className="flex flex-col gap-4">
                         {event.ticketTiers.map((tier) => {
-                          // Ascending by threshold, so a tier with several group sizes (e.g.
-                          // 4+, 8+, 15+) lists every one of them — showing only the cheapest
-                          // hid every other group size a host had configured.
                           const tierOffers = (
                             Array.isArray(tier.groupingOffers) ? tier.groupingOffers : []
                           )
                             .slice()
                             .sort((a, b) => Number(a.people || 0) - Number(b.people || 0));
 
+                          const isSelected = ticketCategory === tier.categoryName;
+
                           return (
-                            <label
-                              // Keyed on _id where available: two tiers can share a display name,
-                              // which would collide as a React key.
+                            <div
                               key={tier._id || tier.categoryName}
-                              className={`flex flex-col gap-1 rounded-xl border p-3 transition focus-within:ring-2 focus-within:ring-[#0d9488] focus-within:ring-offset-2 ${
+                              onClick={() => {
+                                if (!hasReservedEvent) setTicketCategory(tier.categoryName);
+                              }}
+                              className={`flex flex-col rounded-xl border p-5 transition ${
                                 hasReservedEvent
                                   ? 'cursor-not-allowed opacity-60'
-                                  : 'cursor-pointer hover:border-[#0d9488]/30'
-                              } ${
-                                ticketCategory === tier.categoryName
-                                  ? 'border-[#0d9488] bg-teal-50/50'
-                                  : 'border-slate-200'
-                              }`}
+                                  : 'cursor-pointer hover:border-slate-300'
+                              } ${isSelected ? 'border-[#0d9488] bg-teal-50/20' : 'border-slate-200'}`}
                             >
-                              <div className="flex items-center justify-between">
-                                <div className="flex items-center gap-3">
-                                  <input
-                                    type="radio"
-                                    name="ticketCategory"
-                                    value={tier.categoryName}
-                                    checked={ticketCategory === tier.categoryName}
-                                    onChange={() => setTicketCategory(tier.categoryName)}
-                                    disabled={hasReservedEvent}
-                                    className="h-4 w-4 accent-[#0d9488]"
-                                  />
-                                  <span className="font-medium text-slate-800">
-                                    {tier.categoryName}
+                              <div className="flex flex-col gap-2">
+                                <h3 className="text-lg font-bold text-slate-900">{tier.categoryName}</h3>
+                                <div className="flex items-center justify-between">
+                                  <span className="text-[1.35rem] text-slate-800">
+                                    {formatCurrency(tier.price)}
                                   </span>
+                                  <button
+                                    type="button"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      setTicketCategory(tier.categoryName);
+                                    }}
+                                    disabled={hasReservedEvent}
+                                    className={`px-8 py-2.5 text-sm font-bold uppercase rounded-md transition-colors border ${
+                                      isSelected
+                                        ? 'bg-[#0d9488] text-white border-[#0d9488]'
+                                        : 'bg-[#f4f4f5] text-[#0d9488] border-transparent hover:bg-[#e4e4e7]'
+                                    }`}
+                                  >
+                                    {isSelected ? 'ADDED' : 'ADD'}
+                                  </button>
                                 </div>
-                                <span className="text-sm font-semibold text-slate-900">
-                                  {formatCurrency(tier.price)}
-                                </span>
                               </div>
+
                               {(tier.description || tier.perks?.length > 0) && (
-                                <div className="pl-7">
-                                  <TierPerksList
-                                    description={tier.description}
-                                    perks={tier.perks}
-                                  />
-                                </div>
+                                <>
+                                  <div className="my-4 border-t border-slate-100" />
+                                  <div className="text-sm text-slate-600">
+                                    <TierPerksList
+                                      description={tier.description}
+                                      perks={tier.perks}
+                                    />
+                                  </div>
+                                </>
                               )}
-                              {/* Without this, the only way to discover a category has group
-                                  pricing was to have already picked enough seats and watch the
-                                  summary total drop — a savings claim buyers should see before
-                                  they choose seats, not after. Lists every threshold the host
-                                  configured, not just the cheapest. */}
+
                               {tierOffers.length > 0 && (
-                                <ul className="pl-7 space-y-0.5">
+                                <ul className="mt-3 space-y-0.5">
                                   {tierOffers.map((offer, offerIndex) => (
                                     <li
                                       key={`${tier._id || tier.categoryName}-offer-${offerIndex}`}
@@ -636,7 +634,7 @@ const EventBookingConfirmPage = () => {
                                   ))}
                                 </ul>
                               )}
-                            </label>
+                            </div>
                           );
                         })}
                       </div>

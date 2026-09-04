@@ -136,11 +136,15 @@ export const baseQueryWithAuth = async (args, api, extraOptions) => {
       api.dispatch(setAccessToken(refreshResult.data.token));
       // Retry the original query with the new access token
       result = await baseQuery(args, api, extraOptions);
-    } else {
+    } else if (refreshResult.error && (refreshResult.error.status === 401 || refreshResult.error.status === 403 || refreshResult.error.status === 404)) {
       // Capture authentication status before dispatching logout (which synchronously clears it)
       const wasAuthenticated = api.getState().auth?.isAuthenticated;
-      // Refresh token failed, log out the user
+      // Refresh token failed explicitly, log out the user
       await performForcedLogout(wasAuthenticated, 'Your session has expired. Please login again to continue.');
+    } else {
+      // Server is likely down or a network error occurred. Do NOT log the user out.
+      // We just pass the original result (or the refresh error) along so the app can handle it gracefully.
+      console.warn('Refresh token request failed due to a network or server error. Preserving session.');
     }
   }
 

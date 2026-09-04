@@ -299,6 +299,7 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
     { title: 'My Events', icon: <Icon name="MyCreditsWhite" className={iconClassRounded} />, path: '/booking/my-events', activePaths: ['/booking/my-events', '/booking/events/detail', '/booking/events/create', '/booking/events/edit'] },
     { divider: true, label: 'Finance' },
     { title: 'My Credits', icon: <Icon name="MyCreditsWhite" className={iconClassRounded} />, path: '/booking/credits' },
+    { title: 'Wallet', icon: <Icon name="WalletWhite" className={iconClassRounded} />, path: '/booking/wallet' },
     { title: 'My Subscription', icon: <Icon name="MySubscription" className={iconClassRounded} />, path: '/booking/subscription' },
     { title: 'My Orders', icon: <Icon name="FoodOrdersWebp" className={iconClassRounded} />, path: '/booking/food-orders' },
     { title: 'Gift Vouchers', icon: <Icon name="GiftWhite" className={iconClassRounded} />, path: '/booking/gift' },

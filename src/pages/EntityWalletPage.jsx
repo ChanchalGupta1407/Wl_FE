@@ -37,7 +37,10 @@ const EntityWalletPage = () => {
   const [isCashoutModalOpen, setIsCashoutModalOpen] = useState(false);
   const [cashoutAmount, setCashoutAmount] = useState('');
 
-  const balance = (walletData?.entityWalletBalance || 0);
+  const balance = txData?.walletBalance || walletData?.entityWalletBalance || 0;
+  const lockedBalance = txData?.lockedBalance || 0;
+  const availableBalance = txData?.availableBalance || balance;
+
   const cashoutFrequency = walletData?.cashoutFrequency || 'Manual';
   const lastCashoutDate = walletData?.lastCashoutDate;
   const transactions = txData?.data || [];
@@ -70,8 +73,8 @@ const EntityWalletPage = () => {
       return;
     }
 
-    if (parseFloat(cashoutAmount) > (balance / 100)) {
-      toastService.error('Insufficient balance');
+    if (parseFloat(cashoutAmount) > (availableBalance / 100)) {
+      toastService.error(`Insufficient available balance (Max: ${fmtINR(availableBalance)})`);
       return;
     }
 
@@ -86,11 +89,11 @@ const EntityWalletPage = () => {
   };
 
   // Calculate aggregate stats from transactions
-  const purchaseTxs = transactions.filter((t) => t.type === 'purchase');
-  const totalNetEarned = purchaseTxs.reduce((sum, t) => sum + (t.amount || 0), 0);
+  const creditTxs = transactions.filter((t) => t.type === 'purchase' || t.type === 'event_ticket');
+  const totalNetEarned = creditTxs.reduce((sum, t) => sum + (t.amount || 0), 0);
 
   // Commission info is on the populated platformRevenueTransactionId field
-  const totalCommission = purchaseTxs.reduce((sum, t) => {
+  const totalCommission = creditTxs.reduce((sum, t) => {
     const rev = t.platformRevenueTransactionId;
     if (rev && typeof rev === 'object') {
       return sum + (rev.platformCommission || 0);
@@ -115,17 +118,20 @@ const EntityWalletPage = () => {
       key: 'type',
       label: 'Type',
       render: (type, row) => {
-        if (type === 'purchase') {
+        if (type === 'purchase' || type === 'event_ticket') {
           const rev = row.platformRevenueTransactionId;
-          if (rev && rev.sourceType) {
+          let sourceLabel = 'Booking / F&B / QR';
+          if (type === 'event_ticket') {
+            sourceLabel = 'Event Ticket';
+          } else if (rev && rev.sourceType) {
             const sourceMap = {
               Booking: 'Booking',
               FoodOrder: 'F&B',
               QRPayment: 'QR Code Payment'
             };
-            return <span className={`px-2 py-0.5 rounded-full text-xs font-medium bg-teal-50 text-teal-700`}>{sourceMap[rev.sourceType] || 'Booking / F&B / QR'}</span>;
+            sourceLabel = sourceMap[rev.sourceType] || sourceLabel;
           }
-          return <span className={`px-2 py-0.5 rounded-full text-xs font-medium bg-teal-50 text-teal-700`}>Booking / F&B / QR</span>;
+          return <span className={`px-2 py-0.5 rounded-full text-xs font-medium bg-teal-50 text-teal-700`}>{sourceLabel}</span>;
         }
 
         const cfg = {
@@ -141,7 +147,7 @@ const EntityWalletPage = () => {
       key: 'amount',
       label: 'Net Payout',
       render: (amount, row) => {
-        const isCredit = row.type === 'purchase';
+        const isCredit = row.type === 'purchase' || row.type === 'event_ticket';
         return (
           <span className={`font-bold text-sm ${isCredit ? 'text-green-600' : 'text-red-500'}`}>
             {isCredit ? '+' : '-'}{fmtINR(Math.abs(amount))}
@@ -186,7 +192,15 @@ const EntityWalletPage = () => {
     {
       key: 'status',
       label: 'Status',
-      render: (status) => {
+      render: (status, row) => {
+        if (row.type === 'event_ticket') {
+          const isLocked = row.lockedUntil && new Date(row.lockedUntil) > new Date();
+          return (
+            <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${isLocked ? 'bg-orange-100 text-orange-800' : 'bg-green-100 text-green-700'}`}>
+              {isLocked ? 'Locked (T+7)' : 'Available'}
+            </span>
+          );
+        }
         const cls = status === 'completed' ? 'bg-green-100 text-green-700' : status === 'pending' ? 'bg-yellow-100 text-yellow-700' : 'bg-red-100 text-red-700';
         return <span className={`px-2 py-0.5 rounded-full text-xs ${cls}`}>{status}</span>;
       },
@@ -211,9 +225,9 @@ const EntityWalletPage = () => {
           <div className="flex flex-col items-start md:items-end w-full md:w-auto">
             <Button
               onClick={() => setIsCashoutModalOpen(true)}
-              disabled={isCashoutDisabled || balance <= 0}
+              disabled={isCashoutDisabled || availableBalance <= 0}
               className={`w-full sm:w-auto px-6 py-3 text-base font-bold rounded-xl flex items-center justify-center gap-2 ${
-                isCashoutDisabled || balance <= 0
+                isCashoutDisabled || availableBalance <= 0
                   ? 'bg-gray-400 cursor-not-allowed text-white'
                   : 'bg-teal-600 hover:bg-teal-700 text-white shadow-md'
               }`}
@@ -228,11 +242,14 @@ const EntityWalletPage = () => {
         </div>
 
         {/* Stat Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-          <StatCard label="Available Balance" value={fmtINR(balance)} sub={cashoutFrequency !== 'Manual' ? cashoutFrequency + ' Cashout' : 'Ready to cashout'} icon="Wallet" />
-          <StatCard label="Total Net Earned" value={fmtINR(totalNetEarned)} sub="After platform fees" icon="RevenueEnhancement" />
-          <StatCard label="Platform Fees Deducted" value={fmtINR(totalCommission)} sub="Commission charged" icon="Coins" />
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
+          <StatCard label="Total Balance" value={fmtINR(balance)} sub="Lifetime current balance" icon="Wallet" />
+          <StatCard label="Locked Funds" value={fmtINR(lockedBalance)} sub="Events pending T+7" icon="Lock" />
+          <StatCard label="Available to Withdraw" value={fmtINR(availableBalance)} sub={cashoutFrequency !== 'Manual' ? cashoutFrequency + ' Cashout' : 'Ready to cashout'} icon="MoneyBag" />
+          
           <StatCard label="Total Gross Revenue" value={fmtINR(totalGross)} sub="Before platform fees" icon="CreditCardUsage" />
+          <StatCard label="Platform Fees Deducted" value={fmtINR(totalCommission)} sub="Commission charged" icon="Coins" />
+          <StatCard label="Total Net Earned" value={fmtINR(totalNetEarned)} sub="After platform fees" icon="RevenueEnhancement" />
         </div>
 
         {/* Filter */}
@@ -244,6 +261,7 @@ const EntityWalletPage = () => {
           >
             <option value="">All Transactions</option>
             <option value="purchase">Earnings Only</option>
+            <option value="event_ticket">Event Tickets</option>
             <option value="cashout">Cashouts Only</option>
           </select>
         </div>

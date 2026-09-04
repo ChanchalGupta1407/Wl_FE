@@ -23,7 +23,9 @@ import {
   useCreateAdminEventMutation,
   useCreateEventMutation,
   useUpdateEventMutation,
+  useCreateEventFeeOrderMutation,
 } from '../../store/services/eventApi';
+import { useEventPayment } from '../../hooks/useEventPayment';
 import { EVENT_FORM_CATEGORY_OPTIONS } from './eventConstants';
 import { parseParticipantFaq, getTimeZoneParts } from './eventPageUtils';
 import CouponManager from './components/CouponManager';
@@ -360,6 +362,7 @@ const buildEventFormState = ({
   venueId: editEvent?.venueId || workspaceId || (isEntityRole ? currentUser?.entity_id : '') || '',
   visibility: editEvent?.visibility || 'public',
   allowBroadcast: editEvent?.allowBroadcast ?? true,
+  termsAccepted: false,
 });
 
 const CreateEvent = ({ role = 'professional' }) => {
@@ -412,11 +415,13 @@ const CreateEvent = ({ role = 'professional' }) => {
   const [updateEvent, { isLoading: isUpdating }] = useUpdateEventMutation();
   const [adminUpdateEvent, { isLoading: isAdminUpdating }] = useAdminUpdateEventMutation();
   const [uploadFile, { isLoading: isUploadingImages }] = useUploadFileMutation();
+  const [createEventFeeOrder, { isLoading: isCreatingFeeOrder }] = useCreateEventFeeOrderMutation();
+  const { openRazorpayCheckout } = useEventPayment();
 
   // Single in-flight flag for the submit button: it drives the disabled state, aria-busy and the
   // pending label, so they can never disagree.
   const isSubmitting =
-    isCreating || isAdminCreating || isUpdating || isAdminUpdating || isUploadingImages;
+    isCreating || isAdminCreating || isUpdating || isAdminUpdating || isUploadingImages || isCreatingFeeOrder;
   const { data: editEventResponse, isLoading: isEditEventLoading } = useGetEventByIdQuery(
     routeEditEventId,
     {
@@ -1434,6 +1439,44 @@ const CreateEvent = ({ role = 'professional' }) => {
         return;
       }
 
+      if (!isAdminRole) {
+        if (!formData.termsAccepted) {
+          toastService.error('Please accept the Terms and Conditions to proceed.');
+          return;
+        }
+        
+        // Initiate Payment for Event Creation
+        const orderRes = await createEventFeeOrder().unwrap();
+        const orderObj = orderRes?.order || orderRes?.data?.order;
+        
+        if (orderObj) {
+          const paymentResult = await openRazorpayCheckout({
+            id: orderObj.id,
+            amount: orderObj.amount,
+            currency: orderObj.currency,
+            name: 'Workleisure',
+            description: 'Platform Fee for Event Creation',
+            prefill: {
+              name: currentUser?.name || '',
+              email: currentUser?.email || '',
+              contact: currentUser?.phone || currentUser?.contact_no || '',
+            }
+          });
+          
+          if (!paymentResult || !paymentResult.paymentId) {
+            throw new Error('Payment was not completed');
+          }
+          
+          eventPayload.platformFeePaymentId = paymentResult.paymentId;
+          eventPayload.razorpay_payment_id = paymentResult.paymentId;
+          eventPayload.razorpay_order_id = paymentResult.orderId;
+          eventPayload.razorpay_signature = paymentResult.signature;
+          eventPayload.termsAccepted = true;
+        } else {
+          throw new Error('Failed to initialize payment');
+        }
+      }
+
       const createMutation = isAdminRole ? createAdminEvent : createEvent;
       const res = await createMutation(eventPayload).unwrap();
       const createdEvent = res?.data || res;
@@ -1979,6 +2022,40 @@ const CreateEvent = ({ role = 'professional' }) => {
                 cardClass={cardClass}
               />
             </div>
+
+            {!isAdminRole && !isEditMode && (
+              <div className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-4 shadow-sm">
+                <div className="flex items-start gap-3">
+                  <div className="flex h-5 items-center">
+                    <input
+                      type="checkbox"
+                      id="termsAccepted"
+                      name="termsAccepted"
+                      checked={formData.termsAccepted || false}
+                      onChange={(e) =>
+                        setFormData((prev) => ({
+                          ...prev,
+                          termsAccepted: e.target.checked,
+                        }))
+                      }
+                      className="h-4 w-4 rounded border-slate-300 text-[#0d9488] focus:ring-[#0d9488]"
+                    />
+                  </div>
+                  <div className="text-sm text-slate-700">
+                    <label htmlFor="termsAccepted" className="font-semibold text-slate-900 cursor-pointer">
+                      I accept the Event Hosting Terms & Conditions
+                    </label>
+                    <div className="mt-2 space-y-1 text-slate-600">
+                      <p>• A <strong>10% platform commission</strong> will be deducted from total ticket sales.</p>
+                      <p>• A one-time platform fee of <strong>₹99</strong> is required to publish this event.</p>
+                      <p>• Ticket sale funds will remain locked until the event is completed.</p>
+                      <p>• Your remaining amount will be available for withdrawal <strong>7 days</strong> after the event ends (T+7).</p>
+                      <p>• You are responsible for providing correct event details and fulfilling the event as promised.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
 
             <div className="mt-3 flex flex-col gap-3 pt-2 sm:flex-row sm:justify-end">
               <Button

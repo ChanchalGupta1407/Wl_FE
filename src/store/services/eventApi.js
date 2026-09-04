@@ -38,6 +38,13 @@ export const eventApi = api.injectEndpoints({
       invalidatesTags: ['Events'],
     }),
 
+    createEventFeeOrder: builder.mutation({
+      query: () => ({
+        url: '/payment/create-event-creation-order',
+        method: 'POST',
+      }),
+    }),
+
     updateEvent: builder.mutation({
       query: ({ eventId, ...patch }) => ({
         url: `/events/${eventId}`,
@@ -386,12 +393,13 @@ export const eventApi = api.injectEndpoints({
 export const {
   useGetEventsQuery,
   useGetEventByIdQuery,
+  useGetMyEventsQuery,
   useCreateEventMutation,
+  useCreateEventFeeOrderMutation,
   useUpdateEventMutation,
   useAddEventHighlightsMutation,
   useRequestEventChangeMutation,
   useRegisterForEventMutation,
-  useGetMyEventsQuery,
   useGetVenuePendingEventsQuery,
   useApproveVenueEventMutation,
   useRejectVenueEventMutation,

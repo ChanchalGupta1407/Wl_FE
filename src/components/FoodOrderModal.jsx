@@ -327,9 +327,9 @@ const FoodOrderModal = () => {
           handler: async function (response) {
             try {
               await verifyPayment({
-                razorpay_order_id: response.razorpay_order_id,
-                razorpay_payment_id: response.razorpay_payment_id,
-                razorpay_signature: response.razorpay_signature,
+                orderId: response.razorpay_order_id,
+                paymentId: response.razorpay_payment_id,
+                signature: response.razorpay_signature,
                 foodOrderId: foodOrderId,
               }).unwrap();
 

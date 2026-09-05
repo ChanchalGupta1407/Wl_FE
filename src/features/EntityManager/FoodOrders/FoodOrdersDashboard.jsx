@@ -163,8 +163,8 @@ const FoodOrdersDashboard = () => {
           onClose={() => setIsRejectModalOpen(false)}
           onConfirm={confirmRejectOrder}
           title="Reject Order"
-          message="Are you sure you want to reject this order? Any payments (Razorpay or Credits) will be automatically refunded to the customer. This action cannot be undone."
-          confirmButtonText={isCancelling ? 'Rejecting...' : 'Reject & Refund Order'}
+          message="Are you sure you want to reject this order? The customer will receive a notification to choose their preferred refund method (Original Payment or Wallet Credits). This action cannot be undone."
+          confirmButtonText={isCancelling ? 'Rejecting...' : 'Reject Order'}
           confirmButtonClass="bg-red-600 hover:bg-red-700"
         >
           <div className="mt-4">

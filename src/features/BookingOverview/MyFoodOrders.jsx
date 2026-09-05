@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import {
   useGetMyFoodOrdersQuery,
   useCancelFoodOrderMutation,
+  useClaimFoodOrderRefundMutation,
 } from '@/store/services/foodOrderApi';
 import { useGetUserCreditBalanceQuery } from '@/store/services/bookingApi';
 import { openFoodModal, addToCart } from '@/store/slices/foodOrderSlice';
@@ -21,6 +22,7 @@ const STATUS_CONFIG = {
   READY: { label: 'Ready', color: '#22c55e', bg: '#dcfce7', step: 4, icon: 'StarFilled' },
   DELIVERED: { label: 'Delivered', color: '#6b7280', bg: '#f3f4f6', step: 5, icon: 'CheckCircle' },
   CANCELLED: { label: 'Cancelled', color: '#ef4444', bg: '#fee2e2', step: 0, icon: 'BookingCancelled' },
+  REJECTED: { label: 'Rejected', color: '#ef4444', bg: '#fee2e2', step: 0, icon: 'BookingCancelled' },
   REFUNDED: { label: 'Refunded', color: '#0ea5e9', bg: '#e0f2fe', step: 0, icon: 'Audit' },
 };
 
@@ -40,10 +42,13 @@ const MyFoodOrders = () => {
   const [cancellingOrder, setCancellingOrder] = useState(null);
   const [cancelReason, setCancelReason] = useState('Ordered by mistake');
   const [customReason, setCustomReason] = useState('');
+  // Customer cancellation forces credits. Refund mode is used only for claim refund choice
   const [refundMode, setRefundMode] = useState('original');
   const [viewingRefundOrder, setViewingRefundOrder] = useState(null);
+  const [claimRefundOrder, setClaimRefundOrder] = useState(null);
 
   const [cancelFoodOrder, { isLoading: isCancelling }] = useCancelFoodOrderMutation();
+  const [claimFoodOrderRefund, { isLoading: isClaimingRefund }] = useClaimFoodOrderRefundMutation();
 
   useEffect(() => {
     if (data?.orders) {
@@ -69,7 +74,7 @@ const MyFoodOrders = () => {
   const activeOrders = useMemo(
     () =>
       allOrders.filter(
-        (o) => !['DELIVERED', 'CANCELLED', 'REFUNDED'].includes(o.status) && isToday(o.createdAt),
+        (o) => !['DELIVERED', 'CANCELLED', 'REJECTED', 'REFUNDED'].includes(o.status) && isToday(o.createdAt),
       ),
     [allOrders],
   );
@@ -77,7 +82,7 @@ const MyFoodOrders = () => {
   const pastOrders = useMemo(
     () =>
       allOrders.filter(
-        (o) => ['DELIVERED', 'CANCELLED', 'REFUNDED'].includes(o.status) || !isToday(o.createdAt),
+        (o) => ['DELIVERED', 'CANCELLED', 'REJECTED', 'REFUNDED'].includes(o.status) || !isToday(o.createdAt),
       ),
     [allOrders],
   );
@@ -108,7 +113,7 @@ const MyFoodOrders = () => {
       const res = await cancelFoodOrder({
         id: cancellingOrder._id,
         reason: finalReason,
-        refundMode,
+        refundMode: 'credits', // Backend enforces this anyway
       }).unwrap();
 
       toastService.success(res.message || 'Order cancelled successfully!');
@@ -117,6 +122,23 @@ const MyFoodOrders = () => {
       refetch();
     } catch (err) {
       toastService.error(err?.data?.message || 'Failed to cancel order.');
+    }
+  };
+
+  const handleClaimRefundSubmit = async () => {
+    if (!claimRefundOrder) return;
+    
+    try {
+      const res = await claimFoodOrderRefund({
+        id: claimRefundOrder._id,
+        refundMode,
+      }).unwrap();
+
+      toastService.success(res.message || 'Refund processed successfully!');
+      setClaimRefundOrder(null);
+      refetch();
+    } catch (err) {
+      toastService.error(err?.data?.message || 'Failed to process refund.');
     }
   };
 
@@ -202,11 +224,15 @@ const MyFoodOrders = () => {
           </span>
           <span className="text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200 text-[10px] font-extrabold uppercase">
             {order.refundStatus === 'processed'
-              ? 'Processed'
+              ? 'Refunded'
               : order.refundStatus === 'pending'
               ? 'Initiated'
               : order.refundStatus === 'failed'
               ? 'Failed'
+              : order.refundStatus === 'pending_user_choice'
+              ? 'Pending Choice'
+              : order.refundStatus === 'none'
+              ? 'No Refund Due'
               : 'Completed'}
           </span>
         </div>
@@ -425,12 +451,24 @@ const MyFoodOrders = () => {
                             onClick={() => {
                               setCancellingOrder(order);
                               setCancelReason('Ordered by mistake');
-                              setRefundMode('original');
                             }}
                             className="px-4 py-2 bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold rounded-xl flex items-center gap-1.5 transition-all"
                           >
                             <Icon name="BookingCancelled" className="w-3.5 h-3.5" />
                             Cancel Order
+                          </button>
+                        )}
+                        {order.status === 'REJECTED' && order.refundStatus === 'pending_user_choice' && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setClaimRefundOrder(order);
+                              setRefundMode('original');
+                            }}
+                            className="px-4 py-2 bg-amber-50 hover:bg-amber-100 text-amber-600 text-xs font-bold rounded-xl flex items-center gap-1.5 transition-all animate-pulse"
+                          >
+                            <span>💸</span>
+                            Claim Refund
                           </button>
                         )}
                       </div>
@@ -599,11 +637,67 @@ const MyFoodOrders = () => {
               )}
             </div>
 
+            {/* 50% Penalty Notice */}
+            <div className="space-y-2">
+              <div className="bg-red-50 border border-red-200 rounded-xl p-3 flex gap-3">
+                <span className="text-red-500 text-lg">⚠️</span>
+                <p className="text-xs text-red-700 leading-relaxed font-medium">
+                  <strong>Cancellation Policy:</strong> If you cancel this order, you will receive only <strong>50%</strong> of the amount paid as a refund. The refund will be credited instantly to your WorkLeisure Credits.
+                </p>
+              </div>
+            </div>
+
+            {/* Actions */}
+            <div className="flex gap-3 pt-2">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setCancellingOrder(null)}
+                className="flex-1 py-3 text-xs font-bold text-slate-600 rounded-xl border-slate-200"
+              >
+                Keep Order
+              </Button>
+              <Button
+                type="button"
+                onClick={handleConfirmCancel}
+                disabled={isCancelling}
+                className="flex-1 py-3 text-xs font-bold bg-red-500 hover:bg-red-600 text-white rounded-xl shadow-md"
+              >
+                {isCancelling ? 'Cancelling...' : 'Confirm Cancel & Refund'}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Claim Refund Modal */}
+      {claimRefundOrder && (
+        <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-fadeIn">
+          <div className="bg-white rounded-3xl p-6 w-full max-w-md shadow-2xl border border-gray-100 space-y-5 animate-scaleIn">
+            <div className="flex items-center justify-between border-b pb-3">
+              <h3 className="text-lg font-bold text-slate-800">Claim Your Refund</h3>
+              <button
+                type="button"
+                onClick={() => setClaimRefundOrder(null)}
+                className="text-slate-400 hover:text-slate-600 text-xl font-bold p-1"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="text-xs text-slate-600 bg-red-50 border border-red-200 rounded-xl p-3 leading-relaxed flex gap-2">
+              <span className="text-red-500">❌</span>
+              <span>
+                Your order <strong>#{claimRefundOrder.orderNumber?.split('-').pop()}</strong> at <strong>{claimRefundOrder.entity?.name}</strong> was rejected because the item or order is unavailable.
+              </span>
+            </div>
+            
+            <p className="text-xs font-medium text-slate-600">
+              You are entitled to a full refund of <strong>₹{claimRefundOrder.finalAmount}</strong>. Please choose how you would like to receive it:
+            </p>
+
             {/* Refund Method */}
             <div className="space-y-2">
-              <label className="text-xs font-bold text-slate-700 block">
-                Refund Destination
-              </label>
               <div className="grid grid-cols-2 gap-3">
                 <button
                   type="button"
@@ -615,10 +709,10 @@ const MyFoodOrders = () => {
                   }`}
                 >
                   <div className="text-xs font-bold flex items-center gap-1.5 mb-1">
-                    <span>💳</span> Original Method
+                    <span>💳</span> Original Payment
                   </div>
                   <p className="text-[10px] text-slate-500 leading-tight">
-                    Razorpay refund back to bank/card (5-7 days)
+                    Refund back to bank/card (4-7 business days)
                   </p>
                 </button>
 
@@ -646,18 +740,18 @@ const MyFoodOrders = () => {
               <Button
                 type="button"
                 variant="outline"
-                onClick={() => setCancellingOrder(null)}
+                onClick={() => setClaimRefundOrder(null)}
                 className="flex-1 py-3 text-xs font-bold text-slate-600 rounded-xl border-slate-200"
               >
-                Keep Order
+                Decide Later
               </Button>
               <Button
                 type="button"
-                onClick={handleConfirmCancel}
-                disabled={isCancelling}
-                className="flex-1 py-3 text-xs font-bold bg-red-500 hover:bg-red-600 text-white rounded-xl shadow-md"
+                onClick={handleClaimRefundSubmit}
+                disabled={isClaimingRefund}
+                className="flex-1 py-3 text-xs font-bold bg-[#20B08E] hover:bg-[#1a8e72] text-white rounded-xl shadow-md"
               >
-                {isCancelling ? 'Cancelling...' : 'Confirm Cancel & Refund'}
+                {isClaimingRefund ? 'Processing...' : 'Claim Refund'}
               </Button>
             </div>
           </div>

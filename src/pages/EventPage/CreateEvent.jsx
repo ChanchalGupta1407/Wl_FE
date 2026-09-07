@@ -719,17 +719,7 @@ const CreateEvent = ({ role = 'professional' }) => {
       return;
     }
 
-    if (
-      (isAdminRole && !['pending approval', 'pending', 'approved'].includes(normalizedStatus)) ||
-      (!isAdminRole && !['pending approval', 'pending'].includes(normalizedStatus))
-    ) {
-      toastService.error(
-        isAdminRole
-          ? 'Only pending or approved upcoming events are editable for admin.'
-          : 'Only pending events are editable.',
-      );
-      handleBackNavigation();
-    }
+
   }, [editEvent, isEditMode, isAdminRole, handleBackNavigation]);
 
   if (isEditMode && !editEvent && (isEditEventLoading || isAdminEditEventLoading)) {

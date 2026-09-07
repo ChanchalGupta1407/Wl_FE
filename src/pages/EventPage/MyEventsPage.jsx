@@ -35,11 +35,7 @@ const getEventGroup = (event, type) => {
 };
 
 const isEditableHostedEvent = (event = {}) => {
-  const normalizedStatus = String(event.status || '').toLowerCase();
-  return (
-    ['pending approval', 'pending'].includes(normalizedStatus) &&
-    getEventDateStatus(event) !== 'past'
-  );
+  return getEventDateStatus(event) !== 'past' && !event.isDeleted;
 };
 
 const EventSummaryCard = ({ event, type, onView, onEdit }) => {

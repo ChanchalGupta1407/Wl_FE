@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useSelector } from 'react-redux';
+import { useSelector, useDispatch } from 'react-redux';
 import { 
   useGetPeopleAtVenueQuery, 
   useCheckInMutation, 
@@ -21,6 +21,7 @@ import { useNavigate } from 'react-router-dom';
 import NetworkingChatOverlay from './NetworkingChatOverlay';
 
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '../BookingOverview/ui/tabs';
+import { setActiveConversation, setWidgetOpen } from '../../store/slices/chatSlice';
 
 const NetworkingTab = ({ venueId, venueName }) => {
   const currentUserId = useSelector((s) => s.auth?.user?.id || s.auth?.user?._id);
@@ -52,6 +53,16 @@ const NetworkingTab = ({ venueId, venueName }) => {
   const [showChatOverlay, setShowChatOverlay] = useState(false);
   const [activeConversationId, setActiveConversationId] = useState(null);
   const navigate = useNavigate();
+  const dispatch = useDispatch();
+
+  const handleChat = (user) => {
+    if (user.conversationId) {
+      dispatch(setActiveConversation(user.conversationId));
+      dispatch(setWidgetOpen(true));
+    } else {
+      dispatch(setWidgetOpen(true));
+    }
+  };
 
   const unreadCount = useSelector(state => {
     if (!activeConversationId) return 0;
@@ -324,6 +335,7 @@ const NetworkingTab = ({ venueId, venueName }) => {
                       user={user} 
                       currentUserId={currentUserId} 
                       onConnect={handleConnect}
+                      onChat={() => handleChat(user)}
                       connectionStatus={user.connectionStatus}
                       isLocalPresence={true}
                     />
@@ -354,6 +366,7 @@ const NetworkingTab = ({ venueId, venueName }) => {
                       user={user} 
                       currentUserId={currentUserId} 
                       onConnect={handleConnect}
+                      onChat={() => handleChat(user)}
                       connectionStatus={user.connectionStatus}
                     />
                   ))

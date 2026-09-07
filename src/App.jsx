@@ -636,6 +636,7 @@ const router = createBrowserRouter([
                   { path: 'food-orders', element: <MyFoodOrders /> },
                   { path: 'my-orders', element: <MyFoodOrders /> },
                   { path: 'networking', element: <NetworkingDashboard /> },
+                  { path: 'wallet', element: <EntityWalletPage /> },
                 ],
               },
             ],

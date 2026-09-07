@@ -343,7 +343,7 @@ const eventPersonas = {
       price: '0',
       pricingType: 'Free',
       venueName: 'Green Workspace Hub',
-      visibility: 'invite-only',
+      visibility: 'invite_only',
       allowBroadcast: false,
     },
     {
@@ -391,7 +391,7 @@ registerSchema('createEvent', {
       category: [faker.helpers.arrayElement(['Networking', 'Workshop', 'Community'])],
       price: isPaid ? String(faker.number.int({ min: 100, max: 2000 })) : '0',
       pricingType: isPaid ? 'Paid' : 'Free',
-      visibility: faker.helpers.arrayElement(['public', 'invite-only']),
+      visibility: faker.helpers.arrayElement(['public', 'invite_only']),
     };
   },
   generateEmail: () => '',

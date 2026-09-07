@@ -57,11 +57,7 @@ const statusClasses = {
 };
 
 const isEditableHostedEvent = (event = {}) => {
-  const normalizedStatus = String(event.status || '').toLowerCase();
-  return (
-    ['pending approval', 'pending'].includes(normalizedStatus) &&
-    getEventDateStatus(event) !== 'past'
-  );
+  return getEventDateStatus(event) !== 'past' && !event.isDeleted;
 };
 
 const isAdminEventEditable = (event = {}) => {
@@ -647,7 +643,7 @@ const EventDetailPage = ({ role = 'professional' }) => {
   const [authModal, setAuthModal] = useState({ open: false, action: '', eventTitle: '' });
   const [showChangeRequestForm, setShowChangeRequestForm] = useState(false);
   const [changeRequestForm, setChangeRequestForm] = useState(() => createEmptyChangeRequestForm());
-  const [requestEventChange, { isLoading: isRequestingChange }] = useRequestEventChangeMutation();
+
   const [uploadFile, { isLoading: isUploadingChangeImages }] = useUploadFileMutation();
   const [addEventHighlights, { isLoading: isAddingHighlights }] = useAddEventHighlightsMutation();
   const [highlightFiles, setHighlightFiles] = useState([]);
@@ -804,15 +800,7 @@ const EventDetailPage = ({ role = 'professional' }) => {
   const visibleCoupons = (event.coupons || []).filter(
     (coupon) => canViewFullCouponDetails || isCouponRedeemable(coupon),
   );
-  const canRequestChange =
-    isHostedView &&
-    String(event.status || '')
-      .trim()
-      .toLowerCase() === 'approved' &&
-    !isPastEvent;
-  const hasPendingChangeRequest = event.changeRequest?.status === 'pending';
-  const hasVisibleChangeRequest =
-    event.changeRequest?.status === 'pending' || event.changeRequest?.status === 'completed';
+
   const updateRequestedFieldValue = (key, value) =>
     setChangeRequestForm((prev) => ({
       ...prev,
@@ -1417,85 +1405,7 @@ const EventDetailPage = ({ role = 'professional' }) => {
                       <p className="mt-2">
                         Venue notes: {event.venueNotes?.trim() || 'No venue notes yet.'}
                       </p>
-                      {hasVisibleChangeRequest && (
-                        <div className="mt-4 rounded-2xl border border-amber-200 bg-white p-4">
-                          <div className="flex items-center justify-between gap-3">
-                            <div>
-                              <p className="font-semibold text-slate-900">
-                                Requested Change Details
-                              </p>
-                              <p className="mt-1 text-xs uppercase tracking-[0.16em] text-slate-600">
-                                User Updated Details
-                              </p>
-                            </div>
-                            <span
-                              className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                                hasPendingChangeRequest
-                                  ? 'bg-amber-100 text-amber-700'
-                                  : 'bg-emerald-100 text-emerald-700'
-                              }`}
-                            >
-                              {hasPendingChangeRequest ? 'Pending Admin Review' : 'Updated'}
-                            </span>
-                          </div>
-                          {/* <p className="mt-4 text-xs font-medium uppercase tracking-[0.14em] text-slate-600">
-                            Requested Fields
-                          </p> */}
-                          {requestedChangeFields.length ? (
-                            <div className="mt-3 grid gap-3">
-                              {requestedChangeFields.map((field) => (
-                                <div
-                                  key={`${event._id}-requested-field-${field.key}`}
-                                  className="rounded-[22px] border border-[#d7e7e4] bg-[#f6fbfb] px-4 py-3 shadow-[0_8px_22px_rgba(15,23,42,0.04)]"
-                                >
-                                  <p className="text-xs font-medium uppercase tracking-[0.2em] text-[#8aa3ad]">
-                                    {field.label}
-                                  </p>
-                                  <p className="mt-1.5 whitespace-pre-line text-sm font-medium text-slate-800">
-                                    {field.value}
-                                  </p>
-                                </div>
-                              ))}
-                            </div>
-                          ) : (
-                            <>
-                              <p className="mt-1 text-sm font-medium text-slate-700">
-                                {event.changeRequest?.sections?.trim() || 'Not specified'}
-                              </p>
-                              <p className="mt-3 whitespace-pre-line text-sm text-slate-700">
-                                {event.changeRequest?.details?.trim() || 'No details shared yet.'}
-                              </p>
-                            </>
-                          )}
-                          {Array.isArray(event.changeRequest?.images) &&
-                            event.changeRequest.images.length > 0 && (
-                              <>
-                                <p className="mt-3 text-xs font-medium uppercase tracking-[0.14em] text-slate-600">
-                                  Requested Images
-                                </p>
-                                <div className="mt-2 grid gap-2 sm:grid-cols-2">
-                                  {event.changeRequest.images.map((imageUrl, index) => (
-                                    <a
-                                      key={`${event._id}-change-request-image-${index + 1}`}
-                                      href={imageUrl}
-                                      target="_blank"
-                                      rel="noreferrer"
-                                      className="overflow-hidden rounded-2xl border border-slate-200 bg-[#f8fffe]"
-                                    >
-                                      <div className="aspect-[4/3] w-full overflow-hidden bg-slate-100">
-                                        <img
-                                          src={imageUrl}
-                                          alt={`Requested change ${index + 1}`}
-                                          className="h-full w-full object-cover"
-                                        />
-                                      </div>
-                                    </a>
-                                  ))}
-                                </div>
-                              </>
-                            )}
-                        </div>
-                      )}
+
                     </div>
                   )}
 
@@ -1510,15 +1420,6 @@ const EventDetailPage = ({ role = 'professional' }) => {
                       </Button>
                     )}
 
-                    {canRequestChange && (
-                      <Button
-                        type="button"
-                        onClick={() => setShowChangeRequestForm((prev) => !prev)}
-                        className="w-full rounded-2xl border border-[#0d9488] bg-white px-6 py-3 !text-[#0d9488] hover:bg-[#f0fdfa]"
-                      >
-                        {hasPendingChangeRequest ? 'View Request Change' : 'Request Change'}
-                      </Button>
-                    )}
 
                     {shouldShowRegistrationCta && !shouldBlockCreatorJoin && (
                       <Button

@@ -39,7 +39,7 @@ const injectedRtkApi = api.injectEndpoints({
         method: 'PUT',
         body: patch,
       }),
-      invalidatesTags: (result, error, { id }) => [{ type: 'Plan', id }],
+      invalidatesTags: ['Plan'],
     }),
     deletePlan: builder.mutation({
       query: (id) => ({

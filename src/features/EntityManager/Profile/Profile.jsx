@@ -8,6 +8,7 @@ import {
   useUpdateEntityDetailsMutation,
   useGenerateEntityQRCodeQuery,
   useDownloadEntityQRCodeMutation,
+  useGenerateOnboardingPaymentLinkMutation,
 } from '@/store/services/entityManagerApi';
 import { useUploadFileMutation } from '@/store/services/api';
 import { RequiredLabel, downloadBase64File } from '../../../../src/utils/helperFunctions';
@@ -43,6 +44,7 @@ const Profile = () => {
   const [showQrCodeModal, setShowQrCodeModal] = useState(false);
   const [qrCodeDataUrl, setQrCodeDataUrl] = useState('');
   const [isProfileImageUploading, setIsProfileImageUploading] = useState(false);
+  const [generatePaymentLink, { isLoading: isGeneratingLink }] = useGenerateOnboardingPaymentLinkMutation();
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const user = useSelector((state) => state.auth.user);
@@ -862,6 +864,46 @@ const Profile = () => {
                   onUpdate={handleUpdateKeyHighlight}
                 />
               </div>
+
+              {/* Active Onboarding Plan */}
+              {entityData?.onboardingPayment?.status === 'completed' && (
+                <div className="mt-0 md:mt-6">
+                  <div className="bg-gradient-to-r from-teal-50 to-white border border-teal-100 rounded-xl p-5 shadow-sm">
+                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                      <div>
+                        <div className="flex items-center gap-2 mb-1">
+                          <h3 className="text-lg font-bold text-teal-900">Active Onboarding Plan</h3>
+                          <span className="bg-teal-100 text-teal-800 text-xs font-bold px-2 py-0.5 rounded-full uppercase">
+                            {entityData.onboardingPayment.plan || 'N/A'}
+                          </span>
+                        </div>
+                        <p className="text-sm text-teal-700">
+                          Expires on: {entityData.onboardingPayment.subscriptionExpiryDate ? new Date(entityData.onboardingPayment.subscriptionExpiryDate).toLocaleDateString('en-GB') : 'N/A'}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        disabled={isGeneratingLink}
+                        onClick={async () => {
+                          try {
+                            const res = await generatePaymentLink(resId).unwrap();
+                            if (res?.paymentLink) {
+                              window.location.href = res.paymentLink + '&upgrade=true';
+                            } else {
+                              toastService.error('Failed to get plan upgrade link');
+                            }
+                          } catch (err) {
+                            toastService.error(err?.data?.message || 'Failed to initiate plan upgrade');
+                          }
+                        }}
+                        className="px-5 py-2 bg-teal-600 text-white text-sm font-bold rounded-lg hover:bg-teal-700 transition-colors shadow-sm whitespace-nowrap disabled:opacity-50"
+                      >
+                        {isGeneratingLink ? 'Loading...' : 'Change / Upgrade Plan'}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
 
               {/* Operating Hours Link Card */}
               <div className="mt-0 md:mt-6">

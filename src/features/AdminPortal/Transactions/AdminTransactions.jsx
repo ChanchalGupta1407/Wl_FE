@@ -58,6 +58,7 @@ const paymentTypeOptions = [
   { value: '', label: 'All Types' },
   { value: 'booking', label: 'Booking' },
   { value: 'event_registration', label: 'Event Registration' },
+  { value: 'event_creation', label: 'Event Creation Fee' },
   { value: 'subscription', label: 'Subscription' },
   { value: 'wallet_topup', label: 'Wallet Top-up' },
 ];

@@ -621,7 +621,11 @@ const SignIn = () => {
           }
 
           if (userRole === 'entity_manager') {
-            navigate(isNewUser ? '/entity-manager/profile' : '/entity-manager');
+            if (isNewUser) {
+              navigate('/entity-manager/profile', { state: { fromLogin: true } });
+            } else {
+              navigate('/entity-manager');
+            }
           } else if (userRole === 'referral_partner') {
             navigate('/referral-partner');
           } else if (userRole === 'admin') {

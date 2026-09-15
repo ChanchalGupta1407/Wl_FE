@@ -444,8 +444,9 @@ const Profile = () => {
   return (
     <>
       <DashboardHeader title="Profile" backPath="/entity-manager" />
-      {authUser?.isNewUser && (
-        <div className="mx-2 xl:mx-4 mt-2 p-4 bg-amber-50 border border-amber-300 rounded-lg flex items-start gap-3">
+      
+      {authUser?.isNewUser ? (
+        <div className="mx-2 xl:mx-4 mt-4 p-4 bg-amber-50 border border-amber-300 rounded-lg flex items-start gap-3">
           <span className="text-amber-600 text-xl flex-shrink-0">⚠️</span>
           <div>
             <p className="text-amber-800 font-semibold text-sm">Complete Your Profile</p>
@@ -454,7 +455,28 @@ const Profile = () => {
             </p>
           </div>
         </div>
-      )}
+      ) : entityData?.onboardingPayment?.status !== 'completed' && entityData?.onboardingPayment?.status !== 'waived' ? (
+        <div className="mx-2 xl:mx-4 mt-4 p-4 bg-teal-50 border border-teal-500 rounded-lg shadow-sm flex flex-col md:flex-row items-center justify-between gap-4 animate-fadeIn">
+          <div className="flex items-center gap-3">
+            <Icon name="CreditCard" className="w-6 h-6 text-teal-600" />
+            <div>
+              <p className="text-teal-900 font-bold text-sm md:text-base">
+                Your profile is almost ready! Please complete your subscription to go live.
+              </p>
+              <p className="text-teal-700 text-xs md:text-sm mt-0.5">
+                Complete the onboarding process to start hosting remote workers.
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => navigate('/entity-manager/subscriptions')}
+            className="w-full md:w-auto px-6 py-2.5 bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-full shadow-md transition-all text-sm whitespace-nowrap"
+          >
+            Pay Now
+          </button>
+        </div>
+      ) : null}
       <div className="flex items-center justify-center min-h-screen p-2 md:px-4 md:py-4 pb-40 md:pb-28">
         <div className="bg-white shadow-lg rounded-lg overflow-hidden w-full transform transition-transform duration-300 relative">
           <div className="absolute top-0 left-0 right-0 h-1.5 bg-gray-100 overflow-hidden" title={`Profile ${progress}% Complete`}>
@@ -883,22 +905,10 @@ const Profile = () => {
                       </div>
                       <button
                         type="button"
-                        disabled={isGeneratingLink}
-                        onClick={async () => {
-                          try {
-                            const res = await generatePaymentLink(resId).unwrap();
-                            if (res?.paymentLink) {
-                              window.location.href = res.paymentLink + '&upgrade=true';
-                            } else {
-                              toastService.error('Failed to get plan upgrade link');
-                            }
-                          } catch (err) {
-                            toastService.error(err?.data?.message || 'Failed to initiate plan upgrade');
-                          }
-                        }}
-                        className="px-5 py-2 bg-teal-600 text-white text-sm font-bold rounded-lg hover:bg-teal-700 transition-colors shadow-sm whitespace-nowrap disabled:opacity-50"
+                        onClick={() => navigate('/entity-manager/subscriptions')}
+                        className="px-5 py-2 bg-teal-600 text-white text-sm font-bold rounded-lg hover:bg-teal-700 transition-colors shadow-sm whitespace-nowrap"
                       >
-                        {isGeneratingLink ? 'Loading...' : 'Change / Upgrade Plan'}
+                        Change / Upgrade Plan
                       </button>
                     </div>
                   </div>

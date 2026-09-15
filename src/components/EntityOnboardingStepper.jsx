@@ -92,19 +92,7 @@ const EntityOnboardingStepper = () => {
   );
 
   const handlePayment = async () => {
-    if (isGeneratingLink) return;
-
-    try {
-      const response = await generateLink(entityId).unwrap();
-      if (response?.paymentLink) {
-        window.location.href = response.paymentLink;
-      } else {
-        toastService.error('Failed to get payment link');
-      }
-    } catch (err) {
-      console.error('generateLink error:', err);
-      toastService.error(err?.data?.message || err?.message || 'Failed to initiate payment');
-    }
+    navigate('/entity-manager/subscriptions');
   };
 
   const handleStepClick = (step, index) => {
@@ -118,15 +106,51 @@ const EntityOnboardingStepper = () => {
   };
 
   const allPriorDone = stepStatus.profile && stepStatus.tables && stepStatus.amenities && stepStatus.spaces;
-  const isOnlyPaymentPending = allPriorDone && !stepStatus.payment;
+  const isPaymentPending = !stepStatus.payment;
+  
+  // Only show the payment banner if all prior steps (including audit) are complete
+  const showPaymentBanner = isPaymentPending && stepStatus.audit && location.pathname !== '/entity-manager/profile';
 
   useEffect(() => {
-    if (isOnlyPaymentPending && !hasAttemptedAutoOpen) {
+    if (showPaymentBanner && !hasAttemptedAutoOpen) {
       setHasAttemptedAutoOpen(true);
       // Removed the auto-redirect here to avoid forcing the user off the page unexpectedly
       // The user must explicitly click the "Pay" step to navigate to the payment page.
     }
-  }, [isOnlyPaymentPending, hasAttemptedAutoOpen]);
+  }, [showPaymentBanner, hasAttemptedAutoOpen]);
+
+  useEffect(() => {
+    if (location.state?.fromLogin && entityData) {
+      // Find the first incomplete step index
+      let firstIncompleteIndex = ONBOARDING_STEPS.findIndex(step => {
+        if (step.isPayment) return !stepStatus.payment;
+        return !stepStatus[step.key];
+      });
+
+      // If they have already submitted the audit and just need to pay, 
+      // prioritize the payment step even if previous steps are technically incomplete
+      if ((entityData?.audit_status === 'Pending' || entityData?.audit_status === 'Approved') && !stepStatus.payment) {
+        firstIncompleteIndex = ONBOARDING_STEPS.length - 1;
+      }
+
+      if (firstIncompleteIndex > 0) {
+        const stepToNavigate = ONBOARDING_STEPS[firstIncompleteIndex];
+
+        if (stepToNavigate.path) {
+          navigate(stepToNavigate.path, { replace: true, state: {} });
+        } else if (stepToNavigate.isPayment) {
+          // If payment is the only pending step, navigate to the step right before it
+          // so the user can see the Persistent Banner and click "Pay Now" themselves.
+          const previousStep = ONBOARDING_STEPS[firstIncompleteIndex - 1];
+          if (previousStep?.path) {
+            navigate(previousStep.path, { replace: true, state: {} });
+          }
+        }
+      } else if (firstIncompleteIndex === 0) {
+        navigate(location.pathname, { replace: true, state: {} });
+      }
+    }
+  }, [location.state, entityData, navigate, stepStatus]);
 
   // Don't render the stepper if not a new user
   if (!authUser?.isNewUser) {
@@ -252,7 +276,7 @@ const EntityOnboardingStepper = () => {
       </div>
 
       {/* Persistent Banner */}
-      {isOnlyPaymentPending && (
+      {showPaymentBanner && (
         <div className="bg-amber-50 border-l-4 border-amber-400 p-4 mb-4 mx-3 md:mx-auto max-w-3xl mt-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-start sm:items-center">
             <div className="flex-shrink-0 mt-0.5 sm:mt-0">

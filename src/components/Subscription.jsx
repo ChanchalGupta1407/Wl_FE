@@ -1103,7 +1103,10 @@ export default function Subscription({ userType }) {
                       currentSubscription?.plan?.period !== 'day' && (
                         <Button
                           onClick={() => {
-                            setSelectedPlan(currentSubscription?.plan);
+                            setSelectedPlan({
+                              ...currentSubscription?.plan,
+                              planPrice: currentSubscriptionDisplayPrice ?? currentSubscription?.plan?.planPrice,
+                            });
                             setShowAllReviewFeatures(false);
                             setShowUpgradeModal(true);
                           }}

@@ -587,9 +587,10 @@ export const adminApi = api.injectEndpoints({
 
     // Transaction Management
     getAdminPaymentTransactions: builder.query({
-      query: ({ page = 1, limit = 20, status, userId, startDate, endDate, search } = {}) => {
+      query: ({ page = 1, limit = 20, status, type, userId, startDate, endDate, search } = {}) => {
         const params = new URLSearchParams({ page, limit });
         if (status) params.append('status', status);
+        if (type) params.append('type', type);
         if (userId) params.append('userId', userId);
         if (startDate) params.append('startDate', startDate);
         if (endDate) params.append('endDate', endDate);

@@ -644,6 +644,25 @@ export default function Subscription({ userType }) {
   }, [entityPlansForLanding, userType]);
 
   const currentSubscription = statusData?.data;
+
+  // Determine the actual price paid for the current subscription.
+  // Priority: 1) lastPayment.amount (set on payment capture)
+  //           2) price from the selected pricingOption (matched by pricingOptionId)
+  //           3) plan's base planPrice as fallback
+  const currentSubscriptionDisplayPrice = React.useMemo(() => {
+    if (!currentSubscription) return null;
+    if (currentSubscription.lastPayment?.amount != null) {
+      return currentSubscription.lastPayment.amount;
+    }
+    if (currentSubscription.pricingOptionId && currentSubscription.plan?.pricingOptions?.length) {
+      const matchedOption = currentSubscription.plan.pricingOptions.find(
+        (opt) => String(opt._id) === String(currentSubscription.pricingOptionId)
+      );
+      if (matchedOption?.price != null) return Number(matchedOption.price);
+    }
+    return currentSubscription.plan?.planPrice ?? null;
+  }, [currentSubscription]);
+
   const upgradePricing = computeUpgradePricing(currentSubscription, selectedPlan);
   const checkoutPrice =
     upgradePricing.hasProration && selectedPlan
@@ -938,7 +957,7 @@ export default function Subscription({ userType }) {
                     <div className="flex items-baseline gap-2">
                       <span className="text-xs md:text-sm font-bold text-slate-400 self-start mt-2">INR</span>
                       <span className="text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight">
-                        {currentSubscription?.plan.planPrice}
+                        {currentSubscriptionDisplayPrice ?? currentSubscription?.plan.planPrice}
                       </span>
                       {currentSubscription?.plan.billingType !== 'one_time' && (
                         <span className="text-base md:text-xl font-bold text-slate-400">
@@ -1142,7 +1161,7 @@ export default function Subscription({ userType }) {
                             </div>
                             <div className="flex flex-col">
                               <span className="text-sm md:text-base font-bold text-slate-800 leading-none mb-1">
-                                ₹{payment.amount}
+                                ₹{payment.finalAmount ?? payment.amount}
                               </span>
                               <span className="text-xs font-medium text-slate-500 uppercase">
                                 {new Date(payment.createdAt).toLocaleDateString('en-IN', {

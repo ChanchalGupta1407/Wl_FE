@@ -737,7 +737,7 @@ const AdminEntityDetail = () => {
                     {entityData?.data?.onboardingPayment?.status === 'waived' ? 'Waived At' : 'Paid At'}
                   </p>
                   <p className="font-semibold">
-                    {new Date(entityData?.data?.onboardingPayment?.paidAt).toLocaleString()}
+                    {new Date(entityData?.data?.onboardingPayment?.paidAt).toLocaleString('en-GB')}
                   </p>
                 </div>
               )}

@@ -636,6 +636,19 @@ const AdminEntityDetail = () => {
     return (
       <div className="text-red-500">Error: {error?.data?.message || 'Failed to load entity.'}</div>
     );
+  const getDisplayAmount = () => {
+    const sub = entityData?.data?.subscription;
+    if (sub) {
+      if (sub.pricingOptionId && sub.plan?.pricingOptions?.length) {
+        const option = sub.plan.pricingOptions.find(opt => opt._id === sub.pricingOptionId);
+        if (option && option.price !== undefined) return option.price;
+      }
+      return sub.plan?.planPrice || 0;
+    }
+    return entityData?.data?.onboardingPayment?.amount ?? 1000;
+  };
+
+  const displayAmount = getDisplayAmount();
 
   return (
     <>
@@ -699,11 +712,11 @@ const AdminEntityDetail = () => {
                   ) : (
                     <>
                       <p className={`font-semibold text-lg ${entityData?.data?.onboardingPayment?.status === 'waived' ? 'line-through text-gray-400' : ''}`}>
-                        ₹{entityData?.data?.onboardingPayment?.amount ?? 1000}
+                        ₹{displayAmount}
                       </p>
                       {entityData?.data?.onboardingPayment?.status === 'pending' && (
                         <button 
-                          onClick={() => { setIsEditingFee(true); setEditedFeeAmount(entityData?.data?.onboardingPayment?.amount ?? 1000); }} 
+                          onClick={() => { setIsEditingFee(true); setEditedFeeAmount(displayAmount); }} 
                           className="text-xs text-[#0d9488] underline ml-2 cursor-pointer"
                         >
                           Edit Fee
@@ -772,6 +785,63 @@ const AdminEntityDetail = () => {
                   </Button>
                 </div>
                 <p className="text-xs text-blue-600 mt-1">An email has also been sent to the entity owner via Razorpay.</p>
+              </div>
+            )}
+
+            {entityData?.data?.subscription && (
+              <div className="mt-6 pt-4 border-t border-gray-200">
+                <h3 className="text-xl font-bold text-gray-600 mb-4">Subscription Plan</h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  <div>
+                    <p className="text-sm text-gray-500">Plan Name</p>
+                    <p className="font-semibold capitalize">
+                      {entityData.data.subscription.plan?.name || 'N/A'}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-sm text-gray-500">Period</p>
+                    <p className="font-semibold capitalize">
+                      {entityData.data.subscription.plan?.period || 'N/A'}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-sm text-gray-500">Tier</p>
+                    <p className="font-semibold capitalize">
+                      {entityData.data.subscription.plan?.planPrice > 0 ? 'Paid' : 'Free'}
+                      {entityData.data.subscription.plan?.tier ? ` (Tier ${entityData.data.subscription.plan.tier})` : ''}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-sm text-gray-500">Date of Purchase</p>
+                    <p className="font-semibold">
+                      {entityData.data.subscription.startDate 
+                        ? new Date(entityData.data.subscription.startDate).toLocaleDateString('en-GB')
+                        : 'N/A'}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-sm text-gray-500">Date of Expiry</p>
+                    <p className="font-semibold">
+                      {entityData.data.subscription.endDate
+                        ? new Date(entityData.data.subscription.endDate).toLocaleDateString('en-GB')
+                        : 'N/A'}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-sm text-gray-500">Status</p>
+                    <span
+                      className={`inline-block mt-1 px-3 py-1 rounded-full text-xs font-semibold capitalize ${
+                        entityData.data.subscription.status === 'active'
+                          ? 'bg-green-100 text-green-800'
+                          : entityData.data.subscription.status === 'expired'
+                            ? 'bg-red-100 text-red-800'
+                            : 'bg-yellow-100 text-yellow-800'
+                      }`}
+                    >
+                      {entityData.data.subscription.status || 'Unknown'}
+                    </span>
+                  </div>
+                </div>
               </div>
             )}
 

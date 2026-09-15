@@ -250,10 +250,10 @@ export const entityManagerApi = api.injectEndpoints({
 
     // New mutation to create/purchase a subscription
     createSubscription: builder.mutation({
-      query: ({ planId }) => ({
+      query: (body) => ({
         url: '/subscriptions/subscribe',
         method: 'POST',
-        body: { planId },
+        body,
       }),
       invalidatesTags: ['SubscriptionStatus'],
     }),
@@ -269,10 +269,10 @@ export const entityManagerApi = api.injectEndpoints({
 
     // New mutation to change a subscription
     changeSubscription: builder.mutation({
-      query: ({ subscriptionId, newPlanId }) => ({
+      query: ({ subscriptionId, ...body }) => ({
         url: `/subscriptions/${subscriptionId}/change`,
         method: 'PUT',
-        body: { newPlanId },
+        body,
       }),
       invalidatesTags: ['SubscriptionStatus'],
     }),

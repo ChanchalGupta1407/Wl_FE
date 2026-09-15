@@ -679,13 +679,19 @@ export default function Subscription({ userType }) {
 
     try {
       let response;
+      const payload = { planId: selectedPlan._id };
+      if (selectedPlan.pricingOption?._id) {
+        payload.pricingOptionId = selectedPlan.pricingOption._id;
+      }
+
       if (currentSubscription && selectedPlan._id !== currentSubscription.plan?._id) {
         response = await changeSubscription({
           subscriptionId: currentSubscription._id,
-          newPlanId: selectedPlan._id,
+          newPlanId: payload.planId,
+          pricingOptionId: payload.pricingOptionId,
         }).unwrap();
       } else {
-        response = await createSubscription({ planId: selectedPlan._id }).unwrap();
+        response = await createSubscription(payload).unwrap();
       }
 
       if (response.data.razorpaySubscription || response.data.razorpayOrder) {
@@ -702,8 +708,8 @@ export default function Subscription({ userType }) {
           currency: 'INR',
           name: plan.name,
           description: plan.description,
-          ...(isOneTime ? {} : { subscription_id: razorpaySubscription.id }),
-          ...(isOneTime ? { order_id: razorpayOrder.id } : {}),
+          ...(isOneTime ? {} : { subscription_id: razorpaySubscription?.id }),
+          ...(isOneTime ? { order_id: razorpayOrder?.id } : {}),
 
           handler: async function (response) {
             try {
@@ -741,6 +747,7 @@ export default function Subscription({ userType }) {
             },
           },
         };
+        console.log("Razorpay checkout options:", options);
 
         if (!window || !window.Razorpay) {
           toastService.error('Payment gateway blocked by browser privacy settings. Please disable Advanced Tracking Protection or your ad-blocker temporarily to pay.');
@@ -1195,7 +1202,8 @@ export default function Subscription({ userType }) {
                 planPrice: activeOption ? activeOption.price : groupCard.primaryPlan.planPrice,
                 period: activeOption ? activeOption.period : groupCard.primaryPlan.period,
                 selectedOption: activeOption,
-              };
+                  pricingOption: activeOption?.pricingOption,
+                };
 
               return (
                 <PlanCard
@@ -1292,7 +1300,8 @@ export default function Subscription({ userType }) {
                     planPrice: activeOption ? activeOption.price : groupCard.primaryPlan.planPrice,
                     period: activeOption ? activeOption.period : groupCard.primaryPlan.period,
                     selectedOption: activeOption,
-                  };
+                  pricingOption: activeOption?.pricingOption,
+                };
 
                   return (
                     <PlanCard

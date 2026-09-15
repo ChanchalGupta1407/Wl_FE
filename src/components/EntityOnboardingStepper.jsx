@@ -3,8 +3,7 @@ import { useSelector, useDispatch } from 'react-redux';
 import { useNavigate, useLocation, Outlet } from 'react-router-dom';
 import {
   useGetEntityDetailsQuery,
-  useCreateOnboardingPaymentOrderMutation,
-  useVerifyOnboardingPaymentMutation,
+  useGenerateOnboardingPaymentLinkMutation,
   useUpdateEntityDetailsMutation,
 } from '@/store/services/entityManagerApi';
 import { updateUser } from '@/store/slices/authSlice';
@@ -78,26 +77,9 @@ const EntityOnboardingStepper = () => {
     { id: entityId },
     { skip: !entityId || !authUser?.isNewUser, refetchOnMountOrArgChange: true },
   );
-
-  const [createOrder, { isLoading: isCreatingOrder }] = useCreateOnboardingPaymentOrderMutation();
-  const [verifyPayment, { isLoading: isVerifying }] = useVerifyOnboardingPaymentMutation();
-  const [updateEntityDetails] = useUpdateEntityDetailsMutation();
-  const dispatch = useDispatch();
-  const [paymentProcessing, setPaymentProcessing] = useState(false);
   const [hasAttemptedAutoOpen, setHasAttemptedAutoOpen] = useState(false);
 
-  // Load Razorpay script
-  useEffect(() => {
-    if (
-      authUser?.isNewUser &&
-      !document.querySelector('script[src="https://checkout.razorpay.com/v1/checkout.js"]')
-    ) {
-      const script = document.createElement('script');
-      script.src = 'https://checkout.razorpay.com/v1/checkout.js';
-      script.async = true;
-      try { document.body.appendChild(script); } catch (e) { console.warn('Script injection blocked by privacy settings', e); }
-    }
-  }, [authUser?.isNewUser]);
+  const [generateLink, { isLoading: isGeneratingLink }] = useGenerateOnboardingPaymentLinkMutation();
 
   const entityData = entityRes?.data;
   const paymentStatus = entityData?.onboardingPayment?.status;
@@ -110,63 +92,7 @@ const EntityOnboardingStepper = () => {
   );
 
   const handlePayment = async () => {
-    if (paymentProcessing || isCreatingOrder || isVerifying) return;
-    setPaymentProcessing(true);
-
-    try {
-      const response = await createOrder(entityId).unwrap();
-      const { orderId, amount, currency, entityName } = response.data;
-
-      const options = {
-        key: import.meta.env.VITE_RAZORPAY_KEY_ID,
-        amount,
-        currency,
-        name: entityName || 'WorkLeisure',
-        description: 'Entity Onboarding Fee',
-        order_id: orderId,
-        handler: async (paymentResponse) => {
-          try {
-            await verifyPayment({
-              entityId,
-              orderId: paymentResponse.razorpay_order_id,
-              paymentId: paymentResponse.razorpay_payment_id,
-              signature: paymentResponse.razorpay_signature,
-            }).unwrap();
-            toastService.success('Payment successful! Your venue is ready to go live.');
-            refetch();
-
-            // Mark onboarding complete
-            dispatch(updateUser({ isNewUser: false }));
-            try {
-              await updateEntityDetails({
-                entityID: entityId,
-                body: { isNewUser: false },
-              }).unwrap();
-            } catch {
-              // Non-critical — Redux already updated
-            }
-          } catch {
-            toastService.error('Payment verification failed. Please contact support.');
-          } finally {
-            setPaymentProcessing(false);
-          }
-        },
-        modal: {
-          ondismiss: () => setPaymentProcessing(false),
-        },
-        theme: { color: '#14b8a6' },
-      };
-
-      const rzp = new window.Razorpay(options);
-      rzp.on('payment.failed', (response) => {
-        toastService.error(response.error.description || 'Payment Failed');
-        setPaymentProcessing(false);
-      });
-      rzp.open();
-    } catch (err) {
-      toastService.error(err?.data?.message || 'Failed to initiate payment');
-      setPaymentProcessing(false);
-    }
+    navigate('/entity-manager/subscriptions');
   };
 
   const handleStepClick = (step, index) => {
@@ -180,18 +106,51 @@ const EntityOnboardingStepper = () => {
   };
 
   const allPriorDone = stepStatus.profile && stepStatus.tables && stepStatus.amenities && stepStatus.spaces;
-  const isOnlyPaymentPending = allPriorDone && !stepStatus.payment;
+  const isPaymentPending = !stepStatus.payment;
+  
+  // Only show the payment banner if all prior steps (including audit) are complete
+  const showPaymentBanner = isPaymentPending && stepStatus.audit && location.pathname !== '/entity-manager/profile';
 
   useEffect(() => {
-    if (isOnlyPaymentPending && !hasAttemptedAutoOpen) {
+    if (showPaymentBanner && !hasAttemptedAutoOpen) {
       setHasAttemptedAutoOpen(true);
-      // Brief delay to allow UI to render first
-      const timer = setTimeout(() => {
-        handlePayment();
-      }, 1000);
-      return () => clearTimeout(timer);
+      // Removed the auto-redirect here to avoid forcing the user off the page unexpectedly
+      // The user must explicitly click the "Pay" step to navigate to the payment page.
     }
-  }, [isOnlyPaymentPending, hasAttemptedAutoOpen]);
+  }, [showPaymentBanner, hasAttemptedAutoOpen]);
+
+  useEffect(() => {
+    if (location.state?.fromLogin && entityData) {
+      // Find the first incomplete step index
+      let firstIncompleteIndex = ONBOARDING_STEPS.findIndex(step => {
+        if (step.isPayment) return !stepStatus.payment;
+        return !stepStatus[step.key];
+      });
+
+      // If they have already submitted the audit and just need to pay, 
+      // prioritize the payment step even if previous steps are technically incomplete
+      if ((entityData?.audit_status === 'Pending' || entityData?.audit_status === 'Approved') && !stepStatus.payment) {
+        firstIncompleteIndex = ONBOARDING_STEPS.length - 1;
+      }
+
+      if (firstIncompleteIndex > 0) {
+        const stepToNavigate = ONBOARDING_STEPS[firstIncompleteIndex];
+
+        if (stepToNavigate.path) {
+          navigate(stepToNavigate.path, { replace: true, state: {} });
+        } else if (stepToNavigate.isPayment) {
+          // If payment is the only pending step, navigate to the step right before it
+          // so the user can see the Persistent Banner and click "Pay Now" themselves.
+          const previousStep = ONBOARDING_STEPS[firstIncompleteIndex - 1];
+          if (previousStep?.path) {
+            navigate(previousStep.path, { replace: true, state: {} });
+          }
+        }
+      } else if (firstIncompleteIndex === 0) {
+        navigate(location.pathname, { replace: true, state: {} });
+      }
+    }
+  }, [location.state, entityData, navigate, stepStatus]);
 
   // Don't render the stepper if not a new user
   if (!authUser?.isNewUser) {
@@ -219,7 +178,7 @@ const EntityOnboardingStepper = () => {
               const isActive = index === activeStepIndex;
               const isPast = activeStepIndex >= 0 && index < activeStepIndex;
               const isPaymentLoading =
-                step.isPayment && (paymentProcessing || isCreatingOrder || isVerifying);
+                step.isPayment && isGeneratingLink;
 
               return (
                 <button
@@ -317,7 +276,7 @@ const EntityOnboardingStepper = () => {
       </div>
 
       {/* Persistent Banner */}
-      {isOnlyPaymentPending && (
+      {showPaymentBanner && (
         <div className="bg-amber-50 border-l-4 border-amber-400 p-4 mb-4 mx-3 md:mx-auto max-w-3xl mt-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-start sm:items-center">
             <div className="flex-shrink-0 mt-0.5 sm:mt-0">
@@ -333,10 +292,10 @@ const EntityOnboardingStepper = () => {
           </div>
           <button
             onClick={handlePayment}
-            disabled={paymentProcessing || isCreatingOrder || isVerifying}
+            disabled={isGeneratingLink}
             className="sm:ml-4 bg-amber-500 hover:bg-amber-600 text-white px-4 py-2 rounded-md text-sm font-medium transition-colors shadow-sm whitespace-nowrap self-start sm:self-auto"
           >
-            {paymentProcessing || isCreatingOrder || isVerifying ? 'Processing...' : 'Pay Now'}
+            {isGeneratingLink ? 'Processing...' : 'Pay Now'}
           </button>
         </div>
       )}

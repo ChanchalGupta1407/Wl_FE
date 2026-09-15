@@ -23,6 +23,9 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
     displayColor: '#FFFFFF',
     isActive: true,
     isCustomPricing: false,
+    pricingOptions: [],
+    hasFreeTrial: false,
+    freeTrialUntil: '',
     tier: 1,
     config: {
       isMultiCity: false,
@@ -69,8 +72,10 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
         features: plan.features || [],
         isRecommended: plan.isRecommended || false,
         displayColor: plan.displayColor || '#FFFFFF',
-        isActive: plan.isActive ?? true,
         isCustomPricing: plan.isCustomPricing || false,
+        pricingOptions: plan.pricingOptions || [],
+        hasFreeTrial: plan.hasFreeTrial || false,
+        freeTrialUntil: plan.freeTrialUntil ? new Date(plan.freeTrialUntil).toISOString().slice(0, 10) : '',
         tier: plan.tier || 1,
         config: {
           isMultiCity: plan.config?.isMultiCity || false,
@@ -120,6 +125,29 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
         ...prev.config,
         [name]: type === 'checkbox' ? checked : value,
       },
+    }));
+  };
+
+  const handleAddPricingOption = () => {
+    setFormData((prev) => ({
+      ...prev,
+      pricingOptions: [...prev.pricingOptions, { label: '', duration: '', price: 0, expiryDate: '' }],
+    }));
+  };
+
+  const handleRemovePricingOption = (index) => {
+    setFormData((prev) => ({
+      ...prev,
+      pricingOptions: prev.pricingOptions.filter((_, i) => i !== index),
+    }));
+  };
+
+  const handlePricingOptionChange = (index, field, value) => {
+    setFormData((prev) => ({
+      ...prev,
+      pricingOptions: prev.pricingOptions.map((option, i) => 
+        i === index ? { ...option, [field]: field === 'price' ? Number(value) : value } : option
+      ),
     }));
   };
 
@@ -225,6 +253,12 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
     e.preventDefault();
     const planData = {
       ...formData,
+      freeTrialUntil: formData.hasFreeTrial && formData.freeTrialUntil ? formData.freeTrialUntil : null,
+      pricingOptions: formData.userType === 'entity' ? formData.pricingOptions.filter(o => o.label.trim()).map(o => ({
+        ...o,
+        duration: o.duration || o.label.toLowerCase().replace(/\s+/g, '_'),
+        expiryDate: o.expiryDate ? o.expiryDate : null
+      })) : [],
       tier: parseInt(formData.tier, 10),
       planPrice: parseFloat(formData.planPrice), // Replaced minPrice and maxPrice
       features: formData.features.filter((f) => f.trim() !== ''), // Ensure empty features are not sent
@@ -329,20 +363,108 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
           </SelectContent>
         </Select>
       </div>
-      <div>
-        <label htmlFor="planPrice" className="block text-sm font-medium text-gray-700">
-          Plan Price
-        </label>
-        <input
-          type="number"
-          id="planPrice"
-          name="planPrice"
-          value={formData.planPrice}
-          onChange={handleChange}
-          className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm"
-          required
-        />
-      </div>
+
+      {formData.userType === 'entity' && (
+        <div className="space-y-4">
+          <div className="mt-4 mb-2 p-4 bg-gray-50 border border-gray-200 rounded-md">
+            <label className="block text-sm font-medium text-gray-700 mb-2">Custom Pricing Options</label>
+            <p className="text-xs text-gray-500 mb-4">Add specific duration options (e.g., "3 Months Trial"). This is used for entity onboarding payments instead of the main Plan Price.</p>
+            {formData.pricingOptions.map((option, index) => (
+              <div key={index} className="flex flex-col sm:flex-row gap-2 mb-3 items-end bg-white p-3 border border-gray-200 rounded">
+                <div className="w-full">
+                  <label className="block text-xs font-medium text-gray-600">Label/Month (e.g. 1 Month)</label>
+                  <input
+                    type="text"
+                    value={option.label}
+                    onChange={(e) => handlePricingOptionChange(index, 'label', e.target.value)}
+                    className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm"
+                    placeholder="e.g. 1 Month"
+                  />
+                </div>
+                <div className="w-full">
+                  <label className="block text-xs font-medium text-gray-600">Price (Rupees)</label>
+                  <input
+                    type="number"
+                    min="0"
+                    value={option.price}
+                    onChange={(e) => handlePricingOptionChange(index, 'price', e.target.value)}
+                    className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm"
+                  />
+                </div>
+                <div className="w-full">
+                  <label className="block text-xs font-medium text-gray-600">Exact Expiry Date (Optional)</label>
+                  <input
+                    type="date"
+                    value={option.expiryDate ? new Date(option.expiryDate).toISOString().slice(0, 10) : ''}
+                    onChange={(e) => handlePricingOptionChange(index, 'expiryDate', e.target.value)}
+                    className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm"
+                  />
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleRemovePricingOption(index)}
+                  className="mb-1 p-2 text-red-600 hover:text-red-800 shrink-0 h-10 flex items-center"
+                >
+                  <Icon name="Delete" className="h-5 w-5" />
+                </button>
+              </div>
+            ))}
+            <button
+              type="button"
+              onClick={handleAddPricingOption}
+              className="mt-2 inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-teal-600 hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-500"
+            >
+              <Icon name="PlusWhite" className="mr-2 h-5 w-5" />
+              Add Option
+            </button>
+          </div>
+          <div className="flex items-center">
+            <input
+              id="hasFreeTrial"
+              name="hasFreeTrial"
+              type="checkbox"
+              checked={formData.hasFreeTrial}
+              onChange={handleChange}
+              className="h-4 w-4 text-teal-600 focus:ring-teal-500 border-gray-300 rounded"
+            />
+            <label htmlFor="hasFreeTrial" className="ml-2 block text-sm font-medium text-gray-700">
+              Offer Free Trial
+            </label>
+          </div>
+          {formData.hasFreeTrial && (
+            <div>
+              <label htmlFor="freeTrialUntil" className="block text-sm font-medium text-gray-700">
+                Free Trial Valid Until
+              </label>
+              <input
+                type="date"
+                id="freeTrialUntil"
+                name="freeTrialUntil"
+                value={formData.freeTrialUntil}
+                onChange={handleChange}
+                className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm"
+              />
+            </div>
+          )}
+        </div>
+      )}
+
+      {formData.userType !== 'entity' && (
+        <div>
+          <label htmlFor="planPrice" className="block text-sm font-medium text-gray-700">
+            Plan Price
+          </label>
+          <input
+            type="number"
+            id="planPrice"
+            name="planPrice"
+            value={formData.planPrice}
+            onChange={handleChange}
+            className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm"
+            required={formData.userType !== 'entity'}
+          />
+        </div>
+      )}
       <div>
         <label htmlFor="period" className="block text-sm font-medium text-gray-700">
           Period

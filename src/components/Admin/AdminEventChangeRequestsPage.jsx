@@ -364,7 +364,7 @@ const AdminEventChangeRequestsPage = () => {
                           <button
                             type="button"
                             aria-label={`View change request for ${event.title || 'event'}`}
-                            className="inline-flex h-11 w-11 items-center justify-center rounded-xl transition-colors hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0d9488]"
+                            className="inline-flex h-11 w-11 items-center justify-center rounded-xl transition-colors hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0d9488] text-nowrap"
                             onClick={() =>
                               navigate(`/admin/events/detail?eventId=${event._id}`, {
                                 state: {
@@ -375,7 +375,6 @@ const AdminEventChangeRequestsPage = () => {
                                 },
                               })
                             }
-                            className="text-nowrap"
                           >
                             <Icon name="EyeVisible" className="w-10 h-10" />
                           </button>

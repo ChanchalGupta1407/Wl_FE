@@ -2,6 +2,7 @@ import React from 'react';
 import { useSelector } from 'react-redux';
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useGetCurrentUserDetailsQuery } from '@/store/services/userApi';
+import { useGetEntityProfileQuery } from '@/store/services/entityManagerApi';
 import toastService from '@/utils/toastService';
 import Loading from '../Loading';
 
@@ -12,6 +13,7 @@ const ENTITY_ONBOARDING_PATHS = [
   '/entity-manager/space',
   '/entity-manager/audit',
   '/entity-manager/operating-hours',
+  '/entity-manager/subscriptions',
 ];
 
 /**
@@ -31,19 +33,34 @@ const ProfileCompletionGuard = ({ role, profilePath }) => {
   const redirectTarget = `${location.pathname}${location.search}${location.hash}`;
 
   // For professionals, we need the full user details from the API
-  const { data: userDetailsData, isLoading } = useGetCurrentUserDetailsQuery(undefined, {
+  const { data: userDetailsData, isLoading: isLoadingProfessional } = useGetCurrentUserDetailsQuery(undefined, {
     skip: role !== 'professional',
   });
 
+  const entityId = authUser?.entity_id;
+  const { data: entityDataRes, isLoading: isLoadingEntity } = useGetEntityProfileQuery(entityId, {
+    skip: role !== 'entity_manager' || !entityId,
+  });
+  const entityData = entityDataRes?.data || entityDataRes;
+
   const isProfileIncomplete = () => {
     if (role === 'entity_manager') {
-      // Entity managers use the isNewUser flag from the auth store
-      if (authUser?.isNewUser !== true) return false;
-
-      // Allow access to onboarding step pages even when isNewUser is true
-      // (Profile → Tables → Amenities → Spaces is the onboarding flow)
       const currentPath = location.pathname;
+      
+      // ALWAYS allow access to onboarding step pages (including subscriptions)
+      // regardless of isNewUser flag or payment status.
       if (ENTITY_ONBOARDING_PATHS.some((path) => currentPath.startsWith(path))) {
+        return false;
+      }
+
+      if (authUser?.isNewUser !== true) {
+        // If not technically a "new user", but they haven't completed payment, they shouldn't access dashboard
+        if (entityData) {
+          const paymentStatus = entityData?.onboardingPayment?.status;
+          if (paymentStatus !== 'completed' && paymentStatus !== 'waived') {
+            return true;
+          }
+        }
         return false;
       }
 
@@ -62,7 +79,7 @@ const ProfileCompletionGuard = ({ role, profilePath }) => {
   };
 
   // Show loading while fetching professional profile data
-  if (role === 'professional' && isLoading) {
+  if ((role === 'professional' && isLoadingProfessional) || (role === 'entity_manager' && isLoadingEntity)) {
     return <Loading />;
   }
 

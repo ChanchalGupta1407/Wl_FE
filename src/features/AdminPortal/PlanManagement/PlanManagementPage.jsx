@@ -165,9 +165,16 @@ const PlanManagementPage = ({ isEmbedded = false }) => {
     {
       key: 'planPrice',
       label: 'Price',
-      render: (value, row) => (
-        <span className="font-bold text-teal-600 text-[15px]">₹{row.planPrice}</span>
-      ),
+      render: (value, row) => {
+        if (row.userType === 'entity' && row.pricingOptions && row.pricingOptions.length > 0) {
+          const formattedOptions = row.pricingOptions
+            .filter(opt => opt.price != null && !isNaN(opt.price))
+            .map(opt => `₹${opt.price} (${opt.label || 'Option'})`)
+            .join(' | ');
+          return <span className="font-bold text-teal-600 text-[13px] leading-tight block max-w-xs">{formattedOptions || 'No Options'}</span>;
+        }
+        return <span className="font-bold text-teal-600 text-[15px]">₹{row.planPrice || 0}</span>;
+      },
     },
     {
       key: 'period',
@@ -365,7 +372,7 @@ const PlanManagementPage = ({ isEmbedded = false }) => {
             <div className="w-full p-0 flex flex-col items-center">
               <h2 className="text-xl font-bold mb-6 text-gray-800">Plan Preview</h2>
               <div className="w-full flex justify-center bg-gray-50 p-6 rounded-xl border border-dashed border-gray-300">
-                <PlanCard plan={detailsContent} isPreview={true} />
+                <PlanCard plan={detailsContent} isPreview={true} showOptions={true} />
               </div>
               <div className="flex justify-end mt-6 w-full">
                 <button

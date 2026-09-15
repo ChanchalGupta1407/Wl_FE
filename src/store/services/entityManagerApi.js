@@ -250,10 +250,10 @@ export const entityManagerApi = api.injectEndpoints({
 
     // New mutation to create/purchase a subscription
     createSubscription: builder.mutation({
-      query: ({ planId }) => ({
+      query: (body) => ({
         url: '/subscriptions/subscribe',
         method: 'POST',
-        body: { planId },
+        body,
       }),
       invalidatesTags: ['SubscriptionStatus'],
     }),
@@ -269,10 +269,10 @@ export const entityManagerApi = api.injectEndpoints({
 
     // New mutation to change a subscription
     changeSubscription: builder.mutation({
-      query: ({ subscriptionId, newPlanId }) => ({
+      query: ({ subscriptionId, ...body }) => ({
         url: `/subscriptions/${subscriptionId}/change`,
         method: 'PUT',
-        body: { newPlanId },
+        body,
       }),
       invalidatesTags: ['SubscriptionStatus'],
     }),
@@ -490,7 +490,7 @@ export const entityManagerApi = api.injectEndpoints({
     }),
     generateOnboardingPaymentLink: builder.mutation({
       query: (entityId) => ({
-        url: `/admin/entity/${entityId}/onboarding-payment/link`,
+        url: `/entity/${entityId}/onboarding-payment/link`,
         method: 'POST',
       }),
     }),
@@ -499,10 +499,10 @@ export const entityManagerApi = api.injectEndpoints({
       query: (token) => `/pay-onboarding/details?token=${token}`,
     }),
     createOnboardingOrderViaToken: builder.mutation({
-      query: (token) => ({
+      query: (body) => ({
         url: `/pay-onboarding/order`,
         method: 'POST',
-        body: { token },
+        body,
       }),
     }),
     verifyOnboardingPaymentViaToken: builder.mutation({

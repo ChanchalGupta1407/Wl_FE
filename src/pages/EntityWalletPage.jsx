@@ -89,7 +89,10 @@ const EntityWalletPage = () => {
   };
 
   // Calculate aggregate stats from transactions
-  const creditTxs = transactions.filter((t) => t.type === 'purchase' || t.type === 'event_ticket');
+  // Only include completed (successful) transactions — exclude reversed, pending, and failed
+  const creditTxs = transactions.filter(
+    (t) => (t.type === 'purchase' || t.type === 'event_ticket') && t.status === 'completed'
+  );
   const totalNetEarned = creditTxs.reduce((sum, t) => sum + (t.amount || 0), 0);
 
   // Commission info is on the populated platformRevenueTransactionId field

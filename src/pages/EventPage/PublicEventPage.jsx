@@ -406,11 +406,11 @@ const PublicEventsPage = () => {
                 Discover, host, and book community events across partner venues
               </h1>
             </div>
-            <div className="relative bottom-5">
+            <div className="relative bottom-5 md:bottom-0">
               <Button
                 type="button"
                 onClick={openCreateFlow}
-                className="w-full sm:w-auto text-xs md:text-sm rounded-2xl border border-slate-200 !bg-white px-5 md:py-2 py-1 !text-[#0d9488] !hover:bg-white"
+                className="w-full sm:w-auto text-xs md:text-sm rounded-2xl border border-slate-200 !bg-white px-5 md:py-2 py-1 !text-[#0d9488] !hover:bg-white text-nowrap"
               >
                 + Host An Event
               </Button>

@@ -19,10 +19,10 @@ const S3_BASE = import.meta.env.VITE_S3_ASSETS_URL || '';
 const SPACE_TYPES = ['All Spaces', 'Cafe', 'Meeting Room', 'Coworking', 'Hotel', 'Bar'];
 
 const STATS = [
-  { value: '500+', label: 'Premium Venues' },
-  { value: '3', label: 'Cities' },
-  { value: '10K+', label: 'Bookings' },
-  { value: '4.8★', label: 'Avg Rating' },
+  { value: '200+', label: 'Early Customers' },
+  { value: '15–20', label: 'Partner Venues' },
+  { value: '50+', label: 'Bookings Completed' },
+  { value: '150+', label: 'Founder Community Members' },
 ];
 
 const QUICK_ACTIONS = [
@@ -250,7 +250,7 @@ export default function Hero({ title, description }) {
       </div>
 
       {/* === CONTENT === */}
-      <div className="relative z-10 mx-auto max-w-7xl px-4 md:px-8 lg:px-12 w-full py-12 md:py-20">
+      <div className="relative z-10 mx-auto max-w-7xl px-4 md:px-8 lg:px-12 w-full py-12 md:py-8">
 
         {/* ─── Badge ─── */}
         <div className="flex justify-center mb-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
@@ -265,7 +265,7 @@ export default function Hero({ title, description }) {
 
         {/* ─── Headline ─── */}
         <div className="text-center mb-10 animate-in fade-in slide-in-from-bottom-6 duration-700 delay-100">
-          <h1 className="text-white font-extrabold leading-[1.05] text-4xl md:text-6xl lg:text-7xl tracking-tight mb-5">
+        <h1 className="text-white font-extrabold leading-[1.05] text-3xl md:text-4xl md:text-5xl xl:text-6xl tracking-tight mb-5">
             {title ? (
               title
             ) : (
@@ -412,7 +412,7 @@ export default function Hero({ title, description }) {
               onClick={handleFindWorkspaces}
               className="h-14 px-7 rounded-xl bg-[linear-gradient(135deg,#20b08e,#0d9488)] hover:bg-[linear-gradient(135deg,#24c9a0,#13c2b3)] text-white font-bold text-sm whitespace-nowrap shadow-[0_4px_24px_rgba(13,148,136,0.5)] hover:shadow-[0_6px_32px_rgba(13,148,136,0.7)] transition-all duration-300 hover:-translate-y-0.5 flex items-center gap-2"
             >
-              Find Workspaces
+              Find a Workspace Near You
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />
               </svg>
@@ -441,22 +441,85 @@ export default function Hero({ title, description }) {
         </div>
 
         {/* ─── Stats Row ─── */}
-        <div className="flex justify-center mb-20 animate-in fade-in duration-700 delay-300">
-          <div className="flex flex-wrap justify-center gap-x-8 gap-y-4">
-            {STATS.map((stat, i) => (
-              <div key={i} className="flex items-center gap-2.5 text-center">
-                <span className="text-2xl font-extrabold text-white">{stat.value}</span>
-                <span className="text-teal-300/70 text-sm font-medium">{stat.label}</span>
-                {i < STATS.length - 1 && <div className="hidden sm:block w-px h-5 bg-white/15 ml-3" />}
-              </div>
-            ))}
+<div className="relative flex flex-col items-center mb-14 animate-in fade-in duration-700 delay-300">
+  {/* Ambient glow */}
+  <div
+    className="absolute -top-16 left-1/2 -translate-x-1/2 w-[500px] h-[180px] bg-teal-400/10 blur-[90px] rounded-full pointer-events-none"
+    aria-hidden="true"
+  />
+
+  {/* Section heading */}
+  <div className="relative text-center mb-10">
+    <div className="inline-flex items-center gap-2 px-3.5 py-1.5 mb-4 rounded-full border border-teal-300/20 bg-teal-400/5 backdrop-blur-sm">
+      <span className="w-1.5 h-1.5 rounded-full bg-teal-300 shadow-[0_0_10px_rgba(45,212,191,0.8)]" />
+      <span className="text-xs md:text-[15px] font-bold tracking-[0.22em] uppercase text-teal-200/90">
+        Traction &amp; Social Proof
+      </span>
+    </div>
+
+    <h2 className="text-xl md:text-3xl lg:text-4xl font-extrabold tracking-tight text-white">
+      Growing Across{' '}
+      <span className="text-transparent bg-clip-text bg-[linear-gradient(to_right,#5eead4,#a7f3d0,#6ee7b7)]">
+        India&apos;s Workforce
+      </span>
+    </h2>
+
+    <p className="mt-4 max-w-2xl mx-auto text-sm md:text-base text-slate-300/70 leading-relaxed">
+      Trusted by professionals, teams, and venues building the future of
+      flexible work.
+    </p>
+  </div>
+
+  {/* Stats */}
+  <div className="relative w-full max-w-5xl">
+    {/* Connecting line */}
+    <div
+      className="hidden md:block absolute top-1/2 left-[8%] right-[8%] h-px bg-gradient-to-r from-transparent via-teal-300/20 to-transparent"
+      aria-hidden="true"
+    />
+
+    <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-5">
+      {STATS.map((stat, i) => (
+        <div
+          key={i}
+          className="group relative"
+        >
+          {/* Card glow */}
+          <div
+            className="absolute inset-0 rounded-2xl bg-teal-400/10 blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+            aria-hidden="true"
+          />
+
+          {/* Card */}
+          <div className="relative h-full min-h-[130px] flex flex-col items-center justify-center text-center px-4 py-6 rounded-2xl border border-white/10 bg-white/[0.045] backdrop-blur-xl shadow-[0_12px_40px_rgba(0,0,0,0.12)] group-hover:border-teal-300/25 group-hover:bg-white/[0.07] group-hover:-translate-y-1 transition-all duration-300">
+            
+            {/* Number */}
+            <span className="text-2xl md:text-3xl lg:text-4xl font-black tracking-tight text-white leading-none">
+              {stat.value}
+            </span>
+
+            {/* Accent */}
+            <div className="w-8 h-px my-3 bg-gradient-to-r from-transparent via-teal-300/60 to-transparent" />
+
+            {/* Label */}
+            <span className="text-xs md:text-sm font-medium leading-relaxed text-teal-100/65 max-w-[150px]">
+              {stat.label}
+            </span>
+
+            {/* Corner accent */}
+            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-10 h-px bg-gradient-to-r from-transparent via-teal-300/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
           </div>
         </div>
+      ))}
+    </div>
+  </div>
+</div>
+
 
         {/* ─── Popular Near You Slider ─── */}
         <div className="animate-in fade-in duration-1000 delay-400 mb-16">
           <div className="flex items-center justify-between mb-5">
-            <h2 className="text-xl font-bold text-white">
+            <h2 className="text-base md:text-xl font-bold text-white mx-5 lg:mx-0">
              Premium Workspace in{' '}
               <span className="text-transparent bg-clip-text bg-[linear-gradient(to_right,#4ade80,#2dd4bf)]">
                 {selectedCity}
@@ -482,10 +545,10 @@ export default function Hero({ title, description }) {
 
         {/* ─── macOS Dock — Quick Action Dock ─── */}
         {/* ─── Explore More Label ─── */}
-        <div className="text-center mb-4 animate-in fade-in duration-700 delay-450">
+        {/* <div className="text-center mb-4 animate-in fade-in duration-700 delay-450">
           <p className="text-teal-300/50 text-xs font-medium uppercase tracking-[0.2em]">Quick Actions</p>
-        </div>
-        <div className="w-full overflow-x-auto hide-scrollbar pb-10 -mb-10 pt-24 md:pt-32 -mt-12 md:-mt-16 z-20 relative px-4 flex sm:justify-center animate-in fade-in slide-in-from-bottom-10 duration-700 delay-500">
+        </div> */}
+        {/* <div className="w-full overflow-x-auto hide-scrollbar pb-10 -mb-10 pt-24 md:pt-32 -mt-12 md:-mt-16 z-20 relative px-4 flex sm:justify-center animate-in fade-in slide-in-from-bottom-10 duration-700 delay-500">
           <div
             className="inline-flex items-end gap-3 sm:gap-6 lg:gap-8 px-4 sm:px-10 py-4 sm:py-5 rounded-[2rem] mx-auto min-w-max sm:min-w-0"
             style={{
@@ -524,7 +587,6 @@ export default function Hero({ title, description }) {
                     position: 'relative'
                   }}
                 >
-                  {/* Icon container */}
                   <div
                     className={`relative w-24 h-24 sm:w-32 sm:h-32 lg:w-40 lg:h-40 rounded-3xl flex items-center justify-center bg-gradient-to-br ${action.color} shadow-lg`}
                     style={{
@@ -540,10 +602,8 @@ export default function Hero({ title, description }) {
                         Coming Soon
                       </div>
                     )}
-                    {/* Glossy top shine */}
                     <div className="absolute inset-x-1 top-1 h-1/3 rounded-t-xl bg-white/20 blur-sm pointer-events-none" />
                   </div>
-                  {/* Label */}
                   <span
                     className="text-white/80 font-medium leading-tight text-center whitespace-pre-wrap mt-2"
                     style={{ fontSize: '14px', maxWidth: '120px' }}
@@ -554,7 +614,7 @@ export default function Hero({ title, description }) {
               );
             })}
           </div>
-        </div>
+        </div> */}
       </div>
     </section>
   );

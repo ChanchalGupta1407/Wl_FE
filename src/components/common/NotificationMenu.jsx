@@ -40,6 +40,7 @@ const NotificationMenu = () => {
   const [isOpen, setIsOpen] = useState(false);
   const menuRef = useRef(null);
   const [showConfirmPopup, setShowConfirmPopup] = useState(false);
+  const [selectedNotification, setSelectedNotification] = useState(null);
 
   // Fetch historical notifications
   const { data: historicalNotifications, isSuccess } = useGetUserNotificationsQuery();
@@ -124,21 +125,28 @@ const NotificationMenu = () => {
         dispatch(markAsRead(notificationId));
       }
 
-      const link = getNotificationLink(notification, user?.role);
-
-      if (link === 'CHAT_WIDGET') {
-        dispatch(setWidgetOpen(true));
-        if (notification.conversationId) {
-          dispatch(setActiveConversation(notification.conversationId));
-        }
-      } else if (link) {
-        navigate(link);
-      }
-
-      setIsOpen(false);
+      // Open the detail view instead of navigating immediately
+      setSelectedNotification(notification);
     } catch (err) {
       console.error(err);
     }
+  };
+
+  // Navigate to the relevant page from the detail view
+  const handleNavigateFromDetail = (notification) => {
+    const link = getNotificationLink(notification, user?.role);
+
+    if (link === 'CHAT_WIDGET') {
+      dispatch(setWidgetOpen(true));
+      if (notification.conversationId) {
+        dispatch(setActiveConversation(notification.conversationId));
+      }
+    } else if (link) {
+      navigate(link);
+    }
+
+    setSelectedNotification(null);
+    setIsOpen(false);
   };
 
   const handleMarkAllAsRead = async () => {
@@ -266,55 +274,240 @@ const NotificationMenu = () => {
               </div>
             </div>
 
-            {/* List */}
-            <div className="max-h-[28rem] overflow-y-auto scrollbar-thin scrollbar-thumb-gray-200 scrollbar-track-transparent">
-              {notifications.length === 0 ? (
-                <div className="flex flex-col items-center justify-center py-12 px-4 text-center">
-                  <div className="bg-[var(--bg-hover)] p-4 rounded-full mb-3">
-                    <Icon name="BellGrey" className="w-8 h-8 opacity-50" />
-                  </div>
-                  <p className="text-gray-600 text-sm font-medium">No new notifications</p>
-                  <p className="text-gray-500 text-xs mt-1">
-                    We'll let you know when something arrives.
-                  </p>
+            {/* Content: Detail View or List View */}
+            {selectedNotification ? (
+              /* ─── Notification Detail View ─── */
+              <div className="max-h-[28rem] overflow-y-auto scrollbar-thin scrollbar-thumb-gray-200 scrollbar-track-transparent">
+                {/* Back button */}
+                <div className="flex items-center gap-2 px-4 py-3 border-b border-gray-100 bg-gray-50/30">
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setSelectedNotification(null);
+                    }}
+                    className="p-1.5 hover:bg-gray-200 rounded-full transition-colors"
+                    aria-label="Back to notifications"
+                  >
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
+                    </svg>
+                  </button>
+                  <span className="text-sm font-semibold text-gray-700">Notification Details</span>
                 </div>
-              ) : (
-                <ul className="divide-y divide-gray-50">
-                  {notifications.map((notification) => (
-                    <li
-                      key={notification._id || notification.id || notification.notificationId}
-                      onClick={() => handleNotificationClick(notification)}
-                      className={`relative group flex gap-4 px-4 py-4 hover:bg-[var(--bg-hover)] transition-colors cursor-pointer ${
-                        !notification.read ? 'bg-teal-50' : 'bg-white'
+
+                <div className="p-5 space-y-4">
+                  {/* Icon + Type */}
+                  <div className="flex items-center gap-3">
+                    <div
+                      className={`h-11 w-11 rounded-full flex items-center justify-center border ${
+                        !selectedNotification.read
+                          ? 'bg-white border-teal-100 shadow-sm text-[#0d9488]'
+                          : 'bg-[var(--bg-gray-50)] border-gray-100 text-gray-600'
                       }`}
                     >
-                      {/* Unread Indicator */}
-                      {!notification.read && (
-                        <div className="absolute left-0 top-1/2 -translate-y-1/2 h-full w-1 bg-[#0d9488] rounded-r-full" />
-                      )}
+                      <Icon
+                        name={getIconName(selectedNotification.type)}
+                        className="w-6 h-6 text-current"
+                      />
+                    </div>
+                    <div>
+                      <p className="text-base font-bold text-gray-800">
+                        {selectedNotification.type.replace(/_/g, ' ')}
+                      </p>
+                      <p className="text-xs text-gray-500">
+                        {getTimeAgo(selectedNotification.createdAt)}
+                      </p>
+                    </div>
+                    {!selectedNotification.read && (
+                      <span className="ml-auto inline-flex items-center rounded-full bg-teal-50 px-2.5 py-0.5 text-xs font-semibold text-[#0d9488]">
+                        New
+                      </span>
+                    )}
+                  </div>
 
-                      {/* Icon */}
-                      <div className="flex-shrink-0 pt-1">
-                        <div
-                          className={`h-10 w-10 rounded-full flex items-center justify-center border ${
-                            !notification.read
-                              ? 'bg-white border-teal-100 shadow-sm text-[#0d9488]'
-                              : 'bg-[var(--bg-gray-50)] border-gray-100 text-gray-600'
+                  {/* Full Message — no line-clamp */}
+                  <div className="bg-gray-50 rounded-xl p-4 border border-gray-100">
+                    <p className="text-xs font-medium text-gray-500 uppercase tracking-wide mb-2">Message</p>
+                    <p className="text-sm text-gray-800 leading-relaxed whitespace-pre-wrap">
+                      {selectedNotification.message}
+                    </p>
+                  </div>
+
+                  {/* Extra data fields if present */}
+                  {(() => {
+                    const payload = getNotificationPayload(selectedNotification);
+
+                    // Call waiter: show table number
+                    if (selectedNotification.type === NOTIFICATION_TYPES.CALL_WAITER && payload?.tableNo) {
+                      return (
+                        <div className="bg-gray-50 rounded-xl p-4 border border-gray-100">
+                          <p className="text-xs font-medium text-gray-500 uppercase tracking-wide mb-2">Table</p>
+                          <span className="inline-flex items-center rounded-full bg-teal-50 px-3 py-1 text-sm font-semibold text-[#0d9488]">
+                            Table {payload.tableNo}
+                          </span>
+                        </div>
+                      );
+                    }
+
+                    // Event broadcast: show event details
+                    if (isEventBroadcastNotification(selectedNotification)) {
+                      return (
+                        <div className="bg-gray-50 rounded-xl p-4 border border-gray-100 space-y-2">
+                          <p className="text-xs font-medium text-gray-500 uppercase tracking-wide mb-2">Event Details</p>
+                          <p className="text-sm font-semibold text-gray-800">{payload.eventTitle || 'New Event'}</p>
+                          {payload.dateLine && (
+                            <p className="text-sm text-gray-600"><span className="font-medium text-gray-700">Date:</span> {payload.dateLine}</p>
+                          )}
+                          {payload.timeLine && (
+                            <p className="text-sm text-gray-600"><span className="font-medium text-gray-700">Time:</span> {payload.timeLine}</p>
+                          )}
+                          {payload.venueName && (
+                            <p className="text-sm text-gray-600"><span className="font-medium text-gray-700">Venue:</span> {payload.venueName}</p>
+                          )}
+                        </div>
+                      );
+                    }
+
+                    // Food order details
+                    if (payload?.orderNumber) {
+                      return (
+                        <div className="bg-gray-50 rounded-xl p-4 border border-gray-100">
+                          <p className="text-xs font-medium text-gray-500 uppercase tracking-wide mb-2">Order</p>
+                          <p className="text-sm font-semibold text-[#0d9488]">#{payload.orderNumber}</p>
+                          {payload.refundAmount > 0 && (
+                            <p className="text-sm text-gray-600 mt-1">
+                              <span className="font-medium text-gray-700">Refund:</span> ₹{payload.refundAmount}
+                            </p>
+                          )}
+                        </div>
+                      );
+                    }
+
+                    // Booking details
+                    if (payload?.bookingId) {
+                      return (
+                        <div className="bg-gray-50 rounded-xl p-4 border border-gray-100">
+                          <p className="text-xs font-medium text-gray-500 uppercase tracking-wide mb-2">Reference</p>
+                          <p className="text-sm text-gray-700 font-mono">{payload.bookingId}</p>
+                        </div>
+                      );
+                    }
+
+                    return null;
+                  })()}
+
+                  {/* Action button */}
+                  {getNotificationLink(selectedNotification, user?.role) && (
+                    <button
+                      type="button"
+                      onClick={() => handleNavigateFromDetail(selectedNotification)}
+                      className="w-full py-2.5 rounded-xl bg-[#0d9488] text-white font-semibold text-sm hover:opacity-90 transition-opacity shadow-sm"
+                    >
+                      View Details
+                    </button>
+                  )}
+                </div>
+              </div>
+            ) : (
+              /* ─── Notification List View ─── */
+              <>
+                <div className="max-h-[28rem] overflow-y-auto scrollbar-thin scrollbar-thumb-gray-200 scrollbar-track-transparent">
+                  {notifications.length === 0 ? (
+                    <div className="flex flex-col items-center justify-center py-12 px-4 text-center">
+                      <div className="bg-[var(--bg-hover)] p-4 rounded-full mb-3">
+                        <Icon name="BellGrey" className="w-8 h-8 opacity-50" />
+                      </div>
+                      <p className="text-gray-600 text-sm font-medium">No new notifications</p>
+                      <p className="text-gray-500 text-xs mt-1">
+                        We'll let you know when something arrives.
+                      </p>
+                    </div>
+                  ) : (
+                    <ul className="divide-y divide-gray-50">
+                      {notifications.map((notification) => (
+                        <li
+                          key={notification._id || notification.id || notification.notificationId}
+                          onClick={() => handleNotificationClick(notification)}
+                          className={`relative group flex gap-4 px-4 py-4 hover:bg-[var(--bg-hover)] transition-colors cursor-pointer ${
+                            !notification.read ? 'bg-teal-50' : 'bg-white'
                           }`}
                         >
-                          <Icon
-                            name={getIconName(notification.type)}
-                            className="w-6 h-6 text-current"
-                          />
-                        </div>
-                      </div>
+                          {/* Unread Indicator */}
+                          {!notification.read && (
+                            <div className="absolute left-0 top-1/2 -translate-y-1/2 h-full w-1 bg-[#0d9488] rounded-r-full" />
+                          )}
 
-                      {/* Content */}
-                      <div className="flex-1 min-w-0 space-y-1">
-                        {isEventBroadcastNotification(notification) ? (
-                          (() => {
-                            const payload = getNotificationPayload(notification);
-                            return (
+                          {/* Icon */}
+                          <div className="flex-shrink-0 pt-1">
+                            <div
+                              className={`h-10 w-10 rounded-full flex items-center justify-center border ${
+                                !notification.read
+                                  ? 'bg-white border-teal-100 shadow-sm text-[#0d9488]'
+                                  : 'bg-[var(--bg-gray-50)] border-gray-100 text-gray-600'
+                              }`}
+                            >
+                              <Icon
+                                name={getIconName(notification.type)}
+                                className="w-6 h-6 text-current"
+                              />
+                            </div>
+                          </div>
+
+                          {/* Content */}
+                          <div className="flex-1 min-w-0 space-y-1">
+                            {isEventBroadcastNotification(notification) ? (
+                              (() => {
+                                const payload = getNotificationPayload(notification);
+                                return (
+                                  <>
+                                    <p
+                                      className={`text-sm leading-snug ${
+                                        !notification.read
+                                          ? 'text-[#0d9488] font-bold'
+                                          : 'text-dark-gray font-medium'
+                                      }`}
+                                    >
+                                      {payload.eventTitle || 'New Event'}
+                                    </p>
+                                    <div className="rounded-2xl border border-teal-100 bg-white p-3 shadow-sm">
+                                      <p className="text-xs font-semibold uppercase tracking-[0.14em] text-teal-600">
+                                        Event Created
+                                      </p>
+                                      <p className="mt-2 text-sm text-gray">
+                                        A new event is live now. You can join it directly.
+                                      </p>
+                                      <div className="mt-3 space-y-1 text-xs text-gray">
+                                        <p>
+                                          <span className="font-semibold text-dark-gray">Date:</span>{' '}
+                                          {payload.dateLine || '-'}
+                                        </p>
+                                        <p>
+                                          <span className="font-semibold text-dark-gray">Time:</span>{' '}
+                                          {payload.timeLine || '-'}
+                                        </p>
+                                        <p>
+                                          <span className="font-semibold text-dark-gray">Venue:</span>{' '}
+                                          {payload.venueName || '-'}
+                                        </p>
+                                      </div>
+                                      <button
+                                        type="button"
+                                        onClick={(event) => {
+                                          event.stopPropagation();
+                                          handleNotificationClick(notification);
+                                        }}
+                                        className="mt-3 inline-flex rounded-xl bg-[#0d9488] px-3 py-2 text-xs font-semibold text-white transition hover:opacity-90"
+                                      >
+                                        Join Event
+                                      </button>
+                                    </div>
+                                    <p className="text-xs text-light-gray pt-1">
+                                      {getTimeAgo(notification.createdAt)}
+                                    </p>
+                                  </>
+                                );
+                              })()
+                            ) : (
                               <>
                                 <p
                                   className={`text-sm leading-snug ${
@@ -323,86 +516,39 @@ const NotificationMenu = () => {
                                       : 'text-dark-gray font-medium'
                                   }`}
                                 >
-                                  {payload.eventTitle || 'New Event'}
+                                  {notification.type.replace(/_/g, ' ')}
                                 </p>
-                                <div className="rounded-2xl border border-teal-100 bg-white p-3 shadow-sm">
-                                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-teal-600">
-                                    Event Created
-                                  </p>
-                                  <p className="mt-2 text-sm text-gray">
-                                    A new event is live now. You can join it directly.
-                                  </p>
-                                  <div className="mt-3 space-y-1 text-xs text-gray">
-                                    <p>
-                                      <span className="font-semibold text-dark-gray">Date:</span>{' '}
-                                      {payload.dateLine || '-'}
-                                    </p>
-                                    <p>
-                                      <span className="font-semibold text-dark-gray">Time:</span>{' '}
-                                      {payload.timeLine || '-'}
-                                    </p>
-                                    <p>
-                                      <span className="font-semibold text-dark-gray">Venue:</span>{' '}
-                                      {payload.venueName || '-'}
-                                    </p>
-                                  </div>
-                                  <button
-                                    type="button"
-                                    onClick={(event) => {
-                                      event.stopPropagation();
-                                      handleNotificationClick(notification);
-                                    }}
-                                    className="mt-3 inline-flex rounded-xl bg-[#0d9488] px-3 py-2 text-xs font-semibold text-white transition hover:opacity-90"
-                                  >
-                                    Join Event
-                                  </button>
-                                </div>
+                                <p
+                                  className={`text-sm text-gray line-clamp-2 ${
+                                    !notification.read ? 'font-medium' : ''
+                                  }`}
+                                >
+                                  {notification.message}
+                                </p>
+                                {notification.type === NOTIFICATION_TYPES.CALL_WAITER &&
+                                  getNotificationPayload(notification)?.tableNo && (
+                                    <span className="inline-flex items-center rounded-full bg-teal-50 px-2 py-0.5 text-xs font-semibold text-[#0d9488]">
+                                      Table {getNotificationPayload(notification).tableNo}
+                                    </span>
+                                  )}
                                 <p className="text-xs text-light-gray pt-1">
                                   {getTimeAgo(notification.createdAt)}
                                 </p>
                               </>
-                            );
-                          })()
-                        ) : (
-                          <>
-                            <p
-                              className={`text-sm leading-snug ${
-                                !notification.read
-                                  ? 'text-[#0d9488] font-bold'
-                                  : 'text-dark-gray font-medium'
-                              }`}
-                            >
-                              {notification.type.replace(/_/g, ' ')}
-                            </p>
-                            <p
-                              className={`text-sm text-gray line-clamp-2 ${
-                                !notification.read ? 'font-medium' : ''
-                              }`}
-                            >
-                              {notification.message}
-                            </p>
-                            {notification.type === NOTIFICATION_TYPES.CALL_WAITER &&
-                              getNotificationPayload(notification)?.tableNo && (
-                                <span className="inline-flex items-center rounded-full bg-teal-50 px-2 py-0.5 text-xs font-semibold text-[#0d9488]">
-                                  Table {getNotificationPayload(notification).tableNo}
-                                </span>
-                              )}
-                            <p className="text-xs text-light-gray pt-1">
-                              {getTimeAgo(notification.createdAt)}
-                            </p>
-                          </>
-                        )}
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
+                            )}
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
 
-            {/* Footer decoration */}
-            <div className="bg-[var(--bg-hover)] px-4 py-2 border-t border-gray-100 text-center">
-              {/* Optional: View All link */}
-            </div>
+                {/* Footer decoration */}
+                <div className="bg-[var(--bg-hover)] px-4 py-2 border-t border-gray-100 text-center">
+                  {/* Optional: View All link */}
+                </div>
+              </>
+            )}
           </motion.div>
         )}
       </AnimatePresence>

@@ -96,7 +96,7 @@ const WorkspaceCard = ({
   };
 
   return (
-    <div className="group bg-white rounded-2xl border border-primary shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col h-full w-[90%]">
+    <div className="group bg-white rounded-2xl border border-primary shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col h-full w-[100%]">
       {/* ─── Image Section ─── */}
       <div className="relative w-full h-[160px] sm:h-[150px] md:h-[160px] overflow-hidden">
         {workspace.optimizedImages?.[0] || workspace.images?.[0] ? (

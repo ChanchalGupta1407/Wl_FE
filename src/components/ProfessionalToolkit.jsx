@@ -6,238 +6,254 @@ import MeetingRoomIcon from '@deotech-solutions/icon-library/src/icons/MeetingRo
 import { Link } from 'react-router-dom';
 import { IoArrowForwardSharp } from 'react-icons/io5';
 
-const S3_BASE = import.meta.env.VITE_S3_ASSETS_URL || '';
-
-const BENTO_CARDS = [
+const SECTIONS = [
   {
-    span: 'md:col-span-2',
-    imageKey: 'CafeWorkspace.webp',
-    imageAlt: 'Work Anywhere',
     icon: CoffeeIcon,
-    iconBg: 'bg-teal-500/10',
-    iconBorder: 'border-teal-500/20',
-    iconColor: 'text-teal-700',
-    hoverBorder: 'hover:border-teal-500/40',
-    hoverGlow: 'hover:shadow-[0_20px_60px_rgba(13,148,136,0.12)]',
-    hoverGradient: 'from-teal-500/8',
-    ctaColor: 'text-teal-700 hover:text-teal-600',
-    title: 'Work Anywhere',
-    desc: 'Book premium cafes, lounges, and hotels tailored for deep work. Say goodbye to noisy, crowded spaces and hello to elite productivity.',
-    stat: '200+ venues listed',
-    ctaText: 'Find Workspaces',
-    ctaLink: '/workspace',
-    imageDirection: 'md:bg-gradient-to-l',
-    row: 'flex-row',
+    accent: {
+      iconBg: 'bg-teal-500/10',
+      iconBorder: 'border-teal-500/20',
+      label: 'text-teal-600',
+      bullet: 'bg-teal-50 border-teal-100',
+      bulletDot: 'bg-teal-500',
+      bulletText: 'text-teal-800',
+      cta: 'text-teal-700 hover:text-teal-600',
+      glow: 'hover:shadow-[0_20px_60px_rgba(13,148,136,0.10)]',
+      border: 'hover:border-teal-400/40',
+      panelBg: 'bg-teal-50/60',
+      panelBorder: 'border-teal-100',
+    },
+    label: 'For Professionals & Freelancers',
+    h2: 'Never Guess Where to Work Again.',
+    desc: 'Searching "cafes near me" and hoping for good WiFi, a quiet corner, and an actual free seat is a gamble — especially in a new city or before an important client meeting. Workleisure removes the guesswork. Every listed cafe, lounge, and hotel space is verified for seating, WiFi, and ambiance, so you know exactly what you\'re walking into before you leave home.',
+    stat: 'Book a work-friendly space by the hour or by the day — no long-term membership, no lock-in. Just a guaranteed seat, exactly when and where you need it.',
+    bullets: [
+      'Verified work-friendly cafes, lounges & hotel spaces',
+      'Book by the hour or day — cancel the guesswork',
+      'No membership, no lock-in',
+      'Ideal for freelancers, remote workers & client meetings',
+    ],
+    // ctaText: 'Find Workspaces',
+    // ctaLink: '/workspace',
   },
   {
-    span: '',
-    imageKey: null,
     icon: Access247Icon,
-    iconBg: 'bg-teal-600/10',
-    iconBorder: 'border-teal-600/20',
-    iconColor: 'text-teal-700',
-    hoverBorder: 'hover:border-teal-600/35',
-    hoverGlow: 'hover:shadow-[0_20px_60px_rgba(13,148,136,0.10)]',
-    hoverGradient: 'from-teal-600/8',
-    ctaColor: 'text-teal-700 hover:text-teal-600',
-    title: 'Ultimate Flexibility',
-    desc: 'Day passes and rolling subscriptions designed specifically for remote workers. Pay only for what you actually use.',
-    stat: 'From ₹150/hr',
-    ctaText: 'View Memberships',
-    ctaLink: '/working-professional/subscription-plans',
+    accent: {
+      iconBg: 'bg-teal-500/10',
+      iconBorder: 'border-teal-500/20',
+      label: 'text-teal-600',
+      bullet: 'bg-teal-50 border-teal-100',
+      bulletDot: 'bg-teal-500',
+      bulletText: 'text-teal-800',
+      cta: 'text-teal-700 hover:text-teal-600',
+      glow: 'hover:shadow-[0_20px_60px_rgba(13,148,136,0.10)]',
+      border: 'hover:border-teal-400/40',
+      panelBg: 'bg-teal-50/60',
+      panelBorder: 'border-teal-100',
+    },
+    label: 'For Corporates & HR Teams',
+    h2: 'A Workspace Benefit Your Employees Will Actually Use.',
+    desc: 'Hybrid and remote teams need more than a one-size-fits-all office policy. Workleisure gives your employees flexible, on-demand access to verified workspaces across the city — funded through simple, trackable company credits, with zero real estate overhead and full visibility into usage.',
+    stat: 'No more untracked vendor payments or guesswork on where your budget is going. Just a modern, flexible workspace benefit your team will genuinely use.',
+    bullets: [
+      'Role-based employee credits, redeemable at verified venues',
+      'Real-time spend visibility for HR — no manual tracking',
+      'Zero real estate overhead for flexible/hybrid teams',
+      'A benefit employees actually use, not just a line item',
+    ],
+    ctaText: 'Learn About Corporate Plans',
+    ctaLink: '/workspace',
   },
   {
-    span: '',
-    imageKey: null,
     icon: LiveMusicIcon,
-    iconBg: 'bg-teal-500/12',
-    iconBorder: 'border-teal-500/20',
-    iconColor: 'text-teal-600',
-    hoverBorder: 'hover:border-teal-500/35',
-    hoverGlow: 'hover:shadow-[0_20px_60px_rgba(13,148,136,0.10)]',
-    hoverGradient: 'from-teal-500/8',
-    ctaColor: 'text-teal-600 hover:text-teal-500',
-    title: 'Host & Join Events',
-    desc: 'Discover local professional gatherings or host your own workshops. Our venues are fully equipped for modern meetups.',
-    stat: '30+ events monthly',
-    ctaText: 'Explore Events',
+    accent: {
+      iconBg: 'bg-teal-500/10',
+      iconBorder: 'border-teal-500/20',
+      label: 'text-teal-600',
+      bullet: 'bg-teal-50 border-teal-100',
+      bulletDot: 'bg-teal-500',
+      bulletText: 'text-teal-800',
+      cta: 'text-teal-700 hover:text-teal-600',
+      glow: 'hover:shadow-[0_20px_60px_rgba(13,148,136,0.10)]',
+      border: 'hover:border-teal-400/40',
+      panelBg: 'bg-teal-50/60',
+      panelBorder: 'border-teal-100',
+    },
+    label: 'For Café, Hotel & Lounge Partners',
+    h2: "Your Empty Hours Are a Revenue Stream. Let's Fill Them.",
+    desc: 'Your café or lounge likely sits underutilized during weekday mornings and early afternoons — hours that currently generate zero revenue. Workleisure connects that idle capacity with working professionals actively searching for a place to work, without touching your peak-hour business, your pricing, or your brand experience.',
+    stat: 'You decide your price. We bring you verified, pre-qualified bookings — turning dead hours into a dependable new revenue line.',
+    bullets: [
+      'Monetize idle daytime hours — zero disruption to peak business',
+      'You set your own pricing',
+      'Verified, pre-qualified professional customers — not random walk-ins',
+      'We handle bookings, payments & support end-to-end',
+    ],
+    ctaText: 'Partner With Us',
     ctaLink: '/events',
   },
   {
-    span: 'md:col-span-2',
-    imageKey: 'MeetingRoom.webp',
-    imageAlt: 'Network and Connect',
     icon: MeetingRoomIcon,
-    iconBg: 'bg-teal-600/12',
-    iconBorder: 'border-teal-600/20',
-    iconColor: 'text-teal-700',
-    hoverBorder: 'hover:border-teal-600/35',
-    hoverGlow: 'hover:shadow-[0_20px_60px_rgba(13,148,136,0.10)]',
-    hoverGradient: 'from-teal-600/8',
-    ctaColor: 'text-teal-700 hover:text-teal-600',
-    title: 'Network & Connect',
-    desc: 'Build your professional circle within the WorkLeisure community. Connect with freelancers, founders, and creators directly in your city.',
-    stat: '3 cities & growing',
+    accent: {
+      iconBg: 'bg-teal-500/10',
+      iconBorder: 'border-teal-500/20',
+      label: 'text-teal-600',
+      bullet: 'bg-teal-50 border-teal-100',
+      bulletDot: 'bg-teal-500',
+      bulletText: 'text-teal-800',
+      cta: 'text-teal-700 hover:text-teal-600',
+      glow: 'hover:shadow-[0_20px_60px_rgba(13,148,136,0.10)]',
+      border: 'hover:border-teal-400/40',
+      panelBg: 'bg-teal-50/60',
+      panelBorder: 'border-teal-100',
+    },
+    label: 'Why Workleisure',
+    h2: 'Not Just a Booking App. A Complete Work-and-Leisure Ecosystem.',
+    desc: 'Unlike single-purpose coworking apps or dining-discovery platforms, Workleisure combines workspace booking, curated professional events, and networking into one platform — giving professionals a reason to come back, and venues a steady, recurring stream of engaged customers.',
+    stat: null,
+    bullets: [
+      'Workspace booking + professional events + networking in one place',
+      'Professionals keep coming back — not a one-time transaction',
+      'Venues earn from a steady, recurring stream of engaged customers',
+      'Built for the way modern professionals actually work',
+    ],
     ctaText: 'Join the Community',
     ctaLink: '/events',
-    imageDirection: 'md:bg-gradient-to-r',
-    row: 'flex-row-reverse',
   },
 ];
 
 export default function ProfessionalToolkit() {
   return (
-    <section className="py-32 px-4 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-teal-50/80 via-white to-slate-50 overflow-hidden relative">
-      {/* Background glow effects */}
+    <section className="py-16 px-4 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-teal-50/80 via-white to-slate-50 overflow-hidden relative">
+      {/* Background glow blobs */}
       <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
-        <div className="absolute top-1/4 -left-1/4 w-[600px] h-[600px] bg-teal-400/20 rounded-full blur-[120px]" />
-        <div className="absolute bottom-1/4 -right-1/4 w-[600px] h-[600px] bg-emerald-400/15 rounded-full blur-[120px]" />
+        <div className="absolute top-1/4 -left-1/4 w-[600px] h-[600px] bg-teal-400/15 rounded-full blur-[120px]" />
+        <div className="absolute bottom-1/4 -right-1/4 w-[600px] h-[600px] bg-emerald-400/12 rounded-full blur-[120px]" />
       </div>
 
       <div className="container mx-auto max-w-6xl relative z-10">
-        {/* Section Header */}
-        <div className="text-center mb-24" data-aos="fade-up">
+
+        {/* ── Section Header ── */}
+        <div className="text-center mb-20" data-aos="fade-up">
           <p className="text-xs font-bold tracking-[0.25em] uppercase text-teal-600 mb-4">
             The Professional Toolkit
           </p>
-          <h2 className="text-4xl md:text-5xl lg:text-6xl font-extrabold text-slate-900 leading-tight max-w-3xl mx-auto mb-5">
+          <h2 className="text-2xl md:text-3xl lg:text-4xl xl:text-6xl font-extrabold text-slate-900 leading-tight max-w-3xl mx-auto mb-5">
             Everything you need to{' '}
             <span className="text-transparent bg-clip-text bg-[linear-gradient(to_right,#20b08e,#0d9488)]">
               work, connect, and thrive.
             </span>
           </h2>
           <p className="text-slate-500 text-lg max-w-xl mx-auto leading-relaxed">
-            From finding your perfect workspace to building your professional network — we’ve got every angle covered.
+            From finding your perfect workspace to building your professional network — we've got every angle covered.
           </p>
         </div>
 
-        {/* Bento Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
-
-          {/* Card 1: Work Anywhere — Large with Image */}
-          <div
-            className={`md:col-span-2 group relative overflow-hidden bg-white/60 backdrop-blur-2xl rounded-3xl border border-white/40 shadow-2xl shadow-slate-200/50 ${BENTO_CARDS[0].hoverBorder} ${BENTO_CARDS[0].hoverGlow} hover:-translate-y-1.5 transition-all duration-500`}
-            data-aos="fade-up"
-          >
-            <div className={`absolute inset-0 bg-gradient-to-br ${BENTO_CARDS[0].hoverGradient} to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500`} />
-            <div className="flex flex-col md:flex-row h-full">
-              <div className="p-12 lg:p-14 flex-1 flex flex-col justify-center relative z-10">
-                <div className={`w-16 h-16 md:w-20 md:h-20 ${BENTO_CARDS[0].iconBg} rounded-2xl flex items-center justify-center mb-8 border ${BENTO_CARDS[0].iconBorder} shadow-sm`}>
-                  <img src={BENTO_CARDS[0].icon} alt="" className={`w-8 h-8 md:w-10 md:h-10 object-contain filter-teal ${BENTO_CARDS[0].iconColor}`} />
-                </div>
-                <h3 className="text-3xl font-extrabold text-slate-900 mb-4">{BENTO_CARDS[0].title}</h3>
-                <p className="text-slate-500 text-lg mb-3 leading-relaxed">{BENTO_CARDS[0].desc}</p>
-                <p className="text-teal-600 text-sm font-semibold mb-8">{BENTO_CARDS[0].stat}</p>
-                <Link
-                  to={BENTO_CARDS[0].ctaLink}
-                  className={`inline-flex items-center gap-2 ${BENTO_CARDS[0].ctaColor} font-semibold transition-colors mt-auto group/link`}
-                >
-                  {BENTO_CARDS[0].ctaText}
-                  <IoArrowForwardSharp className="w-5 h-5 group-hover/link:translate-x-1 transition-transform" />
-                </Link>
-              </div>
-              <div className="flex-1 relative min-h-[280px] md:min-h-full">
-                <img
-                  src={`${S3_BASE}/CafeWorkspace.webp`}
-                  alt="Work Anywhere"
-                  className="absolute inset-0 w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700 opacity-85"
-                  loading="lazy"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-white via-white/15 to-transparent md:bg-gradient-to-l" />
-              </div>
-            </div>
-          </div>
-
-          {/* Card 2: Ultimate Flexibility */}
-          <div
-            className={`group relative bg-white/60 backdrop-blur-2xl rounded-3xl p-12 lg:p-14 border border-white/40 shadow-2xl shadow-slate-200/50 ${BENTO_CARDS[1].hoverBorder} ${BENTO_CARDS[1].hoverGlow} hover:-translate-y-1.5 transition-all duration-500 flex flex-col`}
-            data-aos="fade-up"
-            data-aos-delay="100"
-          >
-            <div className={`absolute inset-0 bg-gradient-to-br ${BENTO_CARDS[1].hoverGradient} to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-3xl`} />
-            <div className={`w-16 h-16 md:w-20 md:h-20 ${BENTO_CARDS[1].iconBg} rounded-2xl flex items-center justify-center mb-8 border ${BENTO_CARDS[1].iconBorder} shadow-sm relative z-10`}>
-              <img src={BENTO_CARDS[1].icon} alt="" className={`w-8 h-8 md:w-10 md:h-10 object-contain filter-teal ${BENTO_CARDS[1].iconColor}`} />
-            </div>
-            <h3 className="text-2xl font-extrabold text-slate-900 mb-4 relative z-10">{BENTO_CARDS[1].title}</h3>
-            <p className="text-slate-500 mb-3 flex-grow leading-relaxed relative z-10">{BENTO_CARDS[1].desc}</p>
-            <p className="text-teal-600 text-sm font-semibold mb-8 relative z-10">{BENTO_CARDS[1].stat}</p>
-            <Link
-              to={BENTO_CARDS[1].ctaLink}
-              className={`inline-flex items-center gap-2 ${BENTO_CARDS[1].ctaColor} font-semibold transition-colors relative z-10 group/link`}
+        {/* ── 4 Sections ── */}
+        <div className="flex flex-col gap-6 lg:gap-8">
+          {SECTIONS.map((section, i) => (
+            <div
+              key={i}
+              className={`group relative bg-white/70 backdrop-blur-2xl rounded-3xl border border-white/50 shadow-xl shadow-slate-100/60 ${section.accent.border} ${section.accent.glow} hover:-translate-y-1 transition-all duration-500 overflow-hidden`}
+              data-aos="fade-up"
+              data-aos-delay={i * 60}
             >
-              {BENTO_CARDS[1].ctaText}
-              <IoArrowForwardSharp className="w-5 h-5 group-hover/link:translate-x-1 transition-transform" />
-            </Link>
-          </div>
+              {/* Hover gradient overlay */}
+              <div className="absolute inset-0 bg-gradient-to-br from-teal-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
 
-          {/* Card 3: Host & Join Events */}
-          <div
-            className={`group relative bg-white/60 backdrop-blur-2xl rounded-3xl p-12 lg:p-14 border border-white/40 shadow-2xl shadow-slate-200/50 ${BENTO_CARDS[2].hoverBorder} ${BENTO_CARDS[2].hoverGlow} hover:-translate-y-1.5 transition-all duration-500 flex flex-col`}
-            data-aos="fade-up"
-            data-aos-delay="50"
-          >
-            <div className={`absolute inset-0 bg-gradient-to-br ${BENTO_CARDS[2].hoverGradient} to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-3xl`} />
-            <div className={`w-16 h-16 md:w-20 md:h-20 ${BENTO_CARDS[2].iconBg} rounded-2xl flex items-center justify-center mb-8 border ${BENTO_CARDS[2].iconBorder} shadow-sm relative z-10`}>
-              <img src={BENTO_CARDS[2].icon} alt="" className={`w-8 h-8 md:w-10 md:h-10 object-contain filter-teal ${BENTO_CARDS[2].iconColor}`} />
-            </div>
-            <h3 className="text-2xl font-extrabold text-slate-900 mb-4 relative z-10">{BENTO_CARDS[2].title}</h3>
-            <p className="text-slate-500 mb-3 flex-grow leading-relaxed relative z-10">{BENTO_CARDS[2].desc}</p>
-            <p className="text-teal-600 text-sm font-semibold mb-8 relative z-10">{BENTO_CARDS[2].stat}</p>
-            <Link
-              to={BENTO_CARDS[2].ctaLink}
-              className={`inline-flex items-center gap-2 ${BENTO_CARDS[2].ctaColor} font-semibold transition-colors relative z-10 group/link`}
-            >
-              {BENTO_CARDS[2].ctaText}
-              <IoArrowForwardSharp className="w-5 h-5 group-hover/link:translate-x-1 transition-transform" />
-            </Link>
-          </div>
+              <div className="grid grid-cols-1 lg:grid-cols-2 min-h-[320px]">
 
-          {/* Card 4: Network & Connect — Large with Image */}
-          <div
-            className={`md:col-span-2 group relative overflow-hidden bg-white/60 backdrop-blur-2xl rounded-3xl border border-white/40 shadow-2xl shadow-slate-200/50 ${BENTO_CARDS[3].hoverBorder} ${BENTO_CARDS[3].hoverGlow} hover:-translate-y-1.5 transition-all duration-500`}
-            data-aos="fade-up"
-            data-aos-delay="100"
-          >
-            <div className={`absolute inset-0 bg-gradient-to-br ${BENTO_CARDS[3].hoverGradient} to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500`} />
-            <div className="flex flex-col md:flex-row-reverse h-full">
-              <div className="p-12 lg:p-14 flex-1 flex flex-col justify-center relative z-10">
-                <div className={`w-16 h-16 md:w-20 md:h-20 ${BENTO_CARDS[3].iconBg} rounded-2xl flex items-center justify-center mb-8 border ${BENTO_CARDS[3].iconBorder} shadow-sm`}>
-                  <img src={BENTO_CARDS[3].icon} alt="" className={`w-8 h-8 md:w-10 md:h-10 object-contain filter-teal ${BENTO_CARDS[3].iconColor}`} />
-                </div>
-                <h3 className="text-3xl font-extrabold text-slate-900 mb-4">{BENTO_CARDS[3].title}</h3>
-                <p className="text-slate-500 text-lg mb-3 leading-relaxed">{BENTO_CARDS[3].desc}</p>
-                <p className="text-teal-600 text-sm font-semibold mb-8">{BENTO_CARDS[3].stat}</p>
-                <Link
-                  to={BENTO_CARDS[3].ctaLink}
-                  className={`inline-flex items-center gap-2 ${BENTO_CARDS[3].ctaColor} font-semibold transition-colors mt-auto group/link`}
+                {/* ── Content panel — swaps to right on odd rows ── */}
+                <div
+                  className={`p-10 lg:p-14 flex flex-col justify-center relative z-10 ${i % 2 !== 0 ? 'lg:order-last' : ''}`}
                 >
-                  {BENTO_CARDS[3].ctaText}
-                  <IoArrowForwardSharp className="w-5 h-5 group-hover/link:translate-x-1 transition-transform" />
-                </Link>
-              </div>
-              <div className="flex-1 relative min-h-[280px] md:min-h-full">
-                <img
-                  src={`${S3_BASE}/MeetingRoom.webp`}
-                  alt="Network and Connect"
-                  className="absolute inset-0 w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700 opacity-85"
-                  loading="lazy"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-white via-white/15 to-transparent md:bg-gradient-to-r" />
+                  {/* Icon + label row */}
+                  <div className="flex items-center gap-4 mb-6">
+                    <div className={`w-14 h-14 ${section.accent.iconBg} rounded-2xl flex items-center justify-center border ${section.accent.iconBorder} shadow-sm flex-shrink-0`}>
+                      <img
+                        src={section.icon}
+                        alt=""
+                        className="w-10 h-10 object-contain filter-teal"
+                      />
+                    </div>
+                    <p className={`text-sm font-bold tracking-[0.2em] uppercase ${section.accent.label}`}>
+                      {section.label}
+                    </p>
+                  </div>
+
+                  {/* H2 */}
+                  <h3 className="text-2xl lg:text-3xl font-extrabold text-slate-900 leading-tight mb-4">
+                    {section.h2}
+                  </h3>
+
+                  {/* Body copy */}
+                  <p className="text-slate-500 leading-relaxed text-base mb-4">
+                    {section.desc}
+                  </p>
+
+                  {/* Stat / sub-line */}
+                  {section.stat && (
+                    <p className="text-slate-600 text-sm font-medium italic leading-relaxed mb-6 border-l-2 border-teal-400 pl-4">
+                      {section.stat}
+                    </p>
+                  )}
+
+                  {/* CTA */}
+                  {/* <Link
+                    to={section.ctaLink}
+                    className={`inline-flex items-center gap-2 ${section.accent.cta} font-semibold transition-colors mt-auto group/link w-fit`}
+                  >
+                    {section.ctaText}
+                    <IoArrowForwardSharp className="w-5 h-5 group-hover/link:translate-x-1 transition-transform" />
+                  </Link> */}
+                </div>
+
+                {/* ── Bullets panel — swaps to left on odd rows ── */}
+                <div
+                  className={`${section.accent.panelBg} border-t lg:border-t-0 p-10 lg:p-14 flex flex-col justify-center relative z-10 ${
+                    i % 2 !== 0
+                      ? 'lg:order-first lg:border-r lg:border-l-0'
+                      : 'lg:border-l lg:border-r-0'
+                  } ${section.accent.panelBorder}`}
+                >
+                  {section.bullets && (
+                    <ul className="space-y-4">
+                      {section.bullets.map((bullet, bi) => (
+                        <li
+                          key={bi}
+                          className={`flex items-start gap-4 rounded-2xl border ${section.accent.bullet} bg-white/70 px-5 py-4 shadow-sm backdrop-blur-sm`}
+                        >
+                          <span className={`w-5 h-5 rounded-full ${section.accent.bulletDot} flex items-center justify-center flex-shrink-0 mt-0.5 shadow-sm`}>
+                            <svg className="w-3 h-3 text-white" fill="none" viewBox="0 0 12 12">
+                              <path d="M2 6l3 3 5-5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                            </svg>
+                          </span>
+                          <span className={`text-sm font-medium leading-snug ${section.accent.bulletText}`}>
+                            {bullet}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+
               </div>
             </div>
-          </div>
-
+          ))}
         </div>
 
-        {/* Bottom CTA */}
+        {/* ── Bottom CTA ── */}
         <div className="text-center mt-14" data-aos="fade-up" data-aos-delay="200">
           <p className="text-slate-400 text-sm">
             Not sure where to start?{' '}
-            <Link to="/workspace" className="text-teal-600 font-semibold hover:text-teal-500 transition-colors underline underline-offset-2">
+            <Link
+              to="/workspace"
+              className="text-teal-600 font-semibold hover:text-teal-500 transition-colors underline underline-offset-2"
+            >
               Browse all workspaces
             </Link>
           </p>
         </div>
+
       </div>
     </section>
   );

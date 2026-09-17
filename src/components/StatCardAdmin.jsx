@@ -97,11 +97,11 @@ const StatCardAdmin = ({
 
         <div className="mt-auto">
           <div className="flex items-baseline gap-1">
-            <h2 className="text-xl sm:text-2xl md:text-3xl font-bold tracking-tight text-slate-800 tabular-nums">
+            <h2 className="text-xl md:text-xl xl:text-2xl font-bold tracking-tight text-slate-800 tabular-nums">
               {displayValue}
             </h2>
           </div>
-          <div className="text-[10px] sm:text-[11px] font-bold uppercase tracking-widest text-slate-500/80 mt-1.5 flex items-center gap-1.5">
+          <div className="text-[10px] md:text-[11px] font-bold uppercase tracking-widest text-slate-500/80 mt-1.5 flex items-center gap-1.5">
             <div className={`w-1.5 h-1.5 rounded-full ${accentColor}`} />
             {label}
             {tooltipText && (

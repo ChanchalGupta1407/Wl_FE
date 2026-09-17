@@ -87,8 +87,8 @@ export default function OrgPortalTeaser() {
             </div>
 
             {/* Headline */}
-            <div>
-              <h2 className="text-4xl md:text-5xl lg:text-6xl font-extrabold text-slate-900 leading-[1.05] tracking-tight mb-5">
+            <div className='mx-2 md:mx-2'>
+              <h2 className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-slate-900 leading-[1.05] tracking-tight mb-5">
                 Give Your Team the{' '}
                 <span className="text-transparent bg-clip-text bg-[linear-gradient(to_right,#20b08e,#0d9488)]">
                   Freedom to Work Anywhere.
@@ -114,7 +114,7 @@ export default function OrgPortalTeaser() {
                       <Icon className={`w-6 h-6 ${feat.iconColor}`} />
                     </div>
                     <div>
-                      <h4 className="text-base font-extrabold text-slate-900 mb-1">{feat.title}</h4>
+                      <h3 className="text-base font-extrabold text-slate-900 mb-1">{feat.title}</h3>
                       <p className="text-slate-500 text-sm leading-relaxed">{feat.desc}</p>
                     </div>
                   </div>
@@ -190,7 +190,7 @@ export default function OrgPortalTeaser() {
                   id="org-enquiry-submit"
                   type="submit"
                   disabled={isLoading}
-                  className="w-full shrink-0 bg-[linear-gradient(135deg,#20b08e,#0d9488)] hover:bg-[linear-gradient(135deg,#24c9a0,#13c2b3)] disabled:opacity-60 text-white py-4 text-base font-bold rounded-2xl transition-all duration-300 shadow-[0_4px_20px_rgba(13,148,136,0.35)] hover:shadow-[0_6px_32px_rgba(13,148,136,0.55)] hover:-translate-y-0.5 flex items-center justify-center gap-2"
+                  className="w-full shrink-0 bg-[linear-gradient(135deg,#20b08e,#0d9488)] hover:bg-[linear-gradient(135deg,#24c9a0,#13c2b3)] disabled:opacity-60 text-white py-4 text-sm lg:text-base font-bold rounded-2xl transition-all duration-300 shadow-[0_4px_20px_rgba(13,148,136,0.35)] hover:shadow-[0_6px_32px_rgba(13,148,136,0.55)] hover:-translate-y-0.5 flex items-center justify-center gap-2"
                 >
                   {isLoading ? (
                     <>

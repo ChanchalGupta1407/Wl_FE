@@ -86,34 +86,34 @@ export default function Navbar() {
         }`}
     >
       {scrolled ? (
-        <div className="mx-auto w-full max-w-[98%] lg:max-w-7xl rounded-3xl md:rounded-[2.5rem] border border-[#0d9488] bg-white/90 shadow-lg">
+        <div className="mx-auto w-full max-w-[100%] lg:max-w-7xl rounded-3xl md:rounded-[2.5rem] lg:rounded-[2.5rem] border border-[#0d9488] bg-white/90 shadow-lg">
           <div className="flex h-20 md:h-20 items-center justify-between px-4 md:px-0">
             <Link
               to="/"
               onClick={() => window.scrollTo(0, 0)}
-              className="flex items-center gap-2 ml-4 lg:ml-8"
+              className="flex items-center gap-2 ml-0 lg:ml-2 xl:ml-8"
               aria-label="WorkLeisure Home"
             >
               <img
                 src={SmallLogo}
                 name="WL"
                 alt="WorkLeisure"
-                className="h-12 w-12 md:h-14 md:w-14 object-contain rounded-full"
+                className="h-12 w-12 md:hidden lg:block md:h-14 md:w-14 object-contain rounded-full"
               />
             </Link>
 
-            <nav className="hidden md:flex items-center gap-3 lg:gap-6 xl:gap-8 text-nowrap md:px-4 lg:px-8 px-0">
+            <nav className="hidden md:flex items-center gap-3 lg:gap-3 xl:gap-8 text-nowrap md:px-2 xl:px-8 px-0">
               {isReferralPartnerHome ? (
                 <>
                   <Link
                     to="/"
                     onClick={() => window.scrollTo(0, 0)}
-                    className="md:text-lg lg:text-lg font-medium text-black transition-colors duration-200 hover:text-[#0d9488] underline-offset-4 whitespace-nowrap"
+                    className="md:text-base lg:text-base xl:text-lg font-medium text-black transition-colors duration-200 hover:text-[#0d9488] underline-offset-4 whitespace-nowrap"
                   >
                     Home
                   </Link>
                   <Link
-                    className="md:text-lg lg:text-lg font-medium text-black transition-colors duration-200 hover:text-[#0d9488] underline-offset-4 whitespace-nowrap"
+                    className="md:text-base lg:text-base xl:text-lg font-medium text-black transition-colors duration-200 hover:text-[#0d9488] underline-offset-4 whitespace-nowrap"
                     to={isAuthenticated ? getDashboardPath() : "/signin"}
                   >
                     {isAuthenticated ? 'Dashboard' : 'Sign In'}
@@ -122,13 +122,13 @@ export default function Navbar() {
               ) : showMinimal ? (
                 <>
                   <Link
-                    className="md:text-lg lg:text-lg font-medium text-black transition-colors duration-200 hover:text-[#0d9488] underline-offset-4 whitespace-nowrap"
+                    className="md:text-base lg:text-base xl:text-lg font-medium text-black transition-colors duration-200 hover:text-[#0d9488] underline-offset-4 whitespace-nowrap"
                     to={isAuthenticated ? getDashboardPath() : "/signin"}
                   >
                     {isAuthenticated ? 'Dashboard' : 'Sign In'}
                   </Link>
                   <Link
-                    className="md:text-lg lg:text-lg font-medium text-black transition-colors duration-200 hover:text-[#0d9488] underline-offset-4 whitespace-nowrap"
+                    className="md:text-base lg:text-base xl:text-lg font-medium text-black transition-colors duration-200 hover:text-[#0d9488] underline-offset-4 whitespace-nowrap"
                     to={subscriptionPath}
                   >
                     Subscription Plans
@@ -137,7 +137,7 @@ export default function Navbar() {
               ) : (
                 <>
                   <Link
-                    className="md:text-lg lg:text-lg font-medium text-black transition-colors duration-200 hover:text-[#0d9488] underline-offset-4"
+                    className="md:text-base lg:text-base xl:text-lg font-medium text-black transition-colors duration-200 hover:text-[#0d9488] underline-offset-4"
                     to="/"
                     onClick={() => window.scrollTo(0, 0)}
                   >
@@ -146,19 +146,19 @@ export default function Navbar() {
                   <HashLink
                     smooth
                     to="/#about"
-                    className="md:text-lg lg:text-lg font-medium text-black transition-colors duration-200 hover:text-[#0d9488] underline-offset-4"
+                    className="md:text-base lg:text-base xl:text-lg font-medium text-black transition-colors duration-200 hover:text-[#0d9488] underline-offset-4"
                   >
                     About Us
                   </HashLink>
                   <Link
-                    className="md:text-lg lg:text-lg font-medium text-black transition-colors duration-200 hover:text-[#0d9488] underline-offset-4"
+                    className="md:text-base lg:text-base xl:text-lg font-medium text-black transition-colors duration-200 hover:text-[#0d9488] underline-offset-4"
                     to="/contact-us"
                   >
                     Contact Us
                   </Link>
 
                   <Link
-                    className="md:text-lg lg:text-lg font-medium underline-offset-4"
+                    className="md:text-base lg:text-base xl:text-lg font-medium underline-offset-4"
                     to="/working-professional/subscription-plans"
                   >
                     Subscription Plans
@@ -166,7 +166,7 @@ export default function Navbar() {
 
                   <div className="relative">
                   <Link
-                    className={`group relative inline-flex items-center gap-2 overflow-hidden rounded-lg border border-primary px-4 py-2 md:text-lg lg:text-lg font-medium transition-all duration-300 ${isEventsRoute
+                    className={`group relative inline-flex items-center gap-2 overflow-hidden rounded-lg border border-primary px-2 lg:px-4 py-2 md:text-base lg:text-base xl:text-lg font-medium transition-all duration-300 ${isEventsRoute
                       ? 'border-[#0d9488] bg-[linear-gradient(135deg,#ecfdf5_0%,#ccfbf1_100%)] text-[#0d9488] shadow-[0_10px_24px_rgba(13,148,136,0.18)]'
                       : 'border-[#0d9488]/15 bg-white text-black transition-colors duration-200 hover:text-[#0d9488] hover:border-[#0d9488]  hover:shadow-[0_8px_20px_rgba(13,148,136,0.14)]'
                       }`}
@@ -181,8 +181,10 @@ export default function Navbar() {
                   <div className="relative">
                     <Select value={selectedCity} onValueChange={(val) => dispatch(setSelectedCity(val))}>
                       <SelectTrigger className="h-10 border-[#0d9488]/15 bg-white font-semibold text-black hover:text-[#0d9488] focus:ring-0">
-                        <SelectValue placeholder="City" />
-                      </SelectTrigger>
+  <span className="truncate max-w-[70px]">
+    {selectedCity?.length > 6 ? `${selectedCity.slice(0, 6)}...` : selectedCity}
+  </span>
+</SelectTrigger>
                       <SelectContent className="z-[999999]">
                         {dynamicCities.map(city => (
                           <SelectItem key={city} value={city}>{city}</SelectItem>
@@ -192,7 +194,7 @@ export default function Navbar() {
                   </div>
 
                   <Link to="/workspace">
-                    <Button className="hidden lg:flex items-center gap-2 md:px-6 lg:px-4 md:text-lg lg:text-base font-medium border border-[#0d9488]/20 bg-teal-50/50 text-[#0d9488] hover:bg-teal-100 hover:-translate-y-[2px] transition-all duration-300 shadow-sm">
+                    <Button className="hidden lg:flex items-center gap-2 px-2 lg:px-4 md:text-base lg:text-base xl:text-lg font-medium border border-[#0d9488]/20 bg-teal-50/50 text-[#0d9488] hover:bg-teal-100 hover:-translate-y-[2px] transition-all duration-300 shadow-sm">
                       <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                       </svg>
@@ -201,7 +203,7 @@ export default function Navbar() {
                   </Link>
 
                   <Link to={isAuthenticated ? getDashboardPath() : "/signin"}>
-                    <Button className="inline-flex items-center justify-center gap-1 lg:gap-2 px-3 md:px-4 lg:px-5 md:text-base lg:text-lg font-medium hover:shadow-[0_0_12px_2px_rgba(20,184,166,0.8)] hover:-translate-y-[2px] transition-all duration-300 bg-[#0d9488] text-white">
+                    <Button className="inline-flex items-center justify-center gap-1 lg:gap-2 px-2 lg:px-5 md:text-base lg:text-base xl:text-lg font-medium hover:shadow-[0_0_12px_2px_rgba(20,184,166,0.8)] hover:-translate-y-[2px] transition-all duration-300 bg-[#0d9488] text-white">
                       {isAuthenticated ? 'Dashboard' : 'Sign In'}
                       <img src={RightArrowWhiteIcon} alt="" className="w-5 h-5 lg:w-8 lg:h-8 shrink-0 object-contain" />
                     </Button>
@@ -242,22 +244,22 @@ export default function Navbar() {
                 src={Logo}
                 name="WL"
                 alt="WorkLeisure"
-                className="h-[300px] w-[270px] md:w-[310px] md:h-[310px] lg:w-[310px] lg:h-[310px] object-contain"
+                className="h-[300px] w-[270px] md:hidden xl:block lg:w-[310px] lg:h-[310px] object-contain"
               />
             </Link>
 
-            <nav className="hidden md:flex items-center gap-8 text-nowrap md:px-10 lg:px-8 px-0 text-white/90">
+            <nav className="hidden md:flex items-center gap-4 lg:gap-8 text-nowrap md:px-0 lg:px-8 px-0 text-white/90">
               {isReferralPartnerHome ? (
                 <>
                   <Link
                     to="/"
                     onClick={() => window.scrollTo(0, 0)}
-                    className="md:text-lg lg:text-lg font-medium text-black transition-colors duration-200 hover:text-[#0d9488] underline-offset-4 whitespace-nowrap"
+                    className="md:text-base lg:text-base xl:text-lg font-medium text-black transition-colors duration-200 hover:text-[#0d9488] underline-offset-4 whitespace-nowrap"
                   >
                     Home
                   </Link>
                   <Link
-                    className="md:text-lg lg:text-lg font-medium text-black transition-colors duration-200 hover:text-[#0d9488] underline-offset-4 whitespace-nowrap"
+                    className="md:text-base lg:text-base xl:text-lg font-medium text-black transition-colors duration-200 hover:text-[#0d9488] underline-offset-4 whitespace-nowrap"
                     to={isAuthenticated ? getDashboardPath() : "/signin"}
                   >
                     {isAuthenticated ? 'Dashboard' : 'Sign In'}
@@ -266,13 +268,13 @@ export default function Navbar() {
               ) : showMinimal ? (
                 <>
                   <Link
-                    className="md:text-lg lg:text-lg font-medium transition-colors duration-200 hover:text-white underline-offset-4 whitespace-nowrap"
+                    className="md:text-base lg:text-base xl:text-lg font-medium transition-colors duration-200 hover:text-white underline-offset-4 whitespace-nowrap"
                     to={isAuthenticated ? getDashboardPath() : "/signin"}
                   >
                     {isAuthenticated ? 'Dashboard' : 'Sign In'}
                   </Link>
                   <Link
-                    className="md:text-lg lg:text-lg font-medium transition-colors duration-200 hover:text-white underline-offset-4 whitespace-nowrap"
+                    className="md:text-base lg:text-base xl:text-lg font-medium transition-colors duration-200 hover:text-white underline-offset-4 whitespace-nowrap"
                     to={subscriptionPath}
                   >
                     Subscription Plans
@@ -281,7 +283,7 @@ export default function Navbar() {
               ) : (
                 <>
                   <Link
-                    className="md:text-lg lg:text-lg font-medium transition-colors duration-200 hover:text-white underline-offset-4"
+                    className="md:text-base lg:text-base xl:text-lg font-medium transition-colors duration-200 hover:text-white underline-offset-4"
                     to="/"
                     onClick={() => window.scrollTo(0, 0)}
                   >
@@ -290,18 +292,18 @@ export default function Navbar() {
                   <HashLink
                     smooth
                     to="/#about"
-                    className="md:text-lg lg:text-lg font-medium transition-colors duration-200 hover:text-white underline-offset-4"
+                    className="md:text-base lg:text-base xl:text-lg font-medium transition-colors duration-200 hover:text-white underline-offset-4"
                   >
                     About Us
-                  </HashLink>
+                  </HashLink>   
                   <Link
-                    className="md:text-lg lg:text-lg font-medium transition-colors duration-200 hover:text-white underline-offset-4"
+                    className="md:text-base lg:text-base xl:text-lg font-medium transition-colors duration-200 hover:text-white underline-offset-4"
                     to="/contact-us"
                   >
                     Contact Us
                   </Link>
                   <Link
-                    className="md:text-lg lg:text-lg font-medium transition-colors duration-200 hover:text-white underline-offset-4"
+                    className="md:text-base lg:text-base xl:text-lg font-medium transition-colors duration-200 hover:text-white underline-offset-4"
                     to="/working-professional/subscription-plans"
                   >
                     Subscription Plans
@@ -310,7 +312,7 @@ export default function Navbar() {
                   <div className="relative">
                     <Link
                       to="/events"
-                      className={`group relative inline-flex items-center gap-2 overflow-hidden rounded-lg border px-4 py-2 md:text-lg lg:text-lg font-medium transition-all duration-300 ${isEventsRoute
+                      className={`group relative inline-flex items-center gap-2 overflow-hidden rounded-lg border px-4 py-2 md:text-base lg:text-base xl:text-lg font-medium transition-all duration-300 ${isEventsRoute
                         ? 'border-[#0d9488] bg-[linear-gradient(135deg,#ecfdf5_0%,#ccfbf1_100%)] text-[#0d9488] shadow-[0_10px_24px_rgba(13,148,136,0.18)]'
                         : 'border-white/20 bg-white/10 text-white transition-colors duration-200 hover:bg-white/20 hover:border-white/40 hover:shadow-[0_8px_20px_rgba(0,0,0,0.2)]'
                         }`}
@@ -323,9 +325,11 @@ export default function Navbar() {
 
                   <div className="relative">
                     <Select value={selectedCity} onValueChange={(val) => dispatch(setSelectedCity(val))}>
-                      <SelectTrigger className="h-10 border-white/20 bg-white/10 font-semibold text-white hover:bg-white/20 focus:ring-0">
-                        <SelectValue placeholder="City" />
-                      </SelectTrigger>
+                      <SelectTrigger className="h-10 border-[#0d9488]/15 bg-white font-semibold text-black hover:text-[#0d9488] focus:ring-0">
+  <span className="truncate max-w-[70px]">
+    {selectedCity?.length > 6 ? `${selectedCity.slice(0, 6)}...` : selectedCity}
+  </span>
+</SelectTrigger>
                       <SelectContent className="z-[999999]">
                         {dynamicCities.map(city => (
                           <SelectItem key={city} value={city}>{city}</SelectItem>
@@ -335,7 +339,7 @@ export default function Navbar() {
                   </div>
 
                   <Link to={isAuthenticated ? getDashboardPath() : "/signin"}>
-                    <Button className="inline-flex items-center justify-center gap-1 lg:gap-2 px-3 md:px-4 lg:px-5 md:text-base lg:text-lg font-medium hover:shadow-[0_0_20px_rgba(20,184,166,0.6)] hover:-translate-y-[2px] transition-all duration-300 bg-teal-500 text-white border border-teal-400/50">
+                    <Button className="inline-flex items-center justify-center gap-1 lg:gap-2 px-3 md:px-4 lg:px-5 md:text-base lg:text-base xl:text-lg font-medium hover:shadow-[0_0_20px_rgba(20,184,166,0.6)] hover:-translate-y-[2px] transition-all duration-300 bg-teal-500 text-white border border-teal-400/50">
                       {isAuthenticated ? 'Dashboard' : 'Sign In'}
                       <img src={RightArrowWhiteIcon} alt="" className="w-5 h-5 lg:w-8 lg:h-8 shrink-0 object-contain" />
                     </Button>
@@ -482,7 +486,7 @@ export default function Navbar() {
                 <Link to={isAuthenticated ? getDashboardPath() : "/signin"}>
                   <Button
                     variant="teal"
-                    className="inline-flex items-center justify-center gap-2 px-0 md:text-lg lg:text-lg font-medium hover:shadow-[0_0_12px_2px_rgba(20,184,166,0.8)] hover:-translate-y-[2px] transition-all duration-300"
+                    className="inline-flex items-center justify-center gap-2 px-0 md:text-base lg:text-base xl:text-lg font-medium hover:shadow-[0_0_12px_2px_rgba(20,184,166,0.8)] hover:-translate-y-[2px] transition-all duration-300"
                   >
                     {isAuthenticated ? 'Dashboard' : 'Sign In'}
                     <img src={RightArrowWhiteIcon} alt="" className="h-10 w-6 shrink-0 relative bottom-1.5 object-contain" />

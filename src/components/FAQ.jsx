@@ -40,6 +40,26 @@ const FAQ = () => {
       answer:
         'WorkLeisure integrates work and leisure seamlessly, offering professionals more flexibility in terms of location, ambiance, and cost compared to traditional co-working spaces. We focus on creating a community-driven atmosphere that enhances both productivity and well-being.',
     },
+     {
+      question: 'Do I need a membership to book a workspace on WorkLeisure?',
+      answer:
+        'No. WorkLeisure works on a pay-per-use model — book by the hour or day, with no long-term commitment required.',
+    },
+     {
+      question: ' Why should I book instead of just walking into a cafe?',
+      answer:
+        'Many premium venues either do not allow casual walk-ins or require a high minimum spend. Booking guarantees your seat in advance, at verified work-friendly venues, without the uncertainty of walking in and hoping for the best.',
+    }, 
+    {
+      question: 'How does WorkLeisure work for companies?',
+      answer:
+        'Companies allocate monthly credits to employees, who redeem them at verified partner venues. HR gets full, real-time visibility into usage — no manual tracking or reimbursement chaos.',
+    }, 
+    {
+      question: 'How do I list my café or hotel on WorkLeisure?',
+      answer:
+        'Reach out through our partner page — we will walk you through pricing tiers, onboarding, and how to start monetizing your idle hours.',
+    },
   ];
 
   return (

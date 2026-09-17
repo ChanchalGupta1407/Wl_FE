@@ -219,9 +219,9 @@ const WorkspaceList = ({
                   {/* Name */}
 
                   <Link to={`/workspace/${workspace._id}`} className="group/title px-3">
-                    <h3 className="font-semibold text-gray-900 text-[16px] leading-snug line-clamp-1 group-hover/title:text-[#0d9488] transition-colors">
+                    <h2 className="font-semibold text-gray-900 text-[16px] leading-snug line-clamp-1 group-hover/title:text-[#0d9488] transition-colors">
                       {workspace.name}
-                    </h3>
+                    </h2>
                   </Link>
 
                   {/* Location */}

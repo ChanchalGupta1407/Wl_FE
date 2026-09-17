@@ -65,7 +65,7 @@ const CTA = () => {
       <div className="absolute bottom-0 right-1/4 w-[400px] h-[400px] bg-emerald-500/10 rounded-full blur-[100px] pointer-events-none" />
 
       {/* ─── Stats Bar ─── */}
-      <div className="relative z-10 border-b border-white/10">
+      {/* <div className="relative z-10 border-b border-white/10">
         <div className="container mx-auto px-4 py-10 max-w-5xl">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
             {STATS.map((stat) => (
@@ -73,23 +73,23 @@ const CTA = () => {
             ))}
           </div>
         </div>
-      </div>
+      </div> */}
 
       {/* ─── Main Content ─── */}
-      <div className="relative z-10 container mx-auto px-4 py-20 max-w-6xl">
+      <div className="relative z-10 container mx-auto px-4 py-10 max-w-6xl">
         {/* Header */}
         <div className="text-center mb-16" data-aos="fade-up">
           <p className="text-xs font-bold tracking-[0.25em] uppercase text-teal-300/80 mb-4">
             Join the WorkLeisure Ecosystem
           </p>
-          <h2 className="text-4xl md:text-5xl lg:text-6xl font-extrabold text-white leading-tight mb-5">
-            Ready to Transform{' '}
+          <h2 className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-white leading-tight mb-5">
+            Ready to Work,{' '}
             <span className="text-transparent bg-clip-text bg-[linear-gradient(to_right,#4ade80,#2dd4bf)]">
-              Your Space?
+              Your Way?
             </span>
           </h2>
           <p className="text-teal-100/70 text-lg max-w-2xl mx-auto">
-            Whether you own a venue or need a workspace — WorkLeisure has something extraordinary for you.
+            Whether you're looking for your next workspace, exploring flexible benefits for your team, or want to list your venue — Workleisure connects you to the right opportunity..
           </p>
         </div>
 

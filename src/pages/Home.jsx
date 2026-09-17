@@ -356,8 +356,8 @@ const Home = () => {
   return (
     <div className="font-outfit bg-white text-gray-900 w-full overflow-x-hidden">
       <SEO
-        title="WorkLeisure | Premium Hospitality Venues as Productivity Workspaces in India & UAE"
-        description="Transform cafes, lounges & hotels into vibrant work-friendly spaces. Book premium hospitality venues during off-peak hours in India for remote professionals, freelancers & entrepreneurs. Increase venue revenue, boost occupancy — work when you want, where you want."
+        title="Workleisure – Book Work-Friendly Cafes & Lounges On-Demand | India"
+        description="Book verified work-friendly cafes, lounges & hotel spaces by the hour or day — no memberships, no lock-in. For individuals, teams, and venue partners."
         keywords="remote working venue India,
 flexible workspace hospitality India,
 work friendly cafe India,
@@ -376,8 +376,8 @@ premium hospitality space for work India,"
       <div className="relative overflow-hidden">
         <div className="relative z-10">
           <Hero
-            title={`Flexible Office Spaces in ${selectedCity}`}
-            description="Discover the perfect workspace tailored to your needs. From vibrant coworking communities to private managed offices."
+            title={`Your Next Workspace, Booked in Seconds in ${selectedCity}`}
+            description="Verified cafes, lounges & hotel spaces across India — available on-demand, no membership required."
             ctaText="Explore Spaces"
             ctaLink="/events"
           />
@@ -389,7 +389,7 @@ premium hospitality space for work India,"
       )}
 
         {/* Multi-City Strip */}
-        <CityStrip />
+        {/* <CityStrip /> */}
 
         {/* WP Toolkit Section */}
         <div className="bg-gradient-to-b from-slate-50 to-white">
@@ -397,7 +397,7 @@ premium hospitality space for work India,"
         </div>
 
         {/* Additional Benefits Section */}
-        <section className="py-24 px-4  relative overflow-hidden bg-gradient-to-b from-[#0d9488] to-[#0b7e74]">
+        <section className="py-12 px-4  relative overflow-hidden bg-gradient-to-b from-[#0d9488] to-[#0b7e74]">
           {/* Subtle texture orbs */}
           <div className="absolute inset-0 pointer-events-none">
             <div className="absolute -top-20 -left-20 w-80 h-80 bg-white/5 rounded-full blur-[80px]" />
@@ -486,7 +486,7 @@ premium hospitality space for work India,"
 
         {/* Featured Workspace */}
         <section
-          className="py-20 px-4  bg-white"
+          className="py-10 px-4  bg-white"
           data-aos="fade-up"
           data-aos-duration="1000"
           data-aos-easing="ease-in-out"

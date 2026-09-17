@@ -40,12 +40,32 @@ const FAQ = () => {
       answer:
         'WorkLeisure integrates work and leisure seamlessly, offering professionals more flexibility in terms of location, ambiance, and cost compared to traditional co-working spaces. We focus on creating a community-driven atmosphere that enhances both productivity and well-being.',
     },
+     {
+      question: 'Do I need a membership to book a workspace on WorkLeisure?',
+      answer:
+        'No. WorkLeisure works on a pay-per-use model — book by the hour or day, with no long-term commitment required.',
+    },
+     {
+      question: ' Why should I book instead of just walking into a cafe?',
+      answer:
+        'Many premium venues either do not allow casual walk-ins or require a high minimum spend. Booking guarantees your seat in advance, at verified work-friendly venues, without the uncertainty of walking in and hoping for the best.',
+    }, 
+    {
+      question: 'How does WorkLeisure work for companies?',
+      answer:
+        'Companies allocate monthly credits to employees, who redeem them at verified partner venues. HR gets full, real-time visibility into usage — no manual tracking or reimbursement chaos.',
+    }, 
+    {
+      question: 'How do I list my café or hotel on WorkLeisure?',
+      answer:
+        'Reach out through our partner page — we will walk you through pricing tiers, onboarding, and how to start monetizing your idle hours.',
+    },
   ];
 
   return (
-    <section className="py-16 px-4 bg-gray-50 border-t border-gray-200">
+    <section className="py-10 px-4 bg-gray-50 border-t border-gray-200">
       <div className="container mx-auto max-w-4xl">
-        <div className="text-center mb-16 fade-in">
+        <div className="text-center mb-10 fade-in">
           <h2 className="text-lg md:text-xl lg:text-2xl xl:text-3xl font-bold mb-4 text-[#0d9488]">
             Frequently Asked Questions
           </h2>
@@ -94,7 +114,7 @@ const FAQ = () => {
           })}
         </div>
 
-        <div className=" text-center py-6">
+        <div className=" text-center mt-6">
           <p className="text-gray-600 mb-4">Still have questions?</p>
           <a
             href="/contact-us"

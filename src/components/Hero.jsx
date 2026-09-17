@@ -21,8 +21,8 @@ const SPACE_TYPES = ['All Spaces', 'Cafe', 'Meeting Room', 'Coworking', 'Hotel',
 const STATS = [
   { value: '300+', label: 'Early Customers' },
   { value: '30+', label: 'Partner Venues' },
-  { value: '10+', label: 'Bookings Completed' },
-  { value: '500+', label: 'Founder Community Members' },
+  { value: '100+', label: 'Bookings' },
+  { value: '500+', label: 'Community Members' },
 ];
 
 const QUICK_ACTIONS = [

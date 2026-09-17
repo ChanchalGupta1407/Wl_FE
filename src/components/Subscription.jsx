@@ -78,6 +78,9 @@ const computeUpgradePricing = (currentSubscription, selectedPlan) => {
 
 export const PlanCard = ({
   plan,
+  options = null,
+  selectedOptionKey = null,
+  onOptionSelect = null,
   hoveredPlan,
   setHoveredPlan = () => { },
   showAllFeatures,
@@ -90,12 +93,16 @@ export const PlanCard = ({
   isPreview = false,
   isCurrentPlan = false,
   currentSubscription = null,
+  selectedDuration = null,
+  onDurationSelect = null,
+  showOptions = false,
 }) => {
   const [localShowAllFeatures, setLocalShowAllFeatures] = useState(false);
 
   const isFeaturesExpanded = showAllFeatures ? showAllFeatures[plan.planId] : localShowAllFeatures;
 
-  const toggleFeatures = () => {
+  const toggleFeatures = (e) => {
+    if (e && e.stopPropagation) e.stopPropagation();
     if (setShowAllFeatures) {
       setShowAllFeatures((prev) => ({
         ...prev,
@@ -183,6 +190,98 @@ export const PlanCard = ({
             <div className="flex items-center justify-center gap-2 mb-2">
               <span className="text-xl md:text-2xl font-extrabold text-slate-800">Contact Us</span>
             </div>
+          ) : options && options.length > 0 ? (
+            <div className="space-y-3">
+              {options.map((option) => {
+                const isChecked = selectedOptionKey
+                  ? selectedOptionKey === option.optionKey
+                  : selectedDuration === option.duration;
+                return (
+                  <label
+                    key={option.optionKey}
+                    onClick={(e) => e.stopPropagation()}
+                    className={`flex items-center justify-between p-3.5 rounded-2xl border-2 transition-all duration-300 cursor-pointer ${
+                      isChecked
+                        ? 'bg-white shadow-md border-teal-600 ring-2 ring-teal-500/20'
+                        : 'border-slate-200/80 bg-white/60 hover:bg-white/90'
+                    }`}
+                    style={{
+                      borderColor: isChecked ? (plan.displayColor || '#14b8a6') : '#e2e8f0',
+                      boxShadow: isChecked ? `0 4px 14px 0 ${(plan.displayColor || '#14b8a6')}20` : 'none',
+                    }}
+                  >
+                    <div className="flex items-center gap-2.5 text-left">
+                      <input
+                        type="radio"
+                        name={`duration-${plan.planId || plan._id || option.optionKey}`}
+                        checked={isChecked}
+                        onChange={() => {
+                          if (onOptionSelect) onOptionSelect(option);
+                          else if (onDurationSelect) onDurationSelect(option.duration);
+                        }}
+                        className="w-4 h-4 text-teal-600 focus:ring-teal-500 shrink-0 cursor-pointer"
+                        style={{ accentColor: plan.displayColor || '#14b8a6' }}
+                      />
+                      <span className="font-bold text-xs md:text-sm text-slate-800 leading-tight flex flex-col">
+                        {option.label}
+                        {option.expiryDate && (
+                          <span className="text-[10px] text-slate-500 font-medium">
+                            Valid till {new Date(option.expiryDate).toLocaleDateString()}
+                          </span>
+                        )}
+                      </span>
+                    </div>
+                    <span className="font-extrabold text-slate-900 tracking-tight shrink-0 ml-2 text-xs md:text-sm">
+                      {Number(option.price) === 0 ? (
+                        <span className="text-emerald-700 bg-emerald-100/90 px-2.5 py-1 rounded-lg font-extrabold text-xs">FREE</span>
+                      ) : (
+                        `₹${Number(option.price).toLocaleString()}`
+                      )}
+                    </span>
+                  </label>
+                );
+              })}
+            </div>
+          ) : showOptions && plan.pricingOptions && plan.pricingOptions.length > 0 ? (
+            <div className="space-y-3">
+              {plan.pricingOptions.map((option, idx) => (
+                <label 
+                  key={`${plan._id || plan.planId || 'plan'}-opt-${idx}`}
+                  className={`flex items-center justify-between p-3 rounded-xl border transition-all duration-300 ${
+                    selectedDuration === idx 
+                      ? 'bg-white shadow-md' 
+                      : 'border-slate-200 bg-white/60 hover:bg-white/90'
+                  } cursor-pointer`}
+                  style={{
+                    borderColor: selectedDuration === idx ? (plan.displayColor || '#14b8a6') : '#e2e8f0',
+                    boxShadow: selectedDuration === idx ? `0 4px 14px 0 ${(plan.displayColor || '#14b8a6')}20` : 'none'
+                  }}
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <div className="flex items-center gap-2">
+                    <input 
+                      type="radio" 
+                      name={`duration-${plan.planId || plan._id}`}
+                      checked={selectedDuration === idx}
+                      onChange={() => onDurationSelect && onDurationSelect(idx)}
+                      className="w-4 h-4 shrink-0"
+                      style={{ accentColor: plan.displayColor || '#14b8a6' }}
+                    />
+                    <span className="font-semibold text-sm text-slate-700 text-left leading-tight flex flex-col">
+                      {option.label}
+                      {option.expiryDate && (
+                        <span className="text-xs text-slate-500 font-medium">
+                          Valid till {new Date(option.expiryDate).toLocaleDateString()}
+                        </span>
+                      )}
+                    </span>
+                  </div>
+                  <span className="font-extrabold text-slate-900 tracking-tight shrink-0 ml-2">
+                    {option.price === 0 ? 'FREE' : `₹${option.price.toLocaleString()}`}
+                  </span>
+                </label>
+              ))}
+            </div>
           ) : (
             <>
               <div className="flex items-center justify-center gap-1 mb-1">
@@ -228,7 +327,7 @@ export const PlanCard = ({
         <div className="space-y-4 mb-10 relative z-10">
           {((isFeaturesExpanded ? plan.features : plan?.features?.slice(0, 3)) || []).map(
             (feature, idx) => (
-              <div key={idx} className="flex items-start gap-3 justify-start px-2">
+              <div key={`${plan.planId || plan._id || 'plan'}-feat-${idx}`} className="flex items-start gap-3 justify-start px-2">
                 <div
                   style={{ backgroundColor: plan.displayColor }}
                   className={`w-8 h-8 md:w-10 md:h-10 rounded-full flex-shrink-0 flex items-center justify-center shadow-sm mt-0.5`}
@@ -324,6 +423,11 @@ export default function Subscription({ userType }) {
     isError: isErrorPlans,
   } = useGetSubscriptionPlansQuery(userType);
 
+  // Fetch entity plans separately to show them on the WP landing page
+  const { data: entityPlansData } = useGetSubscriptionPlansQuery('entity', {
+    skip: userType !== 'individual',
+  });
+
   const {
     data: statusData,
     isLoading: isLoadingStatus,
@@ -348,9 +452,217 @@ export default function Subscription({ userType }) {
   const [currentStep, setCurrentStep] = useState(1);
   const [showAllFeatures, setShowAllFeatures] = useState({});
   const [showAllReviewFeatures, setShowAllReviewFeatures] = useState(false);
+  const [selectedCardOptions, setSelectedCardOptions] = useState({});
+  const [selectedEntityCardOptions, setSelectedEntityCardOptions] = useState({});
 
   const plans = plansData?.data || [];
+
+  const entityGroupedCards = React.useMemo(() => {
+    if (userType !== 'entity' || !plans || plans.length === 0) return null;
+
+    const groupsMap = {};
+
+    plans.forEach((plan) => {
+      const nameLower = (plan.name || '').toLowerCase().trim();
+      const tier = Number(plan.tier);
+
+      let groupKey = null;
+      let groupTitle = plan.name;
+
+      if (nameLower.includes('economical')) {
+        groupKey = 'economical';
+        groupTitle = 'Economical';
+      } else if (nameLower.includes('premium')) {
+        groupKey = 'premium';
+        groupTitle = 'Premium';
+      } else if (nameLower.includes('vip')) {
+        groupKey = 'vip';
+        groupTitle = 'VIP';
+      } else if (tier === 3) {
+        groupKey = 'vip';
+        groupTitle = 'VIP';
+      } else if (tier === 2) {
+        groupKey = 'premium';
+        groupTitle = 'Premium';
+      } else {
+        groupKey = plan._id || plan.planId || nameLower;
+        groupTitle = plan.name;
+      }
+
+      if (!groupsMap[groupKey]) {
+        groupsMap[groupKey] = {
+          groupId: groupKey,
+          title: groupTitle,
+          plans: [],
+        };
+      }
+      groupsMap[groupKey].plans.push(plan);
+    });
+
+    return Object.values(groupsMap).map((group) => {
+      const options = [];
+
+      group.plans.forEach((plan) => {
+        if (plan.pricingOptions && plan.pricingOptions.length > 0) {
+          plan.pricingOptions.forEach((opt, idx) => {
+            options.push({
+              optionKey: `${plan._id || plan.planId}-opt-${idx}`,
+              label: opt.label || opt.duration || plan.name,
+              price: Number(opt.price) || 0,
+              duration: opt.duration || opt.label,
+              expiryDate: opt.expiryDate,
+              period: opt.duration || plan.period || 'custom',
+              plan: plan,
+              pricingOption: opt,
+            });
+          });
+        } else {
+          options.push({
+            optionKey: plan._id || plan.planId,
+            label: plan.name || `${plan.period || 'Month'} Plan`,
+            price: Number(plan.planPrice) || 0,
+            duration: plan.period,
+            expiryDate: null,
+            period: plan.period || 'month',
+            plan: plan,
+          });
+        }
+      });
+
+      options.sort((a, b) => a.price - b.price);
+
+      const primaryPlan = group.plans.find((p) => p.isRecommended) || group.plans[0];
+
+      return {
+        groupId: group.groupId,
+        name: group.title,
+        tier: primaryPlan.tier,
+        displayColor: primaryPlan.displayColor || (group.groupId === 'economical' ? '#14b8a6' : group.groupId === 'premium' ? '#8b5cf6' : group.groupId === 'vip' ? '#f59e0b' : '#0d9488'),
+        badge: primaryPlan.badge,
+        popular: primaryPlan.popular || primaryPlan.isRecommended,
+        recommended: primaryPlan.isRecommended,
+        description: primaryPlan.description,
+        features: primaryPlan.features,
+        config: primaryPlan.config,
+        options: options,
+        primaryPlan: primaryPlan,
+        plans: group.plans,
+      };
+    });
+  }, [plans, userType]);
+
+  // Build tiered entity plan cards for the WP landing page
+  const entityPlansForLanding = entityPlansData?.data || [];
+  const entityGroupedCardsForLanding = React.useMemo(() => {
+    if (userType !== 'individual' || !entityPlansForLanding || entityPlansForLanding.length === 0) return null;
+
+    const groupsMap = {};
+
+    entityPlansForLanding.forEach((plan) => {
+      const nameLower = (plan.name || '').toLowerCase().trim();
+      const tier = Number(plan.tier);
+
+      let groupKey = null;
+      let groupTitle = plan.name;
+
+      if (nameLower.includes('economical')) {
+        groupKey = 'economical';
+        groupTitle = 'Economical';
+      } else if (nameLower.includes('premium')) {
+        groupKey = 'premium';
+        groupTitle = 'Premium';
+      } else if (nameLower.includes('vip')) {
+        groupKey = 'vip';
+        groupTitle = 'VIP';
+      } else if (tier === 3) {
+        groupKey = 'vip';
+        groupTitle = 'VIP';
+      } else if (tier === 2) {
+        groupKey = 'premium';
+        groupTitle = 'Premium';
+      } else {
+        groupKey = plan._id || plan.planId || nameLower;
+        groupTitle = plan.name;
+      }
+
+      if (!groupsMap[groupKey]) {
+        groupsMap[groupKey] = { groupId: groupKey, title: groupTitle, plans: [] };
+      }
+      groupsMap[groupKey].plans.push(plan);
+    });
+
+    return Object.values(groupsMap).map((group) => {
+      const options = [];
+
+      group.plans.forEach((plan) => {
+        if (plan.pricingOptions && plan.pricingOptions.length > 0) {
+          plan.pricingOptions.forEach((opt, idx) => {
+            options.push({
+              optionKey: `entity-${plan._id || plan.planId}-opt-${idx}`,
+              label: opt.label || opt.duration || plan.name,
+              price: Number(opt.price) || 0,
+              duration: opt.duration || opt.label,
+              expiryDate: opt.expiryDate,
+              period: opt.duration || plan.period || 'custom',
+              plan: plan,
+              pricingOption: opt,
+            });
+          });
+        } else {
+          options.push({
+            optionKey: `entity-${plan._id || plan.planId}`,
+            label: plan.name || `${plan.period || 'Month'} Plan`,
+            price: Number(plan.planPrice) || 0,
+            duration: plan.period,
+            expiryDate: null,
+            period: plan.period || 'month',
+            plan: plan,
+          });
+        }
+      });
+
+      options.sort((a, b) => a.price - b.price);
+
+      const primaryPlan = group.plans.find((p) => p.isRecommended) || group.plans[0];
+
+      return {
+        groupId: `entity-landing-${group.groupId}`,
+        name: group.title,
+        tier: primaryPlan.tier,
+        displayColor: primaryPlan.displayColor || (group.groupId === 'economical' ? '#14b8a6' : group.groupId === 'premium' ? '#8b5cf6' : group.groupId === 'vip' ? '#f59e0b' : '#0d9488'),
+        badge: primaryPlan.badge,
+        popular: primaryPlan.popular || primaryPlan.isRecommended,
+        recommended: primaryPlan.isRecommended,
+        description: primaryPlan.description,
+        features: primaryPlan.features,
+        config: primaryPlan.config,
+        options: options,
+        primaryPlan: primaryPlan,
+        plans: group.plans,
+      };
+    });
+  }, [entityPlansForLanding, userType]);
+
   const currentSubscription = statusData?.data;
+
+  // Determine the actual price paid for the current subscription.
+  // Priority: 1) lastPayment.amount (set on payment capture)
+  //           2) price from the selected pricingOption (matched by pricingOptionId)
+  //           3) plan's base planPrice as fallback
+  const currentSubscriptionDisplayPrice = React.useMemo(() => {
+    if (!currentSubscription) return null;
+    if (currentSubscription.lastPayment?.amount != null) {
+      return currentSubscription.lastPayment.amount;
+    }
+    if (currentSubscription.pricingOptionId && currentSubscription.plan?.pricingOptions?.length) {
+      const matchedOption = currentSubscription.plan.pricingOptions.find(
+        (opt) => String(opt._id) === String(currentSubscription.pricingOptionId)
+      );
+      if (matchedOption?.price != null) return Number(matchedOption.price);
+    }
+    return currentSubscription.plan?.planPrice ?? null;
+  }, [currentSubscription]);
+
   const upgradePricing = computeUpgradePricing(currentSubscription, selectedPlan);
   const checkoutPrice =
     upgradePricing.hasProration && selectedPlan
@@ -386,13 +698,19 @@ export default function Subscription({ userType }) {
 
     try {
       let response;
+      const payload = { planId: selectedPlan._id };
+      if (selectedPlan.pricingOption?._id) {
+        payload.pricingOptionId = selectedPlan.pricingOption._id;
+      }
+
       if (currentSubscription && selectedPlan._id !== currentSubscription.plan?._id) {
         response = await changeSubscription({
           subscriptionId: currentSubscription._id,
-          newPlanId: selectedPlan._id,
+          newPlanId: payload.planId,
+          pricingOptionId: payload.pricingOptionId,
         }).unwrap();
       } else {
-        response = await createSubscription({ planId: selectedPlan._id }).unwrap();
+        response = await createSubscription(payload).unwrap();
       }
 
       if (response.data.razorpaySubscription || response.data.razorpayOrder) {
@@ -409,8 +727,8 @@ export default function Subscription({ userType }) {
           currency: 'INR',
           name: plan.name,
           description: plan.description,
-          ...(isOneTime ? {} : { subscription_id: razorpaySubscription.id }),
-          ...(isOneTime ? { order_id: razorpayOrder.id } : {}),
+          ...(isOneTime ? {} : { subscription_id: razorpaySubscription?.id }),
+          ...(isOneTime ? { order_id: razorpayOrder?.id } : {}),
 
           handler: async function (response) {
             try {
@@ -448,6 +766,7 @@ export default function Subscription({ userType }) {
             },
           },
         };
+        console.log("Razorpay checkout options:", options);
 
         if (!window || !window.Razorpay) {
           toastService.error('Payment gateway blocked by browser privacy settings. Please disable Advanced Tracking Protection or your ad-blocker temporarily to pay.');
@@ -638,7 +957,7 @@ export default function Subscription({ userType }) {
                     <div className="flex items-baseline gap-2">
                       <span className="text-xs md:text-sm font-bold text-slate-400 self-start mt-2">INR</span>
                       <span className="text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight">
-                        {currentSubscription?.plan.planPrice}
+                        {currentSubscriptionDisplayPrice ?? currentSubscription?.plan.planPrice}
                       </span>
                       {currentSubscription?.plan.billingType !== 'one_time' && (
                         <span className="text-base md:text-xl font-bold text-slate-400">
@@ -784,7 +1103,10 @@ export default function Subscription({ userType }) {
                       currentSubscription?.plan?.period !== 'day' && (
                         <Button
                           onClick={() => {
-                            setSelectedPlan(currentSubscription?.plan);
+                            setSelectedPlan({
+                              ...currentSubscription?.plan,
+                              planPrice: currentSubscriptionDisplayPrice ?? currentSubscription?.plan?.planPrice,
+                            });
                             setShowAllReviewFeatures(false);
                             setShowUpgradeModal(true);
                           }}
@@ -842,7 +1164,7 @@ export default function Subscription({ userType }) {
                             </div>
                             <div className="flex flex-col">
                               <span className="text-sm md:text-base font-bold text-slate-800 leading-none mb-1">
-                                ₹{payment.amount}
+                                ₹{payment.finalAmount ?? payment.amount}
                               </span>
                               <span className="text-xs font-medium text-slate-500 uppercase">
                                 {new Date(payment.createdAt).toLocaleDateString('en-IN', {
@@ -878,7 +1200,66 @@ export default function Subscription({ userType }) {
       )}
 
       {/* Pricing Cards */}
-      {userType ? (
+      {userType === 'entity' && entityGroupedCards ? (
+        <div className="max-w-7xl mx-auto mt-2 md:mt-4">
+          <h2 className="text-lg md:text-xl font-bold mb-4 md:mb-8 text-center">Entity Subscription Plans</h2>
+          <div className="max-w-6xl mx-auto grid gap-8 md:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 mb-12">
+            {entityGroupedCards.map((groupCard) => {
+              const cardOptions = groupCard.options;
+              const selectedOptionKey = selectedCardOptions[groupCard.groupId] || cardOptions[0]?.optionKey;
+              const activeOption = cardOptions.find((o) => o.optionKey === selectedOptionKey) || cardOptions[0];
+
+              const displayPlan = {
+                ...groupCard.primaryPlan,
+                _id: activeOption?.plan?._id || groupCard.primaryPlan._id,
+                planId: activeOption?.plan?.planId || groupCard.primaryPlan.planId,
+                name: groupCard.name,
+                description: activeOption?.plan?.description || groupCard.description,
+                features: activeOption?.plan?.features || groupCard.features,
+                displayColor: groupCard.displayColor,
+                badge: groupCard.badge,
+                popular: groupCard.popular,
+                recommended: groupCard.recommended,
+                config: groupCard.config,
+                planPrice: activeOption ? activeOption.price : groupCard.primaryPlan.planPrice,
+                period: activeOption ? activeOption.period : groupCard.primaryPlan.period,
+                selectedOption: activeOption,
+                  pricingOption: activeOption?.pricingOption,
+                };
+
+              return (
+                <PlanCard
+                  key={groupCard.groupId}
+                  plan={displayPlan}
+                  options={cardOptions}
+                  selectedOptionKey={selectedOptionKey}
+                  onOptionSelect={(option) => {
+                    setSelectedCardOptions((prev) => ({
+                      ...prev,
+                      [groupCard.groupId]: option.optionKey,
+                    }));
+                  }}
+                  hoveredPlan={hoveredPlan}
+                  setHoveredPlan={setHoveredPlan}
+                  showAllFeatures={showAllFeatures}
+                  setShowAllFeatures={setShowAllFeatures}
+                  isProfessional={isProfessional}
+                  isBasicPayAsYouGo={isBasicPayAsYouGo}
+                  setSelectedPlan={setSelectedPlan}
+                  setShowUpgradeModal={setShowUpgradeModal}
+                  navigate={navigate}
+                  isCurrentPlan={
+                    currentSubscription?.plan?._id === displayPlan._id &&
+                    !currentSubscription.cancelled &&
+                    currentSubscription?.status === 'active'
+                  }
+                  currentSubscription={currentSubscription}
+                />
+              );
+            })}
+          </div>
+        </div>
+      ) : userType ? (
         <div className="max-w-7xl mx-auto mt-2 md:mt-4">
           <h2 className="text-lg md:text-xl font-bold mb-4 md:mb-8 text-center">All Available Plans</h2>
           <div className="max-w-6xl mx-auto grid gap-8 md:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 mb-12">
@@ -914,6 +1295,65 @@ export default function Subscription({ userType }) {
                 />
               ))}
           </div>
+
+          {/* Entity Plans section on WP landing page */}
+          {userType === 'individual' && entityGroupedCardsForLanding && entityGroupedCardsForLanding.length > 0 && (
+            <div className="mt-12 border-t border-slate-200 pt-10">
+              <h2 className="text-lg md:text-xl font-bold mb-2 text-center">Entity Plans</h2>
+              <p className="text-xs md:text-sm text-gray-500 text-center mb-8">Plans for cafés &amp; restaurants joining the WorkLeisure network</p>
+              <div className="max-w-6xl mx-auto grid gap-8 md:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 mb-12">
+                {entityGroupedCardsForLanding.map((groupCard) => {
+                  const cardOptions = groupCard.options;
+                  const selectedOptionKey = selectedEntityCardOptions[groupCard.groupId] || cardOptions[0]?.optionKey;
+                  const activeOption = cardOptions.find((o) => o.optionKey === selectedOptionKey) || cardOptions[0];
+
+                  const displayPlan = {
+                    ...groupCard.primaryPlan,
+                    _id: activeOption?.plan?._id || groupCard.primaryPlan._id,
+                    planId: activeOption?.plan?.planId || groupCard.primaryPlan.planId,
+                    name: groupCard.name,
+                    description: activeOption?.plan?.description || groupCard.description,
+                    features: activeOption?.plan?.features || groupCard.features,
+                    displayColor: groupCard.displayColor,
+                    badge: groupCard.badge,
+                    popular: groupCard.popular,
+                    recommended: groupCard.recommended,
+                    config: groupCard.config,
+                    planPrice: activeOption ? activeOption.price : groupCard.primaryPlan.planPrice,
+                    period: activeOption ? activeOption.period : groupCard.primaryPlan.period,
+                    selectedOption: activeOption,
+                  pricingOption: activeOption?.pricingOption,
+                };
+
+                  return (
+                    <PlanCard
+                      key={groupCard.groupId}
+                      plan={displayPlan}
+                      options={cardOptions}
+                      selectedOptionKey={selectedOptionKey}
+                      onOptionSelect={(option) => {
+                        setSelectedEntityCardOptions((prev) => ({
+                          ...prev,
+                          [groupCard.groupId]: option.optionKey,
+                        }));
+                      }}
+                      hoveredPlan={hoveredPlan}
+                      setHoveredPlan={setHoveredPlan}
+                      showAllFeatures={showAllFeatures}
+                      setShowAllFeatures={setShowAllFeatures}
+                      isProfessional={false}
+                      isBasicPayAsYouGo={() => false}
+                      setSelectedPlan={setSelectedPlan}
+                      setShowUpgradeModal={setShowUpgradeModal}
+                      navigate={navigate}
+                      isCurrentPlan={false}
+                      currentSubscription={currentSubscription}
+                    />
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </div>
       ) : (
         <div className="max-w-6xl mx-auto mb-12">

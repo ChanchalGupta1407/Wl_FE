@@ -82,7 +82,6 @@ const EventPaymentModal = ({
 
       // Step 2: Open Razorpay checkout
       const paymentData = await openRazorpayCheckout(orderData.order, {
-        callback_url: `${import.meta.env.VITE_API_BASE_URL}/payment/razorpay-callback?redirect_url=${encodeURIComponent(window.location.href)}`,
         prefill: {
           name: user?.name || 'User',
           email: user?.email || '',

@@ -47,6 +47,16 @@ export const foodOrderApi = api.injectEndpoints({
       invalidatesTags: ['FoodOrder'],
     }),
 
+    // Claim refund for a rejected food order
+    claimFoodOrderRefund: builder.mutation({
+      query: ({ id, refundMode }) => ({
+        url: `/food-orders/${id}/claim-refund`,
+        method: 'POST',
+        body: { refundMode },
+      }),
+      invalidatesTags: ['FoodOrder'],
+    }),
+
     // ─── Entity Manager Endpoints ───────────────────────────────────────
 
     // Get all orders for an entity
@@ -165,6 +175,7 @@ export const {
   useGetMyFoodOrdersQuery,
   useGetFoodOrderByIdQuery,
   useCancelFoodOrderMutation,
+  useClaimFoodOrderRefundMutation,
   useGetEntityFoodOrdersQuery,
   useUpdateFoodOrderStatusMutation,
   useGetEntityMenuQuery,

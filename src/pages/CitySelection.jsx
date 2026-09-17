@@ -282,7 +282,7 @@ export default function CitySelection({ onClose }) {
           <div className="p-8">
             <h3 className="text-center text-gray-800 font-medium mb-8">Popular Cities</h3>
             
-            <div className="flex justify-center gap-x-12 sm:gap-x-16 mb-10">
+            <div className="flex justify-center gap-x-10 sm:gap-x-16 mb-10">
               {POPULAR_CITIES.map((city) => {
                 const Icon = CityIcons[city] || CityIcons.Default;
                 return (

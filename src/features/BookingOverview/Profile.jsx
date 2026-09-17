@@ -67,6 +67,8 @@ const ProfessionalProfile = () => {
   const [website, setWebsite] = useState('');
   const [defaultVisibility, setDefaultVisibility] = useState(true);
   const [hideMyRegularStatus, setHideMyRegularStatus] = useState(false);
+  const [bankDetails, setBankDetails] = useState({ accountNumber: '', ifsc: '', beneficiaryName: '' });
+  const [cashoutFrequency, setCashoutFrequency] = useState('Manual');
 
   const hasChanges = React.useMemo(() => {
     if (!fetchedUserData?.data?.user) return false;
@@ -96,7 +98,13 @@ const ProfessionalProfile = () => {
         state: workAddress?.state || '',
         pincode: workAddress?.pincode || '',
         country: workAddress?.country || 'India'
-      }
+      },
+      bankDetails: {
+        accountNumber: bankDetails?.accountNumber || '',
+        ifsc: bankDetails?.ifsc || '',
+        beneficiaryName: bankDetails?.beneficiaryName || ''
+      },
+      cashoutFrequency: cashoutFrequency || 'Manual'
     };
     
     const initial = {
@@ -124,11 +132,17 @@ const ProfessionalProfile = () => {
         state: user?.workLocation?.state || '',
         pincode: user?.workLocation?.pincode || '',
         country: user?.workLocation?.country || 'India'
-      }
+      },
+      bankDetails: {
+        accountNumber: user?.bankDetails?.accountNumber || '',
+        ifsc: user?.bankDetails?.ifsc || '',
+        beneficiaryName: user?.bankDetails?.beneficiaryName || ''
+      },
+      cashoutFrequency: user?.cashoutFrequency || 'Manual'
     };
     
     return JSON.stringify(current) !== JSON.stringify(initial) || selectedFile !== null;
-  }, [fetchedUserData, name, email, contactNo, bio, company, designation, website, linkedin, instagram, defaultVisibility, hideMyRegularStatus, selectedFile, address, workAddress]);
+  }, [fetchedUserData, name, email, contactNo, bio, company, designation, website, linkedin, instagram, defaultVisibility, hideMyRegularStatus, selectedFile, address, workAddress, bankDetails, cashoutFrequency]);
 
   const [uploadFile] = useUploadFileMutation();
   const hasPasswordSet = fetchedUserData?.data?.user?.hasPasswordSet !== false;
@@ -311,6 +325,9 @@ const ProfessionalProfile = () => {
         },
         address,
         workLocation: workAddress,
+        photoURL: profilePictureUrl,
+        bankDetails,
+        cashoutFrequency
       };
 
       await updateUserDetails(body).unwrap();
@@ -337,22 +354,28 @@ const ProfessionalProfile = () => {
 
   useEffect(() => {
     if (fetchedUserData) {
-      const user = fetchedUserData?.data?.user;
-      setName(shouldHideDerivedProfileName(user) ? '' : user?.name || '');
-      setEmail(user?.email || '');
-      setContactNo(user?.contact_no || '');
-      setProfilePicture(user?.profile_img || user?.photoURL || null);
-      setBio(user?.bio || '');
+      const userData = fetchedUserData?.data?.user;
+      setName(shouldHideDerivedProfileName(userData) ? '' : userData?.name || '');
+      setEmail(userData?.email || '');
+      setContactNo(userData?.contact_no || '');
+      setProfilePicture(userData?.profile_img || userData?.photoURL || null);
+      setBio(userData?.bio || '');
       setSelectedFile(null);
-      setAddress(user?.address || { street: '', city: '', state: '', pincode: '', country: 'India' });
-      setWorkAddress(user?.workLocation || { street: '', city: '', state: '', pincode: '', country: 'India' });
-      setCompany(user?.company || '');
-      setDesignation(user?.designation || '');
-      setLinkedin(user?.linkedin || '');
-      setInstagram(user?.instagram || '');
-      setWebsite(user?.website || '');
-      setDefaultVisibility(user?.communitySettings?.defaultVisibility ?? true);
-      setHideMyRegularStatus(user?.communitySettings?.hideMyRegularStatus || false);
+      setAddress(userData?.address || { street: '', city: '', state: '', pincode: '', country: 'India' });
+      setWorkAddress(userData?.workLocation || { street: '', city: '', state: '', pincode: '', country: 'India' });
+      setCompany(userData?.company || '');
+      setDesignation(userData?.designation || '');
+      setLinkedin(userData?.linkedin || '');
+      setInstagram(userData?.instagram || '');
+      setWebsite(userData?.website || '');
+      setDefaultVisibility(userData?.communitySettings?.defaultVisibility ?? true);
+      setHideMyRegularStatus(userData?.communitySettings?.hideMyRegularStatus || false);
+      setBankDetails({
+        accountNumber: userData?.bankDetails?.accountNumber || '',
+        ifsc: userData?.bankDetails?.ifsc || '',
+        beneficiaryName: userData?.bankDetails?.beneficiaryName || ''
+      });
+      setCashoutFrequency(userData?.cashoutFrequency || 'Manual');
     }
   }, [fetchedUserData]);
 
@@ -776,6 +799,66 @@ const ProfessionalProfile = () => {
                     </button>
                   </div>
                 </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Bank Details Card */}
+          <div className="bg-white border border-gray-100 rounded-xl p-5 md:p-6 shadow-sm space-y-5">
+            <h3 className="text-lg font-semibold text-gray-800 border-b pb-2 mb-4">Bank Details</h3>
+            <p className="text-sm text-gray-500 mb-4">These details are used to transfer your earnings from events directly to your bank account.</p>
+            
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label htmlFor="accountNumber" className="block text-sm font-medium text-gray-600 mb-1">Account Number</label>
+                <input
+                  type="text"
+                  id="accountNumber"
+                  className="mt-1 block w-full p-2.5 text-sm md:text-base md:p-3 border rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)] bg-gray-50"
+                  value={bankDetails.accountNumber}
+                  onChange={(e) => setBankDetails({ ...bankDetails, accountNumber: e.target.value })}
+                  disabled={!isEditing}
+                  placeholder="Enter Account Number"
+                />
+              </div>
+              <div>
+                <label htmlFor="ifsc" className="block text-sm font-medium text-gray-600 mb-1">IFSC Code</label>
+                <input
+                  type="text"
+                  id="ifsc"
+                  className="mt-1 block w-full p-2.5 text-sm md:text-base md:p-3 border rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)] bg-gray-50"
+                  value={bankDetails.ifsc}
+                  onChange={(e) => setBankDetails({ ...bankDetails, ifsc: e.target.value })}
+                  disabled={!isEditing}
+                  placeholder="Enter IFSC Code"
+                />
+              </div>
+              <div className="md:col-span-2">
+                <label htmlFor="beneficiaryName" className="block text-sm font-medium text-gray-600 mb-1">Beneficiary Name</label>
+                <input
+                  type="text"
+                  id="beneficiaryName"
+                  className="mt-1 block w-full p-2.5 text-sm md:text-base md:p-3 border rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)] bg-gray-50"
+                  value={bankDetails.beneficiaryName}
+                  onChange={(e) => setBankDetails({ ...bankDetails, beneficiaryName: e.target.value })}
+                  disabled={!isEditing}
+                  placeholder="Enter Beneficiary Name"
+                />
+              </div>
+              <div>
+                <label htmlFor="cashoutFrequency" className="block text-sm font-medium text-gray-600 mb-1">Cashout Frequency</label>
+                <select
+                  id="cashoutFrequency"
+                  className="mt-1 block w-full p-2.5 text-sm md:text-base md:p-3 border rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--focus-color)] bg-gray-50"
+                  value={cashoutFrequency}
+                  onChange={(e) => setCashoutFrequency(e.target.value)}
+                  disabled={!isEditing}
+                >
+                  <option value="Manual">Manual (Default)</option>
+                  <option value="Weekly">Weekly</option>
+                  <option value="Biweekly">Biweekly</option>
+                  <option value="Monthly">Monthly</option>
+                </select>
               </div>
             </div>
           </div>

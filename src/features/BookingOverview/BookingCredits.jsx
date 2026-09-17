@@ -285,13 +285,13 @@ const BookingCredits = () => {
                 let displayTitle = txn.type ? txn.type.replace(/_/g, ' ') : 'Payment';
                 if (isFoodOrder) {
                   const entityName = txn.foodEntity?.name || txn.entity?.name || 'Restaurant';
-                  displayTitle = `Food Order · ${entityName}`;
+                  displayTitle = txn.isRefundEvent ? `Food Order Cancelled · ${entityName}` : `Food Order · ${entityName}`;
                   if (txn.orderNumber) displayTitle += ` · #${txn.orderNumber.split('-').pop()}`;
                 }
 
                 // Refund destination label for food orders
                 let refundLabel = null;
-                if (isFoodOrder && isRefunded) {
+                if (isFoodOrder && txn.isRefundEvent) {
                   refundLabel = txn.refundMode === 'credits'
                     ? '👛 Refunded to Wallet Credits (Instant)'
                     : '💳 Refunded to Original Payment Method (5-7 days)';
@@ -339,8 +339,14 @@ const BookingCredits = () => {
                         </div>
                       </div>
                       <div className="text-right shrink-0 ml-2 sm:ml-4">
-                        <p className="font-bold text-gray-900 text-base sm:text-lg">₹{txn.finalAmount || txn.amount || 0}</p>
-                        {isRefunded && txn.refundAmount > 0 && (
+                        {isFoodOrder ? (
+                          <p className={`font-bold text-base sm:text-lg ${txn.isRefundEvent ? 'text-green-600' : 'text-gray-900'}`}>
+                            {txn.isRefundEvent ? '+' : '-'}₹{txn.finalAmount || txn.amount || 0}
+                          </p>
+                        ) : (
+                          <p className="font-bold text-gray-900 text-base sm:text-lg">₹{txn.finalAmount || txn.amount || 0}</p>
+                        )}
+                        {!txn.isRefundEvent && isRefunded && txn.refundAmount > 0 && (
                           <p className="text-[10px] text-teal-600 font-semibold">↩ ₹{txn.refundAmount} refunded</p>
                         )}
                         <span className={`inline-block mt-1 px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] uppercase font-bold tracking-wider border ${getStatusStyles(txn.status)}`}>
@@ -389,7 +395,11 @@ const BookingCredits = () => {
                 } else if (item.source === 'CANCELLATION_POINTS_REVOKED') {
                   displayTitle = `Revoked Earned Credits (${item.bookingId?.booking_name || 'Booking'})`;
                 } else if (item.source === 'CANCELLATION_REFUND') {
-                  displayTitle = `Cancellation Refund Credits (${item.bookingId?.booking_name || 'Booking'})`;
+                  if (item.onModel === 'FoodOrder' || item.remarks?.toLowerCase().includes('food order')) {
+                    displayTitle = `Cancellation Refund Credits (Food Order)`;
+                  } else {
+                    displayTitle = `Cancellation Refund Credits (${item.bookingId?.booking_name || 'Booking'})`;
+                  }
                 } else if (item.source === 'BOOKING_DISCOUNT') {
                   displayTitle = `Redeemed for Booking (${item.bookingId?.booking_name || 'Booking'})`;
                 } else if (item.source === 'BOOKING_PAYMENT') {

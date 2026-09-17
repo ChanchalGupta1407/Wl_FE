@@ -19,10 +19,10 @@ const S3_BASE = import.meta.env.VITE_S3_ASSETS_URL || '';
 const SPACE_TYPES = ['All Spaces', 'Cafe', 'Meeting Room', 'Coworking', 'Hotel', 'Bar'];
 
 const STATS = [
-  { value: '200+', label: 'Early Customers' },
-  { value: '15–20', label: 'Partner Venues' },
-  { value: '50+', label: 'Bookings Completed' },
-  { value: '150+', label: 'Founder Community Members' },
+  { value: '300+', label: 'Early Customers' },
+  { value: '30+', label: 'Partner Venues' },
+  { value: '10+', label: 'Bookings Completed' },
+  { value: '500+', label: 'Founder Community Members' },
 ];
 
 const QUICK_ACTIONS = [

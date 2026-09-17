@@ -123,7 +123,7 @@ const SECTIONS = [
 
 export default function ProfessionalToolkit() {
   return (
-    <section className="py-16 px-4 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-teal-50/80 via-white to-slate-50 overflow-hidden relative">
+    <section className="py-10 px-4 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-teal-50/80 via-white to-slate-50 overflow-hidden relative">
       {/* Background glow blobs */}
       <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
         <div className="absolute top-1/4 -left-1/4 w-[600px] h-[600px] bg-teal-400/15 rounded-full blur-[120px]" />
@@ -133,7 +133,7 @@ export default function ProfessionalToolkit() {
       <div className="container mx-auto max-w-6xl relative z-10">
 
         {/* ── Section Header ── */}
-        <div className="text-center mb-20" data-aos="fade-up">
+        <div className="text-center mb-8" data-aos="fade-up">
           <p className="text-xs font-bold tracking-[0.25em] uppercase text-teal-600 mb-4">
             The Professional Toolkit
           </p>
@@ -242,7 +242,7 @@ export default function ProfessionalToolkit() {
         </div>
 
         {/* ── Bottom CTA ── */}
-        <div className="text-center mt-14" data-aos="fade-up" data-aos-delay="200">
+        <div className="text-center mt-6" data-aos="fade-up" data-aos-delay="200">
           <p className="text-slate-400 text-sm">
             Not sure where to start?{' '}
             <Link

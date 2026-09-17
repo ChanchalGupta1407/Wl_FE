@@ -8,7 +8,7 @@ const Footer = () => {
   const navigate = useNavigate();
   return (
     <div>
-      <footer className="bg-[#134e4a] text-white hidden lg:block">
+      <footer className="bg-[#134e4a] text-white">
         <div className="container mx-auto px-8 py-8 lg:p-12">
           <div className="flex flex-col gap-8 lg:flex-row lg:gap-10 justify-between">
             {/* About Section */}

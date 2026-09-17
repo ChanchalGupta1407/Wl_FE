@@ -63,9 +63,9 @@ const FAQ = () => {
   ];
 
   return (
-    <section className="py-16 px-4 bg-gray-50 border-t border-gray-200">
+    <section className="py-10 px-4 bg-gray-50 border-t border-gray-200">
       <div className="container mx-auto max-w-4xl">
-        <div className="text-center mb-16 fade-in">
+        <div className="text-center mb-10 fade-in">
           <h2 className="text-lg md:text-xl lg:text-2xl xl:text-3xl font-bold mb-4 text-[#0d9488]">
             Frequently Asked Questions
           </h2>
@@ -114,7 +114,7 @@ const FAQ = () => {
           })}
         </div>
 
-        <div className=" text-center py-6">
+        <div className=" text-center mt-6">
           <p className="text-gray-600 mb-4">Still have questions?</p>
           <a
             href="/contact-us"

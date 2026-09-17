@@ -76,7 +76,7 @@ const CTA = () => {
       </div> */}
 
       {/* ─── Main Content ─── */}
-      <div className="relative z-10 container mx-auto px-4 py-20 max-w-6xl">
+      <div className="relative z-10 container mx-auto px-4 py-10 max-w-6xl">
         {/* Header */}
         <div className="text-center mb-16" data-aos="fade-up">
           <p className="text-xs font-bold tracking-[0.25em] uppercase text-teal-300/80 mb-4">

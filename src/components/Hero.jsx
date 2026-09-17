@@ -517,7 +517,7 @@ export default function Hero({ title, description }) {
 
 
         {/* ─── Popular Near You Slider ─── */}
-        <div className="animate-in fade-in duration-1000 delay-400 mb-16">
+        <div className="animate-in fade-in duration-1000 delay-400">
           <div className="flex items-center justify-between mb-5">
             <h2 className="text-base md:text-xl font-bold text-white mx-5 lg:mx-0">
              Premium Workspace in{' '}

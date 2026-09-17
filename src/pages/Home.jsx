@@ -397,7 +397,7 @@ premium hospitality space for work India,"
         </div>
 
         {/* Additional Benefits Section */}
-        <section className="py-24 px-4  relative overflow-hidden bg-gradient-to-b from-[#0d9488] to-[#0b7e74]">
+        <section className="py-12 px-4  relative overflow-hidden bg-gradient-to-b from-[#0d9488] to-[#0b7e74]">
           {/* Subtle texture orbs */}
           <div className="absolute inset-0 pointer-events-none">
             <div className="absolute -top-20 -left-20 w-80 h-80 bg-white/5 rounded-full blur-[80px]" />
@@ -486,7 +486,7 @@ premium hospitality space for work India,"
 
         {/* Featured Workspace */}
         <section
-          className="py-20 px-4  bg-white"
+          className="py-10 px-4  bg-white"
           data-aos="fade-up"
           data-aos-duration="1000"
           data-aos-easing="ease-in-out"

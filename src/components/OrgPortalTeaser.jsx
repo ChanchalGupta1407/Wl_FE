@@ -64,7 +64,7 @@ export default function OrgPortalTeaser() {
   };
 
   return (
-    <section id="organisation-teaser" className="relative py-32 bg-gray-50 overflow-hidden border-t border-gray-100">
+    <section id="organisation-teaser" className="relative py-2 md:py-6 lg:py-12 bg-gray-50 overflow-hidden border-t border-gray-100">
       {/* Background glows */}
       <div className="absolute inset-0 pointer-events-none">
         <div className="absolute top-1/3 left-1/4 -translate-y-1/2 w-[700px] h-[700px] bg-teal-500/6 rounded-full blur-[150px]" />

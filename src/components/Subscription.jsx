@@ -408,7 +408,7 @@ export const PlanCard = ({
   );
 };
 
-export default function Subscription({ userType }) {
+export default function Subscription({ userType, isLandingPage = false }) {
   const dispatch = useDispatch();
   const { isAuthenticated, token, user: authUser } = useSelector((state) => state.auth);
 
@@ -425,7 +425,7 @@ export default function Subscription({ userType }) {
 
   // Fetch entity plans separately to show them on the WP landing page
   const { data: entityPlansData } = useGetSubscriptionPlansQuery('entity', {
-    skip: userType !== 'individual',
+    skip: userType !== 'individual' || !isLandingPage,
   });
 
   const {
@@ -1297,7 +1297,7 @@ export default function Subscription({ userType }) {
           </div>
 
           {/* Entity Plans section on WP landing page */}
-          {userType === 'individual' && entityGroupedCardsForLanding && entityGroupedCardsForLanding.length > 0 && (
+          {userType === 'individual' && isLandingPage && entityGroupedCardsForLanding && entityGroupedCardsForLanding.length > 0 && (
             <div className="mt-12 border-t border-slate-200 pt-10">
               <h2 className="text-lg md:text-xl font-bold mb-2 text-center">Entity Plans</h2>
               <p className="text-xs md:text-sm text-gray-500 text-center mb-8">Plans for cafés &amp; restaurants joining the WorkLeisure network</p>

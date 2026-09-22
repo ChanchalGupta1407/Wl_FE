@@ -47,7 +47,7 @@ function SubscriptionLanding({ userType }) {
 
       <section className="pt-32 pb-16 px-4 md:pt-36 md:pb-24">
         <div className="container mx-auto max-w-6xl">
-          <Subscription userType={userType} />
+          <Subscription userType={userType} isLandingPage={true} />
         </div>
       </section>
 

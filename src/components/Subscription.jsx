@@ -813,7 +813,8 @@ export default function Subscription({ userType, isLandingPage = false }) {
 
   const isExpiryNear = () => {
     if (currentSubscription?.cancelled) return false;
-    const expiryDate = new Date(currentSubscription?.expiryDate);
+    if (!currentSubscription?.endDate) return false;
+    const expiryDate = new Date(currentSubscription?.endDate);
     const today = new Date();
     const diffTime = expiryDate - today;
     const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));

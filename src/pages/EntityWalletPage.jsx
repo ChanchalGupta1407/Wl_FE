@@ -89,14 +89,33 @@ const EntityWalletPage = () => {
   };
 
   // Calculate aggregate stats from transactions
-  // Only include completed (successful) transactions — exclude reversed, pending, and failed
-  const creditTxs = transactions.filter(
+  // Only include completed earnings and deduct completed reversals
+  const completedCreditTxs = transactions.filter(
     (t) => (t.type === 'purchase' || t.type === 'event_ticket') && t.status === 'completed'
   );
-  const totalNetEarned = creditTxs.reduce((sum, t) => sum + (t.amount || 0), 0);
+  const completedReversalTxs = transactions.filter(
+    (t) => t.type === 'reversal' && t.status === 'completed'
+  );
 
-  // Commission info is on the populated platformRevenueTransactionId field
-  const totalCommission = creditTxs.reduce((sum, t) => {
+  const grossEarned = completedCreditTxs.reduce((sum, t) => {
+    const rev = t.platformRevenueTransactionId;
+    if (rev && typeof rev === 'object') {
+      return sum + (rev.grossAmount || 0);
+    }
+    return sum + (t.amount || 0);
+  }, 0);
+
+  const grossReversed = completedReversalTxs.reduce((sum, t) => {
+    const rev = t.platformRevenueTransactionId;
+    if (rev && typeof rev === 'object') {
+      return sum + (rev.reversedGross || rev.grossAmount || 0);
+    }
+    return sum + (t.amount || 0);
+  }, 0);
+
+  const totalGross = Math.max(0, grossEarned - grossReversed);
+
+  const commissionEarned = completedCreditTxs.reduce((sum, t) => {
     const rev = t.platformRevenueTransactionId;
     if (rev && typeof rev === 'object') {
       return sum + (rev.platformCommission || 0);
@@ -104,10 +123,23 @@ const EntityWalletPage = () => {
     return sum;
   }, 0);
 
-  const totalGross = totalNetEarned + totalCommission;
+  const commissionReversed = completedReversalTxs.reduce((sum, t) => {
+    const rev = t.platformRevenueTransactionId;
+    if (rev && typeof rev === 'object') {
+      return sum + (rev.reversedCommission || 0);
+    }
+    return sum;
+  }, 0);
+
+  const totalCommission = Math.max(0, commissionEarned - commissionReversed);
+
+  const netCredit = completedCreditTxs.reduce((sum, t) => sum + (t.amount || 0), 0);
+  const netDebitReversals = completedReversalTxs.reduce((sum, t) => sum + (t.amount || 0), 0);
+  const totalNetEarned = Math.max(0, netCredit - netDebitReversals);
 
   const filtered = transactions.filter((t) => {
     if (!filter) return true;
+    if (filter === 'reversal') return t.type === 'reversal';
     return t.type?.includes(filter);
   });
 
@@ -121,6 +153,20 @@ const EntityWalletPage = () => {
       key: 'type',
       label: 'Type',
       render: (type, row) => {
+        if (type === 'reversal') {
+          const rev = row.platformRevenueTransactionId;
+          let sourceLabel = 'Cancellation Reversal';
+          if (rev && rev.sourceType) {
+            const sourceMap = {
+              Booking: 'Booking Reversal',
+              FoodOrder: 'F&B Reversal',
+              QRPayment: 'QR Reversal'
+            };
+            sourceLabel = sourceMap[rev.sourceType] || sourceLabel;
+          }
+          return <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200">{sourceLabel}</span>;
+        }
+
         if (type === 'purchase' || type === 'event_ticket') {
           const rev = row.platformRevenueTransactionId;
           let sourceLabel = 'Booking / F&B / QR';
@@ -151,8 +197,9 @@ const EntityWalletPage = () => {
       label: 'Net Payout',
       render: (amount, row) => {
         const isCredit = row.type === 'purchase' || row.type === 'event_ticket';
+        const isReversal = row.type === 'reversal';
         return (
-          <span className={`font-bold text-sm ${isCredit ? 'text-green-600' : 'text-red-500'}`}>
+          <span className={`font-bold text-sm ${isCredit ? 'text-green-600' : isReversal ? 'text-rose-600' : 'text-red-500'}`}>
             {isCredit ? '+' : '-'}{fmtINR(Math.abs(amount))}
           </span>
         );
@@ -161,17 +208,28 @@ const EntityWalletPage = () => {
     {
       key: 'platformRevenueTransactionId',
       label: 'Gross Amount',
-      render: (rev) => {
+      render: (rev, row) => {
         if (!rev || typeof rev !== 'object') return <span className="text-xs text-gray-400">—</span>;
-        const gross = (rev.grossAmount || 0);
-        return <span className="text-sm text-gray-700">{fmtINR(gross)}</span>;
+        const isReversal = row.type === 'reversal';
+        const gross = isReversal ? (rev.reversedGross || rev.grossAmount || 0) : (rev.grossAmount || 0);
+        return (
+          <span className={`text-sm ${isReversal ? 'text-rose-700 font-medium' : 'text-gray-700'}`}>
+            {isReversal ? `-${fmtINR(gross)}` : fmtINR(gross)}
+          </span>
+        );
       },
     },
     {
       key: 'platformRevenueTransactionId',
       label: 'Platform Fee',
-      render: (rev) => {
+      render: (rev, row) => {
         if (!rev || typeof rev !== 'object') return <span className="text-xs text-gray-400">—</span>;
+        const isReversal = row.type === 'reversal';
+        if (isReversal) {
+          const revComm = (rev.reversedCommission || 0);
+          if (revComm === 0) return <span className="text-xs text-gray-400">₹0.00</span>;
+          return <span className="text-sm text-emerald-600 font-medium">+{fmtINR(revComm)} (Refunded)</span>;
+        }
         const commission = (rev.platformCommission || 0);
         if (rev.isSubsidyPayment) return <span className="text-xs text-purple-600 font-medium">Subsidy Credit</span>;
         if (commission === 0) return <span className="text-xs text-gray-400">₹0.00</span>;
@@ -203,6 +261,12 @@ const EntityWalletPage = () => {
               {isLocked ? 'Locked (T+7)' : 'Available'}
             </span>
           );
+        }
+        if (status === 'reversed') {
+          return <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-800">Reversed</span>;
+        }
+        if (row.type === 'reversal' && status === 'completed') {
+          return <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200">Reversed</span>;
         }
         const cls = status === 'completed' ? 'bg-green-100 text-green-700' : status === 'pending' ? 'bg-yellow-100 text-yellow-700' : 'bg-red-100 text-red-700';
         return <span className={`px-2 py-0.5 rounded-full text-xs ${cls}`}>{status}</span>;
@@ -265,6 +329,7 @@ const EntityWalletPage = () => {
             <option value="">All Transactions</option>
             <option value="purchase">Earnings Only</option>
             <option value="event_ticket">Event Tickets</option>
+            <option value="reversal">Reversals Only</option>
             <option value="cashout">Cashouts Only</option>
           </select>
         </div>
@@ -306,12 +371,12 @@ const EntityWalletPage = () => {
                     className="w-full px-4 py-3 text-base border rounded-xl focus:ring-2 focus:ring-teal-500 bg-gray-50"
                     placeholder="0.00"
                     min="1"
-                    max={balance / 100}
+                    max={availableBalance / 100}
                     step="0.01"
                     required
                   />
                   <p className="text-xs text-gray-500 mt-2 font-medium">
-                    Available Max: ₹{(balance / 100).toFixed(2)}
+                    Available Max: ₹{(availableBalance / 100).toFixed(2)}
                   </p>
                 </div>
                 <div className="flex justify-end gap-3">

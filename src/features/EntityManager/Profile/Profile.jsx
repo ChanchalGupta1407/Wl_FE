@@ -455,13 +455,16 @@ const Profile = () => {
             </p>
           </div>
         </div>
-      ) : entityData?.onboardingPayment?.status !== 'completed' && entityData?.onboardingPayment?.status !== 'waived' ? (
+      ) : entityData?.onboardingPayment?.status !== 'completed' &&
+        entityData?.onboardingPayment?.status !== 'waived' &&
+        !entityData?.activeSubscription &&
+        entityData?.subscriptionStatus !== 'active' ? (
         <div className="mx-2 xl:mx-4 mt-4 p-4 bg-teal-50 border border-teal-500 rounded-lg shadow-sm flex flex-col md:flex-row items-center justify-between gap-4 animate-fadeIn">
           <div className="flex items-center gap-3">
             <Icon name="CreditCard" className="w-6 h-6 text-teal-600" />
             <div>
               <p className="text-teal-900 font-bold text-sm md:text-base">
-                Your profile is almost ready! Please complete your subscription to go live.
+                Your profile is almost ready! Please pay the onboarding fee to go live.
               </p>
               <p className="text-teal-700 text-xs md:text-sm mt-0.5">
                 Complete the onboarding process to start hosting remote workers.

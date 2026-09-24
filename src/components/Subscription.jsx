@@ -5,6 +5,7 @@ import Icon from './Icon/Icon';
 import { useLocation, useNavigate } from 'react-router-dom';
 import toastService from '../utils/toastService';
 import { openGatingModal } from '@/store/slices/uiSlice';
+import { updateUser } from '@/store/slices/authSlice';
 
 import {
   useGetSubscriptionPlansQuery,
@@ -740,6 +741,7 @@ export default function Subscription({ userType, isLandingPage = false }) {
                 subscriptionId: subscription._id,
               }).unwrap();
               toastService.success('Subscription activated successfully!');
+              dispatch(updateUser({ isNewUser: false }));
               resetModal();
             } catch (err) {
               console.error('Failed to verify payment:', err);
@@ -959,11 +961,22 @@ export default function Subscription({ userType, isLandingPage = false }) {
                       <span className="text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight">
                         {currentSubscriptionDisplayPrice ?? currentSubscription?.plan.planPrice}
                       </span>
-                      {currentSubscription?.plan.billingType !== 'one_time' && (
-                        <span className="text-base md:text-xl font-bold text-slate-400">
-                          /{currentSubscription?.plan.period}
-                        </span>
-                      )}
+                      {(() => {
+                        // Show actual purchased duration if a pricingOption with custom duration was used
+                        const matchedOption = currentSubscription?.pricingOptionId
+                          ? currentSubscription?.plan?.pricingOptions?.find(
+                              (opt) => String(opt._id) === String(currentSubscription.pricingOptionId)
+                            )
+                          : null;
+                        const displayPeriod = matchedOption?.duration
+                          ? `${parseInt(matchedOption.duration, 10)} month${parseInt(matchedOption.duration, 10) > 1 ? 's' : ''}`
+                          : currentSubscription?.plan?.period;
+                        return displayPeriod ? (
+                          <span className="text-base md:text-xl font-bold text-slate-400">
+                            /{displayPeriod}
+                          </span>
+                        ) : null;
+                      })()}
                     </div>
 
                     {/* Quota Progress Display */}

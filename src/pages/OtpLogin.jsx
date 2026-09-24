@@ -97,7 +97,8 @@ const OtpLogin = () => {
       if (user?.role === 'admin') {
         navigate('/admin');
       } else if (user?.role === 'entity_manager') {
-        if (user?.isNewUser) {
+        const hasEntity = user?.entity_id;
+        if (user?.isNewUser && !hasEntity) {
           navigate('/entity-manager/profile');
         } else {
           navigate('/entity-manager');

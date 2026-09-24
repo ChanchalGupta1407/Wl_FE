@@ -53,18 +53,25 @@ const ProfileCompletionGuard = ({ role, profilePath }) => {
         return false;
       }
 
+      const isPaymentComplete =
+        entityData?.onboardingPayment?.status === 'completed' ||
+        entityData?.onboardingPayment?.status === 'waived' ||
+        !!entityData?.activeSubscription ||
+        entityData?.subscriptionStatus === 'active';
+
       if (authUser?.isNewUser !== true) {
-        // If not technically a "new user", but they haven't completed payment, they shouldn't access dashboard
-        if (entityData) {
-          const paymentStatus = entityData?.onboardingPayment?.status;
-          if (paymentStatus !== 'completed' && paymentStatus !== 'waived') {
-            return true;
-          }
+        if (!isPaymentComplete) {
+          return true; // Block dashboard access until payment done
         }
         return false;
       }
 
-      return true;
+      // If isNewUser is true, block dashboard if payment is pending
+      if (!isPaymentComplete) {
+        return true;
+      }
+
+      return false;
     }
 
     if (role === 'professional') {

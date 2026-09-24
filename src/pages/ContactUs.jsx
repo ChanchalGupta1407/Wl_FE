@@ -56,7 +56,7 @@ const ContactUs = () => {
   return (
     <div className="min-h-screen ">
       <SEO
-        title="Contact Us | Premium Work-Friendly Hospitality Venues in India & UAE"
+        title="Workleisure – Book Work-Friendly Cafes & Lounges On-Demand | India"
         description="Get in touch with WorkLeisure to list your café, lounge or hotel as a flexible workspace venue across India, or to book premium work-friendly spaces for remote professionals and entrepreneurs. Let’s boost venue occupancy together."
         keywords="WorkLeisure contact, contact us, support, partner with us, Jaipur workspaces"
         canonical="https://workleisure.in/contact-us"

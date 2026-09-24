@@ -56,7 +56,11 @@ const getStepStatus = (entityData, paymentStatus) => {
     amenities: hasAmenities,
     spaces: hasSpaces,
     audit: hasAudit,
-    payment: paymentStatus === 'completed' || paymentStatus === 'waived',
+    payment:
+      paymentStatus === 'completed' ||
+      paymentStatus === 'waived' ||
+      !!entityData?.activeSubscription ||
+      entityData?.subscriptionStatus === 'active',
   };
 };
 

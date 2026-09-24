@@ -621,7 +621,11 @@ const SignIn = () => {
           }
 
           if (userRole === 'entity_manager') {
-            if (isNewUser) {
+            const onboardingPaymentDone =
+              responseData?.entity?.onboardingPayment?.status === 'completed' ||
+              responseData?.entity?.onboardingPayment?.status === 'waived';
+
+            if (isNewUser || !onboardingPaymentDone) {
               navigate('/entity-manager/profile', { state: { fromLogin: true } });
             } else {
               navigate('/entity-manager');

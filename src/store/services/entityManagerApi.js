@@ -504,6 +504,7 @@ export const entityManagerApi = api.injectEndpoints({
         method: 'POST',
         body,
       }),
+      invalidatesTags: ['SubscriptionStatus', 'EntityDetails', 'ResProfile'],
     }),
     verifyOnboardingPaymentViaToken: builder.mutation({
       query: (data) => ({
@@ -511,6 +512,7 @@ export const entityManagerApi = api.injectEndpoints({
         method: 'POST',
         body: data,
       }),
+      invalidatesTags: ['SubscriptionStatus', 'EntityDetails', 'ResProfile'],
     }),
 
     generateEntityQRCode: builder.query({

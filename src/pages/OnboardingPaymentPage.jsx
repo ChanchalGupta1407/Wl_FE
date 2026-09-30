@@ -85,6 +85,9 @@ const OnboardingPaymentPage = () => {
       };
       if (currentOption) {
         orderPayload.selectedDuration = currentOption.duration;
+        if (currentOption._id) {
+          orderPayload.pricingOptionId = currentOption._id;
+        }
       }
       const response = await createOrder(orderPayload).unwrap();
       const { orderId, amount, currency = 'INR', isFree } = response.data;
@@ -92,10 +95,11 @@ const OnboardingPaymentPage = () => {
       const entityDetails = detailsRes?.data;
 
       if (isFree) {
-        toastService.success('Free plan activated successfully!');
+        toastService.success('Free trial activated successfully!');
         dispatch(updateUser({ isNewUser: false }));
         refetch();
         setPaymentProcessing(false);
+        navigate('/entity-manager/subscriptions');
         return;
       }
 
@@ -122,7 +126,8 @@ const OnboardingPaymentPage = () => {
             
             toastService.success('Payment successful!');
             dispatch(updateUser({ isNewUser: false }));
-            refetch(); // Refetch to show completed state
+            refetch();
+            navigate('/entity-manager/subscriptions');
           } catch (err) {
             toastService.error('Payment verification failed. Please contact support.');
           } finally {

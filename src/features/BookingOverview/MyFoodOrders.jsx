@@ -73,17 +73,30 @@ const MyFoodOrders = () => {
 
   const activeOrders = useMemo(
     () =>
-      allOrders.filter(
-        (o) => !['DELIVERED', 'CANCELLED', 'REJECTED', 'REFUNDED'].includes(o.status) && isToday(o.createdAt),
-      ),
+      allOrders.filter((o) => {
+        // Keep REJECTED orders in active if refund is still pending user choice
+        const isRejectedPendingRefund =
+          o.status === 'REJECTED' && o.refundStatus === 'pending_user_choice';
+        return (
+          (!['DELIVERED', 'CANCELLED', 'REJECTED', 'REFUNDED'].includes(o.status) ||
+            isRejectedPendingRefund) &&
+          isToday(o.createdAt)
+        );
+      }),
     [allOrders],
   );
 
   const pastOrders = useMemo(
     () =>
-      allOrders.filter(
-        (o) => ['DELIVERED', 'CANCELLED', 'REJECTED', 'REFUNDED'].includes(o.status) || !isToday(o.createdAt),
-      ),
+      allOrders.filter((o) => {
+        const isRejectedPendingRefund =
+          o.status === 'REJECTED' && o.refundStatus === 'pending_user_choice';
+        return (
+          (['DELIVERED', 'CANCELLED', 'REJECTED', 'REFUNDED'].includes(o.status) &&
+            !isRejectedPendingRefund) ||
+          !isToday(o.createdAt)
+        );
+      }),
     [allOrders],
   );
 
@@ -127,7 +140,7 @@ const MyFoodOrders = () => {
 
   const handleClaimRefundSubmit = async () => {
     if (!claimRefundOrder) return;
-    
+
     try {
       const res = await claimFoodOrderRefund({
         id: claimRefundOrder._id,
@@ -136,11 +149,16 @@ const MyFoodOrders = () => {
 
       toastService.success(res.message || 'Refund processed successfully!');
       setClaimRefundOrder(null);
+      // Reset page to 1 to force a fresh fetch and show updated refundStatus
+      setPage(1);
+      setAllOrders([]);
       refetch();
     } catch (err) {
-      toastService.error(err?.data?.message || 'Failed to process refund.');
+      const errMsg = err?.data?.message || 'Failed to process refund. Please try again or contact support.';
+      toastService.error(errMsg);
     }
   };
+
 
   const handleOrderAgain = (order) => {
     order.items.forEach((item) => {
@@ -207,7 +225,41 @@ const MyFoodOrders = () => {
   };
 
   const renderRefundCard = (order) => {
-    if (!['CANCELLED', 'REFUNDED'].includes(order.status)) return null;
+    if (!['CANCELLED', 'REFUNDED', 'REJECTED'].includes(order.status)) return null;
+
+    const isPendingChoice = order.status === 'REJECTED' && order.refundStatus === 'pending_user_choice';
+
+    // For pending_user_choice, show a prominent action banner
+    if (isPendingChoice) {
+      return (
+        <div className="mt-4 p-4 bg-amber-50 border border-amber-300 rounded-2xl space-y-3 text-xs animate-pulse-slow">
+          <div className="flex items-center gap-2 font-bold text-amber-800">
+            <span>⚠️</span>
+            <span>Your order was rejected — Refund Pending Your Choice</span>
+          </div>
+          <p className="text-amber-700 text-[11px] leading-relaxed">
+            You are entitled to a full refund of <strong>₹{order.finalAmount}</strong>.
+            Choose your preferred refund method to receive it.
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              setClaimRefundOrder(order);
+              setRefundMode('original');
+            }}
+            className="w-full py-2.5 bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold rounded-xl flex items-center justify-center gap-2 transition-all"
+          >
+            <span>💸</span> Claim Your Refund Now
+          </button>
+          {order.cancellationReason && (
+            <div className="pt-1 text-[11px] text-amber-700">
+              <span className="font-medium">Rejection reason: </span>
+              <span className="italic">"{order.cancellationReason}"</span>
+            </div>
+          )}
+        </div>
+      );
+    }
 
     const isWalletRefund =
       order.refundMode === 'credits' ||
@@ -229,8 +281,6 @@ const MyFoodOrders = () => {
               ? 'Initiated'
               : order.refundStatus === 'failed'
               ? 'Failed'
-              : order.refundStatus === 'pending_user_choice'
-              ? 'Pending Choice'
               : order.refundStatus === 'none'
               ? 'No Refund Due'
               : 'Completed'}
@@ -267,6 +317,7 @@ const MyFoodOrders = () => {
       </div>
     );
   };
+
 
   if (isLoading && page === 1) return <Loading />;
 
@@ -524,11 +575,26 @@ const MyFoodOrders = () => {
                           className={`text-[9px] font-bold uppercase tracking-widest px-3 py-1.5 rounded-lg border ${
                             order.status === 'CANCELLED'
                               ? 'bg-red-50 text-red-500 border-red-100'
+                              : order.status === 'REJECTED'
+                              ? 'bg-orange-50 text-orange-600 border-orange-100'
                               : 'bg-slate-50 text-slate-500 border-slate-100'
                           }`}
                         >
                           {order.status}
                         </span>
+                        {order.status === 'REJECTED' && order.refundStatus === 'pending_user_choice' && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setClaimRefundOrder(order);
+                              setRefundMode('original');
+                            }}
+                            className="px-3 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-600 text-[10px] font-bold rounded-xl flex items-center gap-1.5 transition-all animate-pulse"
+                          >
+                            <span>💸</span>
+                            Claim Refund
+                          </button>
+                        )}
                         <button
                           onClick={() => handleOrderAgain(order)}
                           className="p-3 text-[#20B08E] bg-[#20B08E]/5 hover:bg-[#20B08E]/10 rounded-2xl transition-all duration-300 active:scale-90"

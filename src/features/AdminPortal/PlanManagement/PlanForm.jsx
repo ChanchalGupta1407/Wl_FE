@@ -73,7 +73,24 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
         isRecommended: plan.isRecommended || false,
         displayColor: plan.displayColor || '#FFFFFF',
         isCustomPricing: plan.isCustomPricing || false,
-        pricingOptions: plan.pricingOptions || [],
+        pricingOptions: (plan.pricingOptions || []).map((o) => ({
+          ...o,
+          isFreeTrial: Boolean(o.isFreeTrial || Number(o.price) === 0),
+          trialOffer: {
+            name: o.trialOffer?.name || '',
+            description: o.trialOffer?.description || '',
+            durationDays: o.trialOffer?.durationDays ?? '',
+            includedHours: o.trialOffer?.includedHours ?? '',
+            offerStartDate: o.trialOffer?.offerStartDate
+              ? new Date(o.trialOffer.offerStartDate).toISOString().slice(0, 10)
+              : '',
+            offerEndDate: o.trialOffer?.offerEndDate
+              ? new Date(o.trialOffer.offerEndDate).toISOString().slice(0, 10)
+              : '',
+            eligibilityCriteria: o.trialOffer?.eligibilityCriteria || '',
+            isActive: o.trialOffer?.isActive !== false,
+          },
+        })),
         hasFreeTrial: plan.hasFreeTrial || false,
         freeTrialUntil: plan.freeTrialUntil ? new Date(plan.freeTrialUntil).toISOString().slice(0, 10) : '',
         tier: plan.tier || 1,
@@ -128,10 +145,49 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
     }));
   };
 
-  const handleAddPricingOption = () => {
+  const emptyTrialOffer = () => ({
+    name: '',
+    description: '',
+    durationDays: '',
+    includedHours: '',
+    offerStartDate: '',
+    offerEndDate: '',
+    eligibilityCriteria: '',
+    isActive: true,
+  });
+
+  const handleAddPricingOption = (asFreeTrial = false) => {
     setFormData((prev) => ({
       ...prev,
-      pricingOptions: [...prev.pricingOptions, { label: '', duration: '', price: 0, expiryDate: '' }],
+      pricingOptions: [
+        ...prev.pricingOptions,
+        {
+          label: asFreeTrial ? 'Free Trial' : '',
+          duration: '',
+          price: asFreeTrial ? 0 : 0,
+          expiryDate: '',
+          features: [],
+          isFreeTrial: asFreeTrial,
+          trialOffer: emptyTrialOffer(),
+        },
+      ],
+    }));
+  };
+
+  const handleTrialOfferChange = (optionIndex, field, value) => {
+    setFormData((prev) => ({
+      ...prev,
+      pricingOptions: prev.pricingOptions.map((option, i) =>
+        i === optionIndex
+          ? {
+              ...option,
+              trialOffer: {
+                ...(option.trialOffer || emptyTrialOffer()),
+                [field]: field === 'isActive' ? value : value,
+              },
+            }
+          : option,
+      ),
     }));
   };
 
@@ -145,8 +201,55 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
   const handlePricingOptionChange = (index, field, value) => {
     setFormData((prev) => ({
       ...prev,
-      pricingOptions: prev.pricingOptions.map((option, i) => 
-        i === index ? { ...option, [field]: field === 'price' ? Number(value) : value } : option
+      pricingOptions: prev.pricingOptions.map((option, i) => {
+        if (i !== index) return option;
+        const next = {
+          ...option,
+          [field]: field === 'price' ? Number(value) : value,
+          trialOffer: option.trialOffer || emptyTrialOffer(),
+        };
+        if (field === 'isFreeTrial' && value) {
+          next.price = 0;
+          if (!next.trialOffer.name) next.trialOffer = { ...next.trialOffer, name: next.label || 'Free Trial' };
+        }
+        if (field === 'isFreeTrial' && !value) {
+          next.trialOffer = emptyTrialOffer();
+        }
+        return next;
+      }),
+    }));
+  };
+
+  const handleAddPricingOptionFeature = (optionIndex) => {
+    setFormData((prev) => ({
+      ...prev,
+      pricingOptions: prev.pricingOptions.map((option, i) =>
+        i === optionIndex ? { ...option, features: [...(option.features || []), ''] } : option
+      ),
+    }));
+  };
+
+  const handleRemovePricingOptionFeature = (optionIndex, featureIndex) => {
+    setFormData((prev) => ({
+      ...prev,
+      pricingOptions: prev.pricingOptions.map((option, i) =>
+        i === optionIndex
+          ? { ...option, features: (option.features || []).filter((_, fi) => fi !== featureIndex) }
+          : option
+      ),
+    }));
+  };
+
+  const handlePricingOptionFeatureChange = (optionIndex, featureIndex, value) => {
+    setFormData((prev) => ({
+      ...prev,
+      pricingOptions: prev.pricingOptions.map((option, i) =>
+        i === optionIndex
+          ? {
+              ...option,
+              features: (option.features || []).map((feature, fi) => (fi === featureIndex ? value : feature)),
+            }
+          : option
       ),
     }));
   };
@@ -254,13 +357,54 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
     const planData = {
       ...formData,
       freeTrialUntil: formData.hasFreeTrial && formData.freeTrialUntil ? formData.freeTrialUntil : null,
-      pricingOptions: formData.userType === 'entity' ? formData.pricingOptions.filter(o => o.label.trim()).map(o => ({
-        ...o,
-        duration: o.duration || o.label.toLowerCase().replace(/\s+/g, '_'),
-        expiryDate: o.expiryDate ? o.expiryDate : null
-      })) : [],
+      pricingOptions:
+        formData.userType === 'entity'
+          ? formData.pricingOptions
+              .filter((o) => o.label.trim())
+              .map((o) => {
+                const isFreeTrial = Boolean(o.isFreeTrial || Number(o.price) === 0);
+                const trial = o.trialOffer || emptyTrialOffer();
+                return {
+                  ...o,
+                  isFreeTrial,
+                  price: isFreeTrial ? 0 : Number(o.price) || 0,
+                  duration: o.duration || o.label.toLowerCase().replace(/\s+/g, '_'),
+                  expiryDate: o.expiryDate ? o.expiryDate : null,
+                  features: (o.features || []).filter((f) => f.trim() !== ''),
+                  trialOffer: isFreeTrial
+                    ? {
+                        name: (trial.name || o.label || 'Free Trial').trim(),
+                        description: (trial.description || '').trim(),
+                        durationDays:
+                          trial.durationDays !== '' && trial.durationDays != null
+                            ? Number(trial.durationDays)
+                            : undefined,
+                        includedHours:
+                          trial.includedHours !== '' && trial.includedHours != null
+                            ? Number(trial.includedHours)
+                            : undefined,
+                        offerStartDate: trial.offerStartDate || null,
+                        offerEndDate: trial.offerEndDate || null,
+                        eligibilityCriteria: (trial.eligibilityCriteria || '').trim(),
+                        isActive: trial.isActive !== false,
+                      }
+                    : undefined,
+                };
+              })
+          : [],
       tier: parseInt(formData.tier, 10),
-      planPrice: parseFloat(formData.planPrice), // Replaced minPrice and maxPrice
+      planPrice:
+        formData.userType === 'entity' && formData.pricingOptions.length > 0
+          ? 0
+          : parseFloat(formData.planPrice) || 0,
+      billingType:
+        formData.userType === 'entity' && formData.pricingOptions.length > 0
+          ? 'one_time'
+          : formData.billingType,
+      isCustomPricing:
+        formData.userType === 'entity' && formData.pricingOptions.length > 0
+          ? false
+          : formData.isCustomPricing,
       features: formData.features.filter((f) => f.trim() !== ''), // Ensure empty features are not sent
       config: normalizeConfig(formData.config, !!plan),
     };
@@ -367,85 +511,211 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
       {formData.userType === 'entity' && (
         <div className="space-y-4">
           <div className="mt-4 mb-2 p-4 bg-gray-50 border border-gray-200 rounded-md">
-            <label className="block text-sm font-medium text-gray-700 mb-2">Custom Pricing Options</label>
-            <p className="text-xs text-gray-500 mb-4">Add specific duration options (e.g., "3 Months Trial"). This is used for entity onboarding payments instead of the main Plan Price.</p>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Entity custom pricing options</label>
+            <p className="text-xs text-gray-600 mb-3 leading-relaxed">
+              Add one row per choice the entity manager will see. Use <strong>Paid plan</strong> for normal
+              subscriptions (price &gt; 0). Use <strong>Free trial</strong> for a ₹0 trial — fill the trial
+              offer fields so users see trial name, duration, hours, and benefits after they apply.
+            </p>
             {formData.pricingOptions.map((option, index) => (
-              <div key={index} className="flex flex-col sm:flex-row gap-2 mb-3 items-end bg-white p-3 border border-gray-200 rounded">
-                <div className="w-full">
-                  <label className="block text-xs font-medium text-gray-600">Label/Month (e.g. 1 Month)</label>
-                  <input
-                    type="text"
-                    value={option.label}
-                    onChange={(e) => handlePricingOptionChange(index, 'label', e.target.value)}
-                    className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm"
-                    placeholder="e.g. 1 Month"
-                  />
+              <div
+                key={index}
+                className={`flex flex-col gap-2 mb-3 bg-white p-3 border rounded ${
+                  option.isFreeTrial ? 'border-amber-300 ring-1 ring-amber-200' : 'border-gray-200'
+                }`}
+              >
+                <div className="flex flex-wrap items-center gap-3 pb-2 border-b border-gray-100">
+                  <span
+                    className={`text-xs font-bold uppercase px-2 py-1 rounded ${
+                      option.isFreeTrial
+                        ? 'bg-amber-100 text-amber-800'
+                        : 'bg-slate-100 text-slate-700'
+                    }`}
+                  >
+                    {option.isFreeTrial ? 'Free trial option' : 'Paid plan option'}
+                  </span>
+                  <label className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(option.isFreeTrial)}
+                      onChange={(e) => handlePricingOptionChange(index, 'isFreeTrial', e.target.checked)}
+                      className="h-4 w-4 text-amber-600 rounded"
+                    />
+                    This row is a Free Trial (price will be ₹0)
+                  </label>
                 </div>
-                <div className="w-full">
-                  <label className="block text-xs font-medium text-gray-600">Price (Rupees)</label>
-                  <input
-                    type="number"
-                    min="0"
-                    value={option.price}
-                    onChange={(e) => handlePricingOptionChange(index, 'price', e.target.value)}
-                    className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm"
-                  />
+                <div className="flex flex-col sm:flex-row gap-2 items-end">
+                  <div className="w-full">
+                    <label className="block text-xs font-medium text-gray-600">
+                      {option.isFreeTrial ? 'Trial label (shown in plan picker)' : 'Plan label (e.g. 1 Month)'}
+                    </label>
+                    <input
+                      type="text"
+                      value={option.label}
+                      onChange={(e) => handlePricingOptionChange(index, 'label', e.target.value)}
+                      className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm"
+                      placeholder={option.isFreeTrial ? 'e.g. Free Trial – 7 Days' : 'e.g. 1 Month'}
+                    />
+                  </div>
+                  <div className="w-full">
+                    <label className="block text-xs font-medium text-gray-600">Price (₹)</label>
+                    <input
+                      type="number"
+                      min="0"
+                      value={option.isFreeTrial ? 0 : option.price}
+                      disabled={option.isFreeTrial}
+                      onChange={(e) => handlePricingOptionChange(index, 'price', e.target.value)}
+                      className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm disabled:bg-gray-100"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleRemovePricingOption(index)}
+                    className="mb-1 p-2 text-red-600 hover:text-red-800 shrink-0 h-10 flex items-center"
+                  >
+                    <Icon name="Delete" className="h-5 w-5" />
+                  </button>
                 </div>
-                <div className="w-full">
-                  <label className="block text-xs font-medium text-gray-600">Exact Expiry Date (Optional)</label>
-                  <input
-                    type="date"
-                    value={option.expiryDate ? new Date(option.expiryDate).toISOString().slice(0, 10) : ''}
-                    onChange={(e) => handlePricingOptionChange(index, 'expiryDate', e.target.value)}
-                    className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm"
-                  />
+                {option.isFreeTrial && (
+                  <div className="mt-2 p-3 bg-amber-50/80 border border-amber-100 rounded-md space-y-3">
+                    <p className="text-xs font-semibold text-amber-900">Free trial offer (shown after user applies)</p>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-xs font-medium text-gray-600">Trial / offer name</label>
+                        <input
+                          type="text"
+                          value={option.trialOffer?.name || ''}
+                          onChange={(e) => handleTrialOfferChange(index, 'name', e.target.value)}
+                          className="mt-1 block w-full px-2 py-1.5 border border-gray-300 rounded-md text-sm"
+                          placeholder="Free Trial – 7 Days"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-medium text-gray-600">Trial duration (days)</label>
+                        <input
+                          type="number"
+                          min="1"
+                          value={option.trialOffer?.durationDays ?? ''}
+                          onChange={(e) => handleTrialOfferChange(index, 'durationDays', e.target.value)}
+                          className="mt-1 block w-full px-2 py-1.5 border border-gray-300 rounded-md text-sm"
+                          placeholder="7"
+                        />
+                      </div>
+                      <div className="sm:col-span-2">
+                        <label className="block text-xs font-medium text-gray-600">Description</label>
+                        <textarea
+                          rows={2}
+                          value={option.trialOffer?.description || ''}
+                          onChange={(e) => handleTrialOfferChange(index, 'description', e.target.value)}
+                          className="mt-1 block w-full px-2 py-1.5 border border-gray-300 rounded-md text-sm"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-medium text-gray-600">Included hours</label>
+                        <input
+                          type="number"
+                          min="0"
+                          value={option.trialOffer?.includedHours ?? ''}
+                          onChange={(e) => handleTrialOfferChange(index, 'includedHours', e.target.value)}
+                          className="mt-1 block w-full px-2 py-1.5 border border-gray-300 rounded-md text-sm"
+                          placeholder="100"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-medium text-gray-600">Offer active</label>
+                        <label className="mt-2 flex items-center gap-2 text-sm">
+                          <input
+                            type="checkbox"
+                            checked={option.trialOffer?.isActive !== false}
+                            onChange={(e) => handleTrialOfferChange(index, 'isActive', e.target.checked)}
+                            className="h-4 w-4 rounded"
+                          />
+                          Active (users can apply)
+                        </label>
+                      </div>
+                      <div>
+                        <label className="block text-xs font-medium text-gray-600">Offer start date</label>
+                        <input
+                          type="date"
+                          value={option.trialOffer?.offerStartDate || ''}
+                          onChange={(e) => handleTrialOfferChange(index, 'offerStartDate', e.target.value)}
+                          className="mt-1 block w-full px-2 py-1.5 border border-gray-300 rounded-md text-sm"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-medium text-gray-600">Offer end date</label>
+                        <input
+                          type="date"
+                          value={option.trialOffer?.offerEndDate || ''}
+                          onChange={(e) => handleTrialOfferChange(index, 'offerEndDate', e.target.value)}
+                          className="mt-1 block w-full px-2 py-1.5 border border-gray-300 rounded-md text-sm"
+                        />
+                      </div>
+                      <div className="sm:col-span-2">
+                        <label className="block text-xs font-medium text-gray-600">Eligibility (optional)</label>
+                        <input
+                          type="text"
+                          value={option.trialOffer?.eligibilityCriteria || ''}
+                          onChange={(e) => handleTrialOfferChange(index, 'eligibilityCriteria', e.target.value)}
+                          className="mt-1 block w-full px-2 py-1.5 border border-gray-300 rounded-md text-sm"
+                          placeholder="e.g. New entities only"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                )}
+                {/* Features for this option */}
+                <div className="mt-2 border-t pt-2">
+                  <label className="block text-xs font-medium text-gray-600 mb-1">
+                    {option.isFreeTrial ? 'Benefits shown in trial' : 'Features for this paid option'}
+                  </label>
+                  {(option.features || []).map((feature, fIndex) => (
+                    <div key={fIndex} className="flex items-center mb-1">
+                      <input
+                        type="text"
+                        value={feature}
+                        onChange={(e) => handlePricingOptionFeatureChange(index, fIndex, e.target.value)}
+                        className="block w-full px-2 py-1 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-xs"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => handleRemovePricingOptionFeature(index, fIndex)}
+                        className="ml-1 p-1 text-red-600 hover:text-red-800"
+                      >
+                        <Icon name="Delete" className="h-4 w-4" />
+                      </button>
+                    </div>
+                  ))}
+                  <button
+                    type="button"
+                    onClick={() => handleAddPricingOptionFeature(index)}
+                    className="mt-1 inline-flex items-center px-2 py-1 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-teal-600 hover:bg-teal-700"
+                  >
+                    <Icon name="PlusWhite" className="mr-1 h-3 w-3" />
+                    Add Feature
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => handleRemovePricingOption(index)}
-                  className="mb-1 p-2 text-red-600 hover:text-red-800 shrink-0 h-10 flex items-center"
-                >
-                  <Icon name="Delete" className="h-5 w-5" />
-                </button>
               </div>
             ))}
-            <button
-              type="button"
-              onClick={handleAddPricingOption}
-              className="mt-2 inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-teal-600 hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-500"
-            >
-              <Icon name="PlusWhite" className="mr-2 h-5 w-5" />
-              Add Option
-            </button>
-          </div>
-          <div className="flex items-center">
-            <input
-              id="hasFreeTrial"
-              name="hasFreeTrial"
-              type="checkbox"
-              checked={formData.hasFreeTrial}
-              onChange={handleChange}
-              className="h-4 w-4 text-teal-600 focus:ring-teal-500 border-gray-300 rounded"
-            />
-            <label htmlFor="hasFreeTrial" className="ml-2 block text-sm font-medium text-gray-700">
-              Offer Free Trial
-            </label>
-          </div>
-          {formData.hasFreeTrial && (
-            <div>
-              <label htmlFor="freeTrialUntil" className="block text-sm font-medium text-gray-700">
-                Free Trial Valid Until
-              </label>
-              <input
-                type="date"
-                id="freeTrialUntil"
-                name="freeTrialUntil"
-                value={formData.freeTrialUntil}
-                onChange={handleChange}
-                className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm"
-              />
+            <div className="mt-2 flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => handleAddPricingOption(false)}
+                className="inline-flex items-center px-4 py-2 text-sm font-medium rounded-md shadow-sm text-white bg-teal-600 hover:bg-teal-700"
+              >
+                <Icon name="PlusWhite" className="mr-2 h-5 w-5" />
+                Add paid option
+              </button>
+              <button
+                type="button"
+                onClick={() => handleAddPricingOption(true)}
+                className="inline-flex items-center px-4 py-2 text-sm font-medium rounded-md shadow-sm text-amber-900 bg-amber-100 border border-amber-200 hover:bg-amber-200"
+              >
+                <Icon name="PlusWhite" className="mr-2 h-5 w-5" />
+                Add free trial option
+              </button>
             </div>
-          )}
+          </div>
         </div>
       )}
 
@@ -632,25 +902,27 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
           </div>
         )}
         
-        <div className="mb-4">
-          <label htmlFor="includedCredits" className="block text-sm font-medium text-gray-700">
-            Included Credits (on subscription activation)
-          </label>
-          <input
-            type="number"
-            id="includedCredits"
-            name="includedCredits"
-            min="0"
-            value={formData.config.includedCredits}
-            onChange={handleConfigChange}
-            placeholder="e.g. 150 for Day Pass, 0 for none"
-            className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm"
-          />
-          <p className="mt-1 text-xs text-gray-500">
-            Leave empty to use the default for this period. Set <strong>0</strong> for plans with no
-            signup credits.
-          </p>
-        </div>
+        {formData.userType !== 'entity' && (
+          <div className="mb-4">
+            <label htmlFor="includedCredits" className="block text-sm font-medium text-gray-700">
+              Included Credits (on subscription activation)
+            </label>
+            <input
+              type="number"
+              id="includedCredits"
+              name="includedCredits"
+              min="0"
+              value={formData.config.includedCredits}
+              onChange={handleConfigChange}
+              placeholder="e.g. 150 for Day Pass, 0 for none"
+              className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm"
+            />
+            <p className="mt-1 text-xs text-gray-500">
+              Leave empty to use the default for this period. Set <strong>0</strong> for plans with no
+              signup credits.
+            </p>
+          </div>
+        )}
 
         <div className="mb-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>

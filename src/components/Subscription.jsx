@@ -22,6 +22,33 @@ import { useGetCurrentUserDetailsQuery } from '@/store/services/userApi';
 import Loading from './Loading';
 import Button from './common/Button';
 
+const resolveOptionFeatures = (pricingOption, planFeatures = []) => {
+  if (pricingOption?.features?.length > 0) return pricingOption.features;
+  return planFeatures || [];
+};
+
+/** Human-readable billing period from pricing option duration (avoids "NaN month"). */
+const formatPricingOptionPeriod = (option, planPeriod, trialOffer) => {
+  if (trialOffer?.durationDays != null && Number.isFinite(Number(trialOffer.durationDays))) {
+    const days = Number(trialOffer.durationDays);
+    return `${days} day${days === 1 ? '' : 's'}`;
+  }
+  if (option?.label) return option.label;
+  const raw = option?.duration;
+  if (!raw) return planPeriod || null;
+  const durStr = String(raw).toLowerCase().trim();
+  const numMatch = durStr.match(/(\d+)/);
+  const num = numMatch ? parseInt(numMatch[0], 10) : null;
+  if (!Number.isFinite(num)) {
+    return String(raw).replace(/_/g, ' ');
+  }
+  if (durStr.includes('day')) return `${num} day${num === 1 ? '' : 's'}`;
+  if (durStr.includes('week')) return `${num} week${num === 1 ? '' : 's'}`;
+  if (durStr.includes('year') || durStr.includes('yr')) return `${num} year${num === 1 ? '' : 's'}`;
+  if (durStr.includes('month')) return `${num} month${num === 1 ? '' : 's'}`;
+  return `${num} month${num === 1 ? '' : 's'}`;
+};
+
 /** Remaining credit from current plan when upgrading to a higher plan mid-cycle. */
 const isPlanUpgrade = (oldPlan, newPlan) => {
   if (!oldPlan || !newPlan) return false;
@@ -99,8 +126,25 @@ export const PlanCard = ({
   showOptions = false,
 }) => {
   const [localShowAllFeatures, setLocalShowAllFeatures] = useState(false);
+  const [localSelectedDuration, setLocalSelectedDuration] = useState(0);
+
+  const activeDuration = selectedDuration !== null ? selectedDuration : localSelectedDuration;
+
+  const handleDurationSelect = (idx) => {
+    if (onDurationSelect) {
+      onDurationSelect(idx);
+    } else {
+      setLocalSelectedDuration(idx);
+    }
+  };
 
   const isFeaturesExpanded = showAllFeatures ? showAllFeatures[plan.planId] : localShowAllFeatures;
+
+  const hasSelectablePricing =
+    (options && options.length > 0) ||
+    (showOptions && plan.pricingOptions && plan.pricingOptions.length > 0);
+  /** Quote-only plans without pricing rows — not entity plans that use custom pricing options. */
+  const isContactUsOnly = Boolean(plan.isCustomPricing && !hasSelectablePricing);
 
   const toggleFeatures = (e) => {
     if (e && e.stopPropagation) e.stopPropagation();
@@ -179,15 +223,20 @@ export const PlanCard = ({
 
         {/* Plan name & description */}
         <div className="text-center mb-6 relative z-10">
-          <h3 className="text-lg md:text-xl font-bold mb-2 text-slate-800 tracking-tight">{plan.name}</h3>
-          <p className="text-slate-600 font-medium text-xs md:text-sm leading-relaxed">
-            {plan.description || plan.desc}
-          </p>
+          <h3 className="text-lg md:text-xl font-bold mb-3 text-slate-800 tracking-tight">{plan.name}</h3>
+          {(plan.description || plan.desc) && (
+            <div className="text-left px-2 rounded-xl bg-white/50 border border-slate-100/80 p-3">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Description</p>
+              <p className="text-slate-600 font-medium text-xs md:text-sm leading-relaxed text-center sm:text-left">
+                {plan.description || plan.desc}
+              </p>
+            </div>
+          )}
         </div>
 
         {/* Pricing */}
         <div className="text-center mb-8 relative z-10">
-          {plan.isCustomPricing ? (
+          {isContactUsOnly ? (
             <div className="flex items-center justify-center gap-2 mb-2">
               <span className="text-xl md:text-2xl font-extrabold text-slate-800">Contact Us</span>
             </div>
@@ -244,27 +293,30 @@ export const PlanCard = ({
               })}
             </div>
           ) : showOptions && plan.pricingOptions && plan.pricingOptions.length > 0 ? (
-            <div className="space-y-3">
+          <div className="space-y-3">
               {plan.pricingOptions.map((option, idx) => (
                 <label 
                   key={`${plan._id || plan.planId || 'plan'}-opt-${idx}`}
                   className={`flex items-center justify-between p-3 rounded-xl border transition-all duration-300 ${
-                    selectedDuration === idx 
+                    activeDuration === idx 
                       ? 'bg-white shadow-md' 
                       : 'border-slate-200 bg-white/60 hover:bg-white/90'
                   } cursor-pointer`}
                   style={{
-                    borderColor: selectedDuration === idx ? (plan.displayColor || '#14b8a6') : '#e2e8f0',
-                    boxShadow: selectedDuration === idx ? `0 4px 14px 0 ${(plan.displayColor || '#14b8a6')}20` : 'none'
+                    borderColor: activeDuration === idx ? (plan.displayColor || '#14b8a6') : '#e2e8f0',
+                    boxShadow: activeDuration === idx ? `0 4px 14px 0 ${(plan.displayColor || '#14b8a6')}20` : 'none'
                   }}
-                  onClick={(e) => e.stopPropagation()}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleDurationSelect(idx);
+                  }}
                 >
                   <div className="flex items-center gap-2">
                     <input 
                       type="radio" 
                       name={`duration-${plan.planId || plan._id}`}
-                      checked={selectedDuration === idx}
-                      onChange={() => onDurationSelect && onDurationSelect(idx)}
+                      checked={activeDuration === idx}
+                      onChange={() => handleDurationSelect(idx)}
                       className="w-4 h-4 shrink-0"
                       style={{ accentColor: plan.displayColor || '#14b8a6' }}
                     />
@@ -326,27 +378,63 @@ export const PlanCard = ({
 
         {/* Key features */}
         <div className="space-y-4 mb-10 relative z-10">
-          {((isFeaturesExpanded ? plan.features : plan?.features?.slice(0, 3)) || []).map(
-            (feature, idx) => (
-              <div key={`${plan.planId || plan._id || 'plan'}-feat-${idx}`} className="flex items-start gap-3 justify-start px-2">
-                <div
-                  style={{ backgroundColor: plan.displayColor }}
-                  className={`w-8 h-8 md:w-10 md:h-10 rounded-full flex-shrink-0 flex items-center justify-center shadow-sm mt-0.5`}
-                >
-                  <Icon name="CheckmarkWhite" className="w-4 h-4 md:w-5 md:h-5" />
-                </div>
-                <span className="text-slate-700 text-xs md:text-sm font-medium leading-tight">{feature}</span>
-              </div>
-            ),
-          )}
-          {plan.features?.length > 3 && (
-            <Button
-              onClick={toggleFeatures}
-              className="text-xs font-bold text-[#0d9488] hover:text-teal-700 transition-colors w-full flex items-center justify-center gap-1 mt-2"
-            >
-              {isFeaturesExpanded ? 'Show less ↑' : `+${plan.features.length - 3} more features ↓`}
-            </Button>
-          )}
+          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-2">Features</p>
+          {(() => {
+            let activeFeatures = plan.features || [];
+            // Grouped entity cards pass `options` + selectedOptionKey; prefer that over
+            // plan.pricingOptions[activeDuration] (localSelectedDuration defaults to 0).
+            if (options && options.length > 0 && selectedOptionKey) {
+              const selectedOpt = options.find(o => o.optionKey === selectedOptionKey);
+              const optionFeatures = selectedOpt
+                ? resolveOptionFeatures(selectedOpt.pricingOption, selectedOpt.plan?.features)
+                : [];
+              if (optionFeatures.length > 0) {
+                activeFeatures = optionFeatures;
+              }
+            } else if (
+              activeDuration !== null &&
+              activeDuration !== undefined &&
+              plan.pricingOptions &&
+              plan.pricingOptions[activeDuration]
+            ) {
+              const optFeatures = plan.pricingOptions[activeDuration].features;
+              if (optFeatures && optFeatures.length > 0) {
+                activeFeatures = optFeatures;
+              }
+            }
+            
+            if (!activeFeatures.length) {
+              return (
+                <p className="text-xs text-slate-500 italic px-2">No features listed for this option.</p>
+              );
+            }
+
+            return (
+              <>
+                {((isFeaturesExpanded ? activeFeatures : activeFeatures.slice(0, 3)) || []).map(
+                  (feature, idx) => (
+                    <div key={`${plan.planId || plan._id || 'plan'}-feat-${idx}`} className="flex items-start gap-3 justify-start px-2">
+                      <div
+                        style={{ backgroundColor: plan.displayColor }}
+                        className={`w-8 h-8 md:w-10 md:h-10 rounded-full flex-shrink-0 flex items-center justify-center shadow-sm mt-0.5`}
+                      >
+                        <Icon name="CheckmarkWhite" className="w-4 h-4 md:w-5 md:h-5" />
+                      </div>
+                      <span className="text-slate-700 text-xs md:text-sm font-medium leading-tight">{feature}</span>
+                    </div>
+                  ),
+                )}
+                {activeFeatures.length > 3 && (
+                  <Button
+                    onClick={toggleFeatures}
+                    className="text-xs font-bold text-[#0d9488] hover:text-teal-700 transition-colors w-full flex items-center justify-center gap-1 mt-2"
+                  >
+                    {isFeaturesExpanded ? 'Show less ↑' : `+${activeFeatures.length - 3} more features ↓`}
+                  </Button>
+                )}
+              </>
+            );
+          })()}
         </div>
 
         {/* CTA Button */}
@@ -374,7 +462,7 @@ export const PlanCard = ({
             <Button
               onClick={() => {
                 if (isPreview || isCurrentPlan) return;
-                if (plan.isCustomPricing) {
+                if (isContactUsOnly) {
                   navigate('/contact-us', { state: { planId: plan._id, planName: plan.name } });
                 } else {
                   setSelectedPlan(plan);
@@ -392,7 +480,7 @@ export const PlanCard = ({
             >
               {isCurrentPlan
                 ? 'Current Plan'
-                : plan.isCustomPricing
+                : isContactUsOnly
                   ? 'Contact Us'
                   : isUpgrade
                     ? 'Upgrade Plan'
@@ -515,6 +603,7 @@ export default function Subscription({ userType, isLandingPage = false }) {
               period: opt.duration || plan.period || 'custom',
               plan: plan,
               pricingOption: opt,
+              features: resolveOptionFeatures(opt, plan.features),
             });
           });
         } else {
@@ -526,6 +615,7 @@ export default function Subscription({ userType, isLandingPage = false }) {
             expiryDate: null,
             period: plan.period || 'month',
             plan: plan,
+            features: plan.features || [],
           });
         }
       });
@@ -607,6 +697,7 @@ export default function Subscription({ userType, isLandingPage = false }) {
               period: opt.duration || plan.period || 'custom',
               plan: plan,
               pricingOption: opt,
+              features: resolveOptionFeatures(opt, plan.features),
             });
           });
         } else {
@@ -618,6 +709,7 @@ export default function Subscription({ userType, isLandingPage = false }) {
             expiryDate: null,
             period: plan.period || 'month',
             plan: plan,
+            features: plan.features || [],
           });
         }
       });
@@ -650,19 +742,51 @@ export default function Subscription({ userType, isLandingPage = false }) {
   // Priority: 1) lastPayment.amount (set on payment capture)
   //           2) price from the selected pricingOption (matched by pricingOptionId)
   //           3) plan's base planPrice as fallback
+  const currentSubscriptionMatchedOption = React.useMemo(() => {
+    if (!currentSubscription?.pricingOptionId || !currentSubscription?.plan?.pricingOptions?.length) {
+      return null;
+    }
+    return currentSubscription.plan.pricingOptions.find(
+      (opt) => String(opt._id) === String(currentSubscription.pricingOptionId),
+    );
+  }, [currentSubscription]);
+
+  const currentSubscriptionDetails = React.useMemo(() => {
+    if (!currentSubscription) {
+      return { description: '', planDescription: '', features: [] };
+    }
+
+    let features = currentSubscription.plan?.features || [];
+    const planDescription = currentSubscription.plan?.description || '';
+    let description = planDescription;
+
+    if (currentSubscriptionMatchedOption?.features?.length) {
+      features = currentSubscriptionMatchedOption.features;
+    }
+
+    if (currentSubscription.isTrial && currentSubscription.trialOffer) {
+      if (currentSubscription.trialOffer.description) {
+        description = currentSubscription.trialOffer.description;
+      }
+      if (currentSubscription.trialOffer.features?.length) {
+        features = currentSubscription.trialOffer.features;
+      }
+    }
+
+    return { description, planDescription, features };
+  }, [currentSubscription, currentSubscriptionMatchedOption]);
+
   const currentSubscriptionDisplayPrice = React.useMemo(() => {
     if (!currentSubscription) return null;
+    if (currentSubscription.isTrial) return 0;
     if (currentSubscription.lastPayment?.amount != null) {
       return currentSubscription.lastPayment.amount;
     }
-    if (currentSubscription.pricingOptionId && currentSubscription.plan?.pricingOptions?.length) {
-      const matchedOption = currentSubscription.plan.pricingOptions.find(
-        (opt) => String(opt._id) === String(currentSubscription.pricingOptionId)
-      );
-      if (matchedOption?.price != null) return Number(matchedOption.price);
+    if (currentSubscriptionMatchedOption?.price != null) {
+      return Number(currentSubscriptionMatchedOption.price);
     }
     return currentSubscription.plan?.planPrice ?? null;
-  }, [currentSubscription]);
+  }, [currentSubscription, currentSubscriptionMatchedOption]);
 
   const upgradePricing = computeUpgradePricing(currentSubscription, selectedPlan);
   const checkoutPrice =
@@ -704,7 +828,26 @@ export default function Subscription({ userType, isLandingPage = false }) {
         payload.pricingOptionId = selectedPlan.pricingOption._id;
       }
 
-      if (currentSubscription && selectedPlan._id !== currentSubscription.plan?._id) {
+      const subscriptionIsChangeable =
+        currentSubscription &&
+        ['active', 'pending_cancellation'].includes(currentSubscription.status);
+
+      const currentPlanId =
+        currentSubscription?.plan?._id || currentSubscription?.plan || null;
+
+      const isDifferentPlan =
+        subscriptionIsChangeable &&
+        currentPlanId &&
+        String(selectedPlan._id) !== String(currentPlanId);
+
+      const isDifferentPricingOption =
+        subscriptionIsChangeable &&
+        currentPlanId &&
+        String(selectedPlan._id) === String(currentPlanId) &&
+        payload.pricingOptionId &&
+        String(payload.pricingOptionId) !== String(currentSubscription.pricingOptionId);
+
+      if (isDifferentPlan || isDifferentPricingOption) {
         response = await changeSubscription({
           subscriptionId: currentSubscription._id,
           newPlanId: payload.planId,
@@ -920,11 +1063,11 @@ export default function Subscription({ userType, isLandingPage = false }) {
             <h2 className="text-lg md:text-xl font-bold text-gray-800">Your Current Subscription</h2>
             {!currentSubscription?.cancelled && (
               <div
-                style={{ backgroundColor: currentSubscription?.plan.displayColor || '#10b981' }}
+                style={{ backgroundColor: currentSubscription?.plan?.displayColor || '#10b981' }}
                 className="text-white px-4 py-1.5 rounded-full text-xs font-bold shadow-md flex items-center gap-2"
               >
                 <div className="w-2 h-2 bg-white rounded-full animate-pulse"></div>
-                ACTIVE PLAN
+                {currentSubscription?.isTrial ? 'FREE TRIAL ACTIVE' : 'ACTIVE PLAN'}
               </div>
             )}
           </div>
@@ -932,46 +1075,136 @@ export default function Subscription({ userType, isLandingPage = false }) {
           <div className="bg-slate-50/90 backdrop-blur-xl rounded-[2.5rem] p-6 md:p-12 shadow-2xl border border-slate-200/60 relative overflow-hidden">
             <div
               className="absolute top-0 right-0 w-[400px] h-[400px] opacity-20 rounded-full blur-[100px] transform translate-x-1/4 -translate-y-1/4 pointer-events-none animate-pulse"
-              style={{ backgroundColor: currentSubscription?.plan.displayColor || '#10b981' }}
+              style={{ backgroundColor: currentSubscription?.plan?.displayColor || '#10b981' }}
             ></div>
             <div
               className="absolute bottom-0 left-0 w-[300px] h-[300px] opacity-10 rounded-full blur-[80px] transform -translate-x-1/4 translate-y-1/4 pointer-events-none"
-              style={{ backgroundColor: currentSubscription?.plan.displayColor || '#10b981' }}
+              style={{ backgroundColor: currentSubscription?.plan?.displayColor || '#10b981' }}
             ></div>
 
             <div className="grid md:grid-cols-12 gap-12 relative z-10">
               {/* Left Column: Plan Details & Features */}
               <div className="md:col-span-7 flex flex-col justify-between">
                 <div>
-                  <div className="flex items-center gap-3 mb-4">
+                  <div className="flex items-center gap-3 mb-4 flex-wrap">
                     <span className="px-3 py-1 rounded-full bg-emerald-100/80 text-emerald-700 text-xs font-extrabold uppercase tracking-wider border border-emerald-200/50">
-                      Current Tier
+                      {currentSubscription?.isTrial ? 'Free Trial' : 'Current Tier'}
                     </span>
+                    {currentSubscription?.isTrial && (
+                      <span className="px-3 py-1 rounded-full bg-amber-100/90 text-amber-800 text-xs font-extrabold uppercase tracking-wider border border-amber-200/50">
+                        Trial
+                      </span>
+                    )}
                   </div>
                   <h3 className="text-2xl md:text-3xl font-extrabold text-slate-900 mb-4 tracking-tight">
-                    {currentSubscription?.plan.name}
+                    {currentSubscription?.isTrial && currentSubscription?.trialOffer?.name
+                      ? currentSubscription.trialOffer.name
+                      : currentSubscription?.plan?.name || currentSubscription?.planName || 'Plan'}
                   </h3>
-                  <p className="text-slate-600 text-xs md:text-sm mb-10 leading-relaxed max-w-lg font-medium">
-                    {currentSubscription?.plan.description}
-                  </p>
+                  {currentSubscription?.isTrial &&
+                    currentSubscription?.trialOffer?.name &&
+                    currentSubscription?.plan?.name &&
+                    currentSubscription.trialOffer.name !== currentSubscription.plan.name && (
+                      <p className="text-xs text-slate-500 mb-3 font-medium">
+                        Plan: {currentSubscription.plan.name}
+                      </p>
+                    )}
+                  {(currentSubscription?.startDate || currentSubscription?.endDate) && (
+                    <div className="mb-6 grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-lg">
+                      <div className="rounded-xl bg-white/80 border border-slate-200/80 px-4 py-3">
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Start date</p>
+                        <p className="text-sm font-bold text-slate-800">
+                          {currentSubscription.startDate
+                            ? new Date(currentSubscription.startDate).toLocaleDateString('en-GB')
+                            : '—'}
+                        </p>
+                      </div>
+                      <div className="rounded-xl bg-white/80 border border-slate-200/80 px-4 py-3">
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                          {currentSubscription?.isTrial ? 'Trial ends' : 'End date'}
+                        </p>
+                        <p className="text-sm font-bold text-slate-800">
+                          {(currentSubscription.trialEndDate || currentSubscription.endDate)
+                            ? new Date(
+                                currentSubscription.trialEndDate || currentSubscription.endDate,
+                              ).toLocaleDateString('en-GB')
+                            : '—'}
+                        </p>
+                      </div>
+                    </div>
+                  )}
+                  {currentSubscription?.isTrial && currentSubscription?.trialOffer && (
+                    <div className="mb-8 rounded-2xl border-2 border-amber-300 bg-gradient-to-br from-amber-50 via-white to-amber-50/40 p-5 md:p-6 shadow-sm">
+                      <div className="flex flex-wrap items-center gap-2 mb-3">
+                        <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold uppercase">
+                          Status:{' '}
+                          {currentSubscription.trialStatus === 'active' ? 'Active' : currentSubscription.status}
+                        </span>
+                        <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold uppercase">
+                          FREE
+                        </span>
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-slate-800">
+                        {currentSubscription.trialOffer.durationDays != null && (
+                          <p>
+                            <span className="font-bold text-slate-600">Duration: </span>
+                            {currentSubscription.trialOffer.durationDays} days
+                          </p>
+                        )}
+                        {currentSubscription.trialOffer.includedHours != null && (
+                          <p>
+                            <span className="font-bold text-slate-600">Benefits: </span>
+                            {currentSubscription.trialOffer.includedHours} hours included
+                          </p>
+                        )}
+                        {currentSubscription.trialOffer.eligibilityCriteria && (
+                          <p className="sm:col-span-2">
+                            <span className="font-bold text-slate-600">Eligibility: </span>
+                            {currentSubscription.trialOffer.eligibilityCriteria}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                  {!currentSubscription?.isTrial && currentSubscription?.includedCredits > 0 && (
+                    <p className="text-sm font-semibold text-teal-700 mb-6">
+                      Benefits: {currentSubscription.includedCredits} credits included
+                    </p>
+                  )}
 
-                  {/* Pricing */}
+                  {currentSubscriptionDetails.description && (
+                    <div className="mb-8 rounded-xl bg-white/90 border border-slate-200/80 p-4 md:p-5 max-w-2xl">
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">
+                        Description
+                      </p>
+                      <p className="text-slate-700 text-sm md:text-base leading-relaxed font-medium">
+                        {currentSubscriptionDetails.description}
+                      </p>
+                      {currentSubscription?.isTrial &&
+                        currentSubscriptionDetails.planDescription &&
+                        currentSubscriptionDetails.planDescription !==
+                          currentSubscriptionDetails.description && (
+                          <p className="mt-3 pt-3 border-t border-slate-100 text-xs text-slate-500 leading-relaxed">
+                            <span className="font-bold text-slate-600">About the plan: </span>
+                            {currentSubscriptionDetails.planDescription}
+                          </p>
+                        )}
+                    </div>
+                  )}
+
                   <div className="flex items-center justify-between mb-10">
+                    {!currentSubscription?.isTrial && (
                     <div className="flex items-baseline gap-2">
                       <span className="text-xs md:text-sm font-bold text-slate-400 self-start mt-2">INR</span>
                       <span className="text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight">
-                        {currentSubscriptionDisplayPrice ?? currentSubscription?.plan.planPrice}
+                        {currentSubscriptionDisplayPrice ?? currentSubscription?.plan?.planPrice}
                       </span>
                       {(() => {
-                        // Show actual purchased duration if a pricingOption with custom duration was used
-                        const matchedOption = currentSubscription?.pricingOptionId
-                          ? currentSubscription?.plan?.pricingOptions?.find(
-                              (opt) => String(opt._id) === String(currentSubscription.pricingOptionId)
-                            )
-                          : null;
-                        const displayPeriod = matchedOption?.duration
-                          ? `${parseInt(matchedOption.duration, 10)} month${parseInt(matchedOption.duration, 10) > 1 ? 's' : ''}`
-                          : currentSubscription?.plan?.period;
+                        const displayPeriod = formatPricingOptionPeriod(
+                          currentSubscriptionMatchedOption,
+                          currentSubscription?.plan?.period,
+                          null,
+                        );
                         return displayPeriod ? (
                           <span className="text-base md:text-xl font-bold text-slate-400">
                             /{displayPeriod}
@@ -979,6 +1212,7 @@ export default function Subscription({ userType, isLandingPage = false }) {
                         ) : null;
                       })()}
                     </div>
+                    )}
 
                     {/* Quota Progress Display */}
                     {currentSubscription?.totalHours !== null && (
@@ -1004,7 +1238,7 @@ export default function Subscription({ userType, isLandingPage = false }) {
                           Hours Remaining
                         </span>
 
-                        {currentSubscription.plan.period === 'day' &&
+                        {currentSubscription?.plan?.period === 'day' &&
                           currentSubscription.remainingHours < 2 && (
                             <Button
                               onClick={() => {
@@ -1023,21 +1257,38 @@ export default function Subscription({ userType, isLandingPage = false }) {
 
                 {/* Current Features */}
                 <div className="pt-10 border-t border-slate-200/70 mt-auto">
-                  <h4 className="font-bold text-slate-800 mb-6 text-xs md:text-sm tracking-tight flex items-center gap-2">
+                  <h4 className="font-bold text-slate-800 mb-2 text-xs md:text-sm tracking-tight flex items-center gap-2">
                     <div className="p-1.5 bg-yellow-100 rounded-lg">
                       <Icon name="StarFilled" className="w-4 h-4 md:w-5 md:h-5 text-yellow-500" />
                     </div>
-                    Premium Benefits
+                    Features included
                   </h4>
+                  <p className="text-xs text-slate-500 mb-6 max-w-lg">
+                    Everything you get with your {currentSubscription?.isTrial ? 'free trial' : 'current plan'}.
+                  </p>
                   <div className="grid gap-5">
-                    {(showAllFeatures[currentSubscription?.plan.planId]
-                      ? currentSubscription?.plan?.features || []
-                      : currentSubscription?.plan?.features?.slice(0, 3) || []
-                    ).map((feature, idx) => (
-                      <div key={idx} className="flex items-start gap-4 group">
+                    {(() => {
+                      const activeFeatures = currentSubscriptionDetails.features || [];
+
+                      if (!activeFeatures.length) {
+                        return (
+                          <p className="text-sm text-slate-500 italic">
+                            No features listed for this plan. Contact support if you need details.
+                          </p>
+                        );
+                      }
+
+                      const featuresToShow = showAllFeatures[currentSubscription?.plan?.planId]
+                        ? activeFeatures
+                        : activeFeatures.length > 6
+                          ? activeFeatures.slice(0, 6)
+                          : activeFeatures;
+
+                      return featuresToShow.map((feature, idx) => (
+                        <div key={idx} className="flex items-start gap-4 group">
                         <div
                           style={{
-                            backgroundColor: currentSubscription?.plan.displayColor || '#10b981',
+                            backgroundColor: currentSubscription?.plan?.displayColor || '#10b981',
                           }}
                           className="w-8 h-8 md:w-10 md:h-10 rounded-lg flex-shrink-0 flex items-center justify-center mt-0.5 shadow-lg shadow-emerald-200/50 group-hover:rotate-12 transition-all duration-300"
                         >
@@ -1047,21 +1298,21 @@ export default function Subscription({ userType, isLandingPage = false }) {
                           {feature}
                         </span>
                       </div>
-                    ))}
-                    {currentSubscription?.plan?.features?.length > 3 && (
+                    ))})()}
+                    {(currentSubscriptionDetails.features?.length || 0) > 6 && (
                       <button
                         onClick={() =>
                           setShowAllFeatures((prev) => ({
                             ...prev,
-                            [currentSubscription?.plan.planId]:
-                              !prev[currentSubscription?.plan.planId],
+                            [currentSubscription?.plan?.planId]:
+                              !prev[currentSubscription?.plan?.planId],
                           }))
                         }
                         className="text-xs font-bold text-[#0d9488] hover:text-teal-700 mt-2 flex items-center gap-2 transition-all w-max px-4 py-2 bg-teal-50 rounded-xl border border-teal-100 hover:-translate-y-0.5 active:translate-y-0"
                       >
-                        {showAllFeatures[currentSubscription?.plan.planId]
-                          ? 'Collapse Benefits ↑'
-                          : `Reveal all ${currentSubscription?.plan?.features?.length} benefits ↓`}
+                        {showAllFeatures[currentSubscription?.plan?.planId]
+                          ? 'Show less ↑'
+                          : `Show all ${currentSubscriptionDetails.features.length} features ↓`}
                       </button>
                     )}
                   </div>
@@ -1107,7 +1358,7 @@ export default function Subscription({ userType, isLandingPage = false }) {
                         ? `Till ${new Date(currentSubscription?.endDate).toLocaleDateString()}`
                         : isExpiryNear()
                           ? `${getDaysUntilExpiry()} days remaining`
-                          : `${currentSubscription?.plan.billingType === 'one_time' ? 'Expires on' : 'Renews on'} ${new Date(currentSubscription?.endDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}`}
+                          : `${currentSubscription?.plan?.billingType === 'one_time' ? 'Expires on' : 'Renews on'} ${new Date(currentSubscription?.endDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}`}
                     </p>
                   </div>
 
@@ -1136,8 +1387,8 @@ export default function Subscription({ userType, isLandingPage = false }) {
                     {currentSubscription &&
                       currentSubscription.status === 'active' &&
                       !currentSubscription.cancelled &&
-                      !currentSubscription.plan.isCustomPricing &&
-                      currentSubscription.plan.period !== 'day' && (
+                      !currentSubscription?.plan?.isCustomPricing &&
+                      currentSubscription?.plan?.period !== 'day' && (
                         <Button
                           onClick={() => setShowCancelModal(true)}
                           className="w-full py-4 bg-transparent border-2 border-slate-300 text-slate-500 rounded-2xl hover:border-red-400 hover:text-red-500 hover:bg-red-50/50 transition-all duration-300 font-bold text-xs tracking-wider uppercase shadow-sm"
@@ -1229,7 +1480,10 @@ export default function Subscription({ userType, isLandingPage = false }) {
                 planId: activeOption?.plan?.planId || groupCard.primaryPlan.planId,
                 name: groupCard.name,
                 description: activeOption?.plan?.description || groupCard.description,
-                features: activeOption?.plan?.features || groupCard.features,
+                features:
+                  activeOption?.features?.length > 0
+                    ? activeOption.features
+                    : groupCard.features,
                 displayColor: groupCard.displayColor,
                 badge: groupCard.badge,
                 popular: groupCard.popular,
@@ -1306,6 +1560,7 @@ export default function Subscription({ userType, isLandingPage = false }) {
                     currentSubscription?.status === 'active'
                   }
                   currentSubscription={currentSubscription}
+                  showOptions={true}
                 />
               ))}
           </div>
@@ -1327,7 +1582,10 @@ export default function Subscription({ userType, isLandingPage = false }) {
                     planId: activeOption?.plan?.planId || groupCard.primaryPlan.planId,
                     name: groupCard.name,
                     description: activeOption?.plan?.description || groupCard.description,
-                    features: activeOption?.plan?.features || groupCard.features,
+                    features:
+                      activeOption?.features?.length > 0
+                        ? activeOption.features
+                        : groupCard.features,
                     displayColor: groupCard.displayColor,
                     badge: groupCard.badge,
                     popular: groupCard.popular,

@@ -9,7 +9,7 @@ import {
 } from '../store/services/entityManagerApi';
 import { useDispatch } from 'react-redux';
 import { updateUser } from '../store/slices/authSlice';
-import { PlanCard } from '../components/Subscription';
+import { PlanCard, FreeTrialOfferDetails, isPricingOptionFreeTrial } from '../components/Subscription';
 
 const formatCurrency = (amount) => {
   return new Intl.NumberFormat('en-IN', {
@@ -287,12 +287,30 @@ const OnboardingPaymentPage = () => {
                     )}
                   </span>
                 </div>
-                <div className="flex justify-between items-center pt-3 border-t border-gray-200">
+                {selectedPlan.description?.trim() && !currentOption?.description?.trim() && (
+                  <p className="text-sm text-gray-600 leading-relaxed mt-3 pt-3 border-t border-gray-200">
+                    {selectedPlan.description.trim()}
+                  </p>
+                )}
+                {currentOption?.description?.trim() && (
+                  <p className="text-sm text-gray-600 leading-relaxed mt-3 pt-3 border-t border-gray-200">
+                    {currentOption.description.trim()}
+                  </p>
+                )}
+                <div className="flex justify-between items-center pt-3 border-t border-gray-200 mt-3">
                   <span className="text-gray-800 font-semibold text-lg">Total Payable</span>
                   <span className="text-2xl font-black text-teal-600">
                     {currentPrice === 0 ? 'FREE' : formatCurrency(currentPrice)}
                   </span>
                 </div>
+                {currentOption && isPricingOptionFreeTrial(currentOption) && (
+                  <FreeTrialOfferDetails
+                    pricingOption={currentOption}
+                    plan={selectedPlan}
+                    className="mt-4"
+                    compact
+                  />
+                )}
                 {(!currentOption && selectedPlan.period !== 'one_time' && selectedPlan.period) && (
                   <p className="text-xs text-gray-500 mt-3 text-center">
                     This is a {selectedPlan.period}ly plan.

@@ -23,6 +23,14 @@ import Loading from './Loading';
 import Button from './common/Button';
 import { stripAutoCreditsIncludedBenefits, stripMandatoryFoodOrderBenefits } from '../utils/planFeatureUtils';
 
+/** Matches backend: explicit isFreeTrial wins over ₹0 price. */
+export const isPricingOptionFreeTrial = (option) => {
+  if (!option) return false;
+  if (option.isFreeTrial === true) return true;
+  if (option.isFreeTrial === false) return false;
+  return Number(option.price) === 0;
+};
+
 const resolveOptionFeatures = (pricingOption, planFeatures = [], planUserType) => {
   const base = planFeatures || [];
   let list =
@@ -65,14 +73,6 @@ const formatPricingOptionPeriod = (option, planPeriod, trialOffer) => {
   return `${num} month${num === 1 ? '' : 's'}`;
 };
 
-/** Matches backend: explicit isFreeTrial wins over ₹0 price. */
-export const isPricingOptionFreeTrial = (option) => {
-  if (!option) return false;
-  if (option.isFreeTrial === true) return true;
-  if (option.isFreeTrial === false) return false;
-  return Number(option.price) === 0;
-};
-
 const formatOfferDate = (value) => {
   if (!value) return null;
   const date = new Date(value);
@@ -85,6 +85,18 @@ const formatPricingOptionExpiryPreview = (option) => {
   return formatOfferDate(option.computedExpiryPreview);
 };
 
+const resolveFreeTrialIncludedHours = (pricingOption, plan) => {
+  const fromOption = pricingOption?.computedIncludedHours;
+  if (fromOption != null && Number.isFinite(Number(fromOption))) {
+    return Number(fromOption);
+  }
+  if (plan?.userType === 'entity') {
+    const configured = plan?.config?.maxHours;
+    if (typeof configured === 'number' && configured > 0) return configured;
+  }
+  return null;
+};
+
 /** Shown when entity selects a pricing row marked as Free Trial. */
 export const FreeTrialOfferDetails = ({ pricingOption, plan, className = '', compact = false }) => {
   if (!isPricingOptionFreeTrial(pricingOption)) return null;
@@ -92,7 +104,7 @@ export const FreeTrialOfferDetails = ({ pricingOption, plan, className = '', com
   const offer = pricingOption.trialOffer || {};
   const offerName = (offer.name || pricingOption.label || 'Free Trial').trim();
   const durationLabel = formatPricingOptionPeriod(pricingOption, plan?.period, offer);
-  const includedHours = pricingOption.computedIncludedHours ?? null;
+  const includedHours = resolveFreeTrialIncludedHours(pricingOption, plan);
   const features = resolveOptionFeatures(pricingOption, plan?.features, plan?.userType);
   const expiryPreview = formatPricingOptionExpiryPreview(pricingOption);
 
@@ -114,13 +126,23 @@ export const FreeTrialOfferDetails = ({ pricingOption, plan, className = '', com
         )}
         {includedHours != null && Number.isFinite(Number(includedHours)) && (
           <li>
-            <span className="font-semibold">Included hours:</span> {Number(includedHours)} (from plan rules)
+            <span className="font-semibold">Included hours:</span> {Number(includedHours)}
+            {plan?.userType === 'entity' ? '' : ' (from plan rules)'}
           </li>
         )}
         {includedHours == null && (
           <li className="text-amber-900/80">
-            Included hours are not configured yet. Set <strong>Max Covered Hours</strong> in the master
-            plan rules.
+            {plan?.userType === 'entity' ? (
+              <>
+                Included hours are not configured yet. Set <strong>Included hours (free trial)</strong> on
+                the master plan form.
+              </>
+            ) : (
+              <>
+                Included hours are not configured yet. Set <strong>Max Covered Hours</strong> in the master
+                plan rules.
+              </>
+            )}
           </li>
         )}
         {expiryPreview && (

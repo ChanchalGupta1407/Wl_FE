@@ -414,6 +414,18 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
 
   const isEntityMasterPlan = formData.userType === 'entity';
 
+  /** Free trial hours: only when admin fills Max Covered Hours — no tier/period auto-default in UI. */
+  const resolveEntityFreeTrialHoursFromForm = (config = formData.config) => {
+    const raw = config?.maxHours;
+    if (raw === '' || raw == null) return null;
+    const n = Number(raw);
+    return Number.isFinite(n) && n > 0 ? n : null;
+  };
+
+  const entityFreeTrialIncludedHoursPreview = isEntityMasterPlan
+    ? resolveEntityFreeTrialHoursFromForm()
+    : null;
+
   const entityRulesPreviewPlan = isEntityMasterPlan
     ? buildEntityRulesPreviewPlan({
         tier: formData.tier,
@@ -429,28 +441,32 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
     ? (() => {
         const row = formData.pricingOptions.find((o) => o.isFreeTrial);
         if (!row) return null;
-        const quota = resolvePlanQuotaPreview({
-          tier: formData.tier,
-          period: formData.period,
-          config: formData.config,
-          planQuota: plan?.planQuota,
-        });
+        const hours = resolveEntityFreeTrialHoursFromForm();
         return {
           isFreeTrial: true,
           price: 0,
-          computedIncludedHours: quota?.maxHours ?? null,
+          computedIncludedHours: hours,
         };
       })()
     : null;
+
+  const buildEntityMasterPlanConfigForSubmit = (isUpdate) => {
+    const hours = resolveEntityFreeTrialHoursFromForm();
+    const payload = { waiveMandatoryFood: true };
+    if (hours != null) {
+      payload.maxHours = hours;
+    }
+    return normalizeConfig(payload, isUpdate);
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
 
     if (hasEntityFreeTrialOption) {
-      const maxHours = Number(formData.config.maxHours);
-      if (!Number.isFinite(maxHours) || maxHours <= 0) {
+      const maxHours = resolveEntityFreeTrialHoursFromForm();
+      if (maxHours == null) {
         window.alert(
-          'Free trial pricing requires Max Covered Hours in Plan Rules so entities see included hours.',
+          'Free trial pricing requires Included hours (free trial) — enter how many hours the entity will receive.',
         );
         return;
       }
@@ -494,15 +510,9 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
         isEntityMasterPlan && plan
           ? undefined
           : parseInt(formData.tier, 10),
-      config:
-        isEntityMasterPlan && plan
-          ? undefined
-          : normalizeConfig(
-              isEntityMasterPlan
-                ? { ...formData.config, waiveMandatoryFood: true }
-                : formData.config,
-              !!plan,
-            ),
+      config: isEntityMasterPlan
+        ? buildEntityMasterPlanConfigForSubmit(!!plan)
+        : normalizeConfig(formData.config, !!plan),
     };
 
     try {
@@ -613,7 +623,7 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
             <p className="text-xs text-gray-600 mb-3 leading-relaxed">
               Add one row per choice the entity manager will see. Use <strong>Paid plan</strong> for normal
               subscriptions (price &gt; 0). Use <strong>Free trial</strong> for a ₹0 trial — fill the trial
-              offer fields so users see trial name, duration, hours, and benefits after they apply.
+              offer fields so users see trial name, duration, and benefits after they apply.
             </p>
             {formData.pricingOptions.map((option, index) => (
               <div
@@ -686,9 +696,8 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
                     <p className="text-xs font-semibold text-amber-900">Free trial offer (shown when entity selects this option)</p>
                     <p className="text-xs text-amber-800/90 leading-relaxed">
                       Trial <strong>end date</strong> is calculated automatically from trial duration (days) when
-                      the entity activates — do not set dates manually. <strong>Included hours</strong> come from
-                      Plan Rules (read-only below). Set the <strong>description</strong> on this row for what
-                      entities see when they pick this free trial.
+                      the entity activates — do not set dates manually. Set the <strong>description</strong> on
+                      this row for what entities see when they pick this free trial.
                     </p>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div>
@@ -719,6 +728,33 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
                           </p>
                         )}
                       </div>
+                    </div>
+                    <div className="pt-3 mt-1 border-t border-amber-200/80">
+                      <label
+                        htmlFor={`entityFreeTrialMaxHours-${index}`}
+                        className="block text-xs font-semibold text-amber-950"
+                      >
+                        Included hours (free trial)
+                      </label>
+                      <p className="text-[11px] text-amber-900/90 mt-1 mb-2 leading-relaxed">
+                        How many covered hours the entity gets when they choose this free trial option.
+                      </p>
+                      <input
+                        type="number"
+                        id={`entityFreeTrialMaxHours-${index}`}
+                        name="maxHours"
+                        min="1"
+                        value={formData.config.maxHours}
+                        onChange={handleConfigChange}
+                        placeholder="e.g. 120"
+                        className="block w-full max-w-xs px-3 py-2 border border-amber-200 rounded-md shadow-sm focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm bg-white"
+                      />
+                      <p className="mt-2 text-sm font-bold text-amber-950">
+                        Entity will receive:{' '}
+                        {entityFreeTrialIncludedHoursPreview != null
+                          ? `${entityFreeTrialIncludedHoursPreview} hours`
+                          : '— enter included hours above'}
+                      </p>
                     </div>
                   </div>
                 )}

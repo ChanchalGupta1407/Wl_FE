@@ -10,6 +10,7 @@ import ConfirmationModal from '../../../components/ConfirmationModal';
 import AdminPortalHeader from '../../../components/AdminPortalHeader';
 import Loading from '../../../components/Loading';
 import Modal from '../../../components/Modal';
+import { sanitizePlanId } from '../../../utils/planIdUtils';
 import {
   Select,
   SelectContent,
@@ -141,7 +142,7 @@ const PlanManagementPage = ({ isEmbedded = false }) => {
       render: (name, row) => (
         <div className="flex flex-col">
           <span className="font-semibold text-gray-800 text-sm">{name || 'Unnamed Plan'}</span>
-          <span className="text-xs text-gray-400 mt-0.5">{row.planId || 'N/A'}</span>
+          <span className="text-xs text-gray-400 mt-0.5">{sanitizePlanId(row.planId) || 'N/A'}</span>
         </div>
       ),
     },

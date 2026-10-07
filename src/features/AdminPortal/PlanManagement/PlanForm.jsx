@@ -491,16 +491,13 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
         formData.userType === 'entity' && formData.pricingOptions.length > 0
           ? 0
           : parseFloat(formData.planPrice) || 0,
-      billingType:
-        formData.userType === 'entity' && formData.pricingOptions.length > 0
-          ? 'one_time'
-          : formData.billingType,
+      billingType: formData.billingType,
       isCustomPricing:
         formData.userType === 'entity' && formData.pricingOptions.length > 0
           ? false
           : formData.isCustomPricing,
       description: isEntityMasterPlan ? (plan ? undefined : '') : formData.description,
-      period: isEntityMasterPlan ? (plan ? undefined : formData.period || 'month') : formData.period,
+      period: formData.period || 'month',
       features: isEntityMasterPlan
         ? plan
           ? undefined
@@ -819,22 +816,6 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
         </div>
       )}
 
-      {formData.userType !== 'entity' && (
-      <>
-      <div>
-        <label htmlFor="planPrice" className="block text-sm font-medium text-gray-700">
-          Plan Price
-        </label>
-        <input
-          type="number"
-          id="planPrice"
-          name="planPrice"
-          value={formData.planPrice}
-          onChange={handleChange}
-          className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm"
-          required
-        />
-      </div>
       <div>
         <label htmlFor="period" className="block text-sm font-medium text-gray-700">
           Period
@@ -871,10 +852,26 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
 
           <SelectContent>
             <SelectItem value="recurring">Recurring (Subscription)</SelectItem>
-
             <SelectItem value="one_time">One Time</SelectItem>
           </SelectContent>
         </Select>
+      </div>
+
+      {formData.userType !== 'entity' && (
+      <>
+      <div>
+        <label htmlFor="planPrice" className="block text-sm font-medium text-gray-700">
+          Plan Price
+        </label>
+        <input
+          type="number"
+          id="planPrice"
+          name="planPrice"
+          value={formData.planPrice}
+          onChange={handleChange}
+          className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm"
+          required
+        />
       </div>
       <div>
         <label htmlFor="description" className="block text-sm font-medium text-gray-700">

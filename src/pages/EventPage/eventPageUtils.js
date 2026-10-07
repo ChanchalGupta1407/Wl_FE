@@ -466,3 +466,24 @@ export const getEventSortTime = (event = {}) => {
 
 export const getDisplayVenueLabel = (event = {}) =>
   [event.venueName, event.location?.search || event.location?.city].filter(Boolean).join(', ');
+
+/**
+ * Group offers are stored as price per seat. Hosts often enter the full group total
+ * (e.g. 1050 for 3 × ₹350) — convert when total ÷ people is a valid per-seat rate.
+ */
+export const normalizeGroupingOfferPricePerSeat = (offerPrice, people, baseSeatPrice) => {
+  const price = Number(offerPrice);
+  const count = Number(people);
+  const base = Number(baseSeatPrice);
+  if (!Number.isFinite(price) || price <= 0 || !Number.isFinite(count) || count < 2) {
+    return price;
+  }
+  if (!Number.isFinite(base) || base <= 0) return price;
+  if (price > base) {
+    const perSeatIfTotal = price / count;
+    if (perSeatIfTotal > 0 && perSeatIfTotal <= base) {
+      return Math.round(perSeatIfTotal * 100) / 100;
+    }
+  }
+  return price;
+};

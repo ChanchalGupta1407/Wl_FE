@@ -1,6 +1,7 @@
 import { Button } from '../../../features/BookingOverview/ui/button';
 import { FiTrash2, FiPlus, FiTag } from 'react-icons/fi';
 import { labelClass, helpTextClass } from './formTokens';
+import { normalizeGroupingOfferPricePerSeat } from '../eventPageUtils';
 
 const TicketTierManager = ({
   pricingType,
@@ -237,13 +238,21 @@ const TicketTierManager = ({
                   <div className="space-y-4 md:border-l-2 md:border-teal-200 md:pl-4">
                     {offers.length === 0 && (
                       <p className={helpTextClass}>
-                        No group offers for {tierName || 'this category'} yet. Add one to give
-                        larger groups a lower price per seat.
+                        Optional: lower price per seat for larger groups. Enter{' '}
+                        <strong>price per person</strong> or the <strong>full group total</strong>{' '}
+                        (e.g. 1050 for 3 people at ₹350 each — we convert automatically).
                       </p>
                     )}
 
                     {offers.map((offer, offerIndex) => {
-                      const offerPrice = Number(offer.price) || 0;
+                      const rawOfferPrice = Number(offer.price) || 0;
+                      const offerPrice = hasBasePrice
+                        ? normalizeGroupingOfferPricePerSeat(
+                            rawOfferPrice,
+                            offer.people,
+                            tier.price,
+                          )
+                        : rawOfferPrice;
                       const saving = hasBasePrice && offerPrice > 0 ? tierPrice - offerPrice : 0;
 
                       return (
@@ -290,15 +299,18 @@ const TicketTierManager = ({
                                 htmlFor={`tier-${tierIndex}-offer-${offerIndex}-price`}
                                 className="mb-1.5 block text-xs font-semibold text-slate-600"
                               >
-                                Price per seat (₹)
+                                Price per seat or group total (₹)
                               </label>
                               <input
                                 id={`tier-${tierIndex}-offer-${offerIndex}-price`}
                                 type="number"
                                 min="0"
                                 inputMode="numeric"
-                                max={tier.price || undefined}
-                                placeholder={hasBasePrice ? `Less than ₹${tierPrice}` : 'Price'}
+                                placeholder={
+                                  hasBasePrice
+                                    ? `e.g. ${tierPrice} per seat or ${tierPrice * (Number(offer.people) || 2)} total`
+                                    : 'Price'
+                                }
                                 value={offer.price}
                                 onChange={(e) =>
                                   handleUpdateGroupingOffer(
@@ -324,8 +336,21 @@ const TicketTierManager = ({
                           {saving > 0 && (
                             <p className="mt-2 text-xs font-medium text-[#0d9488]">
                               Saves ₹{saving} per seat for {offer.people || 2}+ people
+                              {rawOfferPrice > tierPrice && rawOfferPrice !== offerPrice && (
+                                <span className="text-slate-500">
+                                  {' '}
+                                  (₹{rawOfferPrice} total → ₹{offerPrice}/seat)
+                                </span>
+                              )}
                             </p>
                           )}
+                          {rawOfferPrice > tierPrice &&
+                            offer.people &&
+                            rawOfferPrice / Number(offer.people) > tierPrice && (
+                              <p className="mt-2 text-xs font-medium text-amber-700">
+                                Total ÷ people must be ≤ base price (₹{tierPrice}) per seat.
+                              </p>
+                            )}
                         </div>
                       );
                     })}

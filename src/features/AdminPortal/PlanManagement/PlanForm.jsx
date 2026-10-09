@@ -15,6 +15,7 @@ import {
   buildEntityRulesPreviewPlan,
   resolvePlanQuotaPreview,
 } from '../../../utils/planRulesDisplayUtils';
+import toastService from '../../../utils/toastService';
 
 const PlanForm = ({ plan, onClose, refetchPlans }) => {
   const [formData, setFormData] = useState({
@@ -34,6 +35,7 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
     hasFreeTrial: false,
     freeTrialUntil: '',
     tier: 1,
+    razorpay_plan_id: '',
     config: {
       isMultiCity: false,
       canAccessPremiumVenues: false,
@@ -79,7 +81,9 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
     const payload = {
       ...(o._id ? { _id: o._id } : {}),
       label: o.label.trim(),
-      duration: o.duration || o.label.toLowerCase().replace(/\s+/g, '_'),
+      duration: isFreeTrial
+        ? o.duration || o.label.toLowerCase().replace(/\s+/g, '_')
+        : formData.period || o.duration || 'month',
       price: isFreeTrial ? 0 : Number(o.price) || 0,
       expiryDate: null,
       description: (o.description || '').trim(),
@@ -123,9 +127,11 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
           const isFreeTrial = resolveIsFreeTrialFromServer(o);
           return {
           ...o,
+          label: o.label || '',
           isFreeTrial,
           description: o.description || '',
-          price: isFreeTrial ? 0 : Number(o.price) === 0 ? '' : o.price,
+          price: isFreeTrial ? 0 : o.price === 0 || o.price === '0' ? '' : o.price ?? '',
+          features: Array.isArray(o.features) ? o.features.map((f) => f ?? '') : [],
           trialOffer: isFreeTrial
             ? {
             name: o.trialOffer?.name || '',
@@ -243,8 +249,7 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
         if (i !== index) return option;
         const next = {
           ...option,
-          [field]:
-            field === 'price' ? (value === '' || value == null ? '' : Number(value)) : value,
+          [field]: field === 'price' ? (value === '' || value == null ? '' : value) : value,
           trialOffer: option.trialOffer || emptyTrialOffer(),
         };
         if (field === 'isFreeTrial' && value) {
@@ -465,11 +470,22 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
     if (hasEntityFreeTrialOption) {
       const maxHours = resolveEntityFreeTrialHoursFromForm();
       if (maxHours == null) {
-        window.alert(
+        toastService.error(
           'Free trial pricing requires Included hours (free trial) — enter how many hours the entity will receive.',
         );
         return;
       }
+    }
+
+    if (
+      formData.billingType === 'recurring' &&
+      formData.userType === 'entity' &&
+      formData.period === 'day'
+    ) {
+      toastService.error(
+        'Recurring auto-debit cannot be daily (Razorpay minimum is 7 days). Use Period Week / Month / Year, or set Billing Type to One Time for a 1-day plan.',
+      );
+      return;
     }
 
     const planData = {
@@ -518,10 +534,14 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
       } else {
         await createPlan(planData).unwrap();
       }
+      toastService.success(plan ? 'Plan updated successfully.' : 'Plan created successfully.');
       refetchPlans();
       onClose();
     } catch (err) {
       console.error('Failed to save plan:', err);
+      toastService.error(
+        err?.data?.message || err?.message || 'Failed to save plan. Please try again.',
+      );
     }
   };
 
@@ -545,7 +565,7 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
             type="text"
             id="planId"
             name="planId"
-            value={formData.planId}
+            value={formData.planId ?? ''}
             onChange={handleChange}
             className="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm"
             required
@@ -572,7 +592,7 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
             type="text"
             id="razorpay_plan_id"
             name="razorpay_plan_id"
-            value={formData.razorpay_plan_id}
+            value={formData.razorpay_plan_id ?? ''}
             className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm"
             readOnly
           />
@@ -586,7 +606,7 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
           type="text"
           id="name"
           name="name"
-          value={formData.name}
+          value={formData.name ?? ''}
           onChange={handleChange}
           className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm"
           required
@@ -647,7 +667,7 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
                     </label>
                     <input
                       type="text"
-                      value={option.label}
+                      value={option.label ?? ''}
                       onChange={(e) => handlePricingOptionChange(index, 'label', e.target.value)}
                       className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm"
                       placeholder={option.isFreeTrial ? 'e.g. Free Trial – 7 Days' : 'e.g. 1 Month'}
@@ -658,7 +678,7 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
                     <input
                       type="number"
                       min="0"
-                      value={option.isFreeTrial ? 0 : option.price}
+                      value={option.isFreeTrial ? 0 : option.price ?? ''}
                       disabled={option.isFreeTrial}
                       onChange={(e) => handlePricingOptionChange(index, 'price', e.target.value)}
                       className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm disabled:bg-gray-100"
@@ -741,7 +761,7 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
                         id={`entityFreeTrialMaxHours-${index}`}
                         name="maxHours"
                         min="1"
-                        value={formData.config.maxHours}
+                        value={formData.config.maxHours ?? ''}
                         onChange={handleConfigChange}
                         placeholder="e.g. 120"
                         className="block w-full max-w-xs px-3 py-2 border border-amber-200 rounded-md shadow-sm focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm bg-white"
@@ -770,7 +790,7 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
                     <div key={fIndex} className="flex items-center mb-1">
                       <input
                         type="text"
-                        value={feature}
+                        value={feature ?? ''}
                         onChange={(e) => handlePricingOptionFeatureChange(index, fIndex, e.target.value)}
                         className="block w-full px-2 py-1 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-xs"
                       />
@@ -857,8 +877,7 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
         </Select>
         {formData.userType === 'entity' && formData.pricingOptions.some((o) => String(o.label || '').trim()) && (
           <p className="mt-1 text-xs text-gray-600">
-            Recurring: each paid pricing row gets its own Razorpay subscription (amount = row price, cycle = Period above).
-            One time: entities pay once per selected row via order checkout.
+            Recurring auto-debit follows Period (week / month / year). A 1-day plan must use One Time — Razorpay does not allow daily auto-debit.
           </p>
         )}
       </div>
@@ -873,7 +892,7 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
           type="number"
           id="planPrice"
           name="planPrice"
-          value={formData.planPrice}
+          value={formData.planPrice ?? ''}
           onChange={handleChange}
           className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm"
           required
@@ -886,7 +905,7 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
         <textarea
           id="description"
           name="description"
-          value={formData.description}
+          value={formData.description ?? ''}
           onChange={handleChange}
           rows={3}
           className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm"
@@ -898,7 +917,7 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
           <div key={index} className="flex items-center mb-1">
             <input
               type="text"
-              value={feature}
+              value={feature ?? ''}
               onChange={(e) => handleFeatureChange(index, e.target.value)}
               className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm"
             />
@@ -944,7 +963,7 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
             type="color"
             id="displayColor"
             name="displayColor"
-            value={formData.displayColor}
+            value={formData.displayColor ?? '#FFFFFF'}
             onChange={handleChange}
             className="w-10 h-10 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-teal-500 focus:border-teal-500"
           />
@@ -1034,7 +1053,7 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
               id="includedCredits"
               name="includedCredits"
               min="0"
-              value={formData.config.includedCredits}
+              value={formData.config.includedCredits ?? ''}
               onChange={handleConfigChange}
               placeholder="e.g. 150 for Day Pass, 0 for none"
               className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm"
@@ -1060,7 +1079,7 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
               id="maxHours"
               name="maxHours"
               min="0"
-              value={formData.config.maxHours}
+              value={formData.config.maxHours ?? ''}
               onChange={handleConfigChange}
               placeholder="Day=6, Week=30, Month=120"
               className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm"
@@ -1095,7 +1114,7 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
               id="maxCoveredGuests"
               name="maxCoveredGuests"
               min="0"
-              value={formData.config.maxCoveredGuests}
+              value={formData.config.maxCoveredGuests ?? ''}
               onChange={handleConfigChange}
               placeholder="Default: 2"
               className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm"
@@ -1113,7 +1132,7 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
             name="tier"
             min="1"
             max="3"
-            value={formData.tier}
+            value={formData.tier ?? 1}
             onChange={handleChange}
             className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm"
             required

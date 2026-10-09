@@ -855,6 +855,12 @@ const PlanForm = ({ plan, onClose, refetchPlans }) => {
             <SelectItem value="one_time">One Time</SelectItem>
           </SelectContent>
         </Select>
+        {formData.userType === 'entity' && formData.pricingOptions.some((o) => String(o.label || '').trim()) && (
+          <p className="mt-1 text-xs text-gray-600">
+            Recurring: each paid pricing row gets its own Razorpay subscription (amount = row price, cycle = Period above).
+            One time: entities pay once per selected row via order checkout.
+          </p>
+        )}
       </div>
 
       {formData.userType !== 'entity' && (

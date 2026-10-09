@@ -1098,7 +1098,9 @@ export default function Subscription({ userType, isLandingPage = false }) {
           amount: Math.round(payableAmount * 100),
           currency: 'INR',
           name: plan.name,
-          description: plan.description,
+          description: isOneTime
+            ? plan.description
+            : `${plan.description || plan.name} — auto-renew; payment method is saved securely with Razorpay for future debits.`,
           ...(isOneTime ? {} : { subscription_id: razorpaySubscription?.id }),
           ...(isOneTime ? { order_id: razorpayOrder?.id } : {}),
 
@@ -1182,20 +1184,16 @@ export default function Subscription({ userType, isLandingPage = false }) {
     );
   };
 
-  const isExpiryNear = () => {
+  const hasAutoRenewActive = () => {
     if (currentSubscription?.cancelled) return false;
-    if (!currentSubscription?.endDate) return false;
-    const expiryDate = new Date(currentSubscription?.endDate);
-    const today = new Date();
-    const diffTime = expiryDate - today;
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-    return diffDays <= 7;
-  };
-
-  const isProfessional = userType === 'individual';
-  const isBasicPayAsYouGo = (plan) => {
-    const n = (plan?.name || '').toLowerCase();
-    return n.includes('basic') && (n.includes('pay as you go') || n.includes('pay-as-you-go'));
+    const billingType =
+      currentSubscription?.billingType ?? currentSubscription?.plan?.billingType;
+    if (billingType !== 'recurring') return false;
+    if (currentSubscription?.autoRenewEnabled === false) return false;
+    if (['past_due', 'failed_payment', 'pending_payment'].includes(currentSubscription?.status)) {
+      return false;
+    }
+    return true;
   };
 
   const getDaysUntilExpiry = () => {
@@ -1203,8 +1201,27 @@ export default function Subscription({ userType, isLandingPage = false }) {
     const expiryDate = new Date(currentSubscription?.endDate);
     const today = new Date();
     const diffTime = expiryDate - today;
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-    return diffDays;
+    return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+  };
+
+  /** Warn before manual renewal — not for Razorpay auto-debit, and scaled to plan period (day plans aren't "due" at 7 days). */
+  const isExpiryNear = () => {
+    if (currentSubscription?.cancelled) return false;
+    if (!currentSubscription?.endDate) return false;
+    if (hasAutoRenewActive()) return false;
+
+    const diffDays = getDaysUntilExpiry();
+    const period = currentSubscription?.plan?.period;
+    const warningDays =
+      period === 'day' ? 0 : period === 'week' ? 2 : period === 'year' ? 30 : 7;
+
+    return diffDays <= warningDays;
+  };
+
+  const isProfessional = userType === 'individual';
+  const isBasicPayAsYouGo = (plan) => {
+    const n = (plan?.name || '').toLowerCase();
+    return n.includes('basic') && (n.includes('pay as you go') || n.includes('pay-as-you-go'));
   };
 
   useEffect(() => {
@@ -1560,7 +1577,9 @@ export default function Subscription({ userType, isLandingPage = false }) {
                         ? 'Cancelled'
                         : isExpiryNear()
                           ? 'Renewal Pending'
-                          : 'Active Sub'}
+                          : hasAutoRenewActive()
+                            ? 'Auto-renew active'
+                            : 'Active Sub'}
                     </h5>
                     <p
                       className={`text-xs md:text-sm font-bold ${isExpiryNear() ? 'text-amber-700' : 'text-emerald-700'}`}
@@ -1569,7 +1588,7 @@ export default function Subscription({ userType, isLandingPage = false }) {
                         ? `Till ${new Date(currentSubscription?.endDate).toLocaleDateString()}`
                         : isExpiryNear()
                           ? `${getDaysUntilExpiry()} days remaining`
-                          : `${currentSubscription?.plan?.billingType === 'one_time' ? 'Expires on' : 'Renews on'} ${new Date(currentSubscription?.endDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}`}
+                          : `${hasAutoRenewActive() ? 'Auto-renews on' : currentSubscription?.plan?.billingType === 'one_time' ? 'Expires on' : 'Renews on'} ${new Date(currentSubscription?.endDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}`}
                     </p>
                   </div>
 

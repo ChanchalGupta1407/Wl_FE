@@ -90,7 +90,14 @@ const OnboardingPaymentPage = () => {
         }
       }
       const response = await createOrder(orderPayload).unwrap();
-      const { orderId, amount, currency = 'INR', isFree } = response.data;
+      const {
+        orderId,
+        amount,
+        currency = 'INR',
+        isFree,
+        isRecurring,
+        razorpaySubscriptionId,
+      } = response.data;
       const entityName = detailsRes?.data?.name;
       const entityDetails = detailsRes?.data;
 
@@ -103,13 +110,19 @@ const OnboardingPaymentPage = () => {
         return;
       }
 
+      const isSubscriptionCheckout = Boolean(isRecurring && razorpaySubscriptionId);
+
       const options = {
         key: import.meta.env.VITE_RAZORPAY_KEY_ID,
-        amount,
+        amount: Math.round((amount || currentPrice) * 100),
         currency,
         name: entityName || 'WorkLeisure',
-        description: `Onboarding Fee - ${selectedPlan.name}${currentOption ? ` (${currentOption.label})` : ''}`,
-        order_id: orderId,
+        description: isSubscriptionCheckout
+          ? `Auto-renew subscription - ${selectedPlan.name}${currentOption ? ` (${currentOption.label})` : ''}`
+          : `Onboarding Fee - ${selectedPlan.name}${currentOption ? ` (${currentOption.label})` : ''}`,
+        ...(isSubscriptionCheckout
+          ? { subscription_id: razorpaySubscriptionId }
+          : { order_id: orderId }),
         prefill: {
           name: entityDetails?.name || '',
           email: entityDetails?.email || '',
@@ -121,6 +134,7 @@ const OnboardingPaymentPage = () => {
               token,
               orderId: paymentResponse.razorpay_order_id,
               paymentId: paymentResponse.razorpay_payment_id,
+              razorpay_subscription_id: paymentResponse.razorpay_subscription_id,
               signature: paymentResponse.razorpay_signature,
             }).unwrap();
             
@@ -316,6 +330,14 @@ const OnboardingPaymentPage = () => {
                     This is a {selectedPlan.period}ly plan.
                   </p>
                 )}
+                {selectedPlan.billingType === 'recurring' &&
+                  currentPrice > 0 &&
+                  !(currentOption && isPricingOptionFreeTrial(currentOption)) && (
+                    <p className="text-xs text-teal-800 bg-teal-50 border border-teal-100 rounded-lg p-3 mt-3 leading-relaxed">
+                      This is an <strong>auto-renew</strong> subscription. When you pay, Razorpay will
+                      securely save your UPI/card mandate for automatic debits each billing cycle.
+                    </p>
+                  )}
               </div>
             )}
 

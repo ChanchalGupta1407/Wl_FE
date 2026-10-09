@@ -1186,10 +1186,13 @@ export default function Subscription({ userType, isLandingPage = false }) {
 
   const hasAutoRenewActive = () => {
     if (currentSubscription?.cancelled) return false;
+    const period = currentSubscription?.plan?.period;
+    // Razorpay does not allow daily auto-debit (min 7 days)
+    if (period === 'day') return false;
+    if (currentSubscription?.autoRenewEnabled === false) return false;
     const billingType =
       currentSubscription?.billingType ?? currentSubscription?.plan?.billingType;
     if (billingType !== 'recurring') return false;
-    if (currentSubscription?.autoRenewEnabled === false) return false;
     if (['past_due', 'failed_payment', 'pending_payment'].includes(currentSubscription?.status)) {
       return false;
     }

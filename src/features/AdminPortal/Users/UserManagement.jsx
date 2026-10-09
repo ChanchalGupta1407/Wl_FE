@@ -275,9 +275,11 @@ function AdminUserManagement() {
       ),
     },
     {
-      label: 'Referred By',
-      field: 'referredBy',
-      render: (value) => (value ? value.name : 'N/A'),
+      label: 'Mobile Number',
+      field: 'contact_no',
+      render: (value) => (
+        <span className="whitespace-nowrap">{value?.trim() ? value : 'N/A'}</span>
+      ),
     },
     {
       label: 'Role',

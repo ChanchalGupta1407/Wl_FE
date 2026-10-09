@@ -92,7 +92,15 @@ const PublicEventsPage = () => {
     );
   }, [globalSelectedCity, activeLocationsData]);
 
-  const publicEvents = useMemo(() => eventsResponse?.data || [], [eventsResponse]);
+  const publicEvents = useMemo(() => {
+    const list = eventsResponse?.data || [];
+    const cityFilter = String(globalSelectedCity || '').trim().toLowerCase();
+    if (!cityFilter) return list;
+    return list.filter((event) => {
+      const eventCity = String(event.location?.city || '').trim().toLowerCase();
+      return eventCity === cityFilter;
+    });
+  }, [eventsResponse, globalSelectedCity]);
   const upcomingPublicEvents = useMemo(
     () => publicEvents.filter((event) => getEventDateStatus(event) !== 'past'),
     [publicEvents],

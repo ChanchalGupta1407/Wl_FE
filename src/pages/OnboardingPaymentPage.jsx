@@ -9,7 +9,7 @@ import {
 } from '../store/services/entityManagerApi';
 import { useDispatch } from 'react-redux';
 import { updateUser } from '../store/slices/authSlice';
-import { PlanCard } from '../components/Subscription';
+import { PlanCard, FreeTrialOfferDetails, isPricingOptionFreeTrial } from '../components/Subscription';
 
 const formatCurrency = (amount) => {
   return new Intl.NumberFormat('en-IN', {
@@ -85,27 +85,44 @@ const OnboardingPaymentPage = () => {
       };
       if (currentOption) {
         orderPayload.selectedDuration = currentOption.duration;
+        if (currentOption._id) {
+          orderPayload.pricingOptionId = currentOption._id;
+        }
       }
       const response = await createOrder(orderPayload).unwrap();
-      const { orderId, amount, currency = 'INR', isFree } = response.data;
+      const {
+        orderId,
+        amount,
+        currency = 'INR',
+        isFree,
+        isRecurring,
+        razorpaySubscriptionId,
+      } = response.data;
       const entityName = detailsRes?.data?.name;
       const entityDetails = detailsRes?.data;
 
       if (isFree) {
-        toastService.success('Free plan activated successfully!');
+        toastService.success('Free trial activated successfully!');
         dispatch(updateUser({ isNewUser: false }));
         refetch();
         setPaymentProcessing(false);
+        navigate('/entity-manager/subscriptions');
         return;
       }
 
+      const isSubscriptionCheckout = Boolean(isRecurring && razorpaySubscriptionId);
+
       const options = {
         key: import.meta.env.VITE_RAZORPAY_KEY_ID,
-        amount,
+        amount: Math.round((amount || currentPrice) * 100),
         currency,
         name: entityName || 'WorkLeisure',
-        description: `Onboarding Fee - ${selectedPlan.name}${currentOption ? ` (${currentOption.label})` : ''}`,
-        order_id: orderId,
+        description: isSubscriptionCheckout
+          ? `Auto-renew subscription - ${selectedPlan.name}${currentOption ? ` (${currentOption.label})` : ''}`
+          : `Onboarding Fee - ${selectedPlan.name}${currentOption ? ` (${currentOption.label})` : ''}`,
+        ...(isSubscriptionCheckout
+          ? { subscription_id: razorpaySubscriptionId }
+          : { order_id: orderId }),
         prefill: {
           name: entityDetails?.name || '',
           email: entityDetails?.email || '',
@@ -117,12 +134,14 @@ const OnboardingPaymentPage = () => {
               token,
               orderId: paymentResponse.razorpay_order_id,
               paymentId: paymentResponse.razorpay_payment_id,
+              razorpay_subscription_id: paymentResponse.razorpay_subscription_id,
               signature: paymentResponse.razorpay_signature,
             }).unwrap();
             
             toastService.success('Payment successful!');
             dispatch(updateUser({ isNewUser: false }));
-            refetch(); // Refetch to show completed state
+            refetch();
+            navigate('/entity-manager/subscriptions');
           } catch (err) {
             toastService.error('Payment verification failed. Please contact support.');
           } finally {
@@ -282,17 +301,43 @@ const OnboardingPaymentPage = () => {
                     )}
                   </span>
                 </div>
-                <div className="flex justify-between items-center pt-3 border-t border-gray-200">
+                {selectedPlan.description?.trim() && !currentOption?.description?.trim() && (
+                  <p className="text-sm text-gray-600 leading-relaxed mt-3 pt-3 border-t border-gray-200">
+                    {selectedPlan.description.trim()}
+                  </p>
+                )}
+                {currentOption?.description?.trim() && (
+                  <p className="text-sm text-gray-600 leading-relaxed mt-3 pt-3 border-t border-gray-200">
+                    {currentOption.description.trim()}
+                  </p>
+                )}
+                <div className="flex justify-between items-center pt-3 border-t border-gray-200 mt-3">
                   <span className="text-gray-800 font-semibold text-lg">Total Payable</span>
                   <span className="text-2xl font-black text-teal-600">
                     {currentPrice === 0 ? 'FREE' : formatCurrency(currentPrice)}
                   </span>
                 </div>
+                {currentOption && isPricingOptionFreeTrial(currentOption) && (
+                  <FreeTrialOfferDetails
+                    pricingOption={currentOption}
+                    plan={selectedPlan}
+                    className="mt-4"
+                    compact
+                  />
+                )}
                 {(!currentOption && selectedPlan.period !== 'one_time' && selectedPlan.period) && (
                   <p className="text-xs text-gray-500 mt-3 text-center">
                     This is a {selectedPlan.period}ly plan.
                   </p>
                 )}
+                {selectedPlan.billingType === 'recurring' &&
+                  currentPrice > 0 &&
+                  !(currentOption && isPricingOptionFreeTrial(currentOption)) && (
+                    <p className="text-xs text-teal-800 bg-teal-50 border border-teal-100 rounded-lg p-3 mt-3 leading-relaxed">
+                      This is an <strong>auto-renew</strong> subscription. When you pay, Razorpay will
+                      securely save your UPI/card mandate for automatic debits each billing cycle.
+                    </p>
+                  )}
               </div>
             )}
 

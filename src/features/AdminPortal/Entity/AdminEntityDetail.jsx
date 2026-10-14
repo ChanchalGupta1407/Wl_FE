@@ -370,6 +370,8 @@ const AdminEntityDetail = () => {
     const body = {
       ...formData,
       contact_no: finalContactNo,
+      isFoodOrderingMandatory: false,
+      minimumFoodSpend: 0,
     };
 
     const toastId = toastService.loading('Updating entity...');
@@ -1033,38 +1035,6 @@ const AdminEntityDetail = () => {
                     </SelectContent>
                   </Select>
                 </div>
-                
-                <div className="flex flex-col justify-center">
-                  <div className="flex items-center mt-6">
-                    <input
-                      id="isFoodOrderingMandatory"
-                      name="isFoodOrderingMandatory"
-                      type="checkbox"
-                      checked={formData.isFoodOrderingMandatory}
-                      onChange={handleChange}
-                      className="h-4 w-4 text-teal-600 focus:ring-teal-500 border-gray-300 rounded"
-                    />
-                    <label htmlFor="isFoodOrderingMandatory" className="ml-2 block text-sm font-medium text-gray-700">
-                      Is Food Ordering Mandatory?
-                    </label>
-                  </div>
-                </div>
-
-                {formData.isFoodOrderingMandatory && (
-                  <div>
-                    <Label className="block text-sm font-medium text-gray-600 mb-1">
-                      Minimum Food Spend (₹)
-                    </Label>
-                    <input
-                      type="number"
-                      name="minimumFoodSpend"
-                      min="0"
-                      value={formData.minimumFoodSpend}
-                      onChange={handleChange}
-                      className="mt-1 block w-full px-3 py-2 border border-gray-100 rounded-md shadow-sm focus:outline-none focus:ring-[var(--focus-color)] focus:border-[var(--focus-color)] sm:text-sm"
-                    />
-                  </div>
-                )}
               </div>
             </div>
 

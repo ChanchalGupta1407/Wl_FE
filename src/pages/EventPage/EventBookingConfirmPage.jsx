@@ -233,6 +233,7 @@ const EventBookingConfirmPage = () => {
   const effectivePrice = Number(serverPricing?.seatPrice ?? localSeatPrice);
   const subtotal = Number(serverPricing?.subtotal ?? localSubtotal);
   const couponDiscount = Number(serverPricing?.couponDiscount ?? localCouponDiscount);
+  const vipDiscount = Number(serverPricing?.vipDiscount ?? 0);
   const totalAmount = Number(
     serverPricing?.amount ?? serverPricing?.finalAmount ?? localFinalAmount,
   );
@@ -705,6 +706,14 @@ const EventBookingConfirmPage = () => {
                         {isFreeEvent ? 'Free' : formatCurrency(subtotal)}
                       </span>
                     </div>
+                    {!isFreeEvent && vipDiscount > 0 && (
+                      <div className="flex items-center justify-between">
+                        <span>VIP Benefit Waiver</span>
+                        <span className="font-semibold text-emerald-700">
+                          - {formatCurrency(vipDiscount)}
+                        </span>
+                      </div>
+                    )}
                     {!isFreeEvent && couponDiscount > 0 && (
                       <div className="flex items-center justify-between">
                         <span>Coupon discount</span>

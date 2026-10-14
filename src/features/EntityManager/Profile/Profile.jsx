@@ -455,13 +455,16 @@ const Profile = () => {
             </p>
           </div>
         </div>
-      ) : entityData?.onboardingPayment?.status !== 'completed' && entityData?.onboardingPayment?.status !== 'waived' ? (
+      ) : entityData?.onboardingPayment?.status !== 'completed' &&
+        entityData?.onboardingPayment?.status !== 'waived' &&
+        !entityData?.activeSubscription &&
+        entityData?.subscriptionStatus !== 'active' ? (
         <div className="mx-2 xl:mx-4 mt-4 p-4 bg-teal-50 border border-teal-500 rounded-lg shadow-sm flex flex-col md:flex-row items-center justify-between gap-4 animate-fadeIn">
           <div className="flex items-center gap-3">
             <Icon name="CreditCard" className="w-6 h-6 text-teal-600" />
             <div>
               <p className="text-teal-900 font-bold text-sm md:text-base">
-                Your profile is almost ready! Please complete your subscription to go live.
+                Your profile is almost ready! Please pay the onboarding fee to go live.
               </p>
               <p className="text-teal-700 text-xs md:text-sm mt-0.5">
                 Complete the onboarding process to start hosting remote workers.
@@ -893,14 +896,32 @@ const Profile = () => {
                   <div className="bg-gradient-to-r from-teal-50 to-white border border-teal-100 rounded-xl p-5 shadow-sm">
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                       <div>
-                        <div className="flex items-center gap-2 mb-1">
-                          <h3 className="text-lg font-bold text-teal-900">Active Onboarding Plan</h3>
+                        <div className="flex items-center gap-2 mb-1 flex-wrap">
+                          <h3 className="text-lg font-bold text-teal-900">
+                            {entityData.onboardingPayment.isTrial ? 'Active Free Trial' : 'Active Onboarding Plan'}
+                          </h3>
                           <span className="bg-teal-100 text-teal-800 text-xs font-bold px-2 py-0.5 rounded-full uppercase">
                             {entityData.onboardingPayment.plan || 'N/A'}
                           </span>
+                          {entityData.onboardingPayment.isTrial && (
+                            <span className="bg-amber-100 text-amber-800 text-xs font-bold px-2 py-0.5 rounded-full uppercase">
+                              Trial
+                            </span>
+                          )}
                         </div>
                         <p className="text-sm text-teal-700">
-                          Expires on: {entityData.onboardingPayment.subscriptionExpiryDate ? new Date(entityData.onboardingPayment.subscriptionExpiryDate).toLocaleDateString('en-GB') : 'N/A'}
+                          Started:{' '}
+                          {entityData.onboardingPayment.subscriptionStartDate
+                            ? new Date(entityData.onboardingPayment.subscriptionStartDate).toLocaleDateString('en-GB')
+                            : entityData.onboardingPayment.paidAt
+                              ? new Date(entityData.onboardingPayment.paidAt).toLocaleDateString('en-GB')
+                              : 'N/A'}
+                        </p>
+                        <p className="text-sm text-teal-700">
+                          {entityData.onboardingPayment.isTrial ? 'Trial ends' : 'Expires on'}:{' '}
+                          {entityData.onboardingPayment.subscriptionExpiryDate
+                            ? new Date(entityData.onboardingPayment.subscriptionExpiryDate).toLocaleDateString('en-GB')
+                            : 'N/A'}
                         </p>
                       </div>
                       <button

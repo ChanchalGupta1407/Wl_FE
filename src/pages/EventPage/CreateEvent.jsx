@@ -27,7 +27,7 @@ import {
 } from '../../store/services/eventApi';
 import { useEventPayment } from '../../hooks/useEventPayment';
 import { EVENT_FORM_CATEGORY_OPTIONS } from './eventConstants';
-import { parseParticipantFaq, getTimeZoneParts } from './eventPageUtils';
+import { parseParticipantFaq, getTimeZoneParts, normalizeGroupingOfferPricePerSeat } from './eventPageUtils';
 import CouponManager from './components/CouponManager';
 import EventScheduleFields from './components/EventScheduleFields';
 import PricingSection from './components/PricingSection';
@@ -1166,13 +1166,22 @@ const CreateEvent = ({ role = 'professional' }) => {
       .concat(customCategory.trim() ? [customCategory.trim()] : []);
 
     if (formData.enableGroupingOffers) {
-      const hasInvalidTier = formData.ticketTiers.some((tier) => {
+      const tiersForValidation = formData.ticketTiers.map((tier) => ({
+        ...tier,
+        groupingOffers: (tier.groupingOffers || []).map((offer) => ({
+          ...offer,
+          price: normalizeGroupingOfferPricePerSeat(offer.price, offer.people, tier.price),
+        })),
+      }));
+
+      const hasInvalidTier = tiersForValidation.some((tier) => {
         if (!tier.categoryName || !tier.price || Number(tier.price) <= 0) return true;
 
         return tier.groupingOffers?.some(
           (offer) =>
             !offer.people ||
-            !offer.price ||
+            offer.price === '' ||
+            offer.price == null ||
             Number(offer.people) < 2 ||
             Number(offer.price) <= 0 ||
             Number(offer.price) > Number(tier.price),
@@ -1181,7 +1190,7 @@ const CreateEvent = ({ role = 'professional' }) => {
 
       if (hasInvalidTier) {
         toastService.error(
-          'All ticket tiers must have a valid category name, base price > 0, and grouping offers (if any) starting from 2 people with price ≤ base price',
+          'Each ticket tier needs a category name and base price (1 person). Group rows: enter price per seat, or the full group total (e.g. 1050 for 3 people) — it must work out to ≤ base price per person.',
         );
         return;
       }
@@ -1273,10 +1282,11 @@ const CreateEvent = ({ role = 'professional' }) => {
       description: tier.description?.trim() || '',
       perks: (tier.perks || []).map((perk) => perk.trim()).filter(Boolean),
       groupingOffers:
-        tier.groupingOffers?.map((offer) => ({
-          people: Number(offer.people),
-          price: Number(offer.price),
-        })) || [],
+        tier.groupingOffers?.map((offer) => {
+          const people = Number(offer.people);
+          const price = normalizeGroupingOfferPricePerSeat(offer.price, people, tier.price);
+          return { people, price };
+        }) || [],
     });
 
     // `ticketTiers` is `$set` wholesale server-side, so what we send here replaces the event's

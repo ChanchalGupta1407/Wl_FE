@@ -17,6 +17,7 @@ import { useGetEventsQuery } from '../../store/services/eventApi';
 import { useGetCurrentUserDetailsQuery } from '../../store/services/userApi';
 import { useGetActiveServiceLocationsQuery } from '../../store/services/masterDataApi';
 import ComingSoon from '../ComingSoon';
+import SEO from '../components/common/SEO';
 import {
   formatDate,
   formatPrice,
@@ -375,6 +376,13 @@ const PublicEventsPage = () => {
 
   return (
     <div className="mx-auto mt-4 max-w-7xl px-2">
+      <SEO
+  title="Events at Work-Friendly Cafés & Lounges in jaipur | Workleisure"
+  description="Join Workleisure events at work-friendly cafés and lounges across India. Network and collaborate with remote professionals and entrepreneurs."
+  keywords="Workleisure events, work-friendly cafes events, networking events India, remote professionals meetups, coworking events, Jaipur workspaces, jaipur business networking events,
+        upcoming events in jaipur"
+  canonical="https://workleisure.in/events"
+/>
       <div className="mb-4">
         <button
           type="button"

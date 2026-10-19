@@ -17,7 +17,7 @@ import { useGetEventsQuery } from '../../store/services/eventApi';
 import { useGetCurrentUserDetailsQuery } from '../../store/services/userApi';
 import { useGetActiveServiceLocationsQuery } from '../../store/services/masterDataApi';
 import ComingSoon from '../ComingSoon';
-import SEO from '../components/common/SEO';
+import SEO from '../../components/common/SEO';
 import {
   formatDate,
   formatPrice,

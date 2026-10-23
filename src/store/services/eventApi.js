@@ -4,12 +4,12 @@ export const eventApi = api.injectEndpoints({
   endpoints: (builder) => ({
     // Public
     getEvents: builder.query({
-      query: ({ venueId, category, hostId, 'all', page = 1, limit = 20 } = {}) => {
+      query: ({ venueId, category, hostId, city, page = 1, limit = 20 } = {}) => {
         const params = new URLSearchParams();
         if (venueId) params.append('venueId', venueId);
         if (category) params.append('category', category);
         if (hostId) params.append('hostId', hostId);
-        if (city) params.append('city', city);
+        if (city) params.append('all', city);
         params.append('page', page);
         params.append('limit', limit);
         const qs = params.toString();

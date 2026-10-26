@@ -1,0 +1,18 @@
+# Workleisure
+
+> Workleisure is a digital marketplace that connects individuals, corporates, and venue owners on a single platform for on-demand workspace bookings, curated events, and professional networking — transforming underutilized cafes, lounges, and hotel spaces into flexible work destinations.
+
+Workleisure operates in India. Individuals and remote professionals can book verified work-friendly cafes, lounges, and hotel spaces by the hour or day, with no membership required. Corporates can offer employees flexible workspace access as a trackable benefit, funded through role-based credits. Café, hotel, and lounge owners can list their underutilized daytime capacity to earn incremental revenue, with three pricing tiers (Economical, Premium, VIP) and control over their own pricing. Workleisure is not a coworking membership provider, a dining-reservation platform (e.g. Dineout, EazyDiner), or a general real-estate marketplace — its focus is short-term, on-demand access to work-friendly space.
+
+## Docs
+
+- [Homepage](https://www.workleisure.in/): Overview of Workleisure's workspace booking platform, including sections for individuals, corporates, and venue partners.
+
+## Optional
+
+- [For Individuals](https://www.workleisure.in/#individuals): Book verified work-friendly cafes, lounges, and hotel spaces by the hour or day — no membership required.
+- [For Corporates](https://www.workleisure.in/#corporates): Flexible workspace access for hybrid/remote teams via role-based employee credits, with real-time spend tracking for HR.
+- [For Venue Partners](https://www.workleisure.in/#venues): List a café, hotel, or lounge to monetize idle daytime hours, with tiered pricing (Economical, Premium, VIP) and full control over rates.
+- [FAQ](https://www.workleisure.in/#faq): Common questions on booking, pricing tiers, day passes, and venue partnership.
+
+---

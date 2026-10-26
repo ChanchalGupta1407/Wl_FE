@@ -4,7 +4,9 @@ import AdminPortalHeader from '../AdminPortalHeader';
 import TablePagination from '../Pagination';
 import { Button } from '../../features/BookingOverview/ui/button';
 import ActionMenu from '../common/ActionMenu';
+import DeleteConfirmationModal from '../common/DeleteConfirmationModal';
 import Icon from '../Icon/Icon';
+import toastService from '../../utils/toastService';
 import {
   formatCategoryLabel,
   formatDate,
@@ -13,7 +15,10 @@ import {
   getEventDateStatus,
   getEventSchedule,
 } from '../../pages/EventPage/eventPageUtils';
-import { useGetAdminEventsQuery } from '../../store/services/eventApi';
+import {
+  useGetAdminEventsQuery,
+  useDeleteAdminEventMutation,
+} from '../../store/services/eventApi';
 
 const statuses = ['All', 'Pending Approval', 'Approved', 'Rejected', 'Past Events'];
 const EVENTS_PER_PAGE = 10;
@@ -55,6 +60,9 @@ const AdminAllEventsPage = () => {
       ? location.state.from
       : '/admin/dashboard';
 
+  const [deleteAdminEvent, { isLoading: isDeleting }] = useDeleteAdminEventMutation();
+  const [eventToDelete, setEventToDelete] = useState(null);
+
   const adminQueryParams = useMemo(
     () => ({
       ...(activeStatus !== 'All' && activeStatus !== 'Past Events' ? { status: activeStatus } : {}),
@@ -73,7 +81,16 @@ const AdminAllEventsPage = () => {
     isError,
   } = useGetAdminEventsQuery(adminQueryParams);
 
-  const events = useMemo(() => adminEventsResponse?.data || [], [adminEventsResponse]);
+  const events = useMemo(() => {
+    const list = adminEventsResponse?.data || [];
+    const seen = new Set();
+    return list.filter((event) => {
+      const id = String(event?._id || event?.id || '');
+      if (!id || seen.has(id)) return false;
+      seen.add(id);
+      return true;
+    });
+  }, [adminEventsResponse]);
   const totalCount = adminEventsResponse?.pagination?.total || 0;
   const hasActiveFilters = activeStatus !== 'All' || Boolean(searchTerm.trim());
 
@@ -90,6 +107,17 @@ const AdminAllEventsPage = () => {
     }
 
     navigate(fallbackBackPath, { replace: true });
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!eventToDelete?._id) return;
+    try {
+      await deleteAdminEvent(eventToDelete._id).unwrap();
+      toastService.success(`Event "${eventToDelete.title}" and all associated data deleted successfully.`);
+      setEventToDelete(null);
+    } catch (err) {
+      toastService.error(err?.data?.message || err?.message || 'Failed to delete event');
+    }
   };
 
   if (isLoading) {
@@ -213,6 +241,7 @@ const AdminAllEventsPage = () => {
                   <th className="sticky top-0 z-10 bg-[#0d9488] px-5 py-4 font-semibold">Time</th>
                   <th className="sticky top-0 z-10 bg-[#0d9488] px-5 py-4 font-semibold">Price</th>
                   <th className="sticky top-0 z-10 bg-[#0d9488] px-5 py-4 font-semibold">Status</th>
+                  <th className="sticky top-0 z-10 bg-[#0d9488] px-5 py-4 font-semibold text-center">Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -221,7 +250,7 @@ const AdminAllEventsPage = () => {
                   const actionItems = [
                     {
                       label: 'View Details',
-                      icon: <Icon name="EyeVisible" className="w-10 h-10" />,
+                      icon: <Icon name="EyeVisible" className="w-5 h-5 text-slate-600" />,
                       onClick: () =>
                         navigate(`/admin/events/detail?eventId=${event._id}`, {
                           state: {
@@ -235,7 +264,7 @@ const AdminAllEventsPage = () => {
                     isEventEditable(event)
                       ? {
                           label: 'Edit',
-                          icon: <Icon name="Edit" className="w-10 h-10" />,
+                          icon: <Icon name="Edit" className="w-5 h-5 text-slate-600" />,
                           onClick: () =>
                             navigate(`/admin/events/edit?eventId=${event._id}`, {
                               state: { editEvent: event, isEditMode: true, eventId: event._id },
@@ -243,10 +272,16 @@ const AdminAllEventsPage = () => {
                         }
                       : {
                           label: getEditLockedLabel(event),
-                          icon: <Icon name="Edit" className="w-10 h-10" />,
+                          icon: <Icon name="Edit" className="w-5 h-5 text-slate-400" />,
                           onClick: () => {},
                           disabled: true,
                         },
+                    {
+                      label: 'Delete Event',
+                      icon: <Icon name="Delete" className="w-5 h-5 text-red-500" />,
+                      danger: true,
+                      onClick: () => setEventToDelete(event),
+                    },
                   ];
 
                   return (
@@ -299,6 +334,9 @@ const AdminAllEventsPage = () => {
                           {event.status}
                         </span>
                       </td>
+                      <td className="px-5 py-4 text-center">
+                        <ActionMenu row={event} actions={actionItems} />
+                      </td>
                     </tr>
                   );
                 })}
@@ -328,6 +366,14 @@ const AdminAllEventsPage = () => {
             />
           </div>
         )}
+
+        <DeleteConfirmationModal
+          isOpen={Boolean(eventToDelete)}
+          onClose={() => setEventToDelete(null)}
+          onConfirm={handleConfirmDelete}
+          itemType="event"
+          itemName={eventToDelete?.title || ''}
+        />
       </div>
     </div>
   );

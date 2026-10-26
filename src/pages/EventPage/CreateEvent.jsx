@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { Button } from '../../features/BookingOverview/ui/button';
@@ -418,10 +418,19 @@ const CreateEvent = ({ role = 'professional' }) => {
   const [createEventFeeOrder, { isLoading: isCreatingFeeOrder }] = useCreateEventFeeOrderMutation();
   const { openRazorpayCheckout } = useEventPayment();
 
+  const isSubmittingRef = useRef(false);
+  const [isSubmittingLocal, setIsSubmittingLocal] = useState(false);
+
   // Single in-flight flag for the submit button: it drives the disabled state, aria-busy and the
   // pending label, so they can never disagree.
   const isSubmitting =
-    isCreating || isAdminCreating || isUpdating || isAdminUpdating || isUploadingImages || isCreatingFeeOrder;
+    isSubmittingLocal ||
+    isCreating ||
+    isAdminCreating ||
+    isUpdating ||
+    isAdminUpdating ||
+    isUploadingImages ||
+    isCreatingFeeOrder;
   const { data: editEventResponse, isLoading: isEditEventLoading } = useGetEventByIdQuery(
     routeEditEventId,
     {
@@ -1053,8 +1062,8 @@ const CreateEvent = ({ role = 'professional' }) => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    // Enter-key submits bypass the button's disabled state, so guard the handler itself.
-    if (isSubmitting) return;
+    // Prevent any duplicate submits if already in flight (synchronous ref check blocks rapid clicks)
+    if (isSubmitting || isSubmittingRef.current) return;
 
     if (!formData.title.trim()) {
       toastService.error('Event title is required');
@@ -1398,6 +1407,9 @@ const CreateEvent = ({ role = 'professional' }) => {
       eventPayload.venueId = null;
     }
 
+    isSubmittingRef.current = true;
+    setIsSubmittingLocal(true);
+
     try {
       if (isEditMode) {
         if (!editEvent?._id) {
@@ -1495,6 +1507,9 @@ const CreateEvent = ({ role = 'professional' }) => {
       }
     } catch (err) {
       toastService.apiError(err, 'Failed to submit event');
+    } finally {
+      isSubmittingRef.current = false;
+      setIsSubmittingLocal(false);
     }
   };
 

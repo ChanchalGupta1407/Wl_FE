@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   formatCategoryLabel,
   formatDate,
@@ -9,6 +10,7 @@ import {
 import { EVENT_CATEGORY_IMAGES, EVENT_DEFAULT_IMAGE } from './eventConstants';
 
 const PastEventsSection = ({ events, compact }) => {
+  const navigate = useNavigate();
   const [lightboxSrc, setLightboxSrc] = useState(null);
   const [highlightModal, setHighlightModal] = useState({
     open: false,
@@ -74,11 +76,14 @@ const PastEventsSection = ({ events, compact }) => {
                 className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-[0_20px_60px_rgba(15,23,42,0.06)]"
               >
                 <div className="grid gap-0 lg:grid-cols-[1.1fr_0.9fr]">
-                  <div className="relative min-h-[240px] sm:min-h-[320px] overflow-hidden">
+                  <div 
+                    className="relative min-h-[240px] sm:min-h-[320px] overflow-hidden cursor-pointer group"
+                    onClick={() => navigate(`/events/${event._id}`, { state: { from: '/events/past' } })}
+                  >
                     <img
                       src={event.images?.[0] || event.image || EVENT_CATEGORY_IMAGES[Array.isArray(event.category) ? event.category[0] : event.category] || EVENT_DEFAULT_IMAGE}
                       alt={event.title}
-                      className="h-full w-full object-cover grayscale-[40%] transition-all hover:grayscale-0"
+                      className="h-full w-full object-cover grayscale-[40%] transition-all duration-300 group-hover:scale-105 group-hover:grayscale-0"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/40 to-transparent" />
 
@@ -86,14 +91,19 @@ const PastEventsSection = ({ events, compact }) => {
                       <span className="text-xs font-semibold tracking-widest text-white">
                         PAST EVENT
                       </span>
+                      <span className="text-xs text-white/80 group-hover:text-white flex items-center gap-1 transition-colors">
+                        View Details →
+                      </span>
                     </div>
 
                     <div className="absolute inset-x-0 bottom-0 p-5 text-white">
                       <span className="rounded-full bg-slate-200 px-3 py-1 text-xs font-semibold text-slate-800">
                         {formatCategoryLabel(event.category)}
                       </span>
-                      <h3 className="mt-3 text-2xl font-bold md:text-3xl">{event.title}</h3>
-                      <p className="mt-3 max-w-2xl text-sm leading-6 text-white">
+                      <h3 className="mt-3 text-2xl font-bold md:text-3xl group-hover:text-teal-200 transition-colors">
+                        {event.title}
+                      </h3>
+                      <p className="mt-3 max-w-2xl text-sm leading-6 text-white line-clamp-2">
                         {event.tagline || event.description}
                       </p>
                     </div>
@@ -211,6 +221,19 @@ const PastEventsSection = ({ events, compact }) => {
                         </div>
                       </div>
                     )}
+
+                    <div className="mt-5 pt-3 border-t border-slate-100 flex items-center justify-end">
+                      <button
+                        type="button"
+                        onClick={() => navigate(`/events/${event._id}`, { state: { from: '/events/past' } })}
+                        className="inline-flex items-center gap-2 rounded-xl bg-[#0d9488] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#0f766e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0d9488]/50"
+                      >
+                        <span>View Past Event Details</span>
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                        </svg>
+                      </button>
+                    </div>
                   </div>
                 </div>
               </article>

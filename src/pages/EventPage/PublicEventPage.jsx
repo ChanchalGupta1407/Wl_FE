@@ -28,6 +28,12 @@ import {
   getTimeBucket,
 } from './eventPageUtils';
 import { EVENT_TIME_OPTIONS, EVENT_CATEGORY_IMAGES, EVENT_DEFAULT_IMAGE } from './eventConstants';
+import locationData from '../../data/locationData.json';
+
+const ALL_INDIAN_STATES = (locationData?.states || [])
+  .filter((s) => s.countryCode === 'IN')
+  .map((s) => s.name)
+  .sort((a, b) => a.localeCompare(b));
 
 const PublicEventsPage = () => {
   const navigate = useNavigate();
@@ -90,25 +96,23 @@ const PublicEventsPage = () => {
     data: eventsResponse,
     isLoading: isEventsLoading,
     isError: isEventsError,
-  } = useGetEventsQuery({ limit: 1000, city: globalSelectedCity || 'all' });
+  } = useGetEventsQuery({ limit: 1000, city: 'all' });
 
   const { data: activeLocationsData } = useGetActiveServiceLocationsQuery();
   const isCityActive = useMemo(() => {
-    if (!globalSelectedCity || !activeLocationsData?.data) return true; // Default to true if no data
-    return activeLocationsData.data.some(
-      (loc) => loc.city.toLowerCase() === globalSelectedCity.toLowerCase(),
-    );
-  }, [globalSelectedCity, activeLocationsData]);
+    return true;
+  }, []);
 
   const publicEvents = useMemo(() => {
     const list = eventsResponse?.data || [];
-    const cityFilter = String(globalSelectedCity || '').trim().toLowerCase();
-    if (!cityFilter) return list;
+    const seen = new Set();
     return list.filter((event) => {
-      const eventCity = String(event.location?.city || '').trim().toLowerCase();
-      return eventCity === cityFilter;
+      const id = String(event?._id || event?.id || '');
+      if (!id || seen.has(id)) return false;
+      seen.add(id);
+      return true;
     });
-  }, [eventsResponse, globalSelectedCity]);
+  }, [eventsResponse]);
   const upcomingPublicEvents = useMemo(
     () => publicEvents.filter((event) => getEventDateStatus(event) !== 'past'),
     [publicEvents],
@@ -121,59 +125,143 @@ const PublicEventsPage = () => {
         : [],
     );
   }, [publicEvents]);
-  const venueOptions = useMemo(
-    () => [
-      'All Venues',
-      ...new Set(upcomingPublicEvents.map((event) => event.venueName).filter(Boolean)),
-    ],
-    [upcomingPublicEvents],
-  );
   const stateOptions = useMemo(() => {
-    const normalized = upcomingPublicEvents
+    const eventStates = upcomingPublicEvents
       .map((event) => event.location?.state)
       .filter(Boolean)
-      .map((state) => state.trim())
-      .reduce(
-        (acc, state) => {
-          const key = state.toLowerCase();
-          if (!acc.map[key]) {
-            acc.map[key] = state; // preserve original casing
-            acc.list.push(state);
-          }
-          return acc;
-        },
-        { map: {}, list: [] },
-      );
+      .map((state) => state.trim());
 
-    return ['All States', ...normalized.list];
+    const stateMap = new Map();
+
+    ALL_INDIAN_STATES.forEach((state) => {
+      stateMap.set(state.toLowerCase(), state);
+    });
+
+    eventStates.forEach((state) => {
+      const lower = state.toLowerCase();
+      if (!stateMap.has(lower)) {
+        stateMap.set(lower, state);
+      }
+    });
+
+    const sortedStates = Array.from(stateMap.values()).sort((a, b) => a.localeCompare(b));
+    return ['All States', ...sortedStates];
   }, [upcomingPublicEvents]);
 
   const cityOptions = useMemo(() => {
-    const eventsByState =
-      selectedState === 'All States'
-        ? upcomingPublicEvents
-        : upcomingPublicEvents.filter(
-            (event) => (event.location?.state || '').toLowerCase() === selectedState.toLowerCase(),
-          );
-
-    const normalized = eventsByState
-      .map((event) => event.location?.city)
-      .filter(Boolean)
-      .map((city) => city.trim())
-      .reduce(
-        (acc, city) => {
-          const key = city.toLowerCase();
-          if (!acc.map[key]) {
-            acc.map[key] = city; // preserve original casing of first occurrence
-            acc.list.push(city);
+    if (selectedState === 'All States') {
+      const cityMap = new Map();
+      upcomingPublicEvents.forEach((event) => {
+        const raw = event.location?.city?.trim();
+        if (raw) {
+          const lower = raw.toLowerCase();
+          if (!cityMap.has(lower)) {
+            const formatted = raw
+              .split(' ')
+              .map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
+              .join(' ');
+            cityMap.set(lower, formatted);
           }
-          return acc;
-        },
-        { map: {}, list: [] },
+        }
+      });
+
+      const sortedCities = Array.from(cityMap.values()).sort((a, b) =>
+        a.localeCompare(b),
       );
 
-    return ['All Cities', ...normalized.list];
+      return ['All Cities', ...sortedCities];
+    }
+
+    const stateObj = (locationData?.states || []).find(
+      (s) =>
+        s.countryCode === 'IN' &&
+        s.name.toLowerCase().trim() === selectedState.toLowerCase().trim(),
+    );
+
+    const citySet = new Set();
+
+    if (stateObj?.isoCode) {
+      (locationData?.cities || [])
+        .filter((c) => c.countryCode === 'IN' && c.stateCode === stateObj.isoCode)
+        .forEach((c) => {
+          if (c.name) citySet.add(c.name.trim());
+        });
+    }
+
+    upcomingPublicEvents
+      .filter(
+        (event) =>
+          (event.location?.state || '').toLowerCase().trim() ===
+          selectedState.toLowerCase().trim(),
+      )
+      .forEach((event) => {
+        const cityName = event.location?.city?.trim();
+        if (cityName) {
+          const exists = Array.from(citySet).some(
+            (c) => c.toLowerCase() === cityName.toLowerCase(),
+          );
+          if (!exists) {
+            citySet.add(cityName);
+          }
+        }
+      });
+
+    const sortedCities = Array.from(citySet).sort((a, b) => a.localeCompare(b));
+    return ['All Cities', ...sortedCities];
   }, [upcomingPublicEvents, selectedState]);
+
+  const venueOptions = useMemo(() => {
+    let pool = upcomingPublicEvents;
+
+    if (selectedState !== 'All States') {
+      pool = pool.filter(
+        (event) => (event.location?.state || '').toLowerCase() === selectedState.toLowerCase(),
+      );
+    }
+
+    if (selectedCity !== 'All Cities') {
+      pool = pool.filter(
+        (event) => (event.location?.city || '').toLowerCase() === selectedCity.toLowerCase(),
+      );
+    }
+
+    const uniqueVenues = Array.from(
+      new Set(pool.map((event) => event.venueName?.trim()).filter(Boolean)),
+    ).sort((a, b) => a.localeCompare(b));
+
+    return ['All Venues', ...uniqueVenues];
+  }, [upcomingPublicEvents, selectedState, selectedCity]);
+
+  const featuredCities = useMemo(() => {
+    let pool = upcomingPublicEvents;
+    if (selectedState !== 'All States') {
+      pool = pool.filter(
+        (event) =>
+          (event.location?.state || '').toLowerCase().trim() ===
+          selectedState.toLowerCase().trim(),
+      );
+    }
+
+    const cityMap = new Map();
+    for (const event of pool) {
+      const rawCity = event.location?.city?.trim();
+      if (!rawCity) continue;
+      const key = rawCity.toLowerCase();
+      if (!cityMap.has(key)) {
+        const formattedName = rawCity
+          .split(' ')
+          .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+          .join(' ');
+        cityMap.set(key, { name: formattedName, count: 0 });
+      }
+      cityMap.get(key).count += 1;
+    }
+
+    return Array.from(cityMap.values())
+      .filter((item) => item.count > 0)
+      .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+  }, [upcomingPublicEvents, selectedState]);
+
   const categoryOptions = useMemo(
     () => [
       'All Categories',
@@ -188,7 +276,6 @@ const PublicEventsPage = () => {
     [upcomingPublicEvents],
   );
 
-  const featuredCities = cityOptions.filter((city) => city !== 'All Cities');
   const featuredCategories = categoryOptions
     .filter((item) => item !== 'All Categories')
     .slice(0, 4);
@@ -214,6 +301,7 @@ const PublicEventsPage = () => {
         event.tagline,
         event.venueName,
         event.location?.city,
+        event.location?.state,
         event.location?.search,
         ...categoryText,
       ]
@@ -261,7 +349,15 @@ const PublicEventsPage = () => {
       );
     });
 
-    return matches;
+    return matches.sort((a, b) => {
+      if (sortBy === 'date-desc') {
+        return getEventSortTime(b) - getEventSortTime(a);
+      }
+      if (sortBy === 'seats-desc') {
+        return (Number(b.remainingSeats) || 0) - (Number(a.remainingSeats) || 0);
+      }
+      return getEventSortTime(a) - getEventSortTime(b);
+    });
   }, [
     publicEvents,
     searchText,
@@ -343,6 +439,30 @@ const PublicEventsPage = () => {
   const handleStateChange = (newState) => {
     setSelectedState(newState);
     setSelectedCity('All Cities');
+    setSelectedVenue('All Venues');
+  };
+
+  const handleCityChange = (newCity) => {
+    setSelectedCity(newCity);
+    setSelectedVenue('All Venues');
+
+    if (newCity !== 'All Cities' && selectedState === 'All States') {
+      const match = upcomingPublicEvents.find(
+        (event) => (event.location?.city || '').toLowerCase() === newCity.toLowerCase(),
+      );
+      if (match?.location?.state) {
+        const matchingState = stateOptions.find(
+          (s) => s.toLowerCase() === match.location.state.trim().toLowerCase(),
+        );
+        if (matchingState) {
+          setSelectedState(matchingState);
+        }
+      }
+    }
+  };
+
+  const handleVenueChange = (newVenue) => {
+    setSelectedVenue(newVenue);
   };
 
   const resetFilters = () => {
@@ -488,7 +608,7 @@ const PublicEventsPage = () => {
 
                   <div>
                     <label className="mb-2 block text-xs font-medium text-white/80">City</label>
-                    <Select value={selectedCity} onValueChange={setSelectedCity} variant="modern">
+                    <Select value={selectedCity} onValueChange={handleCityChange} variant="modern">
                       <SelectTrigger className="md:h-12 h-9 rounded-lg border border-white/10 bg-white text-sm text-slate-900">
                         <SelectValue placeholder="Select city" />
                       </SelectTrigger>
@@ -504,7 +624,7 @@ const PublicEventsPage = () => {
 
                   <div>
                     <label className="mb-2 block text-xs font-medium text-white/80">Venue</label>
-                    <Select value={selectedVenue} onValueChange={setSelectedVenue} variant="modern">
+                    <Select value={selectedVenue} onValueChange={handleVenueChange} variant="modern">
                       <SelectTrigger className="md:h-12 h-9 rounded-lg border border-white/10 bg-white text-sm text-slate-900">
                         <SelectValue placeholder="Select venue" />
                       </SelectTrigger>
@@ -608,25 +728,24 @@ const PublicEventsPage = () => {
               </div>
               {featuredCities.length > 0 ? (
                 <div className="mt-5 flex flex-wrap gap-3">
-                  {featuredCities.map((city) => {
-                    const count = upcomingPublicEvents.filter(
-                      (event) => (event.location?.city || '').toLowerCase() === city.toLowerCase(),
-                    ).length;
-                    const active = selectedCity === city;
+                  {featuredCities.map(({ name, count }) => {
+                    const active = selectedCity.toLowerCase() === name.toLowerCase();
 
                     return (
                       <button
-                        key={city}
+                        key={name}
                         type="button"
-                        onClick={() => setSelectedCity(city)}
+                        onClick={() => handleCityChange(active ? 'All Cities' : name)}
                         className={`rounded-lg border border-primary px-4 py-1.5 text-left transition ${
                           active
                             ? 'border-[#0d9488] bg-[#e6fffb] text-[#0d9488]'
                             : 'border-slate-200 bg-white text-slate-700 hover:border-[#0d9488]/40'
                         }`}
                       >
-                        <p className="font-semibold">{city}</p>
-                        <p className="mt-1 text-xs opacity-80">{count} events</p>
+                        <p className="font-semibold">{name}</p>
+                        <p className="mt-1 text-xs opacity-80">
+                          {count} {count === 1 ? 'event' : 'events'}
+                        </p>
                       </button>
                     );
                   })}

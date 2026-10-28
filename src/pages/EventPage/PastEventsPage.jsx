@@ -3,21 +3,22 @@ import { useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { Button } from '../../features/BookingOverview/ui/button';
 import PastEventsSection from './PastEventsSection';
+import TablePagination from '../../components/Pagination';
 import { useGetEventsQuery } from '../../store/services/eventApi';
 import { getEventDateStatus, getEventSortTime } from './eventPageUtils';
 import Icon from '../../components/Icon/Icon';
-import { useInfiniteScroll } from '../../hooks/useInfiniteScroll';
 
 const EVENTS_PER_PAGE = 4;
 
 const PastEventsPage = () => {
   const navigate = useNavigate();
+  const [currentPage, setCurrentPage] = useState(1);
   const globalSelectedCity = useSelector((state) => state?.workspaceFilter?.selectedCity || 'Jaipur');
   const { data: eventsResponse, isLoading, isError } = useGetEventsQuery({ limit: 1000, city: globalSelectedCity });
 
   useEffect(() => {
     window.scrollTo(0, 0);
-  }, []);
+  }, [currentPage]);
 
   const pastEvents = useMemo(
     () =>
@@ -31,14 +32,10 @@ const PastEventsPage = () => {
     [eventsResponse],
   );
 
-  const { page, observerTarget } = useInfiniteScroll({
-    hasMore: (currPage) => currPage * EVENTS_PER_PAGE < pastEvents.length,
-    isLoading: false, // Local processing is fast
-  });
-
   const paginatedEvents = useMemo(() => {
-    return pastEvents.slice(0, page * EVENTS_PER_PAGE);
-  }, [page, pastEvents]);
+    const startIndex = (currentPage - 1) * EVENTS_PER_PAGE;
+    return pastEvents.slice(startIndex, startIndex + EVENTS_PER_PAGE);
+  }, [currentPage, pastEvents]);
 
   return (
     <div className="mx-auto max-w-7xl px-2 mt-4">
@@ -104,19 +101,16 @@ const PastEventsPage = () => {
         ) : paginatedEvents.length > 0 ? (
           <>
             <PastEventsSection events={paginatedEvents} />
-            
-            {/* Infinite Scroll Trigger */}
-            <div 
-              ref={observerTarget} 
-              className="h-20 flex items-center justify-center w-full"
-            >
-              {page * EVENTS_PER_PAGE < pastEvents.length && (
-                <div className="animate-pulse text-slate-400 text-sm">Loading more events...</div>
-              )}
-              {page * EVENTS_PER_PAGE >= pastEvents.length && pastEvents.length > 0 && (
-                <p className="text-slate-400 text-sm">You've reached the end of the archive</p>
-              )}
-            </div>
+            {pastEvents.length > EVENTS_PER_PAGE && (
+              <div className="mt-8 flex justify-center pb-8">
+                <TablePagination
+                  page={currentPage}
+                  totalCount={pastEvents.length}
+                  itemsPerPage={EVENTS_PER_PAGE}
+                  onPageChange={setCurrentPage}
+                />
+              </div>
+            )}
           </>
         ) : (
           <div className="rounded-[28px] border border-dashed border-slate-300 bg-white px-6 py-14 text-center">

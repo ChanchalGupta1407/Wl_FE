@@ -77,13 +77,13 @@ const PastEventsSection = ({ events, compact }) => {
               >
                 <div className="grid gap-0 lg:grid-cols-[1.1fr_0.9fr]">
                   <div 
-                    className="relative min-h-[240px] sm:min-h-[320px] overflow-hidden cursor-pointer group"
+                    className="group relative min-h-[280px] cursor-pointer overflow-hidden sm:min-h-[360px] lg:min-h-[420px]"
                     onClick={() => navigate(`/events/${event._id}`, { state: { from: '/events/past' } })}
                   >
                     <img
-                      src={event.images?.[0] || event.image || EVENT_CATEGORY_IMAGES[Array.isArray(event.category) ? event.category[0] : event.category] || EVENT_DEFAULT_IMAGE}
+                      src={eventImages[0] || EVENT_CATEGORY_IMAGES[Array.isArray(event.category) ? event.category[0] : event.category] || EVENT_DEFAULT_IMAGE}
                       alt={event.title}
-                      className="h-full w-full object-cover grayscale-[40%] transition-all duration-300 group-hover:scale-105 group-hover:grayscale-0"
+                      className="absolute inset-0 h-full w-full object-cover object-center grayscale-[40%] transition-all duration-300 group-hover:scale-105 group-hover:grayscale-0"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/40 to-transparent" />
 
@@ -187,7 +187,7 @@ const PastEventsSection = ({ events, compact }) => {
                               <img
                                 src={photo}
                                 alt={`${event.title} photograph ${index + 1}`}
-                                className="h-24 w-full object-cover"
+                                className="aspect-[4/3] w-full object-cover object-center"
                               />
                             </div>
                           ))}
@@ -214,7 +214,7 @@ const PastEventsSection = ({ events, compact }) => {
                               <img
                                 src={photo}
                                 alt={`${event.title} highlight ${index + 1}`}
-                                className="h-24 w-full object-cover hover:scale-105 transition-transform duration-300"
+                                className="aspect-[4/3] w-full object-cover object-center transition-transform duration-300 hover:scale-105"
                               />
                             </div>
                           ))}

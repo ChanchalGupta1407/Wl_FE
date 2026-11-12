@@ -17,11 +17,6 @@
   </url>
 
   <url>
-    <loc>https://www.workleisure.in/organisation</loc>
-    <priority>1.0</priority>
-  </url>
-
-  <url>
     <loc>https://www.workleisure.in/working-professional</loc>
     <priority>1.0</priority>
   </url>
@@ -30,9 +25,35 @@
     <priority>1.0</priority>
   </url>
 
+   <url>
+    <loc>https://www.workleisure.in/working-professional/subscription-plans</loc>
+    <priority>1.0</priority>
+  </url>
+  
   <url>
-    <loc>https://www.workleisure.in/referral-partner</loc> 
+    <loc>https://www.workleisure.in/signin</loc>
     <priority>1.0</priority>
   </url>
 
+  <url>
+    <loc>https://www.workleisure.in/workspace</loc>
+    <priority>1.0</priority>
+  </url>
+  
+  <url>
+    <loc>https://www.workleisure.in/workspace/6a71b222a2cf9e1041b1d7a5</loc>
+    <priority>1.0</priority>
+  </url>
+
+   <url>
+    <loc>https://www.workleisure.in/workspace/6a704370a2cf9e1041b1d22c</loc>
+    <priority>1.0</priority>
+  </url>
+ 
+  <url>
+    <loc>https://www.workleisure.in/workspace/693983bafb2e418cf6ccf9e5</loc>
+    <priority>1.0</priority>
+  </url>
+
+  
 </urlset>

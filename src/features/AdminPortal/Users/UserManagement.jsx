@@ -477,9 +477,9 @@ function AdminUserManagement() {
         <div className="mb-4 flex justify-end w-full">
           <button
             onClick={handleBulkExport}
-            className="flex items-center justify-center w-full md:w-auto gap-2 px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors text-sm font-medium"
+            className="flex items-center justify-center w-full md:w-auto gap-2 px-4 py-2 bg-[#0d9488] text-white rounded hover:bg-[#0d9488] transition-colors text-sm font-medium"
           >
-            <Icon name="Download" className="w-4 h-4" />
+            {/* <Icon name="Download" className="w-4 h-4" /> */}
             Bulk Export All Users
           </button>
         </div>

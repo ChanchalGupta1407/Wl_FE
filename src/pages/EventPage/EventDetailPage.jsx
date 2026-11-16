@@ -1304,8 +1304,8 @@ const EventDetailPage = ({ role = 'professional' }) => {
                 )}
               </div>
 
-              <aside className="bg-[#f8fffe] p-5 lg:p-6">
-                <div className="h-full flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+              <aside className="bg-[#f8fffe] p-3 lg:p-6">
+                <div className="h-full flex flex-col justify-between rounded-lg border border-slate-200 bg-white p-2 shadow-sm">
                   <div className="space-y-6">
                     <div className="grid grid-cols-2 gap-4 border-b border-slate-100 pb-5">
                       <div>
@@ -1321,7 +1321,7 @@ const EventDetailPage = ({ role = 'professional' }) => {
                         <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-600">
                           Ticket Price
                         </p>
-                        <p className="mt-1 text-xl font-extrabold text-[#0d9488]">
+                        <p className="mt-1 text-sm xl:text-lg font-base lg:font-bold text-[#0d9488]">
                           {formatPrice(event)}
                         </p>
                       </div>
@@ -1356,15 +1356,28 @@ const EventDetailPage = ({ role = 'professional' }) => {
                       </div>
                       <div className="flex items-start gap-3">
                         <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#f0fdfa]">
-                          <Icon name="MapPin" className="h-14 w-14 text-[#0d9488]" />
+                          <Icon name="MapPin" className="h-4 w-4 text-[#0d9488]" />
                         </div>
                         <div>
                           <p className="text-[10px] font-bold uppercase tracking-wider text-slate-600">
-                            Venue
+                            Venue & Location
                           </p>
                           <p className="text-sm font-semibold text-slate-700 leading-tight">
-                            {event.venueName}
+                            {event.venueName || event.location?.city || '-'}
                           </p>
+                          {(event.location?.fullAddress || event.venueAddress || event.location?.city) && (
+                            <p className="text-xs text-slate-500 mt-0.5">
+                              {event.location?.fullAddress || event.venueAddress || [event.location?.city, event.location?.state].filter(Boolean).join(', ')}
+                            </p>
+                          )}
+                          <a
+                            href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([event.venueName, event.location?.fullAddress || event.venueAddress || event.location?.search, event.location?.city].filter(Boolean).join(', '))}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-xs font-semibold text-blue-600 hover:text-blue-800 hover:underline inline-flex items-center gap-1 mt-1"
+                          >
+                            View on Google Maps &rarr;
+                          </a>
                         </div>
                       </div>
                       <div className="flex items-center gap-3">
@@ -3012,6 +3025,16 @@ const EventDetailPage = ({ role = 'professional' }) => {
                         <p className="text-sm font-semibold text-slate-700 leading-relaxed">
                           {event.location?.fullAddress || event.venueAddress || '-'}
                         </p>
+                        {(event.location?.fullAddress || event.venueAddress || event.venueName) && (
+                          <a
+                            href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([event.venueName, event.location?.fullAddress || event.venueAddress || event.location?.search, event.location?.city].filter(Boolean).join(', '))}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-xs font-semibold text-blue-600 hover:text-blue-800 hover:underline inline-flex items-center gap-1 mt-1"
+                          >
+                            Open in Google Maps &rarr;
+                          </a>
+                        )}
                       </div>
                       <div className="grid grid-cols-2 gap-3">
                         <div>

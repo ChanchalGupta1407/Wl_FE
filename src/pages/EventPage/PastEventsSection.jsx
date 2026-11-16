@@ -111,7 +111,7 @@ const PastEventsSection = ({ events, compact }) => {
 
                   <div className="p-4 md:p-6">
                     <div className="grid gap-3 sm:grid-cols-2">
-                      <div className="rounded-lg bg-slate-50 p-3 sm:p-4">
+                      <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 sm:p-4">
                         <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#0d9488]">
                           Date
                         </p>
@@ -122,7 +122,7 @@ const PastEventsSection = ({ events, compact }) => {
                           {formatTimeRange(schedule.startTime, schedule.endTime)}
                         </p>
                       </div>
-                      <div className="rounded-lg bg-slate-50 p-3 sm:p-4">
+                      <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 sm:p-4">
                         <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#0d9488]">
                           Host
                         </p>
@@ -132,7 +132,7 @@ const PastEventsSection = ({ events, compact }) => {
                       </div>
                     </div>
 
-                    <div className="mt-3 rounded-lg bg-slate-50 p-3 sm:p-4">
+                    <div className="mt-3 rounded-lg border border-slate-200 bg-slate-50 p-3 sm:p-4">
                       <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#0d9488]">
                         Price
                       </p>
@@ -147,18 +147,26 @@ const PastEventsSection = ({ events, compact }) => {
                       </p>
                       <p className="mt-2 font-semibold text-slate-900">{event.venueName || '-'}</p>
                       <p className="mt-1 text-sm leading-6 text-slate-500">
-                        {event.location?.fullAddress || event.venueAddress || '-'}
+                        {event.location?.fullAddress || event.venueAddress || [event.location?.city, event.location?.state].filter(Boolean).join(', ') || '-'}
                       </p>
+                      <a
+                        href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([event.venueName, event.location?.fullAddress || event.venueAddress || event.location?.search, event.location?.city].filter(Boolean).join(', '))}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-xs font-semibold text-blue-600 hover:text-blue-800 hover:underline inline-flex items-center gap-1 mt-2"
+                      >
+                        View on Google Maps &rarr;
+                      </a>
                     </div>
 
-                    <div className="mt-3 rounded-lg border border-slate-200 bg-white p-3 sm:p-4">
+                    {/* <div className="mt-3 rounded-lg border border-slate-200 bg-white p-3 sm:p-4">
                       <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#0d9488]">
                         Event Summary
                       </p>
                       <p className="mt-2 text-sm leading-7 text-slate-600 whitespace-pre-line">
                         {event.description || 'No summary available.'}
                       </p>
-                    </div>
+                    </div> */}
 
                     {/* <div className="mt-3 rounded-lg border border-slate-200 bg-white p-3 sm:p-4">
                     <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#0d9488]">
@@ -222,7 +230,7 @@ const PastEventsSection = ({ events, compact }) => {
                       </div>
                     )}
 
-                    <div className="mt-5 pt-3 border-t border-slate-100 flex items-center justify-end">
+                    <div className="mt-1 pt-3 flex items-center justify-end">
                       <button
                         type="button"
                         onClick={() => navigate(`/events/${event._id}`, { state: { from: '/events/past' } })}

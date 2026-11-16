@@ -60,7 +60,16 @@ const EventPreviewCard = ({ event, onViewEvent, onJoinEvent }) => {
           </div>
           <div>
             <p className="text-xs uppercase tracking-[0.14em] text-slate-400">Venue</p>
-            <p className="mt-1 font-semibold text-slate-900">{event.venueName || '-'}</p>
+            <p className="mt-1 font-semibold text-slate-900 truncate">{event.venueName || '-'}</p>
+            <a
+              href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([event.venueName, event.location?.fullAddress || event.venueAddress || event.location?.search, event.location?.city].filter(Boolean).join(', '))}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(e) => e.stopPropagation()}
+              className="text-[11px] font-semibold text-blue-600 hover:text-blue-800 hover:underline inline-flex items-center gap-0.5 mt-0.5"
+            >
+              View Maps &rarr;
+            </a>
           </div>
           <div>
             <p className="text-xs uppercase tracking-[0.14em] text-slate-400">Price</p>

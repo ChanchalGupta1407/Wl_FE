@@ -32,12 +32,30 @@ const OTP_DURATION_SECONDS = 120;
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const SignIn = () => {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const otpInputRefs = useRef([]);
+
+  const searchParams = new URLSearchParams(location.search);
+  const redirectFrom =
+    location?.state?.from || searchParams.get('redirect') || null;
+
+  const isQrScan =
+    searchParams.get('qr') === 'true' ||
+    searchParams.get('isQr') === 'true' ||
+    searchParams.get('from') === 'qr' ||
+    Boolean(redirectFrom && redirectFrom.includes('/send-money/'));
+
+  const requestedMode = searchParams.get('mode') || searchParams.get('authMode');
+  const defaultAuthMode = isQrScan || requestedMode === 'otp' ? 'email-otp' : 'password';
+
   const [formData, setFormData] = useState({
     email: '',
     password: '',
   });
   const [showPassword, setShowPassword] = useState(false);
-  const [authMode, setAuthMode] = useState('password');
+  const [authMode, setAuthMode] = useState(defaultAuthMode);
   const [otpStep, setOtpStep] = useState('entry');
   const [otpDigits, setOtpDigits] = useState(() => Array(OTP_LENGTH).fill(''));
   const [otpContact, setOtpContact] = useState({
@@ -52,13 +70,11 @@ const SignIn = () => {
   const [isRecaptchaReady, setIsRecaptchaReady] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState(OTP_DURATION_SECONDS);
 
-  const dispatch = useDispatch();
-  const navigate = useNavigate();
-  const location = useLocation();
-  const otpInputRefs = useRef([]);
-
-  const redirectFrom =
-    location?.state?.from || new URLSearchParams(location.search).get('redirect') || null;
+  useEffect(() => {
+    if (isQrScan || requestedMode === 'otp') {
+      setAuthMode('email-otp');
+    }
+  }, [isQrScan, requestedMode]);
 
   const [login] = useLoginMutation();
   const [googleLogin] = useGoogleLoginMutation();
@@ -159,17 +175,21 @@ const SignIn = () => {
       }
       const lowerCaseRole = role.toLowerCase().trim();
 
-      if (lowerCaseRole === 'professional' && profileComplete === false) {
-        navigate('/booking/profile', {
-          replace: true,
-          state: redirectFrom ? { from: redirectFrom } : location.state,
-        });
+      // 1. If arriving from QR code or redirect target is payment (/send-money/), redirect there immediately!
+      if (isQrScan || (redirectFrom && redirectFrom.includes('/send-money/'))) {
+        navigate(redirectFrom || '/send-money', { replace: true });
         return;
       }
 
-      // Prioritize redirection from URL query parameter
+      // 2. If arriving with an events redirect, go directly to event page!
+      if (redirectFrom && redirectFrom.startsWith('/events')) {
+        navigate(redirectFrom, { replace: true, state: location.state });
+        return;
+      }
+
+      // 3. For any other specified redirect, honor it before forcing profile completion
       if (redirectFrom) {
-        navigate(redirectFrom, { replace: true });
+        navigate(redirectFrom, { replace: true, state: location.state });
         return;
       }
 
@@ -178,39 +198,12 @@ const SignIn = () => {
 
       const openBooking = intent?.openBooking === true;
       const workspaceId = intent?.workspaceId;
-      const isEventBookingRedirect =
-        redirectFrom &&
-        (redirectFrom.startsWith('/events/create') ||
-          redirectFrom.startsWith('/events/confirm-booking'));
 
-      if (isEventBookingRedirect) {
-        if (lowerCaseRole === 'professional') {
-          navigate(redirectFrom, {
-            replace: true,
-            state: location.state,
-          });
-          return;
-        }
-
-        if (lowerCaseRole === 'entity_manager') {
-          navigate('/entity-manager', { replace: true });
-        } else if (lowerCaseRole === 'referral_partner') {
-          navigate('/referral-partner', { replace: true });
-        } else if (lowerCaseRole === 'admin') {
-          navigate('/admin', { replace: true });
-        } else if (lowerCaseRole === 'employee') {
-          navigate('/employee/dashboard', { replace: true });
-        } else if (lowerCaseRole === 'organisation') {
-          navigate('/org/dashboard', { replace: true });
-        } else {
-          navigate('/booking/profile', { replace: true });
-        }
-
-        return;
-      }
-
-      if (redirectFrom) {
-        navigate(redirectFrom, { replace: true });
+      if (lowerCaseRole === 'professional' && profileComplete === false) {
+        navigate('/booking/profile', {
+          replace: true,
+          state: location.state,
+        });
         return;
       }
 
@@ -241,6 +234,7 @@ const SignIn = () => {
     redirectFrom,
     location.state,
     wasAlreadyAuthenticated,
+    isQrScan,
   ]);
 
   const onHandleClick = () => {
@@ -772,7 +766,33 @@ const SignIn = () => {
       >
         {isLoading ? 'Signing In..' : 'Sign In'}
       </button>
+
+      {renderGoogleSignInButton()}
     </form>
+  );
+
+  const renderGoogleSignInButton = () => (
+    <div className="flex flex-col gap-2 justify-center items-center w-full mt-3">
+      <div className="relative flex py-1 items-center w-full">
+        <div className="flex-grow border-t border-gray-200"></div>
+        <span className="flex-shrink mx-3 text-xs text-gray-400 uppercase font-medium">Or</span>
+        <div className="flex-grow border-t border-gray-200"></div>
+      </div>
+      <button
+        type="button"
+        className="flex justify-center gap-2 sm:gap-3 items-center py-2 sm:py-2.5 px-3 sm:px-4 border border-gray-200 rounded-lg shadow-sm bg-white text-xs sm:text-sm font-semibold text-gray-700 hover:bg-gray-50 whitespace-nowrap w-full cursor-pointer transition-colors"
+        onClick={handleGoogleSignIn}
+        disabled={isLoading}
+      >
+        <img
+          src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg"
+          alt="Google logo"
+          className="w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6"
+        />
+        <span className="hidden sm:inline">Sign in with Google</span>
+        <span className="inline sm:hidden">Google Sign In</span>
+      </button>
+    </div>
   );
 
   const renderOtpForm = () => (
@@ -799,6 +819,10 @@ const SignIn = () => {
 
           {contactError ? <p className="text-sm text-red-500">{contactError}</p> : null}
 
+          <p className="text-sm text-gray-600">
+            We will send a one-time password to your email and sign you in after verification.
+          </p>
+
           <button
             type="button"
             onClick={handleSendOtp}
@@ -808,9 +832,7 @@ const SignIn = () => {
             {isSendingOtp ? 'Sending OTP..' : 'Send OTP'}
           </button>
 
-          <p className="text-sm text-gray-600">
-            We will send a one-time password to your email and sign you in after verification.
-          </p>
+          {renderGoogleSignInButton()}
         </>
       ) : (
         <>
@@ -1052,41 +1074,18 @@ const SignIn = () => {
       <AuthCards isMobile={true} />
 
       <div className="flex flex-col gap-3 sm:gap-4 mt-6 sm:mt-8 justify-center items-center w-full px-2 md:px-0">
-        <button
-          type="button"
-          className="flex justify-center gap-2 sm:gap-3 items-center py-2 sm:py-2.5 px-3 sm:px-4 border border-gray-100 rounded-md shadow-sm bg-white text-xs sm:text-sm font-medium text-gray-600 hover:bg-gray-50 whitespace-nowrap"
-          onClick={handleGoogleSignIn}
-          disabled={isLoading}
-        >
-          <img
-            src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg"
-            alt="Google logo"
-            className="w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6"
-          />
-          <span className="hidden sm:inline">Sign in with Google</span>
-          <span className="inline sm:hidden">Google Sign In</span>
-        </button>
-
-        {!isOtpMode ? (
-          <div className="text-sm text-gray-600">
-            {/* Prefer OTP login?{' '} */}
-            {/* <button
-              type="button"
-              onClick={() => handleAuthModeChange('mobile-otp')}
-              className="text-[#0d9488] font-semibold hover:underline"
-            >
-              Use mobile OTP
-            </button> */}
-          </div>
-        ) : null}
-
         <div className="mt-2 text-center">
           <p className="text-xs sm:text-sm text-gray-600">
             Don&apos;t have an account?{' '}
             <button
               onClick={() => {
                 dispatch(addRole('professional'));
-                navigate('/register');
+                navigate(
+                  '/register' +
+                    (redirectFrom
+                      ? `?redirect=${encodeURIComponent(redirectFrom)}${isQrScan ? '&qr=true' : ''}`
+                      : ''),
+                );
               }}
               className="text-[#0d9488] font-semibold hover:underline"
             >

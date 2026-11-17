@@ -73,8 +73,11 @@ const DashboardHeader = ({ title, backPath }) => {
       if (scannedUrl) {
         try {
           const url = new URL(scannedUrl);
+          const redirectParam = url.searchParams.get('redirect');
           if (url.pathname.includes('/send-money/')) {
             navigate(url.pathname);
+          } else if (redirectParam && redirectParam.includes('/send-money/')) {
+            navigate(redirectParam);
           } else {
             window.location.href = scannedUrl;
           }
@@ -90,8 +93,11 @@ const DashboardHeader = ({ title, backPath }) => {
     if (decodedText) {
       try {
         const url = new URL(decodedText);
+        const redirectParam = url.searchParams.get('redirect');
         if (url.pathname.includes('/send-money/')) {
           navigate(url.pathname);
+        } else if (redirectParam && redirectParam.includes('/send-money/')) {
+          navigate(redirectParam);
         } else {
           window.location.href = decodedText;
         }

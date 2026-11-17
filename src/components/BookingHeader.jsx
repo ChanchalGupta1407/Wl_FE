@@ -1,4 +1,4 @@
-﻿import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { MdRestaurantMenu } from 'react-icons/md';
 import ConfirmationModal from './ConfirmationModal';
@@ -62,8 +62,11 @@ const BookingHeader = ({ title }) => {
     if (decodedText) {
       try {
         const url = new URL(decodedText);
+        const redirectParam = url.searchParams.get('redirect');
         if (url.pathname.includes('/send-money/')) {
           navigate(url.pathname);
+        } else if (redirectParam && redirectParam.includes('/send-money/')) {
+          navigate(redirectParam);
         } else {
           window.location.href = decodedText;
         }

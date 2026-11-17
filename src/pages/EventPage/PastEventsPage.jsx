@@ -1,3 +1,4 @@
+/* eslint-disable prettier/prettier */
 import { useMemo, useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
@@ -13,8 +14,14 @@ const EVENTS_PER_PAGE = 4;
 const PastEventsPage = () => {
   const navigate = useNavigate();
   const [currentPage, setCurrentPage] = useState(1);
-  const globalSelectedCity = useSelector((state) => state?.workspaceFilter?.selectedCity || 'Jaipur');
-  const { data: eventsResponse, isLoading, isError } = useGetEventsQuery({ limit: 1000, city: globalSelectedCity });
+  const globalSelectedCity = useSelector(
+    (state) => state?.workspaceFilter?.selectedCity || 'Jaipur',
+  );
+  const {
+    data: eventsResponse,
+    isLoading,
+    isError,
+  } = useGetEventsQuery({ limit: 1000, city: globalSelectedCity });
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -65,11 +72,11 @@ const PastEventsPage = () => {
             WorkLeisure Archive
           </p> */}
           <h1 className="mt-2 max-w-4xl text-xl font-bold leading-tight md:text-5xl">
-            Past Events With Richer Details And Better Management
+            Explore Our Event History and Previous Gatherings
           </h1>
           <p className="mt-4 max-w-3xl text-base leading-7 text-white md:text-lg">
-            This page keeps past events separate from the public listing so future event history is
-            easier to browse, scale, and maintain.
+            Browse our previous events and gatherings to revisit past activities, explore event
+            details, and keep track of what has taken place.
           </p>
 
           <div className="mt-6 flex flex-wrap gap-3">

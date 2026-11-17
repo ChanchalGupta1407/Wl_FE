@@ -174,9 +174,9 @@ const AdminLeadsTable = ({
       render: (value) => value || 'N/A',
     },
     {
-      label: 'City',
-      key: 'city',
-      render: (value) => value || 'N/A',
+      label: 'Mobile No.',
+      key: 'phone',
+      render: (value, row) => value || row?.phone || row?.mobile || row?.contactNumber || 'N/A',
     },
     {
       label: 'Created On',
@@ -188,11 +188,11 @@ const AdminLeadsTable = ({
       key: 'status',
       render: (value, row) => renderStatusSelect(value || 'New', row),
     },
-    {
-      label: 'Next Follow Up',
-      key: 'nextFollowUp',
-      render: (value) => (value ? new Date(value).toLocaleDateString('en-GB') : 'N/A'),
-    },
+    // {
+    //   label: 'Next Follow Up',
+    //   key: 'nextFollowUp',
+    //   render: (value) => (value ? new Date(value).toLocaleDateString('en-GB') : 'N/A'),
+    // },
     {
       label: 'Actions',
       key: 'actions',

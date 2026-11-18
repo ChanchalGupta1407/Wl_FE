@@ -32,6 +32,7 @@ import {
   getEventSchedule,
   isCouponRedeemable,
   parseParticipantFaq,
+  formatStartingPrice,
 } from './eventPageUtils';
 import {
   useGetAdminEventByIdQuery,
@@ -1322,7 +1323,7 @@ const EventDetailPage = ({ role = 'professional' }) => {
                           Ticket Price
                         </p>
                         <p className="mt-1 text-sm xl:text-lg font-base lg:font-bold text-[#0d9488]">
-                          {formatPrice(event)}
+                      {formatStartingPrice(event)}
                         </p>
                       </div>
                     </div>
@@ -1356,7 +1357,7 @@ const EventDetailPage = ({ role = 'professional' }) => {
                       </div>
                       <div className="flex items-start gap-3">
                         <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#f0fdfa]">
-                          <Icon name="MapPin" className="h-4 w-4 text-[#0d9488]" />
+                          <Icon name="MapPin" className="h-12 w-12 text-[#0d9488]" />
                         </div>
                         <div>
                           <p className="text-[10px] font-bold uppercase tracking-wider text-slate-600">
@@ -2695,7 +2696,7 @@ const EventDetailPage = ({ role = 'professional' }) => {
                           className="flex w-full items-center justify-between text-sm font-bold text-slate-800"
                         >
                           <div className="flex items-center gap-2">
-                            <Icon name="User" className="h-4 w-4 text-[#0d9488]" />
+                            <Icon name="User" className="h-5 w-5 text-[#0d9488]" />
                             Registered Attendees ({event.attendees?.length || 0})
                           </div>
                           <Icon

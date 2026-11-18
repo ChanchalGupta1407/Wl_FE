@@ -452,6 +452,10 @@ const Register = () => {
       toastService.info('Please verify your email to activate your account.');
 
       // ✅ Navigate after registration
+      const redirectQuery = new URLSearchParams(location.search).get('redirect');
+      const isQrQuery = new URLSearchParams(location.search).get('qr') === 'true';
+      const signinPath = `/signin${redirectQuery ? `?redirect=${encodeURIComponent(redirectQuery)}${isQrQuery ? '&qr=true' : ''}` : ''}`;
+
       if (formData.role === 'entity_manager') {
         navigate('/entity-manager');
       } else if (formData.role === 'referral_partner') {
@@ -459,7 +463,7 @@ const Register = () => {
       } else if (formData.role === 'admin') {
         navigate('/admin/dashboard');
       } else if (formData.role === 'professional') {
-        navigate('/signin');
+        navigate(signinPath);
       } else if (formData.role === 'employee') {
         navigate('/employee/dashboard');
       } else if (formData.role === 'organisation') {

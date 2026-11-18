@@ -21,6 +21,7 @@ import SEO from '../../components/common/SEO';
 import {
   formatDate,
   formatPrice,
+  formatStartingPrice,
   formatTimeTo12Hour,
   getEventDateStatus,
   getEventSchedule,
@@ -401,25 +402,6 @@ const PublicEventsPage = () => {
   };
 
   const handleAuthVerified = (authResponse) => {
-    const profileUser = authResponse?.data?.user || authResponse?.user || currentUser;
-    const isProfileComplete =
-      profileUser?.profileComplete === true ||
-      Boolean(profileUser?.name && profileUser?.email && profileUser?.contact_no);
-
-    if (!isProfileComplete) {
-      const targetPath =
-        authModal.action === 'create'
-          ? '/booking/events/create'
-          : authModal.selectedEventId
-            ? `/events/${authModal.selectedEventId}`
-            : '/events';
-
-      navigate('/booking/profile', {
-        state: { from: targetPath },
-      });
-      return;
-    }
-
     if (authModal.action === 'create') {
       navigate('/booking/events/create');
       return;
@@ -433,6 +415,11 @@ const PublicEventsPage = () => {
           eventId: authModal.selectedEventId,
         },
       });
+      return;
+    }
+
+    if (authModal.selectedEventId) {
+      navigate(`/events/${authModal.selectedEventId}`);
     }
   };
 
@@ -879,23 +866,42 @@ const PublicEventsPage = () => {
                           )}
 
                           <div className="md:mt-4 mt-2 space-y-2 text-sm text-slate-600">
-                            <div className="flex items-center gap-2">
-                              <Icon name="User" className="h-9 w-9 text-[#0d9488]" />
-                              <span>{event.venueName}</span>
-                            </div>
-                            <div className="flex items-center gap-2 relative bottom-3 right-1.5">
-                              <Icon name="MapPin" className="h-12 w-12 text-[#0d9488]" />
-                              <span className="text-sm text-slate-600 relative -left-[6px]">{event.location?.city}</span>
+                            {event.venueName && (
+                              <div className="flex items-center gap-2">
+                                <div className="flex h-6 w-6 shrink-0 items-center justify-center">
+                                  <Icon name="User" className="h-6 w-6 text-[#0d9488]" />
+                                </div>
+                                <span className="font-medium text-slate-800 truncate">{event.venueName}</span>
+                              </div>
+                            )}
+                            <div className="flex items-start gap-2">
+                              <div className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center">
+                                <Icon name="MapPin" className="h-6 w-6 text-[#0d9488]" />
+                              </div>
+                              <div className="flex-1 min-w-0">
+                                <span className="text-sm text-slate-700 block truncate">
+                                  {[event.location?.city, event.location?.state].filter(Boolean).join(', ') || event.location?.fullAddress || event.venueAddress || 'Location'}
+                                </span>
+                                <a
+                                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([event.venueName, event.location?.fullAddress || event.venueAddress || event.location?.search, event.location?.city].filter(Boolean).join(', '))}`}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  onClick={(e) => e.stopPropagation()}
+                                  className="text-xs font-semibold text-blue-600 hover:text-blue-800 hover:underline inline-flex items-center gap-1 mt-0.5"
+                                >
+                                  View on Google Maps &rarr;
+                                </a>
+                              </div>
                             </div>
                           </div>
 
                           <div className="mt-2 flex items-center justify-between mx-2">
                             <div>
                               <p className="text-xs uppercase tracking-[0.18em] text-slate-400">
-                                Price
+                               Price
                               </p>
-                              <p className="mt-1 text-lg font-bold text-slate-900">
-                                {formatPrice(event)}
+                              <p className="mt-1 text-sm font-base text-slate-900">
+                                {formatStartingPrice(event)}
                               </p>
                             </div>
                             <div className="text-right">

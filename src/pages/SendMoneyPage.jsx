@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import toastService from '../utils/toastService';
 import Icon from '../components/Icon/Icon';
@@ -34,6 +34,7 @@ const loadRazorpayScript = (src) => {
 const SendMoneyPage = () => {
   const { entityId } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
   const { token, user, isAuthenticated } = useSelector((state) => state.auth);
 
   const { data: userDetailsData } = useGetCurrentUserDetailsQuery(undefined, {
@@ -79,10 +80,13 @@ const SendMoneyPage = () => {
   useEffect(() => {
     if (!token || !user) {
       toastService.error('Please sign in to send money.');
-      navigate('/signin');
+      navigate(
+        `/signin?redirect=${encodeURIComponent(location.pathname + location.search)}&qr=true`,
+        { replace: true },
+      );
       return;
     }
-  }, [token, user, navigate]);
+  }, [token, user, navigate, location]);
 
   useEffect(() => {
     if (entityData?.data) {

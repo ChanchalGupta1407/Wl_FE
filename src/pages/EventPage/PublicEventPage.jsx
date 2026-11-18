@@ -21,6 +21,7 @@ import SEO from '../../components/common/SEO';
 import {
   formatDate,
   formatPrice,
+  formatStartingPrice,
   formatTimeTo12Hour,
   getEventDateStatus,
   getEventSchedule,
@@ -867,15 +868,15 @@ const PublicEventsPage = () => {
                           <div className="md:mt-4 mt-2 space-y-2 text-sm text-slate-600">
                             {event.venueName && (
                               <div className="flex items-center gap-2">
-                                <div className="flex h-5 w-5 shrink-0 items-center justify-center">
-                                  <Icon name="User" className="h-4 w-4 text-[#0d9488]" />
+                                <div className="flex h-6 w-6 shrink-0 items-center justify-center">
+                                  <Icon name="User" className="h-6 w-6 text-[#0d9488]" />
                                 </div>
                                 <span className="font-medium text-slate-800 truncate">{event.venueName}</span>
                               </div>
                             )}
                             <div className="flex items-start gap-2">
-                              <div className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center">
-                                <Icon name="MapPin" className="h-4 w-4 text-[#0d9488]" />
+                              <div className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center">
+                                <Icon name="MapPin" className="h-6 w-6 text-[#0d9488]" />
                               </div>
                               <div className="flex-1 min-w-0">
                                 <span className="text-sm text-slate-700 block truncate">
@@ -897,10 +898,10 @@ const PublicEventsPage = () => {
                           <div className="mt-2 flex items-center justify-between mx-2">
                             <div>
                               <p className="text-xs uppercase tracking-[0.18em] text-slate-400">
-                                Price
+                               Price
                               </p>
-                              <p className="mt-1 text-lg font-bold text-slate-900">
-                                {formatPrice(event)}
+                              <p className="mt-1 text-sm font-base text-slate-900">
+                                {formatStartingPrice(event)}
                               </p>
                             </div>
                             <div className="text-right">

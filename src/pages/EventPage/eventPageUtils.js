@@ -298,6 +298,19 @@ export const formatPrice = (event = {}) => {
   return formatCurrency(referencePrice);
 };
 
+export const getEventRate = (event = {}) => {
+  const formatted = formatPrice(event);
+  if (!formatted || formatted === 'Free') return 'Free';
+  return formatted.replace(/^(Starting from\s*)?(Rs\.?|₹)?\s*/i, '').trim();
+};
+
+export const formatStartingPrice = (event = {}) => {
+  const formatted = formatPrice(event);
+  if (!formatted || formatted === 'Free') return 'Free';
+  const rate = formatted.replace(/^(Starting from\s*)?(Rs\.?|₹)?\s*/i, '').trim();
+  return `Starting from  ₹${rate}`;
+};
+
 export const formatCategoryLabel = (category) =>
   Array.isArray(category) ? category.join(', ') : category || '-';
 

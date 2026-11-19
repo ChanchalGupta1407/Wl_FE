@@ -879,15 +879,19 @@ const PublicEventsPage = () => {
                                 <Icon name="MapPin" className="h-6 w-6 text-[#0d9488]" />
                               </div>
                               <div className="flex-1 min-w-0">
-                                <span className="text-sm text-slate-700 block truncate">
+                                <span className="text-sm text-slate-700 block break-words line-clamp-2 leading-snug">
                                   {[event.location?.city, event.location?.state].filter(Boolean).join(', ') || event.location?.fullAddress || event.venueAddress || 'Location'}
                                 </span>
                                 <a
-                                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([event.venueName, event.location?.fullAddress || event.venueAddress || event.location?.search, event.location?.city].filter(Boolean).join(', '))}`}
+                                  href={
+                                    /^https?:\/\//i.test(event.location?.search)
+                                      ? event.location.search
+                                      : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([event.venueName, event.location?.fullAddress || event.venueAddress || event.location?.search, event.location?.city].filter(Boolean).join(', '))}`
+                                  }
                                   target="_blank"
                                   rel="noopener noreferrer"
                                   onClick={(e) => e.stopPropagation()}
-                                  className="text-xs font-semibold text-blue-600 hover:text-blue-800 hover:underline inline-flex items-center gap-1 mt-0.5"
+                                  className="text-xs font-semibold text-blue-600 hover:text-blue-800 hover:underline inline-flex items-center gap-1 mt-0.5 break-all"
                                 >
                                   View on Google Maps &rarr;
                                 </a>

@@ -1359,23 +1359,27 @@ const EventDetailPage = ({ role = 'professional' }) => {
                         <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#f0fdfa]">
                           <Icon name="MapPin" className="h-12 w-12 text-[#0d9488]" />
                         </div>
-                        <div>
+                        <div className="flex-1 min-w-0">
                           <p className="text-[10px] font-bold uppercase tracking-wider text-slate-600">
                             Venue & Location
                           </p>
-                          <p className="text-sm font-semibold text-slate-700 leading-tight">
+                          <p className="text-sm font-semibold text-slate-700 leading-tight break-words">
                             {event.venueName || event.location?.city || '-'}
                           </p>
                           {(event.location?.fullAddress || event.venueAddress || event.location?.city) && (
-                            <p className="text-xs text-slate-500 mt-0.5">
+                            <p className="text-xs text-slate-500 mt-0.5 break-words">
                               {event.location?.fullAddress || event.venueAddress || [event.location?.city, event.location?.state].filter(Boolean).join(', ')}
                             </p>
                           )}
                           <a
-                            href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([event.venueName, event.location?.fullAddress || event.venueAddress || event.location?.search, event.location?.city].filter(Boolean).join(', '))}`}
+                            href={
+                              /^https?:\/\//i.test(event.location?.search)
+                                ? event.location.search
+                                : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([event.venueName, event.location?.fullAddress || event.venueAddress || event.location?.search, event.location?.city].filter(Boolean).join(', '))}`
+                            }
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="text-xs font-semibold text-blue-600 hover:text-blue-800 hover:underline inline-flex items-center gap-1 mt-1"
+                            className="text-xs font-semibold text-blue-600 hover:text-blue-800 hover:underline inline-flex items-center gap-1 mt-1 break-all"
                           >
                             View on Google Maps &rarr;
                           </a>
@@ -3023,15 +3027,19 @@ const EventDetailPage = ({ role = 'professional' }) => {
                         <p className="text-[10px] font-bold uppercase tracking-wider text-slate-600">
                           Full Address
                         </p>
-                        <p className="text-sm font-semibold text-slate-700 leading-relaxed">
+                        <p className="text-sm font-semibold text-slate-700 leading-relaxed break-words">
                           {event.location?.fullAddress || event.venueAddress || '-'}
                         </p>
                         {(event.location?.fullAddress || event.venueAddress || event.venueName) && (
                           <a
-                            href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([event.venueName, event.location?.fullAddress || event.venueAddress || event.location?.search, event.location?.city].filter(Boolean).join(', '))}`}
+                            href={
+                              /^https?:\/\//i.test(event.location?.search)
+                                ? event.location.search
+                                : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([event.venueName, event.location?.fullAddress || event.venueAddress || event.location?.search, event.location?.city].filter(Boolean).join(', '))}`
+                            }
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="text-xs font-semibold text-blue-600 hover:text-blue-800 hover:underline inline-flex items-center gap-1 mt-1"
+                            className="text-xs font-semibold text-blue-600 hover:text-blue-800 hover:underline inline-flex items-center gap-1 mt-1 break-all"
                           >
                             Open in Google Maps &rarr;
                           </a>
@@ -3042,7 +3050,7 @@ const EventDetailPage = ({ role = 'professional' }) => {
                           <p className="text-[10px] font-bold uppercase tracking-wider text-slate-600">
                             City
                           </p>
-                          <p className="text-sm font-semibold text-slate-700">
+                          <p className="text-sm font-semibold text-slate-700 break-words">
                             {event.location?.city || '-'}
                           </p>
                         </div>
@@ -3050,7 +3058,7 @@ const EventDetailPage = ({ role = 'professional' }) => {
                           <p className="text-[10px] font-bold uppercase tracking-wider text-slate-600">
                             State
                           </p>
-                          <p className="text-sm font-semibold text-slate-700">
+                          <p className="text-sm font-semibold text-slate-700 break-words">
                             {event.location?.state || '-'}
                           </p>
                         </div>
@@ -3060,18 +3068,33 @@ const EventDetailPage = ({ role = 'professional' }) => {
                           <p className="text-[10px] font-bold uppercase tracking-wider text-slate-600">
                             Postal Code
                           </p>
-                          <p className="text-sm font-semibold text-slate-700">
+                          <p className="text-sm font-semibold text-slate-700 break-words">
                             {event.location?.postalCode || '-'}
                           </p>
                         </div>
-                        <div>
-                          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-600">
-                            Location
-                          </p>
-                          <p className="text-sm font-semibold text-slate-700">
-                            {event.location?.search || '-'}
-                          </p>
-                        </div>
+                      </div>
+                      <div>
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-slate-600">
+                          Location
+                        </p>
+                        {event.location?.search ? (
+                          /^https?:\/\//i.test(event.location.search) ? (
+                            <a
+                              href={event.location.search}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-xs font-semibold text-blue-600 hover:text-blue-800 hover:underline break-all inline-flex items-center gap-1 mt-0.5"
+                            >
+                              {event.location.search} &rarr;
+                            </a>
+                          ) : (
+                            <p className="text-sm font-semibold text-slate-700 break-words leading-relaxed">
+                              {event.location.search}
+                            </p>
+                          )
+                        ) : (
+                          <p className="text-sm font-semibold text-slate-700">-</p>
+                        )}
                       </div>
                     </div>
                   </div>

@@ -23,7 +23,8 @@ const createBaseQuery = () => {
         endpoint === 'resetPassword' ||
         endpoint === 'googleLogin' ||
         endpoint === 'sendEmailOtp' ||
-        endpoint === 'verifyEmailOtpLogin'
+        endpoint === 'verifyEmailOtpLogin' ||
+        endpoint === 'magicLogin'
       ) {
         return headers;
       }
